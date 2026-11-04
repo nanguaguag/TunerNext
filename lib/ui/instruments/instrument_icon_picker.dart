@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/instruments/instrument_icon.dart';
+import '../../l10n/app_localizations.dart';
 import 'instrument_icons.dart';
 
 /// Modal dialog for choosing from all 15 instrument vector icons.
@@ -21,8 +22,10 @@ class InstrumentIconPicker extends StatelessWidget {
     final theme = Theme.of(context);
     final icons = InstrumentIcon.values;
 
+    final l10n = AppLocalizations.of(context);
+
     return AlertDialog(
-      title: const Text('Pick Icon'),
+      title: Text(l10n?.selectIcon ?? 'Pick Icon'),
       content: SizedBox(
         width: 320,
         height: 320,

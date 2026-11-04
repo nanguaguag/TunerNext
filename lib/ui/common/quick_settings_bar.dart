@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import 'notation_icons.dart';
 
 /// Bottom acoustic settings bar for instantaneous parameter adjustments.
@@ -23,6 +24,7 @@ class QuickSettingsBar extends StatelessWidget {
     this.onTemperamentClicked,
     this.onReferenceNoteClicked,
     this.onStretchTuningClicked,
+    this.notePrintOptions,
   });
 
   /// Reference musical note (default A4).
@@ -39,6 +41,9 @@ class QuickSettingsBar extends StatelessWidget {
 
   /// Name of active stretch tuning, or null if stretch tuning is disabled.
   final String? stretchTuningName;
+
+  /// Optional active note print formatting options.
+  final NotePrintOptions? notePrintOptions;
 
   /// Callback when the sharp/flat toggle button is pressed.
   final VoidCallback? onSharpFlatClicked;
@@ -78,7 +83,11 @@ class QuickSettingsBar extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    referenceNote.name,
+                    notePrintOptions?.formatNote(
+                          referenceNote,
+                          preferFlat: preferFlat,
+                        ) ??
+                        referenceNote.name,
                     style: textStyle.copyWith(fontWeight: FontWeight.bold),
                   ),
                   Text(
@@ -123,7 +132,7 @@ class QuickSettingsBar extends StatelessWidget {
             ),
           ),
 
-          // 4. Stretch tuning cell with icon representation
+          // 4. Stretch tuning cell with icon representation (highlighted icon only when enabled)
           Expanded(
             child: InkWell(
               onTap: onStretchTuningClicked,
@@ -142,36 +151,14 @@ class QuickSettingsBar extends StatelessWidget {
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                        child: isNoStretch
-                            ? StretchTuningIconWidget(
-                                size: 24.0,
-                                color: colorScheme.onSurfaceVariant.withValues(
+                        child: StretchTuningIconWidget(
+                          size: 24.0,
+                          color: isNoStretch
+                              ? colorScheme.onSurfaceVariant.withValues(
                                   alpha: 0.6,
-                                ),
-                              )
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  StretchTuningIconWidget(
-                                    size: 18.0,
-                                    color: colorScheme.primary,
-                                  ),
-                                  const SizedBox(width: 4.0),
-                                  Flexible(
-                                    child: Text(
-                                      stretchTuningName!,
-                                      textAlign: TextAlign.center,
-                                      style: textStyle.copyWith(
-                                        color: colorScheme.primary,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                )
+                              : colorScheme.primary,
+                        ),
                       ),
                     ),
                   );

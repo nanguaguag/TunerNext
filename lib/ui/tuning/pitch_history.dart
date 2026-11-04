@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import '../plot/plot_window_outline.dart';
 import '../plot/point_shape.dart';
@@ -59,6 +60,7 @@ class PitchHistory extends StatefulWidget {
     this.centDeviationStyle,
     this.centDeviationColor,
     this.preferSharp = true,
+    this.notePrintOptions,
   });
 
   final PitchHistoryState state;
@@ -96,6 +98,7 @@ class PitchHistory extends StatefulWidget {
   final TextStyle? centDeviationStyle;
   final Color? centDeviationColor;
   final bool preferSharp;
+  final NotePrintOptions? notePrintOptions;
 
   @override
   State<PitchHistory> createState() => _PitchHistoryState();
@@ -398,6 +401,7 @@ class _PitchHistoryState extends State<PitchHistory>
                 centDeviationStyle: resolvedCentDeviationStyle,
                 centDeviationColor: resolvedCentDeviationColor,
                 preferSharp: widget.preferSharp,
+                notePrintOptions: widget.notePrintOptions,
                 midiMin: effectiveMidiMin,
                 midiMax: effectiveMidiMax,
                 isUserInteracting: _isUserInteracting,
@@ -442,6 +446,7 @@ class _PitchHistoryPainter extends CustomPainter {
     required this.centDeviationStyle,
     required this.centDeviationColor,
     required this.preferSharp,
+    this.notePrintOptions,
     required this.midiMin,
     required this.midiMax,
     required this.isUserInteracting,
@@ -482,6 +487,7 @@ class _PitchHistoryPainter extends CustomPainter {
   final TextStyle centDeviationStyle;
   final Color centDeviationColor;
   final bool preferSharp;
+  final NotePrintOptions? notePrintOptions;
 
   final double midiMin;
   final double midiMax;
@@ -572,9 +578,12 @@ class _PitchHistoryPainter extends CustomPainter {
 
         // Note label in right margin
         final note = MusicalNote.fromMidiNumber(m, preferSharp: preferSharp);
+        final noteText =
+            notePrintOptions?.formatNote(note, preferFlat: !preferSharp) ??
+            note.name;
         final tp = TextPainter(
           text: TextSpan(
-            text: note.name,
+            text: noteText,
             style: tickLabelStyle.copyWith(color: tickLabelColor),
           ),
           textDirection: TextDirection.ltr,
@@ -645,9 +654,12 @@ class _PitchHistoryPainter extends CustomPainter {
     );
 
     // Pill badge for target note at right margin
+    final targetNoteText =
+        notePrintOptions?.formatNote(targetNote, preferFlat: !preferSharp) ??
+        targetNote.name;
     final targetBadgeTp = TextPainter(
       text: TextSpan(
-        text: targetNote.name,
+        text: targetNoteText,
         style: tickLabelStyle.copyWith(
           color: onTuningColor,
           fontWeight: FontWeight.bold,

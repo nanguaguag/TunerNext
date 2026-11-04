@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import '../plot/plot_window_outline.dart';
 import 'scroll_icons.dart';
@@ -25,6 +26,8 @@ class Strings extends StatefulWidget {
     this.onStringClicked,
     this.scrollMode = StringsScrollMode.automatic,
     this.onScrollModeChanged,
+    this.notePrintOptions,
+    this.preferFlat = false,
   });
 
   /// The list of instrument strings (from lowest pitch to highest).
@@ -56,6 +59,12 @@ class Strings extends StatefulWidget {
 
   /// Callback when scroll mode changes between manual and automatic.
   final ValueChanged<StringsScrollMode>? onScrollModeChanged;
+
+  /// Active musical note formatting preferences.
+  final NotePrintOptions? notePrintOptions;
+
+  /// Whether flat accidentals (b) are preferred over sharp (#).
+  final bool preferFlat;
 
   @override
   State<Strings> createState() => _StringsState();
@@ -300,7 +309,11 @@ class _StringsState extends State<Strings> {
                           : null,
                     ),
                     child: Text(
-                      item.note.name,
+                      widget.notePrintOptions?.formatNote(
+                            item.note,
+                            preferFlat: widget.preferFlat,
+                          ) ??
+                          item.note.name,
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: activeTextColor,
                         fontWeight: isHighlighted ? FontWeight.bold : null,

@@ -30,6 +30,19 @@
 >   - 导出 WAV 按钮移至右上角 AppBar actions，移除左下角浮动按钮。
 >   - 首页音高徽标字号调整与 FittedBox 单行居中缩放，彻底消除换行现象。
 >   - 音频导入与离线全曲分析器落地 (`AudioFileLoader` + `OfflineAudioAnalyzer` + `AudioAnalysisScreen`)，提供全览静态波形图、时间轴 Scrubber 与播放控制，全量 391 项自动化测试 100% 通过。
+> - 设置项重构、记谱法新页、关于页面与乐器多语言切片:
+>   - 底栏延展调音精简: 启用延展调音时底栏仅展示高亮图标，未启用时暗淡，消除长文本截断。
+>   - 科学模式增加乐器切换入口与乐器选择状态持久化 (`pref_current_instrument_id`)。
+>   - 16 种多语言全量 ARB 补齐乐器管理、UI分组、记谱法与关于页面翻译。
+>   - 设置项重构与条件展示: 新增独立的 UI 设置组（外观、屏幕常亮、波形线条粗细、五线谱两个开关）；MPM / TWM 参数仅在选中对应算法时动态展开，全部参数绑定本地化多语言。
+>   - 新增独立“关于”页面 (`AboutScreen`): 居中应用图标/名称/版本号，项目仓库（一键复制）、GPLv3 许可证与第三方开源许可入口。
+>   - 新增独立“记谱法”页面 (`NotationScreen`): 支持 7 种记谱体系与 3 种八度记法，每项右侧带信息图标，点击弹出详尽释义与音阶序列。
+>   - 全量 413 项自动化测试 100% 通过，`flutter analyze` 零告警。
+> - 多律制音高检测、7种记谱法全UI联动与科学模式初始频谱修复切片:
+>   - 科学模式频谱初次启动折线修复: 消除 `AudioPipelineCoordinator` 与 `AudioProcessingIsolate.configure` 覆盖 `includeSpectrum` 为 `false` 的缺陷，启动即持续输出真实 FFT 密集波峰。
+>   - 全量律制 (86 种) 与延展调音检测真实接入: 重构 `FrequencyToNoteConverter` 支持任意 `Temperament` (12-EDO, 5~72 EDO, 纯律/毕达哥拉斯律/中庸全音律等 19 种历史律制)，`TunerController` 与 `InstrumentTunerScreen` 切换律制时即时重建音高转换器，音分偏差与标称频率 100% 对应所选律制。
+>   - 7 种记谱法与 3 种八度记法全量打通: 落地 `NotePrintOptions`，并在顶部指示板 (`TuningIndicatorBanner`)、琴弦列表 (`Strings`)、波形走势轴标签与徽章 (`PitchHistory`)、以及底栏 (`QuickSettingsBar`) 全面接入记谱体系格式化。
+>   - 新增 14 项自动化测试，全量 427 项测试 100% 通过，`flutter analyze` 零告警，`dart format` 100% 合规。
 
 ---
 

@@ -32,9 +32,9 @@ class ConfigureDspMessage extends MainToWorkerMessage {
     this.twmMaxHarmonics,
     this.twmInharmonicity,
     this.twmMaxMismatchError,
-    this.includeWaveformSnapshot = true,
-    this.snapshotSize = 1024,
-    this.includeSpectrum = false,
+    this.includeWaveformSnapshot,
+    this.snapshotSize,
+    this.includeSpectrum,
   });
 
   final PitchAlgorithm? algorithm;
@@ -51,9 +51,9 @@ class ConfigureDspMessage extends MainToWorkerMessage {
   final int? twmMaxHarmonics;
   final double? twmInharmonicity;
   final double? twmMaxMismatchError;
-  final bool includeWaveformSnapshot;
-  final int snapshotSize;
-  final bool includeSpectrum;
+  final bool? includeWaveformSnapshot;
+  final int? snapshotSize;
+  final bool? includeSpectrum;
 }
 
 /// Message instructing worker isolate to reset internal buffers and filters.

@@ -118,5 +118,32 @@ void main() {
         expect(find.byType(AutocorrelationPlot), findsOneWidget);
       },
     );
+
+    testWidgets('renders instrument list action and handles click', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1200);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      var instrumentClicked = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ScientificTunerScreen(
+            onOpenInstrumentList: () => instrumentClicked = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final instrumentBtn = find.byIcon(Icons.queue_music);
+      expect(instrumentBtn, findsOneWidget);
+      await tester.tap(instrumentBtn);
+      expect(instrumentClicked, isTrue);
+    });
   });
 }

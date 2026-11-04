@@ -371,6 +371,10 @@ class TunerHomeScreen extends ConsumerWidget {
             state.correlationPlotDataYZeroPosition,
         harmonicFrequencies: state.harmonicFrequencies,
         waveWriterDuration: state.preferences.waveWriterDuration,
+        currentInstrument: state.currentInstrument,
+        waveformStrokeWidth: state.preferences.waveformStrokeWidth,
+        notePrintOptions: state.notePrintOptions,
+        onOpenInstrumentList: () => _openInstruments(context, ref, state),
         onExportWav: () {
           final wav = notifier.exportWavSnapshot();
           if (wav != null && context.mounted) {
@@ -401,8 +405,11 @@ class TunerHomeScreen extends ConsumerWidget {
       initialReferenceNote: state.referenceNote,
       initialReferenceFrequency: state.referenceFrequency,
       initialStretchTuningName: state.currentStretchTuning.name,
+      initialStretchTuning: state.currentStretchTuning,
       initialPreferFlat: state.preferFlat,
+      waveformStrokeWidth: state.preferences.waveformStrokeWidth,
       currentFrequency: state.currentFrequency,
+      notePrintOptions: state.notePrintOptions,
       onOpenScientificMode: () => notifier.setScientificMode(true),
       onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
       onOpenPreferences: () => _openPreferences(context, state),

@@ -48,6 +48,7 @@ class AppPreferences extends ChangeNotifier {
       'pref_pitch_history_num_faulty_values';
   static const _kWaveWriterDuration = 'pref_wave_writer_duration';
   static const _kDisplayOnLockScreen = 'pref_display_on_lock_screen';
+  static const _kWaveformStrokeWidth = 'pref_waveform_stroke_width';
 
   // --- Properties ---
   ThemeMode themeMode = ThemeMode.system;
@@ -89,6 +90,7 @@ class AppPreferences extends ChangeNotifier {
   int pitchHistoryNumFaultyValues = 3;
   int waveWriterDuration = 1;
   bool displayOnLockScreen = false;
+  double waveformStrokeWidth = 2.0;
 
   int get windowSize => 1 << windowSizeExponent;
 
@@ -128,6 +130,7 @@ class AppPreferences extends ChangeNotifier {
     pitchHistoryNumFaultyValues = 3;
     waveWriterDuration = 1;
     displayOnLockScreen = false;
+    waveformStrokeWidth = 2.0;
   }
 
   /// Loads persisted settings from device [SharedPreferences].
@@ -205,6 +208,7 @@ class AppPreferences extends ChangeNotifier {
         prefs.getInt(_kPitchHistoryNumFaultyValues) ?? 3;
     waveWriterDuration = prefs.getInt(_kWaveWriterDuration) ?? 1;
     displayOnLockScreen = prefs.getBool(_kDisplayOnLockScreen) ?? false;
+    waveformStrokeWidth = prefs.getDouble(_kWaveformStrokeWidth) ?? 2.0;
 
     notifyListeners();
   }
@@ -261,6 +265,7 @@ class AppPreferences extends ChangeNotifier {
     );
     await prefs.setInt(_kWaveWriterDuration, waveWriterDuration);
     await prefs.setBool(_kDisplayOnLockScreen, displayOnLockScreen);
+    await prefs.setDouble(_kWaveformStrokeWidth, waveformStrokeWidth);
   }
 
   /// Resets all settings to their original factory defaults.
@@ -530,6 +535,14 @@ class AppPreferences extends ChangeNotifier {
   void setShowStaffCurrentNote(bool value) {
     if (showStaffCurrentNote != value) {
       showStaffCurrentNote = value;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setWaveformStrokeWidth(double value) {
+    if (waveformStrokeWidth != value) {
+      waveformStrokeWidth = value;
       notifyListeners();
       save();
     }

@@ -10,6 +10,7 @@ import '../audio/audio_pipeline_coordinator.dart';
 import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/instrument_io.dart';
+import '../domain/instruments/predefined_instruments.dart';
 import '../domain/models/musical_note.dart';
 import '../domain/models/tuning_state.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
@@ -22,6 +23,7 @@ import 'tuner_state.dart';
 /// and live audio DSP telemetry synchronization.
 class TunerController extends Notifier<TunerAppState> {
   static const _kCustomInstrumentsKey = 'pref_custom_instruments_data';
+  static const _kCurrentInstrumentIdKey = 'pref_current_instrument_id';
 
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
@@ -31,10 +33,13 @@ class TunerController extends Notifier<TunerAppState> {
   @override
   TunerAppState build() {
     _audioCoordinator = AudioPipelineCoordinator();
+    final initial = TunerAppState.initial();
     _rebuildPitchConverter(
       440.0,
       const MusicalNote(base: BaseNote.a, octave: 4),
       10,
+      initial.currentTemperament,
+      initial.currentStretchTuning,
     );
     ref.onDispose(() {
       _syncKeepScreenOn(false);
@@ -43,13 +48,22 @@ class TunerController extends Notifier<TunerAppState> {
       _preferences?.removeListener(_onPreferencesChanged);
       _preferences = null;
     });
-    return TunerAppState.initial();
+    return initial;
   }
 
-  void _rebuildPitchConverter(double freq, MusicalNote note, int tolerance) {
+  void _rebuildPitchConverter(
+    double freq,
+    MusicalNote note,
+    int tolerance, [
+    Temperament? temperament,
+    StretchTuning? stretchTuning,
+  ]) {
     _pitchConverter = FrequencyToNoteConverter(
       referenceFrequency: freq,
       referenceMidi: note.midiNumber,
+      referenceNote: note,
+      temperament: temperament ?? state.currentTemperament,
+      stretchTuning: stretchTuning ?? state.currentStretchTuning,
       toleranceInCents: tolerance.toDouble(),
     );
   }
@@ -134,7 +148,10 @@ class TunerController extends Notifier<TunerAppState> {
         result.smoothedFrequency > 0 &&
         !result.smoothedFrequency.isNaN) {
       detectedFreq = result.smoothedFrequency;
-      final assessment = _pitchConverter.evaluatePitch(detectedFreq);
+      final assessment = _pitchConverter.evaluatePitch(
+        detectedFreq,
+        preferSharp: !state.preferFlat,
+      );
       stateParam = assessment.tuningState;
       detectedNote = assessment.target.note;
       centsDev = assessment.centsDeviation;
@@ -188,15 +205,26 @@ class TunerController extends Notifier<TunerAppState> {
     );
   }
 
-  // --- Persistence for Custom Instruments ---
+  // --- Persistence for Custom Instruments and Active Selection ---
   Future<void> loadCustomInstruments() async {
     try {
       final sp = await SharedPreferences.getInstance();
       final data = sp.getString(_kCustomInstrumentsKey);
+      var loadedCustom = <Instrument>[];
       if (data != null && data.isNotEmpty) {
         final parsed = InstrumentIO.stringToInstruments(data);
         if (parsed.isOk && parsed.instruments.isNotEmpty) {
-          state = state.copyWith(customInstruments: parsed.instruments);
+          loadedCustom = parsed.instruments;
+          state = state.copyWith(customInstruments: loadedCustom);
+        }
+      }
+
+      final activeId = sp.getInt(_kCurrentInstrumentIdKey);
+      if (activeId != null) {
+        final all = [...loadedCustom, ...PredefinedInstruments.all];
+        final match = all.where((i) => i.stableId == activeId).firstOrNull;
+        if (match != null) {
+          state = state.copyWith(currentInstrument: match);
         }
       }
     } catch (e) {
@@ -211,6 +239,15 @@ class TunerController extends Notifier<TunerAppState> {
       await sp.setString(_kCustomInstrumentsKey, str);
     } catch (e) {
       debugPrint('Error saving custom instruments: $e');
+    }
+  }
+
+  Future<void> _saveCurrentInstrumentId(int stableId) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setInt(_kCurrentInstrumentIdKey, stableId);
+    } catch (e) {
+      debugPrint('Error saving current instrument id: $e');
     }
   }
 
@@ -247,6 +284,7 @@ class TunerController extends Notifier<TunerAppState> {
 
   void setCurrentInstrument(Instrument instrument) {
     state = state.copyWith(currentInstrument: instrument);
+    _saveCurrentInstrumentId(instrument.stableId);
   }
 
   void addCustomInstrument(Instrument instrument) {
@@ -257,6 +295,7 @@ class TunerController extends Notifier<TunerAppState> {
       currentInstrument: instrument,
     );
     _saveCustomInstruments();
+    _saveCurrentInstrumentId(instrument.stableId);
   }
 
   void updateCustomInstrument(Instrument instrument) {
@@ -276,18 +315,38 @@ class TunerController extends Notifier<TunerAppState> {
   void deleteCustomInstrument(Instrument instrument) {
     final list = List<Instrument>.from(state.customInstruments)
       ..removeWhere((i) => i.stableId == instrument.stableId);
-    state = state.copyWith(customInstruments: list);
+    final isCurrent = state.currentInstrument.stableId == instrument.stableId;
+    final fallback = isCurrent
+        ? PredefinedInstruments.guitarStandard
+        : state.currentInstrument;
+    state = state.copyWith(
+      customInstruments: list,
+      currentInstrument: fallback,
+    );
     _saveCustomInstruments();
+    if (isCurrent) {
+      _saveCurrentInstrumentId(fallback.stableId);
+    }
   }
 
   void setCurrentTemperament(Temperament temperament) {
     state.preferences.setTemperamentName(temperament.name);
     state = state.copyWith(currentTemperament: temperament);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+    );
   }
 
   void setCurrentStretchTuning(StretchTuning stretchTuning) {
     state.preferences.setStretchTuningName(stretchTuning.name);
     state = state.copyWith(currentStretchTuning: stretchTuning);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+    );
   }
 
   void setCustomStretchTunings(List<StretchTuning> tunings) {

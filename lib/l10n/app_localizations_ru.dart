@@ -1428,4 +1428,220 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get customSection => 'ПОЛЬЗОВАТЕЛЬСКИЕ';
+
+  @override
+  String get searchInstruments => 'Search instruments...';
+
+  @override
+  String get customInstruments => 'Custom Instruments';
+
+  @override
+  String get predefinedInstruments => 'Predefined Instruments';
+
+  @override
+  String get newInstrument => 'New Instrument';
+
+  @override
+  String get deleteInstrument => 'Delete Instrument';
+
+  @override
+  String deleteInstrumentConfirm(String name) {
+    return 'Are you sure you want to delete \"$name\"?';
+  }
+
+  @override
+  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+
+  @override
+  String get addString => 'Add String';
+
+  @override
+  String get deleteString => 'Delete String';
+
+  @override
+  String get selectIcon => 'Select Icon';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get guitarDropD => '6-string guitar (Drop D)';
+
+  @override
+  String get guitarDadgad => '6-string guitar (DADGAD)';
+
+  @override
+  String get guitarOpenD => '6-string guitar (Open D)';
+
+  @override
+  String get guitarOpenG => '6-string guitar (Open G)';
+
+  @override
+  String get banjo => '5-string banjo';
+
+  @override
+  String get mandolin => 'Mandolin';
+
+  @override
+  String get viola => 'Viola';
+
+  @override
+  String get uiSection => 'UI & Appearance';
+
+  @override
+  String get waveformStrokeWidth => 'Waveform line thickness';
+
+  @override
+  String waveformStrokeWidthSummary(String width) {
+    return 'Stroke width of the pitch trajectory graph: $width px';
+  }
+
+  @override
+  String get aboutApp => 'About';
+
+  @override
+  String get aboutAppSummary =>
+      'Version, repository, license, and third-party notices';
+
+  @override
+  String get appDescription =>
+      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get sourceCode => 'Source Code Repository';
+
+  @override
+  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+
+  @override
+  String get license => 'License';
+
+  @override
+  String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
+
+  @override
+  String get thirdPartyLicenses => 'Third-Party Licenses';
+
+  @override
+  String get thirdPartyLicensesSummary =>
+      'Open-source software licenses and copyright notices';
+
+  @override
+  String get viewDetails => 'View Details';
+
+  @override
+  String get notationSettings => 'Notation System';
+
+  @override
+  String get notationSettingsSummary =>
+      'Note naming conventions and octave styles';
+
+  @override
+  String get octaveNotation => 'Octave notation';
+
+  @override
+  String get notationStandard => 'Standard (Regional)';
+
+  @override
+  String get notationStandardDesc =>
+      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+
+  @override
+  String get notationInternationalDesc =>
+      'Standard Latin pitch names with B (never H)';
+
+  @override
+  String get notationSolfegeDesc =>
+      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+
+  @override
+  String get notationCarnaticDesc =>
+      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+
+  @override
+  String get notationHindustaniDesc =>
+      'Classical North Indian Swara notation with Komal and Tivra variants';
+
+  @override
+  String get notationByzantineDesc =>
+      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+
+  @override
+  String get notationVietnameseDesc =>
+      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+
+  @override
+  String get octaveScientific => 'Scientific (C4, A4)';
+
+  @override
+  String get octaveScientificDesc =>
+      'Acoustic scientific pitch notation with integer octave index';
+
+  @override
+  String get octaveHelmholtz => 'Helmholtz (c\', a\')';
+
+  @override
+  String get octaveHelmholtzDesc =>
+      'Classical Helmholtz notation using sub-primes and primes';
+
+  @override
+  String get mpmParams => 'MPM Algorithm Parameters';
+
+  @override
+  String get mpmCutoffClarity => 'Cutoff Clarity';
+
+  @override
+  String get mpmCutoffClaritySummary =>
+      'Normalized square difference threshold for periodicity detection';
+
+  @override
+  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+
+  @override
+  String get mpmPeakThresholdRatioSummary =>
+      'Fraction of max peak used for sub-harmonic peak acceptance';
+
+  @override
+  String get twmParams => 'TWM Algorithm Parameters';
+
+  @override
+  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+
+  @override
+  String get twmMaxHarmonicsSummary =>
+      'Number of harmonic peaks compared against the candidate fundamental';
+
+  @override
+  String get twmInharmonicity => 'String Inharmonicity (B)';
+
+  @override
+  String get twmInharmonicitySummary =>
+      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+
+  @override
+  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+
+  @override
+  String get twmMaxMismatchErrorSummary =>
+      'Rejection threshold for mismatched spectral peak patterns';
+
+  @override
+  String get staffDisplaySettings => 'Staff Display Options';
+
+  @override
+  String get showStaffTargetNote => 'Show target note on staff';
+
+  @override
+  String get showStaffTargetNoteSummary =>
+      'Display reference pitch note head on the classical staff';
+
+  @override
+  String get showStaffCurrentNote => 'Show current pitch on staff';
+
+  @override
+  String get showStaffCurrentNoteSummary =>
+      'Display real-time measured singing/playing pitch on staff';
 }

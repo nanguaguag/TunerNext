@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/instruments/instrument.dart';
+import '../../domain/instruments/instrument_extension.dart';
 import '../../domain/instruments/predefined_instruments.dart';
+import '../../l10n/app_localizations.dart';
 import 'instrument_editor_screen.dart';
 import 'instrument_icons.dart';
 
@@ -48,18 +50,28 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
 
   List<Instrument> get _allPredefined => PredefinedInstruments.all;
 
-  List<Instrument> get _filteredPredefined {
+  List<Instrument> _getFilteredPredefined(AppLocalizations? l10n) {
     if (_searchQuery.trim().isEmpty) return _allPredefined;
     final q = _searchQuery.toLowerCase();
     return _allPredefined
-        .where((i) => i.name.toLowerCase().contains(q))
+        .where(
+          (i) =>
+              i.name.toLowerCase().contains(q) ||
+              i.getLocalizedName(l10n).toLowerCase().contains(q),
+        )
         .toList();
   }
 
-  List<Instrument> get _filteredCustom {
+  List<Instrument> _getFilteredCustom(AppLocalizations? l10n) {
     if (_searchQuery.trim().isEmpty) return _customList;
     final q = _searchQuery.toLowerCase();
-    return _customList.where((i) => i.name.toLowerCase().contains(q)).toList();
+    return _customList
+        .where(
+          (i) =>
+              i.name.toLowerCase().contains(q) ||
+              i.getLocalizedName(l10n).toLowerCase().contains(q),
+        )
+        .toList();
   }
 
   void _openEditor({Instrument? instrumentToEdit, bool isDuplicate = false}) {
@@ -91,15 +103,20 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
   }
 
   void _confirmDelete(Instrument inst) {
+    final l10n = AppLocalizations.of(context);
+    final instName = inst.getLocalizedName(l10n);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Delete Instrument'),
-        content: Text('Are you sure you want to delete "${inst.name}"?'),
+        title: Text(l10n?.deleteInstrument ?? 'Delete Instrument'),
+        content: Text(
+          l10n?.deleteInstrumentConfirm(instName) ??
+              'Are you sure you want to delete "$instName"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n?.cancel ?? 'Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -109,7 +126,10 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
               });
               widget.onDeleteCustomInstrument?.call(inst);
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(
+              l10n?.delete ?? 'Delete',
+              style: const TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -119,13 +139,14 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final predefined = _filteredPredefined;
-    final custom = _filteredCustom;
+    final l10n = AppLocalizations.of(context);
+    final predefined = _getFilteredPredefined(l10n);
+    final custom = _getFilteredCustom(l10n);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Instruments')),
+      appBar: AppBar(title: Text(l10n?.instruments ?? 'Instruments')),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'New Instrument',
+        tooltip: l10n?.newInstrument ?? 'New Instrument',
         onPressed: () => _openEditor(),
         child: const Icon(Icons.add),
       ),
@@ -136,7 +157,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: TextField(
               decoration: InputDecoration(
-                hintText: 'Search instruments...',
+                hintText: l10n?.searchInstruments ?? 'Search instruments...',
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -163,7 +184,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                     child: Text(
-                      'Custom Instruments',
+                      l10n?.customInstruments ?? 'Custom Instruments',
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.primary,
                         fontWeight: FontWeight.bold,
@@ -177,7 +198,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                   child: Text(
-                    'Predefined Instruments',
+                    l10n?.predefinedInstruments ?? 'Predefined Instruments',
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.bold,
@@ -195,6 +216,8 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
   }
 
   Widget _buildInstrumentTile(Instrument inst, {required bool isCustom}) {
+    final l10n = AppLocalizations.of(context);
+    final displayName = inst.getLocalizedName(l10n);
     final isSelected =
         inst.stableId == widget.selectedInstrument.stableId ||
         inst.name == widget.selectedInstrument.name;
@@ -211,7 +234,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
             : Theme.of(context).colorScheme.onSurface,
       ),
       title: Text(
-        inst.name,
+        displayName,
         style: TextStyle(
           fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
         ),
@@ -227,15 +250,15 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
           if (isCustom) ...[
             IconButton(
               icon: const Icon(Icons.edit_outlined, size: 20),
-              tooltip: 'Edit',
+              tooltip: l10n?.editInstrument ?? 'Edit',
               onPressed: () => _openEditor(instrumentToEdit: inst),
             ),
             IconButton(
               icon: const Icon(Icons.copy_outlined, size: 20),
-              tooltip: 'Copy',
+              tooltip: l10n?.duplicate ?? 'Duplicate',
               onPressed: () => _openEditor(
                 instrumentToEdit: inst.copyWith(
-                  name: '${inst.name} (Copy)',
+                  name: '${inst.name} (${l10n?.duplicate ?? 'Copy'})',
                   stableId: DateTime.now().millisecondsSinceEpoch,
                 ),
                 isDuplicate: true,
@@ -243,16 +266,16 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 20),
-              tooltip: 'Delete',
+              tooltip: l10n?.delete ?? 'Delete',
               onPressed: () => _confirmDelete(inst),
             ),
           ] else if (!inst.isChromatic) ...[
             IconButton(
               icon: const Icon(Icons.copy_outlined, size: 20),
-              tooltip: 'Copy to customize',
+              tooltip: l10n?.duplicate ?? 'Duplicate',
               onPressed: () => _openEditor(
                 instrumentToEdit: inst.copyWith(
-                  name: '${inst.name} (Custom)',
+                  name: '$displayName (${l10n?.customInstruments ?? 'Custom'})',
                   stableId: DateTime.now().millisecondsSinceEpoch,
                 ),
                 isDuplicate: true,

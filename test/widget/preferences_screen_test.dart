@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tuner_flutter/data/preferences/app_preferences.dart';
 import 'package:tuner_flutter/domain/models/dsp_enums.dart';
 import 'package:tuner_flutter/ui/preferences/preference_dialogs.dart';
+import 'package:tuner_flutter/ui/screens/about_screen.dart';
 import 'package:tuner_flutter/ui/screens/preferences_screen.dart';
 
 void main() {
@@ -38,6 +39,7 @@ void main() {
       // Check section headers
       expect(find.text('Settings'), findsOneWidget);
       expect(find.text('BASIC'), findsOneWidget);
+      expect(find.text('UI & DISPLAY'), findsOneWidget);
       expect(find.text('ADVANCED ACOUSTIC DSP'), findsOneWidget);
       expect(find.text('EXPERT / SCIENTIFIC MODE'), findsOneWidget);
       expect(find.text('OTHERS'), findsOneWidget);
@@ -65,14 +67,14 @@ void main() {
 
       expect(pref.pitchAlgorithm, PitchAlgorithm.twm);
 
-      // Verify About Dialog
+      // Verify About Screen
       final aboutItem = find.text('About');
       expect(aboutItem, findsOneWidget);
       await tester.tap(aboutItem);
       await tester.pumpAndSettle();
 
-      expect(find.byType(AboutTunerDialog), findsOneWidget);
-      await tester.tap(find.text('Close'));
+      expect(find.byType(AboutScreen), findsOneWidget);
+      await tester.pageBack();
       await tester.pumpAndSettle();
     });
   });

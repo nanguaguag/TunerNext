@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/predefined_instruments.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../domain/stretch_tuning/stretch_tuning.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
@@ -35,8 +37,11 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.initialReferenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
     this.initialReferenceFrequency = 440.0,
     this.initialStretchTuningName,
+    this.initialStretchTuning,
     this.initialPreferFlat = false,
+    this.waveformStrokeWidth = 2.0,
     this.currentFrequency,
+    this.notePrintOptions,
     this.onOpenPreferences,
     this.onOpenInstrumentList,
     this.onOpenScientificMode,
@@ -52,8 +57,11 @@ class InstrumentTunerScreen extends StatefulWidget {
   final MusicalNote initialReferenceNote;
   final double initialReferenceFrequency;
   final String? initialStretchTuningName;
+  final StretchTuning? initialStretchTuning;
   final bool initialPreferFlat;
+  final double waveformStrokeWidth;
   final double? currentFrequency;
+  final NotePrintOptions? notePrintOptions;
 
   final VoidCallback? onOpenPreferences;
   final VoidCallback? onOpenInstrumentList;
@@ -113,6 +121,10 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     if (oldWidget.initialTemperament != widget.initialTemperament &&
         widget.initialTemperament != null) {
       _currentTemperament = widget.initialTemperament!;
+      _rebuildPitchConverter();
+      if (_targetNote != null) {
+        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+      }
     }
     if (oldWidget.initialReferenceFrequency !=
             widget.initialReferenceFrequency ||
@@ -120,6 +132,15 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       _referenceFrequency = widget.initialReferenceFrequency;
       _referenceNote = widget.initialReferenceNote;
       _rebuildPitchConverter();
+      if (_targetNote != null) {
+        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+      }
+    }
+    if (oldWidget.initialStretchTuning != widget.initialStretchTuning) {
+      _rebuildPitchConverter();
+      if (_targetNote != null) {
+        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+      }
     }
     if (oldWidget.initialStretchTuningName != widget.initialStretchTuningName) {
       _stretchTuningName = widget.initialStretchTuningName;
@@ -134,6 +155,9 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     _pitchConverter = FrequencyToNoteConverter(
       referenceFrequency: _referenceFrequency,
       referenceMidi: _referenceNote.midiNumber,
+      referenceNote: _referenceNote,
+      temperament: _currentTemperament,
+      stretchTuning: widget.initialStretchTuning,
       toleranceInCents: 5.0,
     );
   }
@@ -179,6 +203,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         final assessment = _pitchConverter.evaluatePitch(
           frequency,
           previousTarget: _targetNote,
+          preferSharp: !_preferFlat,
         );
         setState(() {
           _targetNote = assessment.target.note;
@@ -270,6 +295,10 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         onSelectTemperament: (temp) {
           setState(() {
             _currentTemperament = temp;
+            _rebuildPitchConverter();
+            if (_targetNote != null) {
+              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+            }
           });
           widget.onTemperamentChanged?.call(temp);
         },
@@ -322,6 +351,8 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
               onSelectInstrument: widget.onOpenInstrumentList,
               currentInstrumentName: _currentInstrument.name,
               currentInstrumentIcon: _currentInstrument.icon,
+              notePrintOptions: widget.notePrintOptions,
+              preferFlat: _preferFlat,
             ),
 
             // 2. Main Tuner Viewport: Strings Sidebar + Pitch History Canvas
@@ -341,6 +372,8 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                           tuningState: _tuningState,
                           onStringClicked: _onStringClicked,
                           sidebarPosition: StringsSidebarPosition.none,
+                          notePrintOptions: widget.notePrintOptions,
+                          preferFlat: _preferFlat,
                           outline: PlotWindowOutline(
                             color: theme.colorScheme.outlineVariant,
                             cornerRadius: 12.0,
@@ -359,6 +392,8 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                         tuningState: _tuningState,
                         toleranceInCents: 5,
                         preferSharp: !_preferFlat,
+                        notePrintOptions: widget.notePrintOptions,
+                        lineWidth: widget.waveformStrokeWidth,
                         plotWindowOutline: PlotWindowOutline(
                           color: theme.colorScheme.outlineVariant,
                           cornerRadius: 12.0,
@@ -382,6 +417,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
             : _currentTemperament.name,
         preferFlat: _preferFlat,
         stretchTuningName: _stretchTuningName,
+        notePrintOptions: widget.notePrintOptions,
         onReferenceNoteClicked: _showReferenceNoteDialog,
         onTemperamentClicked: _showTemperamentDialog,
         onStretchTuningClicked: widget.onOpenStretchTuning,

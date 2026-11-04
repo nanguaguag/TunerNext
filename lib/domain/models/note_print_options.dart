@@ -1,0 +1,276 @@
+// Copyright 2026 Tuner Project Authors. All rights reserved.
+// Use of this source code is governed by a GNU-style license that can be
+// found in the LICENSE file.
+
+import '../../data/preferences/app_preferences.dart';
+import 'musical_note.dart';
+
+/// Available musical note notation systems.
+enum NotationType {
+  standard,
+  international,
+  solfege,
+  carnatic,
+  hindustani,
+  byzantine,
+  vietnamese,
+}
+
+/// Available octave representation formatting styles.
+enum OctaveNotation { scientific, helmholtz, helmholtzNumbered }
+
+/// Helper options for formatting musical notes according to user notation
+/// and octave representation preferences.
+class NotePrintOptions {
+  const NotePrintOptions({
+    this.notationType = NotationType.standard,
+    this.octaveNotation = OctaveNotation.scientific,
+  });
+
+  final NotationType notationType;
+  final OctaveNotation octaveNotation;
+
+  /// Creates a [NotePrintOptions] instance from [AppPreferences].
+  factory NotePrintOptions.fromPreferences(AppPreferences prefs) {
+    return NotePrintOptions(
+      notationType: parseNotationType(prefs.notationType),
+      octaveNotation: parseOctaveNotation(prefs.octaveNotation),
+    );
+  }
+
+  static NotationType parseNotationType(String value) {
+    final lower = value.toLowerCase();
+    if (lower.contains('solf')) return NotationType.solfege;
+    if (lower.contains('carnatic')) return NotationType.carnatic;
+    if (lower.contains('hindustani')) return NotationType.hindustani;
+    if (lower.contains('byzantine')) return NotationType.byzantine;
+    if (lower.contains('vietnamese')) return NotationType.vietnamese;
+    if (lower.contains('international')) return NotationType.international;
+    return NotationType.standard;
+  }
+
+  static OctaveNotation parseOctaveNotation(String value) {
+    final lower = value.toLowerCase();
+    if (lower.contains('numbered')) return OctaveNotation.helmholtzNumbered;
+    if (lower.contains('helmholtz')) return OctaveNotation.helmholtz;
+    return OctaveNotation.scientific;
+  }
+
+  static const Map<BaseNote, String> _solfegeNames = {
+    BaseNote.c: 'Do',
+    BaseNote.d: 'Re',
+    BaseNote.e: 'Mi',
+    BaseNote.f: 'Fa',
+    BaseNote.g: 'Sol',
+    BaseNote.a: 'La',
+    BaseNote.b: 'Si',
+  };
+
+  static const Map<BaseNote, String> _byzantineNames = {
+    BaseNote.c: 'Νη',
+    BaseNote.d: 'Πα',
+    BaseNote.e: 'Βου',
+    BaseNote.f: 'Γα',
+    BaseNote.g: 'Δι',
+    BaseNote.a: 'Κε',
+    BaseNote.b: 'Ζω',
+  };
+
+  static const Map<BaseNote, String> _vietnameseNames = {
+    BaseNote.c: 'Hò',
+    BaseNote.d: 'Xự',
+    BaseNote.e: 'Xang',
+    BaseNote.f: 'Xê',
+    BaseNote.g: 'Cống',
+    BaseNote.a: 'Líu',
+    BaseNote.b: 'Ú',
+  };
+
+  static const List<String> _carnaticNames = [
+    'Sa',
+    'Ri₁',
+    'Ri₂',
+    'Ga₁',
+    'Ga₂',
+    'Ma₁',
+    'Ma₂',
+    'Pa',
+    'Dha₁',
+    'Dha₂',
+    'Ni₁',
+    'Ni₂',
+  ];
+
+  static const List<String> _hindustaniNames = [
+    'Sa',
+    'Re₁',
+    'Re₂',
+    'Ga₁',
+    'Ga₂',
+    'Ma₁',
+    'Ma₂',
+    'Pa',
+    'Dha₁',
+    'Dha₂',
+    'Ni₁',
+    'Ni₂',
+  ];
+
+  static String _toSuperscript(int n) {
+    const map = {
+      '0': '⁰',
+      '1': '¹',
+      '2': '²',
+      '3': '³',
+      '4': '⁴',
+      '5': '⁵',
+      '6': '⁶',
+      '7': '⁷',
+      '8': '⁸',
+      '9': '⁹',
+      '-': '⁻',
+    };
+    return n.toString().split('').map((c) => map[c] ?? c).join();
+  }
+
+  static String _toSubscript(int n) {
+    const map = {
+      '0': '₀',
+      '1': '₁',
+      '2': '₂',
+      '3': '₃',
+      '4': '₄',
+      '5': '₅',
+      '6': '₆',
+      '7': '₇',
+      '8': '₈',
+      '9': '₉',
+      '-': '₋',
+    };
+    return n.toString().split('').map((c) => map[c] ?? c).join();
+  }
+
+  /// Formats [note] into a localized representation according to [notationType]
+  /// and [octaveNotation].
+  String formatNote(
+    MusicalNote note, {
+    bool withOctave = true,
+    bool preferFlat = false,
+  }) {
+    // 1. Resolve effective note base and modifier taking preferFlat into account
+    BaseNote effectiveBase = note.base;
+    NoteModifier effectiveModifier = note.modifier;
+
+    if (preferFlat &&
+        note.modifier == NoteModifier.sharp &&
+        note.enharmonicBase != null) {
+      effectiveBase = note.enharmonicBase!;
+      effectiveModifier = note.enharmonicModifier ?? NoteModifier.flat;
+    } else if (!preferFlat &&
+        note.modifier == NoteModifier.flat &&
+        note.enharmonicBase != null) {
+      effectiveBase = note.enharmonicBase!;
+      effectiveModifier = note.enharmonicModifier ?? NoteModifier.sharp;
+    }
+
+    // 2. Resolve stem name according to notation type
+    String stem;
+    switch (notationType) {
+      case NotationType.carnatic:
+        final semitone = (note.midiNumber % 12 + 12) % 12;
+        stem = _carnaticNames[semitone];
+        break;
+      case NotationType.hindustani:
+        final semitone = (note.midiNumber % 12 + 12) % 12;
+        stem = _hindustaniNames[semitone];
+        break;
+      case NotationType.solfege:
+        stem =
+            '${_solfegeNames[effectiveBase] ?? effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
+        break;
+      case NotationType.byzantine:
+        stem =
+            '${_byzantineNames[effectiveBase] ?? effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
+        break;
+      case NotationType.vietnamese:
+        stem =
+            '${_vietnameseNames[effectiveBase] ?? effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
+        break;
+      case NotationType.standard:
+      case NotationType.international:
+        stem = '${effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
+        break;
+    }
+
+    if (!withOctave) {
+      return stem;
+    }
+
+    // 3. Resolve octave formatting
+    final octave = note.octave;
+
+    switch (octaveNotation) {
+      case OctaveNotation.scientific:
+        return '$stem$octave';
+
+      case OctaveNotation.helmholtz:
+        final baseStr = octave >= 3 ? stem.toLowerCase() : stem;
+        if (octave <= -1) {
+          final sub = _toSubscript(-octave + 2);
+          return '$baseStr$sub';
+        } else if (octave == 0) {
+          return '$baseStr,,';
+        } else if (octave == 1) {
+          return '$baseStr,';
+        } else if (octave == 2 || octave == 3) {
+          return baseStr;
+        } else if (octave == 4) {
+          return "$baseStr'";
+        } else if (octave == 5) {
+          return "$baseStr''";
+        } else {
+          // octave >= 6
+          final sup = _toSuperscript(octave - 3);
+          return '$baseStr$sup';
+        }
+
+      case OctaveNotation.helmholtzNumbered:
+        final baseStr = octave >= 3 ? stem.toLowerCase() : stem;
+        if (octave == 2 || octave == 3) {
+          return baseStr;
+        } else if (octave <= 1) {
+          final sub = _toSubscript(-octave + 2);
+          return '$baseStr$sub';
+        } else {
+          // octave >= 4
+          final sup = _toSuperscript(octave - 3);
+          return '$baseStr$sup';
+        }
+    }
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NotePrintOptions &&
+          runtimeType == other.runtimeType &&
+          notationType == other.notationType &&
+          octaveNotation == other.octaveNotation;
+
+  @override
+  int get hashCode => notationType.hashCode ^ octaveNotation.hashCode;
+}
+
+extension MusicalNotePrintExtension on MusicalNote {
+  String format(
+    NotePrintOptions options, {
+    bool withOctave = true,
+    bool preferFlat = false,
+  }) {
+    return options.formatNote(
+      this,
+      withOctave: withOctave,
+      preferFlat: preferFlat,
+    );
+  }
+}

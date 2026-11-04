@@ -4,6 +4,7 @@ import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/predefined_instruments.dart';
 import '../domain/models/musical_note.dart';
+import '../domain/models/note_print_options.dart';
 import '../domain/models/tuning_state.dart';
 import '../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
@@ -74,6 +75,10 @@ class TunerAppState {
   final double correlationPlotDataYZeroPosition;
   final List<double>? harmonicFrequencies;
   final bool isAudioRunning;
+
+  /// Active musical note notation and octave representation settings.
+  NotePrintOptions get notePrintOptions =>
+      NotePrintOptions.fromPreferences(preferences);
 
   TunerAppState copyWith({
     AppPreferences? preferences,

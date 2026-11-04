@@ -2,6 +2,9 @@ import 'dart:math' as math;
 import '../models/musical_note.dart';
 import '../models/tuning_state.dart';
 import '../models/tuning_target.dart';
+import '../stretch_tuning/stretch_tuning.dart';
+import '../temperaments/predefined_temperament.dart';
+import '../temperaments/temperament.dart';
 import 'musical_scale_frequencies.dart';
 import 'tuning_math.dart';
 
@@ -35,18 +38,25 @@ class PitchAssessment {
 }
 
 /// Bidirectional converter between continuous acoustic frequencies and musical notes,
-/// featuring customizable reference pitch (A4), 12-EDO logarithmic mapping,
-/// cent deviation metrics, and hysteresis note stabilization.
+/// supporting arbitrary [Temperament] scales (12-EDO, 5~72 EDO, historical meantone,
+/// Pythagorean, Just Intonation, Werckmeister, etc.), optional [StretchTuning] Railsback
+/// curves, customizable reference pitch (A4), cent deviation metrics, and hysteresis
+/// note stabilization.
 class FrequencyToNoteConverter {
   FrequencyToNoteConverter({
     this.referenceFrequency = 440.0,
     this.referenceMidi = 69, // A4
+    MusicalNote? referenceNote,
     this.toleranceInCents = 3.0,
     this.frequencyMin = 16.0,
     this.frequencyMax = 20000.0,
     this.hysteresisRatio = 0.6,
     this.minimumHysteresisCents = 20.0,
-  }) {
+    Temperament? temperament,
+    this.stretchTuning,
+  }) : referenceNote =
+           referenceNote ?? MusicalNote.fromMidiNumber(referenceMidi),
+       temperament = temperament ?? PredefinedTemperaments.edo12() {
     if (referenceFrequency <= 0.0) {
       throw ArgumentError('Reference frequency must be positive');
     }
@@ -58,6 +68,9 @@ class FrequencyToNoteConverter {
 
   /// Reference MIDI note number (default 69 for A4).
   final int referenceMidi;
+
+  /// Reference musical note representation.
+  final MusicalNote referenceNote;
 
   /// Cent tolerance for classifying a pitch as in-tune (typically 3.0 to 5.0 cents).
   final double toleranceInCents;
@@ -74,21 +87,141 @@ class FrequencyToNoteConverter {
   /// Minimum cent boundary required before abandoning a previously locked target.
   final double minimumHysteresisCents;
 
+  /// Active musical temperament tuning system.
+  final Temperament temperament;
+
+  /// Optional acoustic stretch tuning curve (e.g. Railsback curve).
+  final StretchTuning? stretchTuning;
+
   late MusicalScaleFrequencies _scaleFrequencies;
+  late int _referenceIndexWithinOctave;
 
   void _rebuildScale() {
-    // 12-EDO equal temperament cents: [0, 100, 200, ..., 1200]
-    final cents = List<double>.generate(13, (i) => i * 100.0);
-    // In standard 12-EDO octave starting at C (0), A is at index 9.
-    const referenceIndexWithinOctave = 9;
+    _referenceIndexWithinOctave = _findReferenceIndexWithinOctave();
+
+    double Function(double)? stretchFn;
+    if (stretchTuning != null && !stretchTuning!.isEmpty) {
+      stretchFn = (f) =>
+          stretchTuning!.getStretchedFrequency(f, referenceFrequency);
+    }
 
     _scaleFrequencies = MusicalScaleFrequencies.create(
-      cents: cents,
-      referenceIndexWithinOctave: referenceIndexWithinOctave,
+      cents: temperament.cents,
+      referenceIndexWithinOctave: _referenceIndexWithinOctave,
       referenceFrequency: referenceFrequency,
       frequencyMin: frequencyMin,
       frequencyMax: frequencyMax,
+      stretchFunction: stretchFn,
     );
+  }
+
+  int _findReferenceIndexWithinOctave() {
+    // 1. Direct match on base and modifier
+    for (int i = 0; i < temperament.notes.length; i++) {
+      final n = temperament.notes[i];
+      if (n.base == referenceNote.base &&
+          n.modifier == referenceNote.modifier) {
+        return i;
+      }
+    }
+    // 2. Enharmonic match
+    for (int i = 0; i < temperament.notes.length; i++) {
+      if (temperament.notes[i].matches(
+        referenceNote,
+        matchEnharmonic: true,
+        ignoreOctave: true,
+      )) {
+        return i;
+      }
+    }
+    // 3. 12-tone fallback
+    if (temperament.size == 12) {
+      final semitones =
+          (referenceNote.midiNumber - temperament.rootNote.midiNumber) % 12;
+      final idx = semitones < 0 ? semitones + 12 : semitones;
+      if (idx < temperament.notes.length) return idx;
+    }
+    return 0;
+  }
+
+  /// Converts a note index relative to the reference note into a [MusicalNote].
+  MusicalNote getNoteOfIndex(int noteIndex, {bool preferSharp = true}) {
+    final n = temperament.size;
+    final globalIndex = noteIndex + _referenceIndexWithinOctave;
+    var localIndex = globalIndex % n;
+    var octaveShift = (globalIndex / n).floor();
+    if (localIndex < 0) {
+      localIndex += n;
+      octaveShift -= 1;
+    }
+
+    final template = temperament.notes[localIndex];
+    final targetOctave = template.octave + octaveShift;
+
+    if (!preferSharp &&
+        template.modifier == NoteModifier.sharp &&
+        template.enharmonicBase != null) {
+      return MusicalNote(
+        base: template.enharmonicBase!,
+        modifier: template.enharmonicModifier ?? NoteModifier.flat,
+        octave: targetOctave,
+        enharmonicBase: template.base,
+        enharmonicModifier: template.modifier,
+      );
+    } else if (preferSharp &&
+        template.modifier == NoteModifier.flat &&
+        template.enharmonicBase != null) {
+      return MusicalNote(
+        base: template.enharmonicBase!,
+        modifier: template.enharmonicModifier ?? NoteModifier.sharp,
+        octave: targetOctave,
+        enharmonicBase: template.base,
+        enharmonicModifier: template.modifier,
+      );
+    }
+
+    return MusicalNote(
+      base: template.base,
+      modifier: template.modifier,
+      octave: targetOctave,
+      enharmonicBase: template.enharmonicBase,
+      enharmonicModifier: template.enharmonicModifier,
+    );
+  }
+
+  /// Finds the discrete note index relative to reference note corresponding to [note].
+  int? getNoteIndex(MusicalNote note) {
+    final n = temperament.size;
+    int matchIdx = -1;
+    for (int i = 0; i < temperament.notes.length; i++) {
+      final t = temperament.notes[i];
+      if (t.base == note.base && t.modifier == note.modifier) {
+        matchIdx = i;
+        break;
+      }
+    }
+    if (matchIdx == -1) {
+      for (int i = 0; i < temperament.notes.length; i++) {
+        if (temperament.notes[i].matches(
+          note,
+          matchEnharmonic: true,
+          ignoreOctave: true,
+        )) {
+          matchIdx = i;
+          break;
+        }
+      }
+    }
+    if (matchIdx == -1 && n == 12) {
+      final semi = (note.midiNumber - temperament.rootNote.midiNumber) % 12;
+      matchIdx = semi < 0 ? semi + 12 : semi;
+    }
+    if (matchIdx == -1) return null;
+
+    final template = temperament.notes[matchIdx];
+    final octaveDiff = note.octave - template.octave;
+    final globalIndex = octaveDiff * n + matchIdx;
+    return globalIndex - _referenceIndexWithinOctave;
   }
 
   /// Converts a frequency in Hz to a continuous MIDI note number.
@@ -109,22 +242,22 @@ class FrequencyToNoteConverter {
         math.pow(2.0, (midiNumber - referenceMidi) / 12.0);
   }
 
-  /// Converts a [MusicalNote] to its nominal frequency in Hz.
+  /// Converts a [MusicalNote] to its nominal frequency in Hz under the active temperament.
   double noteToFrequency(MusicalNote note) {
+    final idx = getNoteIndex(note);
+    if (idx != null) {
+      return _scaleFrequencies[idx];
+    }
     return midiToFrequency(note.midiNumber.toDouble());
   }
 
   /// Converts a frequency to the closest discrete [MusicalNote] (unbiased, without hysteresis).
   MusicalNote frequencyToNote(double frequency, {bool preferSharp = true}) {
     if (frequency <= 0.0 || frequency.isNaN) {
-      return MusicalNote.fromMidiNumber(
-        referenceMidi,
-        preferSharp: preferSharp,
-      );
+      return referenceNote;
     }
-    final midi = frequencyToMidi(frequency);
-    final roundedMidi = midi.round();
-    return MusicalNote.fromMidiNumber(roundedMidi, preferSharp: preferSharp);
+    final idx = _scaleFrequencies.getClosestFrequencyIndex(frequency);
+    return getNoteOfIndex(idx, preferSharp: preferSharp);
   }
 
   /// Calculates the signed cent deviation of [actualFrequency] relative to [targetFrequency].
@@ -155,52 +288,61 @@ class FrequencyToNoteConverter {
     double frequency, {
     MusicalNote? previousTarget,
     double? customTolerance,
+    bool preferSharp = true,
   }) {
     if (frequency <= 0.0 || frequency.isNaN) {
-      final defaultNote = MusicalNote.fromMidiNumber(referenceMidi);
-      return TuningTarget(note: defaultNote, frequency: referenceFrequency);
+      return TuningTarget(note: referenceNote, frequency: referenceFrequency);
     }
 
     if (previousTarget != null) {
-      final prevMidi = previousTarget.midiNumber;
-      final prevFreq = midiToFrequency(prevMidi.toDouble());
-      final lowerTargetFreq = midiToFrequency(prevMidi - 1.0);
-      final upperTargetFreq = midiToFrequency(prevMidi + 1.0);
+      final prevIndex = getNoteIndex(previousTarget);
+      if (prevIndex != null) {
+        final prevFreq = _scaleFrequencies[prevIndex];
+        final lowerTargetFreq = _scaleFrequencies[prevIndex - 1];
+        final upperTargetFreq = _scaleFrequencies[prevIndex + 1];
 
-      final tol = customTolerance ?? toleranceInCents;
+        final tol = customTolerance ?? toleranceInCents;
 
-      // Deviation-based boundaries: hysteresisRatio (e.g. 0.6) into adjacent semitone
-      final lowerFreqDev = midiToFrequency(prevMidi - hysteresisRatio);
-      final upperFreqDev = midiToFrequency(prevMidi + hysteresisRatio);
+        // Deviation-based boundaries: hysteresisRatio (e.g. 0.6) into adjacent scale intervals
+        final lowerRatio = math
+            .pow(lowerTargetFreq / prevFreq, hysteresisRatio)
+            .toDouble();
+        final upperRatio = math
+            .pow(upperTargetFreq / prevFreq, hysteresisRatio)
+            .toDouble();
+        final lowerFreqDev = prevFreq * lowerRatio;
+        final upperFreqDev = prevFreq * upperRatio;
 
-      // Cent-based boundaries (guarded by tolerance to prevent overlapping)
-      final centsToLowerBound =
-          TuningMath.ratioToCents(prevFreq / lowerTargetFreq) - tol;
-      final centsToUpperBound =
-          TuningMath.ratioToCents(upperTargetFreq / prevFreq) - tol;
+        // Cent-based boundaries (guarded by tolerance to prevent overlapping)
+        final centsToLowerBound =
+            TuningMath.ratioToCents(prevFreq / lowerTargetFreq) - tol;
+        final centsToUpperBound =
+            TuningMath.ratioToCents(upperTargetFreq / prevFreq) - tol;
 
-      final lowerFreqCent =
-          prevFreq /
-          TuningMath.centsToRatio(
-            math.min(minimumHysteresisCents, centsToLowerBound),
-          );
-      final upperFreqCent =
-          prevFreq *
-          TuningMath.centsToRatio(
-            math.min(minimumHysteresisCents, centsToUpperBound),
-          );
+        final lowerFreqCent =
+            prevFreq /
+            TuningMath.centsToRatio(
+              math.min(minimumHysteresisCents, centsToLowerBound),
+            );
+        final upperFreqCent =
+            prevFreq *
+            TuningMath.centsToRatio(
+              math.min(minimumHysteresisCents, centsToUpperBound),
+            );
 
-      final minAllowedFreq = math.min(lowerFreqDev, lowerFreqCent);
-      final maxAllowedFreq = math.max(upperFreqDev, upperFreqCent);
+        final minAllowedFreq = math.min(lowerFreqDev, lowerFreqCent);
+        final maxAllowedFreq = math.max(upperFreqDev, upperFreqCent);
 
-      if (frequency >= minAllowedFreq && frequency <= maxAllowedFreq) {
-        return TuningTarget(note: previousTarget, frequency: prevFreq);
+        if (frequency >= minAllowedFreq && frequency <= maxAllowedFreq) {
+          return TuningTarget(note: previousTarget, frequency: prevFreq);
+        }
       }
     }
 
     // Unbiased nearest note selection
-    final targetNote = frequencyToNote(frequency);
-    final targetFreq = noteToFrequency(targetNote);
+    final closestIdx = _scaleFrequencies.getClosestFrequencyIndex(frequency);
+    final targetNote = getNoteOfIndex(closestIdx, preferSharp: preferSharp);
+    final targetFreq = _scaleFrequencies[closestIdx];
     return TuningTarget(note: targetNote, frequency: targetFreq);
   }
 
@@ -209,11 +351,14 @@ class FrequencyToNoteConverter {
     double frequency, {
     MusicalNote? previousTarget,
     double? customTolerance,
+    bool preferSharp = true,
   }) {
     if (frequency <= 0.0 || frequency.isNaN) {
-      final fallbackTarget = detectTarget(referenceFrequency);
       return PitchAssessment(
-        target: fallbackTarget,
+        target: TuningTarget(
+          note: referenceNote,
+          frequency: referenceFrequency,
+        ),
         actualFrequency: 0.0,
         centsDeviation: double.nan,
         tuningState: TuningState.unknown,
@@ -224,6 +369,7 @@ class FrequencyToNoteConverter {
       frequency,
       previousTarget: previousTarget,
       customTolerance: customTolerance,
+      preferSharp: preferSharp,
     );
 
     final deviation = centsDeviation(frequency, target.frequency);

@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
+import '../../domain/models/dsp_enums.dart';
 import '../../l10n/app_localizations.dart';
 import '../dialogs/reference_note_dialog.dart';
 import '../dialogs/temperament_dialog.dart';
+import '../preferences/notation_screen.dart';
 import '../preferences/preference_dialogs.dart';
 import '../preferences/preference_section.dart';
 import '../preferences/simple_preference.dart';
 import '../preferences/slider_preference.dart';
 import '../preferences/switch_preference.dart';
+import 'about_screen.dart';
 import 'stretch_tuning_overview_screen.dart';
 
 /// Full preferences and settings configuration screen.
@@ -48,9 +51,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
   }
 
   void _onChanged() {
-    setState(() {});
-    widget.onPreferencesChanged?.call();
-    _pref.save();
+    if (mounted) {
+      setState(() {});
+      widget.onPreferencesChanged?.call();
+    }
   }
 
   @override
@@ -58,16 +62,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n?.settings ?? 'Settings'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: AppBar(title: Text(l10n?.settings ?? 'Settings')),
       body: ListView(
         children: [
-          // ==================== BASIC SECTION ====================
+          // ==================== BASIC TUNING ====================
           PreferenceSection(title: l10n?.basic ?? 'Basic'),
           SimplePreference(
             title: l10n?.language ?? 'Language',
@@ -84,33 +82,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 ),
               );
             },
-          ),
-          SimplePreference(
-            title: l10n?.appearance ?? 'Appearance',
-            subtitle: _pref.themeMode == ThemeMode.light
-                ? (l10n?.lightAppearanceShort ?? 'Light')
-                : (_pref.themeMode == ThemeMode.dark
-                      ? (l10n?.darkAppearanceShort ?? 'Dark')
-                      : (l10n?.systemAppearanceShort ?? 'System Default')),
-            icon: Icons.brightness_6,
-            onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AppearanceDialog(
-                  selectedMode: _pref.themeMode,
-                  onSelected: (m) => _pref.setThemeMode(m),
-                ),
-              );
-            },
-          ),
-          SwitchPreference(
-            title: l10n?.keepScreenOn ?? 'Keep Screen On',
-            subtitle:
-                l10n?.keepScreenOnDesc ??
-                'Prevents display from sleeping while tuning',
-            icon: Icons.screen_lock_portrait,
-            value: _pref.keepScreenOn,
-            onChanged: (v) => _pref.setKeepScreenOn(v),
           ),
           SimplePreference(
             title: l10n?.referenceFrequency ?? 'Reference Pitch',
@@ -179,27 +150,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: '${_pref.notationType}, ${_pref.octaveNotation}',
             icon: Icons.queue_music,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => NotationDialog(
-                  currentNotation: _pref.notationType,
-                  currentOctaveNotation: _pref.octaveNotation,
-                  onConfirm: (notation, octave) {
-                    _pref.setNotationType(notation);
-                    _pref.setOctaveNotation(octave);
-                  },
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (ctx) => NotationScreen(preferences: _pref),
                 ),
               );
             },
-          ),
-          SwitchPreference(
-            title: l10n?.chromaticAsStaff ?? 'Chromatic as Staff',
-            subtitle:
-                l10n?.chromaticAsStaffDesc ??
-                'Display musical stave in chromatic instrument mode',
-            icon: Icons.piano,
-            value: _pref.chromaticAsStaff,
-            onChanged: (v) => _pref.setChromaticAsStaff(v),
           ),
           SliderPreference(
             title: l10n?.sensitivity ?? 'Microphone Sensitivity',
@@ -213,6 +169,83 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             max: 100.0,
             divisions: 20,
             onChanged: (v) => _pref.setSensitivity(v.round()),
+          ),
+
+          const Divider(),
+
+          // ==================== UI & DISPLAY ====================
+          PreferenceSection(title: l10n?.uiSection ?? 'UI & Display'),
+          SimplePreference(
+            title: l10n?.appearance ?? 'Appearance',
+            subtitle: _pref.themeMode == ThemeMode.light
+                ? (l10n?.lightAppearanceShort ?? 'Light')
+                : (_pref.themeMode == ThemeMode.dark
+                      ? (l10n?.darkAppearanceShort ?? 'Dark')
+                      : (l10n?.systemAppearanceShort ?? 'System Default')),
+            icon: Icons.brightness_6,
+            onTap: () {
+              showDialog<void>(
+                context: context,
+                builder: (ctx) => AppearanceDialog(
+                  selectedMode: _pref.themeMode,
+                  onSelected: (m) => _pref.setThemeMode(m),
+                ),
+              );
+            },
+          ),
+          SwitchPreference(
+            title: l10n?.keepScreenOn ?? 'Keep Screen On',
+            subtitle:
+                l10n?.keepScreenOnDesc ??
+                'Prevents display from sleeping while tuning',
+            icon: Icons.screen_lock_portrait,
+            value: _pref.keepScreenOn,
+            onChanged: (v) => _pref.setKeepScreenOn(v),
+          ),
+          SliderPreference(
+            title: l10n?.waveformStrokeWidth ?? 'Waveform Stroke Width',
+            subtitle:
+                l10n?.waveformStrokeWidthSummary(
+                  _pref.waveformStrokeWidth.toStringAsFixed(1),
+                ) ??
+                'Line thickness for waveform and analysis curves',
+            valueLabel: '${_pref.waveformStrokeWidth.toStringAsFixed(1)} px',
+            icon: Icons.line_weight,
+            value: _pref.waveformStrokeWidth,
+            min: 1.0,
+            max: 5.0,
+            divisions: 8,
+            onChanged: (v) => _pref.setWaveformStrokeWidth(
+              double.parse(v.toStringAsFixed(1)),
+            ),
+          ),
+          SwitchPreference(
+            title: l10n?.showStaffTargetNote ?? 'Show target note on staff',
+            subtitle:
+                l10n?.showStaffTargetNoteSummary ??
+                'Display reference pitch note head on the classical staff (left)',
+            icon: Icons.flag_outlined,
+            value: _pref.showStaffTargetNote,
+            onChanged: (v) => _pref.setShowStaffTargetNote(v),
+          ),
+          SwitchPreference(
+            title: l10n?.showStaffCurrentNote ?? 'Show current pitch on staff',
+            subtitle:
+                l10n?.showStaffCurrentNoteSummary ??
+                'Display real-time measured singing/playing pitch on staff (right)',
+            icon: Icons.graphic_eq,
+            value: _pref.showStaffCurrentNote,
+            onChanged: (v) => _pref.setShowStaffCurrentNote(v),
+          ),
+          SwitchPreference(
+            title: l10n?.chromaticAsStaff ?? 'Chromatic as Staff',
+            subtitle:
+                l10n?.chromaticAsStaffDesc ??
+                l10n?.chromaticAsStaffSummary ??
+                'Display musical stave in chromatic instrument mode',
+            icon: Icons.piano,
+            value: _pref.chromaticAsStaff,
+            onChanged: (v) => _pref.setChromaticAsStaff(v),
           ),
 
           const Divider(),
@@ -267,57 +300,71 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             value: _pref.medianFilter,
             onChanged: (v) => _pref.setMedianFilter(v),
           ),
-          SliderPreference(
-            title: 'MPM Cutoff Clarity',
-            subtitle:
-                'Minimum NSDF periodicity clarity required for voiced tone',
-            valueLabel: _pref.mpmCutoffClarity.toStringAsFixed(2),
-            icon: Icons.tune,
-            value: _pref.mpmCutoffClarity,
-            min: 0.10,
-            max: 0.95,
-            divisions: 17,
-            onChanged: (v) =>
-                _pref.setMpmCutoffClarity(double.parse(v.toStringAsFixed(2))),
-          ),
-          SliderPreference(
-            title: 'MPM Peak Threshold Ratio',
-            subtitle: 'Sub-harmonic peak ratio applied to global maximum',
-            valueLabel: _pref.mpmPeakThresholdRatio.toStringAsFixed(2),
-            icon: Icons.compress,
-            value: _pref.mpmPeakThresholdRatio,
-            min: 0.50,
-            max: 0.99,
-            divisions: 49,
-            onChanged: (v) => _pref.setMpmPeakThresholdRatio(
-              double.parse(v.toStringAsFixed(2)),
+
+          // Conditional MPM Settings
+          if (_pref.pitchAlgorithm == PitchAlgorithm.mpm) ...[
+            SliderPreference(
+              title: l10n?.mpmCutoffClarity ?? 'MPM Cutoff Clarity',
+              subtitle:
+                  l10n?.mpmCutoffClaritySummary ??
+                  'Minimum NSDF periodicity clarity required for voiced tone',
+              valueLabel: _pref.mpmCutoffClarity.toStringAsFixed(2),
+              icon: Icons.tune,
+              value: _pref.mpmCutoffClarity,
+              min: 0.10,
+              max: 0.95,
+              divisions: 17,
+              onChanged: (v) =>
+                  _pref.setMpmCutoffClarity(double.parse(v.toStringAsFixed(2))),
             ),
-          ),
-          SliderPreference(
-            title: 'TWM Max Harmonics',
-            subtitle:
-                'Maximum predicted harmonics evaluated in Two-Way Mismatch',
-            valueLabel: '${_pref.twmMaxHarmonics}',
-            icon: Icons.format_list_numbered,
-            value: _pref.twmMaxHarmonics.toDouble(),
-            min: 3.0,
-            max: 25.0,
-            divisions: 22,
-            onChanged: (v) => _pref.setTwmMaxHarmonics(v.round()),
-          ),
-          SliderPreference(
-            title: 'TWM Max Mismatch Error',
-            subtitle: 'Maximum acceptable harmonic mismatch error threshold',
-            valueLabel: _pref.twmMaxMismatchError.toStringAsFixed(2),
-            icon: Icons.error_outline,
-            value: _pref.twmMaxMismatchError,
-            min: 0.10,
-            max: 1.00,
-            divisions: 18,
-            onChanged: (v) => _pref.setTwmMaxMismatchError(
-              double.parse(v.toStringAsFixed(2)),
+            SliderPreference(
+              title: l10n?.mpmPeakThresholdRatio ?? 'MPM Peak Threshold Ratio',
+              subtitle:
+                  l10n?.mpmPeakThresholdRatioSummary ??
+                  'Sub-harmonic peak ratio applied to global maximum',
+              valueLabel: _pref.mpmPeakThresholdRatio.toStringAsFixed(2),
+              icon: Icons.compress,
+              value: _pref.mpmPeakThresholdRatio,
+              min: 0.50,
+              max: 0.99,
+              divisions: 49,
+              onChanged: (v) => _pref.setMpmPeakThresholdRatio(
+                double.parse(v.toStringAsFixed(2)),
+              ),
             ),
-          ),
+          ],
+
+          // Conditional TWM Settings
+          if (_pref.pitchAlgorithm == PitchAlgorithm.twm) ...[
+            SliderPreference(
+              title: l10n?.twmMaxHarmonics ?? 'TWM Max Harmonics',
+              subtitle:
+                  l10n?.twmMaxHarmonicsSummary ??
+                  'Maximum predicted harmonics evaluated in Two-Way Mismatch',
+              valueLabel: '${_pref.twmMaxHarmonics}',
+              icon: Icons.format_list_numbered,
+              value: _pref.twmMaxHarmonics.toDouble(),
+              min: 3.0,
+              max: 25.0,
+              divisions: 22,
+              onChanged: (v) => _pref.setTwmMaxHarmonics(v.round()),
+            ),
+            SliderPreference(
+              title: l10n?.twmMaxMismatchError ?? 'TWM Max Mismatch Error',
+              subtitle:
+                  l10n?.twmMaxMismatchErrorSummary ??
+                  'Maximum acceptable harmonic mismatch error threshold',
+              valueLabel: _pref.twmMaxMismatchError.toStringAsFixed(2),
+              icon: Icons.error_outline,
+              value: _pref.twmMaxMismatchError,
+              min: 0.10,
+              max: 1.00,
+              divisions: 18,
+              onChanged: (v) => _pref.setTwmMaxMismatchError(
+                double.parse(v.toStringAsFixed(2)),
+              ),
+            ),
+          ],
 
           const Divider(),
 
@@ -331,20 +378,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             icon: Icons.science,
             value: _pref.scientificMode,
             onChanged: (v) => _pref.setScientificMode(v),
-          ),
-          SwitchPreference(
-            title: 'Staff Target Note',
-            subtitle: 'Display target reference note on musical staff (left)',
-            icon: Icons.flag_outlined,
-            value: _pref.showStaffTargetNote,
-            onChanged: (v) => _pref.setShowStaffTargetNote(v),
-          ),
-          SwitchPreference(
-            title: 'Staff Current Note',
-            subtitle: 'Display live detected pitch on musical staff (right)',
-            icon: Icons.graphic_eq,
-            value: _pref.showStaffCurrentNote,
-            onChanged: (v) => _pref.setShowStaffCurrentNote(v),
           ),
           SliderPreference(
             title: l10n?.numMovingAverage ?? 'Moving Average Smoothing',
@@ -491,13 +524,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           SimplePreference(
             title: l10n?.about ?? 'About',
             subtitle:
-                l10n?.aboutTunerDesc ??
-                'Version and architectural specifications',
+                l10n?.aboutAppSummary ??
+                'Version, repository, license, and third-party notices',
             icon: Icons.info_outline,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (_) => const AboutTunerDialog(),
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const AboutScreen()),
               );
             },
           ),

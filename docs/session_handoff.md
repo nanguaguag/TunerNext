@@ -1,13 +1,12 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
-> **交接时间**: 2026-11-03  
-> **会话状态**: 全量 85 项功能 100% 施工落地并已验证通过。完成了：
-> 1. 复杂多音轨/流行歌曲波形图垂直抖动声学分析与彻底解决（增加相邻跳跃跨越断笔阈值 `Jump Break Discontinuity`，结合 2%~98% 稳健分位数与动态自然音/C音标签抽稀，彻底消除贯穿全屏的竖线与标签堆叠）；
-> 2. 音频分析界面真实音频播放联动与静音（Mute/Unmute）切换支持；
-> 3. 音频分析界面乐器选择按钮激活与 `InstrumentsScreen` 联动；
-> 4. 离线音频分析原位异步重新分析与实时进度刷新；
-> 5. 全套自动化测试（409 / 409 项 100% 通过）。
-> **质量门禁**: 自动化测试 **409 / 409 项 100% 通过**，`flutter analyze` 零告警 (0 issues)，`dart format` 合规，`flutter gen-l10n` 零警告。  
+> **交接时间**: 2026-11-04  
+> **会话状态**: 全量功能 100% 施工落地并已验证通过。完成了：
+> 1. 科学模式频谱初次启动折线修复: 修复 `AudioPipelineCoordinator` 与 `AudioProcessingIsolate.configure` 覆盖 `includeSpectrum` 为 `false` 的缺陷，启动即持续输出真实 FFT 密集波峰；
+> 2. 全量律制 (86 种) 与延展调音检测真实接入: 重构 `FrequencyToNoteConverter` 支持任意 `Temperament` (12-EDO, 5~72 EDO, 纯律/毕达哥拉斯律/中庸全音律等 19 种历史律制)，`TunerController` 与 `InstrumentTunerScreen` 切换律制时即时重建音高转换器，音分偏差与标称频率 100% 对应所选律制；
+> 3. 7 种记谱法与 3 种八度记法全量打通: 落地 `NotePrintOptions`，并在顶部指示板 (`TuningIndicatorBanner`)、琴弦列表 (`Strings`)、波形走势轴标签与徽章 (`PitchHistory`)、以及底栏 (`QuickSettingsBar`) 全面接入记谱体系格式化；
+> 4. 新增 14 项自动化测试，全量 427 项测试 100% 通过，`flutter analyze` 零告警，`dart format` 100% 合规。
+> **质量门禁**: 自动化测试 **427 / 427 项 100% 通过**，`flutter analyze` 零告警 (0 issues)，`dart format` 合规，`flutter gen-l10n` 零警告。  
 > **交付状态**: 1:1 完全对齐并超越原 Android Kotlin 项目，UI 空间布局更合理美观，算法、设置项与视觉资产健壮健全。
 
 ---

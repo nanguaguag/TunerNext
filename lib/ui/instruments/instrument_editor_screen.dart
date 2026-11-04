@@ -4,6 +4,7 @@ import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/instrument_icon.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../l10n/app_localizations.dart';
 import '../plot/plot_window_outline.dart';
 import 'instrument_icon_picker.dart';
 import 'instrument_icons.dart';
@@ -120,10 +121,12 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
   }
 
   void _save() {
+    final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
     if (name.isEmpty) {
       setState(() {
-        _errorMessage = 'Instrument name cannot be empty';
+        _errorMessage =
+            l10n?.instrumentNameEmpty ?? 'Instrument name cannot be empty';
       });
       return;
     }
@@ -145,6 +148,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final currentNote =
         _strings.isNotEmpty && _selectedStringIndex < _strings.length
         ? _strings[_selectedStringIndex]
@@ -154,13 +158,13 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
       appBar: AppBar(
         title: Text(
           widget.initialInstrument != null
-              ? 'Edit Instrument'
-              : 'New Instrument',
+              ? (l10n?.editInstrument ?? 'Edit Instrument')
+              : (l10n?.newInstrument ?? 'New Instrument'),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.check),
-            tooltip: 'Save',
+            tooltip: l10n?.save ?? 'Save',
             onPressed: _save,
           ),
         ],
@@ -201,7 +205,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                   child: TextField(
                     controller: _nameController,
                     decoration: InputDecoration(
-                      labelText: 'Instrument Name',
+                      labelText: l10n?.instrumentName ?? 'Instrument Name',
                       border: const OutlineInputBorder(),
                       errorText: _errorMessage,
                     ),
@@ -253,7 +257,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                   border: Border.all(color: theme.colorScheme.outlineVariant),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Text('No strings (Chromatic mode)'),
+                child: Text(l10n?.chromatic ?? 'No strings (Chromatic mode)'),
               ),
             const SizedBox(height: 12),
 
@@ -263,13 +267,13 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
               children: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.remove, size: 18),
-                  label: const Text('Delete String'),
+                  label: Text(l10n?.deleteString ?? 'Delete String'),
                   onPressed: _strings.isNotEmpty ? _deleteString : null,
                 ),
                 const SizedBox(width: 8),
                 FilledButton.icon(
                   icon: const Icon(Icons.add, size: 18),
-                  label: const Text('Add String'),
+                  label: Text(l10n?.addString ?? 'Add String'),
                   onPressed: _addString,
                 ),
               ],

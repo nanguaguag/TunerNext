@@ -1392,4 +1392,202 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get customSection => '自定义';
+
+  @override
+  String get searchInstruments => '搜索乐器...';
+
+  @override
+  String get customInstruments => '自定义乐器';
+
+  @override
+  String get predefinedInstruments => '预设乐器';
+
+  @override
+  String get newInstrument => '新建乐器';
+
+  @override
+  String get deleteInstrument => '删除乐器';
+
+  @override
+  String deleteInstrumentConfirm(String name) {
+    return '确定要删除乐器 \"$name\" 吗？';
+  }
+
+  @override
+  String get instrumentNameEmpty => '乐器名称不能为空';
+
+  @override
+  String get addString => '添加琴弦';
+
+  @override
+  String get deleteString => '删除琴弦';
+
+  @override
+  String get selectIcon => '选择乐器图标';
+
+  @override
+  String get duplicate => '复制副本';
+
+  @override
+  String get guitarDropD => '6弦吉他 (Drop D)';
+
+  @override
+  String get guitarDadgad => '6弦吉他 (DADGAD)';
+
+  @override
+  String get guitarOpenD => '6弦吉他 (Open D)';
+
+  @override
+  String get guitarOpenG => '6弦吉他 (Open G)';
+
+  @override
+  String get banjo => '5弦班卓琴';
+
+  @override
+  String get mandolin => '曼陀林';
+
+  @override
+  String get viola => '中提琴';
+
+  @override
+  String get uiSection => 'UI 与界面设置';
+
+  @override
+  String get waveformStrokeWidth => '波形图线条粗细';
+
+  @override
+  String waveformStrokeWidthSummary(String width) {
+    return '音高轨迹曲线绘制粗细: $width 像素';
+  }
+
+  @override
+  String get aboutApp => '关于';
+
+  @override
+  String get aboutAppSummary => '版本信息、开源仓库与软件许可';
+
+  @override
+  String get appDescription => '采用先进声学数字信号处理（DSP）多算法引擎与历史律制的专业跨平台高精度音乐调音器。';
+
+  @override
+  String get version => '版本号';
+
+  @override
+  String get sourceCode => '开源项目仓库';
+
+  @override
+  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+
+  @override
+  String get license => '开源协议';
+
+  @override
+  String get licenseGpl => 'GNU 通用公共许可证第 3 版 (GPLv3)';
+
+  @override
+  String get thirdPartyLicenses => '完整第三方依赖许可';
+
+  @override
+  String get thirdPartyLicensesSummary => '查看应用包含的所有第三方开源依赖库与版权协议';
+
+  @override
+  String get viewDetails => '查看详情';
+
+  @override
+  String get notationSettings => '记谱法系统';
+
+  @override
+  String get notationSettingsSummary => '音名命名规范与八度记法设置';
+
+  @override
+  String get octaveNotation => '八度记谱法';
+
+  @override
+  String get notationStandard => '默认标准记谱法 (Regional)';
+
+  @override
+  String get notationStandardDesc => '根据当前语言区域采用传统音名 (如德语使用 H, 英语使用 B)';
+
+  @override
+  String get notationInternationalDesc => '标准拉丁音名 (C, D, E, F, G, A, B)，不使用 H';
+
+  @override
+  String get notationSolfegeDesc => '固定唱名体系 (Do, Re, Mi, Fa, Sol, La, Si)';
+
+  @override
+  String get notationCarnaticDesc =>
+      '印度南宗古典音乐 Swara 体系 (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+
+  @override
+  String get notationHindustaniDesc => '印度北宗古典音乐体系，包含 Komal（降）与 Tivra（升）变化音';
+
+  @override
+  String get notationByzantineDesc =>
+      '东正教传统纽姆记谱名 (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+
+  @override
+  String get notationVietnameseDesc => '越南传统五声音阶工尺记谱 (Hò, Xự, Xang, Xê, Cống)';
+
+  @override
+  String get octaveScientific => '科学记谱法 (Scientific, 如 C4, A4)';
+
+  @override
+  String get octaveScientificDesc => '国际通用的声学科学记谱法，以整数指示八度编号';
+
+  @override
+  String get octaveHelmholtz => '亥姆霍兹记谱法 (Helmholtz, 如 c\', a\')';
+
+  @override
+  String get octaveHelmholtzDesc => '古典声学记谱法，使用大写、小写、上标逗号与撇号表示八度';
+
+  @override
+  String get mpmParams => 'MPM 算法高级参数';
+
+  @override
+  String get mpmCutoffClarity => '截止周期清晰度 (Cutoff Clarity)';
+
+  @override
+  String get mpmCutoffClaritySummary => '自相关归一化平方差截断阈值，越高质量过滤越严格';
+
+  @override
+  String get mpmPeakThresholdRatio => '峰值选择比例 (Peak Threshold Ratio)';
+
+  @override
+  String get mpmPeakThresholdRatioSummary => '次谐波峰值选择比率，用于甄别周期峰与泛音';
+
+  @override
+  String get twmParams => 'TWM 算法高级参数';
+
+  @override
+  String get twmMaxHarmonics => '最大谐波评估阶数';
+
+  @override
+  String get twmMaxHarmonicsSummary => '基频候选池中用于匹配的谐波峰数量';
+
+  @override
+  String get twmInharmonicity => '弦乐非谐性系数 (B)';
+
+  @override
+  String get twmInharmonicitySummary => '琴弦刚度引起的泛音频偏补偿系数（钢琴/大键琴常用）';
+
+  @override
+  String get twmMaxMismatchError => '最大失配容许阈值';
+
+  @override
+  String get twmMaxMismatchErrorSummary => '当谱峰失配误差超过此门限时拒绝该候选基频';
+
+  @override
+  String get staffDisplaySettings => '五线谱显示选项';
+
+  @override
+  String get showStaffTargetNote => '在五线谱上显示目标音';
+
+  @override
+  String get showStaffTargetNoteSummary => '在五线谱左侧固定标示当前待校准的目标基准音符';
+
+  @override
+  String get showStaffCurrentNote => '在五线谱上显示当前实时音';
+
+  @override
+  String get showStaffCurrentNoteSummary => '在五线谱右侧以浮动连续音分偏移实时标示演奏/演唱音符';
 }

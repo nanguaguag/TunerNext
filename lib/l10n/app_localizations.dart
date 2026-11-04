@@ -2606,6 +2606,390 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CUSTOM'**
   String get customSection;
+
+  /// No description provided for @searchInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Search instruments...'**
+  String get searchInstruments;
+
+  /// No description provided for @customInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Instruments'**
+  String get customInstruments;
+
+  /// No description provided for @predefinedInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Predefined Instruments'**
+  String get predefinedInstruments;
+
+  /// No description provided for @newInstrument.
+  ///
+  /// In en, this message translates to:
+  /// **'New Instrument'**
+  String get newInstrument;
+
+  /// No description provided for @deleteInstrument.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Instrument'**
+  String get deleteInstrument;
+
+  /// No description provided for @deleteInstrumentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\"?'**
+  String deleteInstrumentConfirm(String name);
+
+  /// No description provided for @instrumentNameEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Instrument name cannot be empty'**
+  String get instrumentNameEmpty;
+
+  /// No description provided for @addString.
+  ///
+  /// In en, this message translates to:
+  /// **'Add String'**
+  String get addString;
+
+  /// No description provided for @deleteString.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete String'**
+  String get deleteString;
+
+  /// No description provided for @selectIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Icon'**
+  String get selectIcon;
+
+  /// No description provided for @duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// No description provided for @guitarDropD.
+  ///
+  /// In en, this message translates to:
+  /// **'6-string guitar (Drop D)'**
+  String get guitarDropD;
+
+  /// No description provided for @guitarDadgad.
+  ///
+  /// In en, this message translates to:
+  /// **'6-string guitar (DADGAD)'**
+  String get guitarDadgad;
+
+  /// No description provided for @guitarOpenD.
+  ///
+  /// In en, this message translates to:
+  /// **'6-string guitar (Open D)'**
+  String get guitarOpenD;
+
+  /// No description provided for @guitarOpenG.
+  ///
+  /// In en, this message translates to:
+  /// **'6-string guitar (Open G)'**
+  String get guitarOpenG;
+
+  /// No description provided for @banjo.
+  ///
+  /// In en, this message translates to:
+  /// **'5-string banjo'**
+  String get banjo;
+
+  /// No description provided for @mandolin.
+  ///
+  /// In en, this message translates to:
+  /// **'Mandolin'**
+  String get mandolin;
+
+  /// No description provided for @viola.
+  ///
+  /// In en, this message translates to:
+  /// **'Viola'**
+  String get viola;
+
+  /// No description provided for @uiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'UI & Appearance'**
+  String get uiSection;
+
+  /// No description provided for @waveformStrokeWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Waveform line thickness'**
+  String get waveformStrokeWidth;
+
+  /// No description provided for @waveformStrokeWidthSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Stroke width of the pitch trajectory graph: {width} px'**
+  String waveformStrokeWidthSummary(String width);
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutApp;
+
+  /// No description provided for @aboutAppSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, repository, license, and third-party notices'**
+  String get aboutAppSummary;
+
+  /// No description provided for @appDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.'**
+  String get appDescription;
+
+  /// No description provided for @version.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get version;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source Code Repository'**
+  String get sourceCode;
+
+  /// No description provided for @sourceCodeUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'https://github.com/daniel-freiermuth/Tuner'**
+  String get sourceCodeUrl;
+
+  /// No description provided for @license.
+  ///
+  /// In en, this message translates to:
+  /// **'License'**
+  String get license;
+
+  /// No description provided for @licenseGpl.
+  ///
+  /// In en, this message translates to:
+  /// **'GNU General Public License v3.0 (GPLv3)'**
+  String get licenseGpl;
+
+  /// No description provided for @thirdPartyLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Third-Party Licenses'**
+  String get thirdPartyLicenses;
+
+  /// No description provided for @thirdPartyLicensesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source software licenses and copyright notices'**
+  String get thirdPartyLicensesSummary;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Details'**
+  String get viewDetails;
+
+  /// No description provided for @notationSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Notation System'**
+  String get notationSettings;
+
+  /// No description provided for @notationSettingsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Note naming conventions and octave styles'**
+  String get notationSettingsSummary;
+
+  /// No description provided for @octaveNotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave notation'**
+  String get octaveNotation;
+
+  /// No description provided for @notationStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard (Regional)'**
+  String get notationStandard;
+
+  /// No description provided for @notationStandardDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional pitch names (C, D, E, F, G, A, B/H depending on language)'**
+  String get notationStandardDesc;
+
+  /// No description provided for @notationInternationalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Latin pitch names with B (never H)'**
+  String get notationInternationalDesc;
+
+  /// No description provided for @notationSolfegeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)'**
+  String get notationSolfegeDesc;
+
+  /// No description provided for @notationCarnaticDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)'**
+  String get notationCarnaticDesc;
+
+  /// No description provided for @notationHindustaniDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical North Indian Swara notation with Komal and Tivra variants'**
+  String get notationHindustaniDesc;
+
+  /// No description provided for @notationByzantineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)'**
+  String get notationByzantineDesc;
+
+  /// No description provided for @notationVietnameseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)'**
+  String get notationVietnameseDesc;
+
+  /// No description provided for @octaveScientific.
+  ///
+  /// In en, this message translates to:
+  /// **'Scientific (C4, A4)'**
+  String get octaveScientific;
+
+  /// No description provided for @octaveScientificDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Acoustic scientific pitch notation with integer octave index'**
+  String get octaveScientificDesc;
+
+  /// No description provided for @octaveHelmholtz.
+  ///
+  /// In en, this message translates to:
+  /// **'Helmholtz (c\', a\')'**
+  String get octaveHelmholtz;
+
+  /// No description provided for @octaveHelmholtzDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Classical Helmholtz notation using sub-primes and primes'**
+  String get octaveHelmholtzDesc;
+
+  /// No description provided for @mpmParams.
+  ///
+  /// In en, this message translates to:
+  /// **'MPM Algorithm Parameters'**
+  String get mpmParams;
+
+  /// No description provided for @mpmCutoffClarity.
+  ///
+  /// In en, this message translates to:
+  /// **'Cutoff Clarity'**
+  String get mpmCutoffClarity;
+
+  /// No description provided for @mpmCutoffClaritySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Normalized square difference threshold for periodicity detection'**
+  String get mpmCutoffClaritySummary;
+
+  /// No description provided for @mpmPeakThresholdRatio.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak Threshold Ratio'**
+  String get mpmPeakThresholdRatio;
+
+  /// No description provided for @mpmPeakThresholdRatioSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraction of max peak used for sub-harmonic peak acceptance'**
+  String get mpmPeakThresholdRatioSummary;
+
+  /// No description provided for @twmParams.
+  ///
+  /// In en, this message translates to:
+  /// **'TWM Algorithm Parameters'**
+  String get twmParams;
+
+  /// No description provided for @twmMaxHarmonics.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Evaluated Harmonics'**
+  String get twmMaxHarmonics;
+
+  /// No description provided for @twmMaxHarmonicsSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of harmonic peaks compared against the candidate fundamental'**
+  String get twmMaxHarmonicsSummary;
+
+  /// No description provided for @twmInharmonicity.
+  ///
+  /// In en, this message translates to:
+  /// **'String Inharmonicity (B)'**
+  String get twmInharmonicity;
+
+  /// No description provided for @twmInharmonicitySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Stiff string dispersion coefficient for acoustic pianos and harpsichords'**
+  String get twmInharmonicitySummary;
+
+  /// No description provided for @twmMaxMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Max Mismatch Error Threshold'**
+  String get twmMaxMismatchError;
+
+  /// No description provided for @twmMaxMismatchErrorSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejection threshold for mismatched spectral peak patterns'**
+  String get twmMaxMismatchErrorSummary;
+
+  /// No description provided for @staffDisplaySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff Display Options'**
+  String get staffDisplaySettings;
+
+  /// No description provided for @showStaffTargetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show target note on staff'**
+  String get showStaffTargetNote;
+
+  /// No description provided for @showStaffTargetNoteSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Display reference pitch note head on the classical staff'**
+  String get showStaffTargetNoteSummary;
+
+  /// No description provided for @showStaffCurrentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Show current pitch on staff'**
+  String get showStaffCurrentNote;
+
+  /// No description provided for @showStaffCurrentNoteSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Display real-time measured singing/playing pitch on staff'**
+  String get showStaffCurrentNoteSummary;
 }
 
 class _AppLocalizationsDelegate

@@ -247,9 +247,15 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
       if (message.stride != null && message.stride! > 0) {
         currentStride = message.stride!;
       }
-      includeSnapshot = message.includeWaveformSnapshot;
-      snapshotSize = message.snapshotSize;
-      includeSpectrum = message.includeSpectrum;
+      if (message.includeWaveformSnapshot != null) {
+        includeSnapshot = message.includeWaveformSnapshot!;
+      }
+      if (message.snapshotSize != null && message.snapshotSize! > 0) {
+        snapshotSize = message.snapshotSize!;
+      }
+      if (message.includeSpectrum != null) {
+        includeSpectrum = message.includeSpectrum!;
+      }
     } else if (message is ResetDspMessage) {
       ringBuffer.clear();
       pipeline.reset();
@@ -425,9 +431,9 @@ class AudioProcessingIsolate {
     int? twmMaxHarmonics,
     double? twmInharmonicity,
     double? twmMaxMismatchError,
-    bool includeWaveformSnapshot = true,
-    int snapshotSize = 1024,
-    bool includeSpectrum = false,
+    bool? includeWaveformSnapshot,
+    int? snapshotSize,
+    bool? includeSpectrum,
   }) {
     if (!_isInitialized || _isDisposed) return;
     _toWorkerPort?.send(

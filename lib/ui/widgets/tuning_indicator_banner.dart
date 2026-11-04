@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/instruments/instrument_icon.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import '../instruments/instrument_button.dart';
 import '../plot/plot_window_outline.dart';
@@ -26,6 +27,8 @@ class TuningIndicatorBanner extends StatelessWidget {
     this.onSelectInstrument,
     required this.currentInstrumentName,
     this.currentInstrumentIcon = InstrumentIcon.guitar,
+    this.notePrintOptions,
+    this.preferFlat = false,
   });
 
   final MusicalNote targetNote;
@@ -38,6 +41,8 @@ class TuningIndicatorBanner extends StatelessWidget {
   final VoidCallback? onSelectInstrument;
   final String currentInstrumentName;
   final InstrumentIcon currentInstrumentIcon;
+  final NotePrintOptions? notePrintOptions;
+  final bool preferFlat;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +140,11 @@ class TuningIndicatorBanner extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      targetNote.name,
+                      notePrintOptions?.formatNote(
+                            targetNote,
+                            preferFlat: preferFlat,
+                          ) ??
+                          targetNote.name,
                       maxLines: 1,
                       softWrap: false,
                       style: theme.textTheme.headlineMedium?.copyWith(

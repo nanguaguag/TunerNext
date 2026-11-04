@@ -50,7 +50,7 @@ void main() {
     );
 
     testWidgets(
-      'renders stretch tuning cell when stretchTuningName is provided',
+      'renders highlighted StretchTuningIconWidget when stretchTuningName is active',
       (tester) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -70,7 +70,7 @@ void main() {
         expect(find.text('A4'), findsOneWidget);
         expect(find.text('442.0 Hz'), findsOneWidget);
         expect(find.text('Werck. III'), findsOneWidget);
-        expect(find.text('Piano'), findsOneWidget);
+        expect(find.byType(StretchTuningIconWidget), findsOneWidget);
         expect(find.byType(PreferFlatIconWidget), findsOneWidget);
       },
     );
@@ -112,7 +112,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sharpFlatClicked, isTrue);
 
-      await tester.tap(find.text('Guitar Railsback'));
+      await tester.tap(find.byType(StretchTuningIconWidget));
       await tester.pumpAndSettle();
       expect(stretchClicked, isTrue);
     });

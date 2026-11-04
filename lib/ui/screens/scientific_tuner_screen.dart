@@ -2,7 +2,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tuner_colors.dart';
+import '../../domain/instruments/instrument.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/quick_settings_bar.dart';
@@ -47,11 +49,15 @@ class ScientificTunerScreen extends StatefulWidget {
     this.pitchHistoryState,
     this.waveWriterDuration = 1,
     this.canNavigateUp = false,
+    this.currentInstrument,
+    this.waveformStrokeWidth = 2.0,
     this.initialStaffClef = StaffClef.grand,
     this.initialKeySignature = 0,
+    this.notePrintOptions,
     this.onNavigateUp,
     this.onOpenPreferences,
     this.onOpenInstrumentTunerMode,
+    this.onOpenInstrumentList,
     this.onTogglePreferFlat,
     this.onOpenReferenceNote,
     this.onOpenTemperament,
@@ -75,6 +81,8 @@ class ScientificTunerScreen extends StatefulWidget {
   final TuningState tuningState;
   final int toleranceInCents;
   final bool preferFlat;
+  final Instrument? currentInstrument;
+  final double waveformStrokeWidth;
 
   final Float32List? spectrumAmplitudes;
   final Float32List? correlationValues;
@@ -88,9 +96,11 @@ class ScientificTunerScreen extends StatefulWidget {
   final bool canNavigateUp;
   final StaffClef initialStaffClef;
   final int initialKeySignature;
+  final NotePrintOptions? notePrintOptions;
   final VoidCallback? onNavigateUp;
   final VoidCallback? onOpenPreferences;
   final VoidCallback? onOpenInstrumentTunerMode;
+  final VoidCallback? onOpenInstrumentList;
   final VoidCallback? onTogglePreferFlat;
   final VoidCallback? onOpenReferenceNote;
   final VoidCallback? onOpenTemperament;
@@ -190,28 +200,9 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     final theme = Theme.of(context);
     final orientation = MediaQuery.of(context).orientation;
 
-    final freqData =
-        widget.frequencyPlotData ??
-        LineCoordinates([
-          const Offset(0, 0),
-          const Offset(220, 0.4),
-          const Offset(440, 1.0),
-          const Offset(880, 0.6),
-          const Offset(1320, 0.2),
-          const Offset(2000, 0.05),
-        ]);
+    final freqData = widget.frequencyPlotData ?? LineCoordinates(const []);
 
-    final corrData =
-        widget.correlationPlotData ??
-        LineCoordinates([
-          const Offset(0.000, 1.0),
-          const Offset(0.001, 0.6),
-          const Offset(0.002, 0.1),
-          const Offset(0.00227, 0.95), // ~440 Hz
-          const Offset(0.0035, 0.2),
-          const Offset(0.00454, 0.85),
-          const Offset(0.006, 0.1),
-        ]);
+    final corrData = widget.correlationPlotData ?? LineCoordinates(const []);
 
     final outline = PlotWindowOutline(
       lineWidth: 1.0,
@@ -231,6 +222,12 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               )
             : null,
         actions: [
+          if (widget.onOpenInstrumentList != null)
+            IconButton(
+              icon: const Icon(Icons.queue_music),
+              tooltip: l10n?.instruments ?? 'Instruments',
+              onPressed: widget.onOpenInstrumentList,
+            ),
           if (widget.onOpenAudioAnalysis != null)
             IconButton(
               icon: const Icon(Icons.audio_file_outlined),
@@ -263,6 +260,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         temperamentName: widget.temperamentName,
         preferFlat: widget.preferFlat,
         stretchTuningName: widget.stretchTuningName,
+        notePrintOptions: widget.notePrintOptions,
         onReferenceNoteClicked: widget.onOpenReferenceNote,
         onTemperamentClicked: widget.onOpenTemperament,
         onSharpFlatClicked: widget.onTogglePreferFlat,
@@ -286,8 +284,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     required bool hasFreq,
     required double? currentFreq,
   }) {
-    if (widget.spectrumAmplitudes != null &&
-        widget.spectrumAmplitudes!.isNotEmpty) {
+    if (widget.spectrumAmplitudes != null) {
       return SpectrumPlot(
         spectrum: widget.spectrumAmplitudes,
         sampleRate: 44100,
@@ -310,6 +307,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         currentFrequency: widget.currentFrequency,
         harmonicFrequencies: widget.harmonicFrequencies,
         plotWindowOutline: outline,
+        lineWidth: widget.waveformStrokeWidth,
       ),
     );
   }
@@ -320,8 +318,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     required AppLocalizations? l10n,
     required double? currentLagMs,
   }) {
-    if (widget.correlationValues != null &&
-        widget.correlationValues!.isNotEmpty) {
+    if (widget.correlationValues != null) {
       return AutocorrelationPlot(
         correlation: widget.correlationValues,
         zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
@@ -348,6 +345,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         gestureBasedViewPort: _corrViewPort,
         currentFrequency: widget.currentFrequency,
         plotWindowOutline: outline,
+        lineWidth: widget.waveformStrokeWidth,
       ),
     );
   }
@@ -403,6 +401,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               targetFrequency: widget.targetFrequency,
               tuningState: widget.tuningState,
               toleranceInCents: widget.toleranceInCents,
+              lineWidth: widget.waveformStrokeWidth,
             ),
           ),
         ),
@@ -505,6 +504,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
                     targetFrequency: widget.targetFrequency,
                     tuningState: widget.tuningState,
                     toleranceInCents: widget.toleranceInCents,
+                    lineWidth: widget.waveformStrokeWidth,
                   ),
                 ),
               ),

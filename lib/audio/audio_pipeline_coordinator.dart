@@ -78,6 +78,8 @@ class AudioPipelineCoordinator {
         twmMaxHarmonics: preferences.twmMaxHarmonics,
         twmInharmonicity: preferences.twmInharmonicity,
         twmMaxMismatchError: preferences.twmMaxMismatchError,
+        includeSpectrum: true,
+        includeWaveformSnapshot: true,
       );
 
       // 2. Initialize Audio Source (Microphone with Mock fallback)
