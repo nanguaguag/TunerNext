@@ -24,6 +24,7 @@ class MusicalNote extends Equatable {
     required this.octave,
     this.enharmonicBase,
     this.enharmonicModifier,
+    this.customName,
   });
 
   final BaseNote base;
@@ -31,6 +32,7 @@ class MusicalNote extends Equatable {
   final int octave;
   final BaseNote? enharmonicBase;
   final NoteModifier? enharmonicModifier;
+  final String? customName;
 
   /// Semitone offsets of diatonic base notes relative to C.
   static const Map<BaseNote, int> _baseSemitones = {
@@ -158,10 +160,16 @@ class MusicalNote extends Equatable {
   }
 
   /// Returns standard scientific pitch representation, e.g., "A4" or "C♯3".
-  String get name => '${base.name.toUpperCase()}${modifier.symbol}$octave';
+  String get name =>
+      customName ?? '${base.name.toUpperCase()}${modifier.symbol}$octave';
 
   /// Returns pitch class name without octave, e.g., "A" or "C♯".
-  String get pitchClassName => '${base.name.toUpperCase()}${modifier.symbol}';
+  String get pitchClassName {
+    if (customName != null) {
+      return customName!.replaceAll(RegExp(r'\d+'), '');
+    }
+    return '${base.name.toUpperCase()}${modifier.symbol}';
+  }
 
   /// Returns whether this note represents the same pitch class and octave as [other],
   /// taking enharmonic spelling into consideration if [matchEnharmonic] is true.
@@ -170,6 +178,9 @@ class MusicalNote extends Equatable {
     bool matchEnharmonic = true,
     bool ignoreOctave = false,
   }) {
+    if (customName != null && other.customName != null) {
+      return customName == other.customName;
+    }
     if (!ignoreOctave && octave != other.octave) return false;
     if (base == other.base && modifier == other.modifier) return true;
     if (matchEnharmonic) {
@@ -194,5 +205,6 @@ class MusicalNote extends Equatable {
     octave,
     enharmonicBase,
     enharmonicModifier,
+    customName,
   ];
 }

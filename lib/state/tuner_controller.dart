@@ -14,6 +14,7 @@ import '../domain/instruments/predefined_instruments.dart';
 import '../domain/models/musical_note.dart';
 import '../domain/models/tuning_state.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
+import '../domain/temperaments/predefined_temperament.dart';
 import '../domain/temperaments/temperament.dart';
 import '../domain/tuning/frequency_to_note_converter.dart';
 import '../ui/plot/line_coordinates.dart';
@@ -83,6 +84,7 @@ class TunerController extends Notifier<TunerAppState> {
       preferences.referenceFrequency,
       preferences.referenceNote,
       preferences.toleranceInCents,
+      state.currentTemperament,
     );
 
     preferences.addListener(_onPreferencesChanged);
@@ -97,13 +99,19 @@ class TunerController extends Notifier<TunerAppState> {
 
   void _onPreferencesChanged() {
     _syncKeepScreenOn(state.preferences.keepScreenOn);
+    final temp = PredefinedTemperaments.findByName(
+      state.preferences.temperamentName,
+      rootNote: state.preferences.referenceNote,
+    );
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
       state.preferences.toleranceInCents,
+      temp,
     );
     _audioCoordinator.reconfigure(state.preferences);
     state = state.copyWith(
+      currentTemperament: temp,
       preferFlat: state.preferences.preferFlat,
       referenceFrequency: state.preferences.referenceFrequency,
       referenceNote: state.preferences.referenceNote,
@@ -331,12 +339,13 @@ class TunerController extends Notifier<TunerAppState> {
 
   void setCurrentTemperament(Temperament temperament) {
     state.preferences.setTemperamentName(temperament.name);
-    state = state.copyWith(currentTemperament: temperament);
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
       state.preferences.toleranceInCents,
+      temperament,
     );
+    state = state.copyWith(currentTemperament: temperament);
   }
 
   void setCurrentStretchTuning(StretchTuning stretchTuning) {

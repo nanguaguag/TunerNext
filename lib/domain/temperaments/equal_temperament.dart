@@ -93,11 +93,25 @@ class EqualTemperament extends Temperament {
       });
     }
 
-    // Generic EDO fallback: produce notes from root
+    // Generic EDO fallback: produce unique microtonal note names with cent offsets
     final rootMidi = rootNote.midiNumber;
     return List<MusicalNote>.generate(notesPerOctave, (i) {
-      final approxMidi = rootMidi + (i * 12.0 / notesPerOctave).round();
-      return MusicalNote.fromMidiNumber(approxMidi);
+      final stepCents = i * (1200.0 / notesPerOctave);
+      final approxSemitone = (stepCents / 100.0).round();
+      final baseNote = MusicalNote.fromMidiNumber(rootMidi + approxSemitone);
+      final centsDev = (stepCents - approxSemitone * 100.0).round();
+      final signStr = centsDev > 0 ? '+$centsDev' : '$centsDev';
+      final label = centsDev == 0
+          ? baseNote.name
+          : '${baseNote.base.name.toUpperCase()}${baseNote.modifier.symbol}${baseNote.octave} $signStr¢';
+      return MusicalNote(
+        base: baseNote.base,
+        modifier: baseNote.modifier,
+        octave: baseNote.octave,
+        enharmonicBase: baseNote.enharmonicBase,
+        enharmonicModifier: baseNote.enharmonicModifier,
+        customName: label,
+      );
     });
   }
 }

@@ -590,6 +590,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                         targetFrequency: _targetFrequency,
                         tuningState: _tuningState,
                         toleranceInCents: 10,
+                        converter: _pitchConverter,
                         outline: outline,
                       ),
                     ),

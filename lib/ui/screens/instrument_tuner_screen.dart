@@ -393,6 +393,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                         toleranceInCents: 5,
                         preferSharp: !_preferFlat,
                         notePrintOptions: widget.notePrintOptions,
+                        converter: _pitchConverter,
                         lineWidth: widget.waveformStrokeWidth,
                         plotWindowOutline: PlotWindowOutline(
                           color: theme.colorScheme.outlineVariant,

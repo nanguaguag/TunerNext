@@ -157,6 +157,10 @@ class FrequencyToNoteConverter {
 
     final template = temperament.notes[localIndex];
     final targetOctave = template.octave + octaveShift;
+    final custom = template.customName?.replaceAll(
+      '${template.octave}',
+      '$targetOctave',
+    );
 
     if (!preferSharp &&
         template.modifier == NoteModifier.sharp &&
@@ -167,6 +171,7 @@ class FrequencyToNoteConverter {
         octave: targetOctave,
         enharmonicBase: template.base,
         enharmonicModifier: template.modifier,
+        customName: custom,
       );
     } else if (preferSharp &&
         template.modifier == NoteModifier.flat &&
@@ -177,6 +182,7 @@ class FrequencyToNoteConverter {
         octave: targetOctave,
         enharmonicBase: template.base,
         enharmonicModifier: template.modifier,
+        customName: custom,
       );
     }
 
@@ -186,6 +192,7 @@ class FrequencyToNoteConverter {
       octave: targetOctave,
       enharmonicBase: template.enharmonicBase,
       enharmonicModifier: template.enharmonicModifier,
+      customName: custom,
     );
   }
 
@@ -193,11 +200,21 @@ class FrequencyToNoteConverter {
   int? getNoteIndex(MusicalNote note) {
     final n = temperament.size;
     int matchIdx = -1;
-    for (int i = 0; i < temperament.notes.length; i++) {
-      final t = temperament.notes[i];
-      if (t.base == note.base && t.modifier == note.modifier) {
-        matchIdx = i;
-        break;
+    if (note.customName != null) {
+      final stripped = note.customName!.replaceAll(RegExp(r'\d+'), '');
+      matchIdx = temperament.notes.indexWhere((t) {
+        if (t.customName == null) return false;
+        final tStripped = t.customName!.replaceAll(RegExp(r'\d+'), '');
+        return tStripped == stripped;
+      });
+    }
+    if (matchIdx == -1) {
+      for (int i = 0; i < temperament.notes.length; i++) {
+        final t = temperament.notes[i];
+        if (t.base == note.base && t.modifier == note.modifier) {
+          matchIdx = i;
+          break;
+        }
       }
     }
     if (matchIdx == -1) {

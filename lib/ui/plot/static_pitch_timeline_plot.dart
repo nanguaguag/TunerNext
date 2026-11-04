@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../dsp/analysis/offline_audio_analyzer.dart';
 import 'plot_window_outline.dart';
 
@@ -20,6 +21,7 @@ class StaticPitchTimelinePlot extends StatefulWidget {
     this.tuningState = TuningState.inTune,
     this.toleranceInCents = 10,
     this.outline = const PlotWindowOutline(),
+    this.converter,
   });
 
   final List<AnalysisFrame> frames;
@@ -31,6 +33,7 @@ class StaticPitchTimelinePlot extends StatefulWidget {
   final TuningState tuningState;
   final int toleranceInCents;
   final PlotWindowOutline outline;
+  final FrequencyToNoteConverter? converter;
 
   @override
   State<StaticPitchTimelinePlot> createState() =>
@@ -85,6 +88,7 @@ class _StaticPitchTimelinePlotState extends State<StaticPitchTimelinePlot> {
             textColor: theme.colorScheme.onSurfaceVariant,
             inTuneColor: tunerColors.inTune,
             outOfTuneColor: tunerColors.outOfTune,
+            converter: widget.converter,
           ),
         ),
       ),
@@ -107,6 +111,7 @@ class _StaticPitchPainter extends CustomPainter {
     required this.textColor,
     required this.inTuneColor,
     required this.outOfTuneColor,
+    this.converter,
   });
 
   final List<AnalysisFrame> frames;
@@ -116,6 +121,7 @@ class _StaticPitchPainter extends CustomPainter {
   final double targetFrequency;
   final TuningState tuningState;
   final int toleranceInCents;
+  final FrequencyToNoteConverter? converter;
 
   final Color lineColor;
   final Color scrubberColor;
@@ -139,18 +145,23 @@ class _StaticPitchPainter extends CustomPainter {
     final plotHeight = size.height - topPad - bottomPad;
     final plotRect = Rect.fromLTWH(leftPad, topPad, plotWidth, plotHeight);
 
-    // Compute robust MIDI range across valid frames or fallback around target note
+    // Compute robust MIDI / scale index range across valid frames or fallback around target note
     final validMidis = <double>[];
     for (final frame in frames) {
       if (!frame.isSilence &&
           frame.frequency >= 40.0 &&
           frame.frequency <= 4200.0) {
-        final m = 69.0 + (12.0 * math.log(frame.frequency / 440.0) / math.ln2);
+        final m = converter != null
+            ? converter!.scaleFrequencies.getFrequencyIndex(frame.frequency)
+            : (69.0 + (12.0 * math.log(frame.frequency / 440.0) / math.ln2));
         validMidis.add(m);
       }
     }
 
-    final targetMidi = targetNote.midiNumber.toDouble();
+    final targetMidi = converter != null
+        ? (converter!.getNoteIndex(targetNote) ?? targetNote.midiNumber)
+              .toDouble()
+        : targetNote.midiNumber.toDouble();
     var midiMin = targetMidi - 4.0;
     var midiMax = targetMidi + 4.0;
 
@@ -192,7 +203,9 @@ class _StaticPitchPainter extends CustomPainter {
     final lastTick = midiMax.floor();
     for (var m = firstTick; m <= lastTick; m++) {
       final y = midiToY(m.toDouble());
-      final note = MusicalNote.fromMidiNumber(m);
+      final note = converter != null
+          ? converter!.getNoteOfIndex(m)
+          : MusicalNote.fromMidiNumber(m);
 
       // Adaptive thinning: avoid overlapping labels when midiSpan is large
       final bool shouldDrawLabel;
@@ -279,7 +292,9 @@ class _StaticPitchPainter extends CustomPainter {
         continue;
       }
 
-      final m = 69.0 + (12.0 * math.log(f.frequency / 440.0) / math.ln2);
+      final m = converter != null
+          ? converter!.scaleFrequencies.getFrequencyIndex(f.frequency)
+          : (69.0 + (12.0 * math.log(f.frequency / 440.0) / math.ln2));
       final x = timeToX(f.timeSeconds);
       final y = midiToY(m);
 

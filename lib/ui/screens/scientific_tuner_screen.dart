@@ -6,6 +6,10 @@ import '../../domain/instruments/instrument.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../domain/stretch_tuning/stretch_tuning.dart';
+import '../../domain/temperaments/predefined_temperament.dart';
+import '../../domain/temperaments/temperament.dart';
+import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/quick_settings_bar.dart';
 import '../plot/autocorrelation_plot.dart';
@@ -35,7 +39,10 @@ class ScientificTunerScreen extends StatefulWidget {
     this.referenceFrequency = 440.0,
     this.referenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
     this.temperamentName = 'EDO 12',
+    this.temperament,
     this.stretchTuningName,
+    this.stretchTuning,
+    this.pitchConverter,
     this.currentFrequency,
     this.tuningState = TuningState.inTune,
     this.toleranceInCents = 10,
@@ -76,7 +83,10 @@ class ScientificTunerScreen extends StatefulWidget {
   final double referenceFrequency;
   final MusicalNote referenceNote;
   final String temperamentName;
+  final Temperament? temperament;
   final String? stretchTuningName;
+  final StretchTuning? stretchTuning;
+  final FrequencyToNoteConverter? pitchConverter;
   final double? currentFrequency;
   final TuningState tuningState;
   final int toleranceInCents;
@@ -118,6 +128,22 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   late final PitchHistoryState _historyState;
   late StaffClef _staffClef;
   late int _keySignature;
+
+  FrequencyToNoteConverter get _effectiveConverter =>
+      widget.pitchConverter ??
+      FrequencyToNoteConverter(
+        referenceFrequency: widget.referenceFrequency,
+        referenceNote: widget.referenceNote,
+        referenceMidi: widget.referenceNote.midiNumber,
+        temperament:
+            widget.temperament ??
+            PredefinedTemperaments.findByName(
+              widget.temperamentName,
+              rootNote: widget.referenceNote,
+            ),
+        stretchTuning: widget.stretchTuning,
+        toleranceInCents: widget.toleranceInCents.toDouble(),
+      );
 
   @override
   void initState() {
@@ -402,6 +428,9 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               tuningState: widget.tuningState,
               toleranceInCents: widget.toleranceInCents,
               lineWidth: widget.waveformStrokeWidth,
+              preferSharp: !widget.preferFlat,
+              notePrintOptions: widget.notePrintOptions,
+              converter: _effectiveConverter,
             ),
           ),
         ),
@@ -505,6 +534,9 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
                     tuningState: widget.tuningState,
                     toleranceInCents: widget.toleranceInCents,
                     lineWidth: widget.waveformStrokeWidth,
+                    preferSharp: !widget.preferFlat,
+                    notePrintOptions: widget.notePrintOptions,
+                    converter: _effectiveConverter,
                   ),
                 ),
               ),

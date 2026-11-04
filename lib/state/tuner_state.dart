@@ -42,10 +42,14 @@ class TunerAppState {
 
   factory TunerAppState.initial({AppPreferences? preferences}) {
     final prefs = preferences ?? AppPreferences();
+    final initialTemp = PredefinedTemperaments.findByName(
+      prefs.temperamentName,
+      rootNote: prefs.referenceNote,
+    );
     return TunerAppState(
       preferences: prefs,
       currentInstrument: PredefinedInstruments.guitarStandard,
-      currentTemperament: PredefinedTemperaments.edo12(),
+      currentTemperament: initialTemp,
       currentStretchTuning: PredefinedStretchTunings.noStretch(),
       preferFlat: prefs.preferFlat,
       referenceFrequency: prefs.referenceFrequency,

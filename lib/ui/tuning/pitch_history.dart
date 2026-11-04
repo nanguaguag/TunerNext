@@ -7,6 +7,9 @@ import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../domain/temperaments/predefined_temperament.dart';
+import '../../domain/tuning/frequency_to_note_converter.dart';
+import '../../domain/tuning/tuning_math.dart';
 import '../plot/plot_window_outline.dart';
 import '../plot/point_shape.dart';
 import 'pitch_history_state.dart';
@@ -61,6 +64,7 @@ class PitchHistory extends StatefulWidget {
     this.centDeviationColor,
     this.preferSharp = true,
     this.notePrintOptions,
+    this.converter,
   });
 
   final PitchHistoryState state;
@@ -70,6 +74,7 @@ class PitchHistory extends StatefulWidget {
   final int toleranceInCents;
   final EdgeInsets plotWindowPadding;
   final PlotWindowOutline plotWindowOutline;
+  final FrequencyToNoteConverter? converter;
 
   final double lineWidth;
   final double lineWidthInactive;
@@ -106,15 +111,25 @@ class PitchHistory extends StatefulWidget {
 
 class _PitchHistoryState extends State<PitchHistory>
     with SingleTickerProviderStateMixin {
-  late AnimationController _animController;
-  late Animation<double> _midiMinAnimation;
-  late Animation<double> _midiMaxAnimation;
+  FrequencyToNoteConverter get _effectiveConverter =>
+      widget.converter ??
+      FrequencyToNoteConverter(
+        referenceFrequency: widget.targetFrequency ?? 440.0,
+        referenceMidi: widget.targetNote.midiNumber,
+        referenceNote: widget.targetNote,
+        temperament: PredefinedTemperaments.edo12(),
+        toleranceInCents: widget.toleranceInCents.toDouble(),
+      );
 
-  double _currentMidiMin = 0.0;
-  double _currentMidiMax = 0.0;
+  late AnimationController _animController;
+  late Animation<double> _indexMinAnimation;
+  late Animation<double> _indexMaxAnimation;
+
+  double _currentIndexMin = 0.0;
+  double _currentIndexMax = 0.0;
 
   // Gesture state tracking
-  double _panDeltaMidi = 0.0;
+  double _panDeltaIndex = 0.0;
   double _zoomFactor = 1.0;
   bool _isUserInteracting = false;
   double _prevScale = 1.0;
@@ -123,12 +138,13 @@ class _PitchHistoryState extends State<PitchHistory>
   @override
   void initState() {
     super.initState();
-    final (initMin, initMax) = _computeTargetMidiRange(
+    final (initMin, initMax) = _computeTargetIndexRange(
       widget.targetNote,
       widget.state.latestFrequency,
+      _effectiveConverter,
     );
-    _currentMidiMin = initMin;
-    _currentMidiMax = initMax;
+    _currentIndexMin = initMin;
+    _currentIndexMax = initMax;
 
     _animController =
         AnimationController(
@@ -136,13 +152,13 @@ class _PitchHistoryState extends State<PitchHistory>
           duration: const Duration(milliseconds: 260),
         )..addListener(() {
           setState(() {
-            _currentMidiMin = _midiMinAnimation.value;
-            _currentMidiMax = _midiMaxAnimation.value;
+            _currentIndexMin = _indexMinAnimation.value;
+            _currentIndexMax = _indexMaxAnimation.value;
           });
         });
 
-    _midiMinAnimation = AlwaysStoppedAnimation(_currentMidiMin);
-    _midiMaxAnimation = AlwaysStoppedAnimation(_currentMidiMax);
+    _indexMinAnimation = AlwaysStoppedAnimation(_currentIndexMin);
+    _indexMaxAnimation = AlwaysStoppedAnimation(_currentIndexMax);
 
     widget.state.addListener(_onStateUpdated);
   }
@@ -170,22 +186,23 @@ class _PitchHistoryState extends State<PitchHistory>
 
   void _checkAnimateRange() {
     if (_isUserInteracting) return;
-    final (targetMin, targetMax) = _computeTargetMidiRange(
+    final (targetMin, targetMax) = _computeTargetIndexRange(
       widget.targetNote,
       widget.state.latestFrequency,
+      _effectiveConverter,
     );
 
-    if ((targetMin - _currentMidiMin).abs() > 0.05 ||
-        (targetMax - _currentMidiMax).abs() > 0.05) {
-      _midiMinAnimation = Tween<double>(begin: _currentMidiMin, end: targetMin)
-          .animate(
+    if ((targetMin - _currentIndexMin).abs() > 0.05 ||
+        (targetMax - _currentIndexMax).abs() > 0.05) {
+      _indexMinAnimation =
+          Tween<double>(begin: _currentIndexMin, end: targetMin).animate(
             CurvedAnimation(
               parent: _animController,
               curve: Curves.easeOutCubic,
             ),
           );
-      _midiMaxAnimation = Tween<double>(begin: _currentMidiMax, end: targetMax)
-          .animate(
+      _indexMaxAnimation =
+          Tween<double>(begin: _currentIndexMax, end: targetMax).animate(
             CurvedAnimation(
               parent: _animController,
               curve: Curves.easeOutCubic,
@@ -195,31 +212,32 @@ class _PitchHistoryState extends State<PitchHistory>
     }
   }
 
-  static (double, double) _computeTargetMidiRange(
+  static (double, double) _computeTargetIndexRange(
     MusicalNote targetNote,
     double? latestFreq,
+    FrequencyToNoteConverter converter,
   ) {
-    final targetMidi = targetNote.midiNumber.toDouble();
-    final currentMidi = (latestFreq != null && latestFreq > 0.0)
-        ? 69.0 + (12.0 * math.log(latestFreq / 440.0) / math.ln2)
+    final targetIndex = (converter.getNoteIndex(targetNote) ?? 0).toDouble();
+    final currentIndex = (latestFreq != null && latestFreq > 0.0)
+        ? converter.scaleFrequencies.getFrequencyIndex(latestFreq)
         : null;
 
     const visibleRangeInIndices = 1.5;
     const visibleRangeInIndices2 = 0.38;
 
-    if (currentMidi == null) {
+    if (currentIndex == null) {
       return (
-        targetMidi - visibleRangeInIndices,
-        targetMidi + visibleRangeInIndices,
+        targetIndex - visibleRangeInIndices,
+        targetIndex + visibleRangeInIndices,
       );
     } else {
       final lower = math.min(
-        targetMidi - visibleRangeInIndices,
-        currentMidi.floorToDouble() - visibleRangeInIndices2,
+        targetIndex - visibleRangeInIndices,
+        currentIndex.floorToDouble() - visibleRangeInIndices2,
       );
       final upper = math.max(
-        targetMidi + visibleRangeInIndices,
-        currentMidi.ceilToDouble() + visibleRangeInIndices2,
+        targetIndex + visibleRangeInIndices,
+        currentIndex.ceilToDouble() + visibleRangeInIndices2,
       );
       return (lower, upper);
     }
@@ -229,10 +247,11 @@ class _PitchHistoryState extends State<PitchHistory>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
+    final effectiveConv = _effectiveConverter;
 
     final resolvedTargetFreq =
         widget.targetFrequency ??
-        (440.0 * math.pow(2.0, (widget.targetNote.midiNumber - 69) / 12.0));
+        effectiveConv.noteToFrequency(widget.targetNote);
 
     final resolvedInTuneColor = widget.colorInTune ?? tunerColors.positive;
     final resolvedOutOfTuneColor =
@@ -277,11 +296,12 @@ class _PitchHistoryState extends State<PitchHistory>
     final resolvedCentDeviationColor =
         widget.centDeviationColor ?? theme.colorScheme.onSurface;
 
-    final centerMidi =
-        (_currentMidiMin + _currentMidiMax) / 2.0 + _panDeltaMidi;
-    final halfSpan = ((_currentMidiMax - _currentMidiMin) / 2.0) * _zoomFactor;
-    final effectiveMidiMin = centerMidi - halfSpan;
-    final effectiveMidiMax = centerMidi + halfSpan;
+    final centerIndex =
+        (_currentIndexMin + _currentIndexMax) / 2.0 + _panDeltaIndex;
+    final halfSpan =
+        ((_currentIndexMax - _currentIndexMin) / 2.0) * _zoomFactor;
+    final effectiveIndexMin = centerIndex - halfSpan;
+    final effectiveIndexMax = centerIndex + halfSpan;
 
     return Listener(
       onPointerSignal: (pointerSignal) {
@@ -291,7 +311,7 @@ class _PitchHistoryState extends State<PitchHistory>
           final height = renderBox.size.height;
           if (height <= 0) return;
 
-          final span = math.max(0.1, _currentMidiMax - _currentMidiMin);
+          final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
           final isCmdOrCtrl =
               HardwareKeyboard.instance.isMetaPressed ||
               HardwareKeyboard.instance.isControlPressed;
@@ -302,10 +322,10 @@ class _PitchHistoryState extends State<PitchHistory>
               _zoomFactor = (_zoomFactor * scaleChange).clamp(0.2, 5.0);
             });
           } else {
-            final deltaMidi = (pointerSignal.scrollDelta.dy / height) * span;
+            final deltaIdx = (pointerSignal.scrollDelta.dy / height) * span;
             setState(() {
               _isUserInteracting = true;
-              _panDeltaMidi -= deltaMidi;
+              _panDeltaIndex -= deltaIdx;
             });
           }
         }
@@ -316,13 +336,13 @@ class _PitchHistoryState extends State<PitchHistory>
         final height = renderBox.size.height;
         if (height <= 0) return;
 
-        final span = math.max(0.1, _currentMidiMax - _currentMidiMin);
-        final deltaMidi = (event.panDelta.dy / height) * span;
+        final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+        final deltaIdx = (event.panDelta.dy / height) * span;
         final scaleDelta = event.scale;
 
         setState(() {
           _isUserInteracting = true;
-          _panDeltaMidi += deltaMidi;
+          _panDeltaIndex += deltaIdx;
           if ((scaleDelta - 1.0).abs() > 0.005) {
             _zoomFactor = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
           }
@@ -333,7 +353,7 @@ class _PitchHistoryState extends State<PitchHistory>
         onTap: () {
           setState(() {
             _isUserInteracting = false;
-            _panDeltaMidi = 0.0;
+            _panDeltaIndex = 0.0;
             _zoomFactor = 1.0;
           });
           _checkAnimateRange();
@@ -349,9 +369,9 @@ class _PitchHistoryState extends State<PitchHistory>
           if (height <= 0) return;
 
           final dy = details.localFocalPoint.dy - _prevFocal.dy;
-          final span = math.max(0.1, _currentMidiMax - _currentMidiMin);
+          final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
           // Drag down reveals higher notes above; drag up reveals lower notes
-          final deltaMidi = (dy / height) * span;
+          final deltaIdx = (dy / height) * span;
 
           final scaleDelta = details.scale / _prevScale;
           _prevScale = details.scale;
@@ -359,7 +379,7 @@ class _PitchHistoryState extends State<PitchHistory>
 
           setState(() {
             _isUserInteracting = true;
-            _panDeltaMidi += deltaMidi;
+            _panDeltaIndex += deltaIdx;
             if ((scaleDelta - 1.0).abs() > 0.01) {
               _zoomFactor = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
             }
@@ -402,8 +422,9 @@ class _PitchHistoryState extends State<PitchHistory>
                 centDeviationColor: resolvedCentDeviationColor,
                 preferSharp: widget.preferSharp,
                 notePrintOptions: widget.notePrintOptions,
-                midiMin: effectiveMidiMin,
-                midiMax: effectiveMidiMax,
+                converter: effectiveConv,
+                indexMin: effectiveIndexMin,
+                indexMax: effectiveIndexMax,
                 isUserInteracting: _isUserInteracting,
               ),
             );
@@ -447,8 +468,9 @@ class _PitchHistoryPainter extends CustomPainter {
     required this.centDeviationColor,
     required this.preferSharp,
     this.notePrintOptions,
-    required this.midiMin,
-    required this.midiMax,
+    required this.converter,
+    required this.indexMin,
+    required this.indexMax,
     required this.isUserInteracting,
   });
 
@@ -489,8 +511,9 @@ class _PitchHistoryPainter extends CustomPainter {
   final bool preferSharp;
   final NotePrintOptions? notePrintOptions;
 
-  final double midiMin;
-  final double midiMax;
+  final FrequencyToNoteConverter converter;
+  final double indexMin;
+  final double indexMax;
   final bool isUserInteracting;
 
   Color get tuningColor {
@@ -549,22 +572,22 @@ class _PitchHistoryPainter extends CustomPainter {
     }
 
     // 2. ViewPort coordinates (animated smoothly or gesture-controlled)
-    final targetMidi = targetNote.midiNumber.toDouble();
+    final targetIndex = (converter.getNoteIndex(targetNote) ?? 0).toDouble();
     final latestFreq = state.latestFrequency;
-    final currentMidi = (latestFreq != null && latestFreq > 0.0)
-        ? 69.0 + (12.0 * math.log(latestFreq / 440.0) / math.ln2)
+    final currentIndex = (latestFreq != null && latestFreq > 0.0)
+        ? converter.scaleFrequencies.getFrequencyIndex(latestFreq)
         : null;
 
-    final midiDelta = math.max(0.1, midiMax - midiMin);
+    final indexDelta = math.max(0.1, indexMax - indexMin);
 
-    double midiToY(double midi) {
-      final fraction = (midi - midiMin) / midiDelta;
+    double indexToY(double idx) {
+      final fraction = (idx - indexMin) / indexDelta;
       return plotBottom - (fraction * plotRect.height);
     }
 
-    // 3. Draw horizontal semitone tick lines & note labels (YTicks)
-    final firstTick = midiMin.ceil();
-    final lastTick = midiMax.floor();
+    // 3. Draw horizontal scale degree tick lines & note labels (YTicks)
+    final firstTick = indexMin.ceil();
+    final lastTick = indexMax.floor();
 
     final tickPaint = Paint()
       ..color = tickLineColor
@@ -572,12 +595,12 @@ class _PitchHistoryPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     for (int m = firstTick; m <= lastTick; m++) {
-      final y = midiToY(m.toDouble());
+      final y = indexToY(m.toDouble());
       if (y >= plotTop && y <= plotBottom) {
         canvas.drawLine(Offset(plotLeft, y), Offset(plotRight, y), tickPaint);
 
         // Note label in right margin
-        final note = MusicalNote.fromMidiNumber(m, preferSharp: preferSharp);
+        final note = converter.getNoteOfIndex(m, preferSharp: preferSharp);
         final noteText =
             notePrintOptions?.formatNote(note, preferFlat: !preferSharp) ??
             note.name;
@@ -596,9 +619,14 @@ class _PitchHistoryPainter extends CustomPainter {
     }
 
     // 4. Draw tolerance lines (±toleranceInCents) and cent labels
-    final tolSemitones = toleranceInCents / 100.0;
-    final yLowTol = midiToY(targetMidi - tolSemitones);
-    final yHighTol = midiToY(targetMidi + tolSemitones);
+    final upperFreq =
+        targetFrequency * TuningMath.centsToRatio(toleranceInCents.toDouble());
+    final lowerFreq =
+        targetFrequency / TuningMath.centsToRatio(toleranceInCents.toDouble());
+    final upperIdx = converter.scaleFrequencies.getFrequencyIndex(upperFreq);
+    final lowerIdx = converter.scaleFrequencies.getFrequencyIndex(lowerFreq);
+    final yLowTol = indexToY(lowerIdx);
+    final yHighTol = indexToY(upperIdx);
 
     final tolPaint = Paint()
       ..color = toleranceLineColor.withValues(alpha: 0.7)
@@ -641,7 +669,7 @@ class _PitchHistoryPainter extends CustomPainter {
     );
 
     // 5. Draw Target Note horizontal line and target pill badge
-    final yTarget = midiToY(targetMidi);
+    final yTarget = indexToY(targetIndex);
     final targetLinePaint = Paint()
       ..color = tuningColor
       ..strokeWidth = targetNoteLineWidth
@@ -704,17 +732,17 @@ class _PitchHistoryPainter extends CustomPainter {
       if (f0 != null && f0 > 0.0 && f1 != null && f1 > 0.0) {
         final x0 = plotLeft + (i * xStep);
         final x1 = plotLeft + ((i + 1) * xStep);
-        final m0 = 69.0 + (12.0 * math.log(f0 / 440.0) / math.ln2);
-        final m1 = 69.0 + (12.0 * math.log(f1 / 440.0) / math.ln2);
+        final m0 = converter.scaleFrequencies.getFrequencyIndex(f0);
+        final m1 = converter.scaleFrequencies.getFrequencyIndex(f1);
 
-        // Break polyline across large pitch jumps (> 3.5 semitones between adjacent frames)
+        // Break polyline across large pitch jumps (> 3.5 scale steps between adjacent frames)
         if ((m1 - m0).abs() > 3.5) {
           lastPoint = null;
           continue;
         }
 
-        final y0 = midiToY(m0);
-        final y1 = midiToY(m1);
+        final y0 = indexToY(m0);
+        final y1 = indexToY(m1);
 
         // Suppress vertical line artifacts: discard segments traversing completely across the viewport
         if ((y0 < plotTop && y1 > plotBottom) ||
@@ -752,9 +780,9 @@ class _PitchHistoryPainter extends CustomPainter {
     if (state.size > 0 &&
         latestFreq != null &&
         latestFreq > 0.0 &&
-        currentMidi != null) {
+        currentIndex != null) {
       final xLast = plotLeft + ((state.size - 1) * xStep);
-      final yLast = midiToY(currentMidi);
+      final yLast = indexToY(currentIndex);
       if (yLast >= plotTop && yLast <= plotBottom) {
         final pointOffset = Offset(xLast, yLast);
 
@@ -772,9 +800,8 @@ class _PitchHistoryPainter extends CustomPainter {
         // Cent deviation badge if out of tune
         if (tuningState == TuningState.tooHigh ||
             tuningState == TuningState.tooLow) {
-          final devCents =
-              (1200.0 * math.log(latestFreq / targetFrequency) / math.ln2)
-                  .round();
+          final cents = TuningMath.centsDeviation(latestFreq, targetFrequency);
+          final devCents = cents.round();
           final devSign = devCents > 0 ? '+' : '';
           final devText = '$devSign$devCents ¢';
 
@@ -875,8 +902,9 @@ class _PitchHistoryPainter extends CustomPainter {
         oldDelegate.preferSharp != preferSharp ||
         oldDelegate.outline != outline ||
         oldDelegate.padding != padding ||
-        oldDelegate.midiMin != midiMin ||
-        oldDelegate.midiMax != midiMax ||
+        oldDelegate.indexMin != indexMin ||
+        oldDelegate.indexMax != indexMax ||
+        oldDelegate.converter != converter ||
         oldDelegate.isUserInteracting != isUserInteracting ||
         oldDelegate.state != state;
   }

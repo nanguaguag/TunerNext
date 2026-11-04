@@ -358,7 +358,9 @@ class TunerHomeScreen extends ConsumerWidget {
         temperamentName: state.currentTemperament.abbreviation.isNotEmpty
             ? state.currentTemperament.abbreviation
             : state.currentTemperament.name,
+        temperament: state.currentTemperament,
         stretchTuningName: state.currentStretchTuning.name,
+        stretchTuning: state.currentStretchTuning,
         preferFlat: state.preferFlat,
         currentFrequency: state.currentFrequency,
         tuningState: state.tuningState,

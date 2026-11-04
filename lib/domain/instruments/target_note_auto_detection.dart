@@ -20,6 +20,8 @@ class TargetNoteAutoDetection {
     this.referenceMidi = 69,
     this.relativeDeviationForChangingTarget = 0.6,
     this.minimumCentDeviationBeforeChangingTarget = 20.0,
+    this.noteResolver,
+    this.indexResolver,
   }) : instrument =
            instrument ??
            const Instrument(
@@ -40,6 +42,7 @@ class TargetNoteAutoDetection {
                isChromatic: true,
              ),
          referenceMidi: referenceMidi,
+         indexResolver: indexResolver,
        );
 
   final MusicalScaleFrequencies scaleFrequencies;
@@ -52,6 +55,12 @@ class TargetNoteAutoDetection {
 
   /// Minimum cent boundary deviation before triggering a note change (default 20.0 cents).
   final double minimumCentDeviationBeforeChangingTarget;
+
+  /// Optional function to resolve scale index into a [MusicalNote].
+  final MusicalNote Function(int scaleIndex)? noteResolver;
+
+  /// Optional function to resolve [MusicalNote] into scale index.
+  final int? Function(MusicalNote note)? indexResolver;
 
   final SortedAndDistinctInstrumentStrings sortedStrings;
 
@@ -96,6 +105,9 @@ class TargetNoteAutoDetection {
   }
 
   MusicalNote _scaleIndexToNote(int scaleIndex) {
+    if (noteResolver != null) {
+      return noteResolver!(scaleIndex);
+    }
     final midiNumber = referenceMidi + scaleIndex;
     return MusicalNote.fromMidiNumber(midiNumber);
   }
@@ -157,6 +169,9 @@ class TargetNoteAutoDetection {
   }
 
   int? _noteToScaleIndex(MusicalNote note) {
+    if (indexResolver != null) {
+      return indexResolver!(note);
+    }
     // Non-standard modifiers do not map to discrete 12-EDO scale
     if (note.modifier != NoteModifier.none &&
         note.modifier != NoteModifier.sharp &&

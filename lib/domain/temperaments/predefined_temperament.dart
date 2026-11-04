@@ -559,4 +559,31 @@ class PredefinedTemperaments {
       ...edos.where((t) => t.equalOctaveDivision != 12),
     ];
   }
+
+  /// Looks up a predefined temperament by its name or abbreviation.
+  /// Falls back to 12-EDO if not found.
+  static Temperament findByName(String name, {MusicalNote? rootNote}) {
+    final clean = name.trim().toLowerCase();
+    final all = getAll(rootNote: rootNote);
+    return all.firstWhere(
+      (t) =>
+          t.name.toLowerCase() == clean ||
+          t.abbreviation.toLowerCase() == clean ||
+          t.name.replaceAll('-', ' ').toLowerCase() ==
+              clean.replaceAll('-', ' ') ||
+          t.abbreviation.replaceAll('-', ' ').toLowerCase() ==
+              clean.replaceAll('-', ' '),
+      orElse: () => edo12(rootNote: rootNote),
+    );
+  }
+
+  /// Looks up a predefined temperament by its unique stable ID.
+  /// Falls back to 12-EDO if not found.
+  static Temperament findByStableId(int stableId, {MusicalNote? rootNote}) {
+    final all = getAll(rootNote: rootNote);
+    return all.firstWhere(
+      (t) => t.stableId == stableId,
+      orElse: () => edo12(rootNote: rootNote),
+    );
+  }
 }

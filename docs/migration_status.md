@@ -42,6 +42,14 @@
 >   - 科学模式频谱初次启动折线修复: 消除 `AudioPipelineCoordinator` 与 `AudioProcessingIsolate.configure` 覆盖 `includeSpectrum` 为 `false` 的缺陷，启动即持续输出真实 FFT 密集波峰。
 >   - 全量律制 (86 种) 与延展调音检测真实接入: 重构 `FrequencyToNoteConverter` 支持任意 `Temperament` (12-EDO, 5~72 EDO, 纯律/毕达哥拉斯律/中庸全音律等 19 种历史律制)，`TunerController` 与 `InstrumentTunerScreen` 切换律制时即时重建音高转换器，音分偏差与标称频率 100% 对应所选律制。
 >   - 7 种记谱法与 3 种八度记法全量打通: 落地 `NotePrintOptions`，并在顶部指示板 (`TuningIndicatorBanner`)、琴弦列表 (`Strings`)、波形走势轴标签与徽章 (`PitchHistory`)、以及底栏 (`QuickSettingsBar`) 全面接入记谱体系格式化。
+> - 86 种律制全链路脱钩 12-EDO、视口网格与持久化排查切片:
+>   - 彻底排查并根除全局写死 12-EDO MIDI 的隐蔽缺陷:
+>     1. 视口波形轴 (`PitchHistory`): 彻底废除 `targetNote.midiNumber` 与循环固定 12-EDO MIDI 遍历，接入 `converter.scaleFrequencies.getFrequencyIndex` 与 `converter.getNoteOfIndex`，任何非 12-EDO（如 19/31-EDO）或历史中庸律制下的 Y 轴刻度、音符标签、容差边界与目标线均严格映射至该律制的真实阶数与标称频率。
+>     2. 启动与设置持久化: 修复 `TunerAppState.initial` 与 `initializeWithPreferences` 开机始终强制重置为 `edo12` 的 Bug，改为通过 `PredefinedTemperaments.findByName` 从持久化参数即时反查并装载；修复 `_onPreferencesChanged` 监听未同步律制的缺陷；底栏选择即时写入持久化。
+>     3. 离线波形轴 (`StaticPitchTimelinePlot`): 接入 `FrequencyToNoteConverter`，坐标轴与音符标尺自适应所选律制体系。
+>     4. 乐器琴弦与目标音判定 (`TargetNoteAutoDetection` & `SortedAndDistinctInstrumentStrings`): 支持外部注入 `noteResolver` 与 `indexResolver`，彻底破除 `note.midiNumber - referenceMidi` 假定。
+>     5. 68 种非 12 等律各阶音符命名 (`EqualTemperament`): 为每个律制阶数注入带微音程分值偏差（如 `+16¢`, `-37¢`）的唯一定位标签，彻底消除了历史实现中近似取整导致的重名与混淆。
+>   - 新增 8 项全链路集成与渲染 Widget 测试，全量 435 项测试 100% 通过，`flutter analyze` 零告警，`dart format` 100% 合规。
 >   - 新增 14 项自动化测试，全量 427 项测试 100% 通过，`flutter analyze` 零告警，`dart format` 100% 合规。
 
 ---

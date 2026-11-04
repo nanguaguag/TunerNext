@@ -9,11 +9,16 @@ class SortedAndDistinctInstrumentStrings {
     required this.instrument,
     int referenceMidi = 69, // A4 = 440 Hz
     int notesPerOctave = 12,
+    this.indexResolver,
   }) : sortedAndDistinctNoteIndices = _extractSortedAndDistinctIndices(
          instrument,
          referenceMidi,
          notesPerOctave,
+         indexResolver,
        );
+
+  /// Optional custom note index resolver for arbitrary temperament scales.
+  final int? Function(MusicalNote note)? indexResolver;
 
   /// Trailing sentinel index used when one or more strings are not part of the active scale.
   static const int sentinelIndex = 0x7FFFFFFF;
@@ -43,8 +48,13 @@ class SortedAndDistinctInstrumentStrings {
   }) {
     if (note == null) return false;
 
-    // Check if the note can exist on standard 12-EDO scale
-    final noteIndex = _noteToScaleIndex(note, referenceMidi, notesPerOctave);
+    // Check if the note can exist on the scale
+    final noteIndex = _noteToScaleIndex(
+      note,
+      referenceMidi,
+      notesPerOctave,
+      indexResolver,
+    );
     if (noteIndex == null) return false;
 
     if (instrument.isChromatic) {
@@ -60,7 +70,11 @@ class SortedAndDistinctInstrumentStrings {
     MusicalNote note,
     int referenceMidi,
     int notesPerOctave,
+    int? Function(MusicalNote note)? indexResolver,
   ) {
+    if (indexResolver != null) {
+      return indexResolver(note);
+    }
     // Only standard accidentals exist in standard 12-EDO
     if (note.modifier != NoteModifier.none &&
         note.modifier != NoteModifier.sharp &&
@@ -76,6 +90,7 @@ class SortedAndDistinctInstrumentStrings {
     Instrument instrument,
     int referenceMidi,
     int notesPerOctave,
+    int? Function(MusicalNote note)? indexResolver,
   ) {
     if (instrument.isChromatic || instrument.strings.isEmpty) {
       return const [];
@@ -83,7 +98,12 @@ class SortedAndDistinctInstrumentStrings {
 
     final collected = <int>[];
     for (final note in instrument.strings) {
-      final index = _noteToScaleIndex(note, referenceMidi, notesPerOctave);
+      final index = _noteToScaleIndex(
+        note,
+        referenceMidi,
+        notesPerOctave,
+        indexResolver,
+      );
       if (index == null) {
         collected.add(sentinelIndex);
       } else {

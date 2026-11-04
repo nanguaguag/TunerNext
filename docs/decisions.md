@@ -263,3 +263,32 @@
      - 页面布局 1:1 对标首页（顶部实时音高指示横幅 + 侧边琴弦 + 中间静态音高图 + 底部播放/暂停/滑动条），支持一键加载示例口哨音频及切换算法重分析。
 - **后果**:
   全量自动化测试扩充至 391 项（+6 项针对离线音频加载与 Widget 交互测试），全部 100% 通过；`flutter analyze` 保持 0 告警，`dart format` 100% 合规。
+
+---
+
+## ADR-20: 86 种律制音高全图表脱钩 12-EDO MIDI、微音程命名与启动持久化机制
+
+- **状态**: 已接受 (Accepted)
+- **上下文**:
+  应用此前虽然在底层算法和计算公式中实现了 86 种律制（12-EDO、67 种非 12 EDO、18 种历史古典律制），但存在多处隐蔽的写死与断联缺陷：
+  1. `TunerAppState.initial()` 与 `TunerController.initializeWithPreferences()` 在应用启动时总是硬编码将 `currentTemperament` 设为 `PredefinedTemperaments.edo12()`，导致持久化的律制配置无法在开机时恢复生效；
+  2. `PreferencesScreen` 中选择律制触发监听时，`TunerController._onPreferencesChanged()` 遗漏了对 `temperamentName` 的同步加载；
+  3. 核心视觉波形图 `PitchHistory` 的 Y 轴刻度、音符文字、目标频率线、容差线以及时序多段线完全硬编码为标准 12-EDO MIDI 整数循环与公式，并未根据当前激活律制的音阶阶数与频率序列动态自适应；
+  4. 非 12 等律（如 19-EDO、31-EDO）生成音符时简单四舍五入到最近的 12-EDO 半音，导致同名音符重复（如 19-EDO 出现重复的 C4 或 C#4）；
+  5. 琴弦与目标音判定组件（`TargetNoteAutoDetection`、`SortedAndDistinctInstrumentStrings`）假设每个音符均为 12-EDO MIDI 整数差。
+- **决策**:
+  1. **开机与偏好双向持久化**:
+     - 在 `PredefinedTemperaments` 中新增 `findByName` 与 `findByStableId`（支持忽略大小写与中划线模糊匹配）；
+     - `TunerAppState.initial()` 与 `initializeWithPreferences()` 开机时自动从 `prefs.temperamentName` 还原当前激活律制；
+     - `_onPreferencesChanged()` 实时响应持久化变动并即时重建 `_pitchConverter`；底栏选择即时写入持久化；
+  2. **视口图表坐标系与律制动态绑定**:
+     - `PitchHistory` 引入 `converter` 参数，彻底废除 `targetNote.midiNumber` 与固定 12-EDO 公式；
+     - Y 轴刻度自适应律制阶数（`converter.getNoteOfIndex(idx)`），标称频率与音分容差边界严格由 `MusicalScaleFrequencies` 提供；
+     - 时序连线通过 `converter.scaleFrequencies.getFrequencyIndex(freq)` 转换至当前律制音阶坐标系；
+  3. **微音程阶数独立命名**:
+     - `MusicalNote` 增加 `customName`，并在 `EqualTemperament` 中为所有非 12 等律注入包含微音程音分偏移（如 `C4 +16¢`、`D♭4 -32¢`）的唯一定位标签，彻底消除了音符同名混淆；
+  4. **乐器判定与离线图表全域适配**:
+     - `TargetNoteAutoDetection` 与 `SortedAndDistinctInstrumentStrings` 支持注入自定义 `indexResolver` 与 `noteResolver`；
+     - `StaticPitchTimelinePlot` 与 `ScientificTunerScreen` 全面接入当前激活律制的 `FrequencyToNoteConverter`。
+- **后果**:
+  用户切换任意 86 种律制后，首页音高徽标、Y 轴波形刻度标尺、目标线、容差带与声学检测均 100% 严格动态对齐所选律制；全量 435 项自动化测试 100% 通过，`flutter analyze` 保持 0 告警，`dart format` 100% 合规。
