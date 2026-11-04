@@ -1,180 +1,140 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
-> **交接时间**: 2026-11-04  
-> **会话状态**: 全量功能 100% 施工落地并已验证通过。完成了：
-> 1. 科学模式频谱初次启动折线修复: 修复 `AudioPipelineCoordinator` 与 `AudioProcessingIsolate.configure` 覆盖 `includeSpectrum` 为 `false` 的缺陷，启动即持续输出真实 FFT 密集波峰；
-> 2. 全量律制 (86 种) 与延展调音检测真实接入: 重构 `FrequencyToNoteConverter` 支持任意 `Temperament` (12-EDO, 5~72 EDO, 纯律/毕达哥拉斯律/中庸全音律等 19 种历史律制)，`TunerController` 与 `InstrumentTunerScreen` 切换律制时即时重建音高转换器，音分偏差与标称频率 100% 对应所选律制；
-> 3. 7 种记谱法与 3 种八度记法全量打通: 落地 `NotePrintOptions`，并在顶部指示板 (`TuningIndicatorBanner`)、琴弦列表 (`Strings`)、波形走势轴标签与徽章 (`PitchHistory`)、以及底栏 (`QuickSettingsBar`) 全面接入记谱体系格式化；
-> 4. 新增 14 项自动化测试，全量 427 项测试 100% 通过，`flutter analyze` 零告警，`dart format` 100% 合规。
-> **质量门禁**: 自动化测试 **427 / 427 项 100% 通过**，`flutter analyze` 零告警 (0 issues)，`dart format` 合规，`flutter gen-l10n` 零警告。  
-> **交付状态**: 1:1 完全对齐并超越原 Android Kotlin 项目，UI 空间布局更合理美观，算法、设置项与视觉资产健壮健全。
+> **交接时间**: 2026-11-05  
+> **当前可信 Git 分支**: `feature/rollback`  
+> **最新 Commit**: `ee0bc8e` ("fix(temperaments): decouple UI charts, note scales, and state persistence from hardcoded 12-EDO MIDI")  
+> **质量门禁状态**:
+> - 格式化: `dart format --output=none --set-exit-if-changed .` 100% 合规
+> - 静态分析: `flutter analyze` 零告警 (0 issues)
+> - 自动化测试: **435 / 435 项用例 100% 全部通过** (纯 Dart 乐理/数学单测、DSP 声学测试、Widget 渲染测试、集成测试)
+> - 多语言资源: `flutter gen-l10n` 零警告，16 种语言全量补齐
 
 ---
 
-## 一、双端工作区与 Git 现状
+## 一、双端工作区与基线状态
 
-1. **Kotlin 原版工程 (事实标准与设计来源)**:
+1. **Kotlin 原版工程 (只读事实标准与对比来源)**:
    - 路径: `/Users/huzongyao/flutterProjects/Tuner`
    - 当前分支: `feature/advanced-pitch-algorithms`
-   - HEAD Commit: `d570fa9` ("feat(dsp): implement modular pitch engines (MPM, TWM, pYIN) with full settings UI")
-   - 状态: 纯净未受任何改动（保护性零污染），测试套件 40 个类 189 项用例全部通过，detekt 静态检查零告警。
-2. **Flutter 重构工程 (重构目标仓库)**:
+   - HEAD Commit: `d570fa9`
+   - **铁律**: 绝对禁止修改、删除或污染该目录下的任何文件。
+2. **Flutter 重构工程 (当前施工仓库)**:
    - 路径: `/Users/huzongyao/flutterProjects/tuner_flutter`
    - 当前分支: `feature/rollback`
-   - HEAD Commit: `2e15370` (`feat(l10n): complete missing translations across 14 languages and localize stretch tuning screens`)
-   - 工作区状态: 
-     - 静态分析 `flutter analyze` 零告警 (0 issues)
-     - 格式化规范 `dart format` 合规 (189 files checked, 0 changed)
-     - 多语言生成 `flutter gen-l10n` 零告警 (0 untranslated warnings)
-     - 自动化测试 **370 项用例 100% 全部通过** (单元测试、乐理测试、Widget 交互测试、回归测试全量通过)
+   - HEAD Commit: `ee0bc8e`
+   - 全量 85 项核心功能已 100% 施工落地并处于极其健壮的交付状态。
 
 ---
 
-## 二、近期专项切片与缺陷修复成果审计
+## 二、近期系统性重构与关键缺陷修复进展
 
-### 1. 核心声学缺陷与波形图质量修复
-- **P0-01 调音波形图不连续上下跳动 (`d559380`, `b653c55`)**:
-  - 接入 Hanning 窗消除频谱旁瓣泄漏，集成 3-tap 中值滤波与八度跳变折叠门控。
-  - 静音检测期推入哑音标记，截断非连续音符连线，解决杂音拉线问题。
-- **P1-02 极静环境下工频底噪乱跳 G1/D3 (`49d0d53`, `9dbf03a`, `a4e9aa0`)**:
-  - 频域自相关管线接入严格的 IEC 61672-1 声学 A 计权滤波，大幅压制 100Hz 以下工频与低频噪声达 30dB。
-  - 建立时域对数能量与归一化自相关峰值双重动态门限，底噪 100% 滤除为静音。
-- **P1-03 科学模式频谱简笔画与自相关折线段修复 (`dfbd11b`, `cf22c62`)**:
-  - 废除粗粒度频点抽稀，采用连续 Path 曲线绘制。
-  - 频谱改用平方功率谱提升谐波泛音辨识度，真实展示多峰谐波结构。
+### 1. 首页布局革新与仪表盘重构
+- **顶部动态音高横幅 (`TuningIndicatorBanner`)**:
+  - 引入 76dp 动态调音圆形音符徽章、实时频率读数、调音语义状态（太低/偏高/准确）、以及 `[-50c, +50c]` 带绿色容差带和动态刻度游标的音分刻度尺。
+  - 音高徽章采用 `FittedBox(fit: BoxFit.scaleDown)` 与单行防折行排版，彻底消除 `C#2` 等 3 字符换行截断问题。
+- **琴弦紧凑侧边栏与全尺寸波形图并列**:
+  - 废除原先琴弦独占整行横跨屏幕顶部的浪费空间做法，将琴弦改造为 76dp 紧凑侧边栏（`Strings`），与全尺寸 `PitchHistory` 波形图并列，同时保留琴弦粗细物理标定与点击锁定交互。
 
-### 2. 纯音口哨次谐波与纵贯垂直线条消除专项
-- **口哨高频次谐波抑制与振幅排序 (`f9e1344`)**:
-  - TWM 候选谱峰按真实振幅降序排序，强基频优先评估。
-  - 引入高频纯音次谐波抑制惩罚，解决 1600Hz 口哨漏检候选池导致的误判低频。
-- **离群点平滑器防漏值与均值保持 (`1e62044`)**:
-  - 稳态平滑均值抵御单帧毛刺，消除空值回退。
-- **PitchHistory 动态视口全音域展开与跨视口跳跃点断线 (`e7167ed`, `b653c55`)**:
-  - 突破 4 半音钳位限制，断开 $>3.5$ 半音跨越式非物理连线。
-  - 静音期时间轴自然左移，还原连续真实的波形轨迹。
+### 2. 科学模式示波器与五线谱引擎
+- **高分辨率密集波峰图 (`SpectrumPlot` & `AutocorrelationPlot`)**:
+  - 彻底移除旧版 6 点粗糙假折线，以 1024 频点连续密集波峰呈现 0~4000Hz 真实 FFT 平方功率谱；
+  - 增加实时峰值与延迟读数、目标/谐波虚线、半透明面积渐变填充；
+  - 修复 `AudioPipelineCoordinator` 与 `AudioProcessingIsolate.configure` 导致首屏频谱变折线的状态丢失 Bug。
+- **古典五线谱引擎 (`NoteStaff` & `NoteStaffPainter` & `SvgPathParser`)**:
+  - 引入 Gonville 矢量音乐字体，支持大谱表（Grand Staff）、高音谱表、低音谱表；
+  - 支持左右双音指示（左目标音、右当前音，根据音准着色及非线上偏差）、高低音自动添加额外加线（Ledger lines）、调号升降记号。
+- **界面优化**: 导出 WAV 按钮移至右上角 AppBar actions。
 
-### 3. 用户交互、视觉资产与多语言国际化修复专项
-- **切片 1: 延展调音函数图视口负高度与上下拖拽反向修复 (`f5c0857`)**:
-  - 修复 `dyPlot` 计算中多余的负号（因 Flutter Rect 笛卡尔上界 $c_{\max}=+15$、下界 $c_{\min}=-15$ 使得 `height` 自身为负），消除向下拖拽反向向上跑的问题。
-  - 在 `GestureBasedViewport.zoom` 中保留负高度符号，防止缩放后视口颠倒。
-- **切片 2: macOS 首页波形图平移缩放与触控板/滚轮手势支持 (`e5e4155`)**:
-  - 在 `_PitchHistoryPainter.shouldRepaint` 中补全遗漏的 `midiMin/Max` 与 `isUserInteracting`，手势改变视口时立即触发重绘。
-  - 接入 `onPointerSignal`（鼠标滚轮与 Cmd/Ctrl 缩放）与 `onPointerPanZoomUpdate`（macOS 触控板平移与捏合手势）。
-- **切片 3: 底栏延展调音矢量图标与排版优化 (`6fb21ea`)**:
-  - 1:1 引入 Android 原版 `res/drawable/ic_stretch.xml` 矢量资源，创建 `NotationIcons.stretchTuningSvg` 与 `StretchTuningIconWidget`。
-  - 无延展调音时展示图标并配 Tooltip 提示，开启时展示图标加精简名称，彻底消灭冗长文本溢出。
-- **切片 4: 14 语种 34 项词条补齐与延展调音全链路本地化 (`2e15370`)**:
-  - 补齐 `cs, de, es, fr, hu, it, ja, pl, pt, ro, ru, sv, uk, vi` 各缺失的 34 项词条，`flutter gen-l10n` 告警清零。
-  - 延展调音总览、编辑器、散点表格与编辑对话框全量绑定 `AppLocalizations`。
+### 3. 离线全曲音频分析器 (`AudioAnalysisScreen`)
+- **文件加载与系统转码 (`AudioFileLoader`)**: 支持 16/32 位 WAV 纯 Dart 解码及 macOS 原生系统转码（`afconvert`），支持加载外部音频（flac/m4a/wav 等）。
+- **全曲批量分析与多算法即时切换 (`OfflineAudioAnalyzer`)**: 支持实时在 MPM、TWM、YIN、AutoCorrelation、FFT 间切换并重新就地重算。
+- **静态时间轴全景图 (`StaticPitchTimelinePlot`)**: 全曲音高轨迹概览、纵向时间游标、拖拽滑动条 Seek 交互。
+- **音频同步试听与并发防护**: 集成 `audioplayers` 同步试听与静音切换，并在状态机中对播放器异步跳转进行操作串行化与空指针守护。
 
----
+### 4. 设置项体系重构、记谱法与关于页面
+- **UI 分组与条件展示**:
+  - 独立的 UI 设置组（外观、屏幕常亮、波形线条粗细、五线谱目标音/当前音开关）；
+  - MPM / TWM / Autocorrelation 的底层声学参数（容差、能量门限、峰值比率等）仅在选中对应算法时动态展开；
+  - 16 种多语言全量 ARB 补齐各参数与描述翻译。
+- **独立“关于”页面 (`AboutScreen`)**: 居中应用图标、版本号、仓库链接（一键复制）、GPLv3 许可证与第三方开源依赖声明。
+- **独立“记谱法”页面 (`NotationScreen`)**: 完整支持 7 种记谱法（默认、国际、唱名法、Carnatic、Hindustani、Byzantine、Vietnamese）与 3 种八度记法，每个选项配带释义说明弹窗。
+- **底栏延展调音精简**: 引入 Android 原版矢量图标，启用高亮、未启用变暗，消除长文本截断。
 
-## 三、工程持久化文档体系索引
-
-| 文档路径 | 作用与涵盖内容 | 状态 |
-| :--- | :--- | :--- |
-| [`AGENTS.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/AGENTS.md) | 多 Agent 协同与铁律规范 (纯单切片推进、三道门禁、源仓库零污染、禁止造假) | 权威基线 |
-| [`docs/audit_and_migration_plan.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/audit_and_migration_plan.md) | 基础审计与完整迁移白皮书 (85 项功能全景路线图与技术指标) | 权威基线 |
-| [`docs/feature_matrix.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/feature_matrix.md) | 85 项双端功能全量对照追踪矩阵 (全部 85 项 100% `VERIFIED`) | 最新更新 |
-| [`docs/architecture.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/architecture.md) | 现代化 Clean Architecture 架构设计与数据流向图 | 权威基线 |
-| [`docs/algorithm_specification.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/algorithm_specification.md) | 核心 DSP 算法数学规格书 (FFT, MPM, TWM, Jacobsen, PV, IEC 61672-1 等) | 权威基线 |
-| [`docs/known_issues.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/known_issues.md) | 原版缺陷、Flutter 历史教训与本轮用户反馈 Bug 追踪清册 (全部已修复关闭) | 最新更新 |
-| [`docs/migration_status.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/migration_status.md) | 迁移进度、已验证列表与测试数据 (370 项测试 100% 通过) | 最新更新 |
-| [`docs/decisions.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/decisions.md) | 架构与技术决策记录 (ADR-01 ~ ADR-17，涵盖视口、桌面手势、矢量图标、l10n 等) | 最新更新 |
-| [`docs/session_handoff.md`](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/session_handoff.md) | 本会话交接备忘录与上下文恢复指南 | 当前文档 |
+### 5. 86 种律制全链路脱钩 12-EDO MIDI、微音程命名与启动持久化
+- **开机与偏好双向持久化**:
+  - 修复 `TunerAppState.initial()` 与 `initializeWithPreferences()` 开机强制回退至 `edo12` 的 Bug，改为通过 `PredefinedTemperaments.findByName` 还原持久化律制；
+  - 修复 `_onPreferencesChanged()` 未同步律制的缺陷，底栏选择即时写入持久化。
+- **视觉图表坐标系与律制动态绑定**:
+  - `PitchHistory` 彻底废除 `targetNote.midiNumber` 与固定 12-EDO MIDI 遍历，接入 `converter.scaleFrequencies.getFrequencyIndex` 与 `converter.getNoteOfIndex`；
+  - Y 轴刻度、音符文本、目标线、容差带与时序多段线严格按当前律制阶数与标称频率动态映射。
+- **微音程阶数独立命名**:
+  - `MusicalNote` 增加 `customName`，`EqualTemperament` 为 68 种非 12 等律的每一阶音符注入微音程音分标签（如 `C4 +16¢`、`D♭4 -32¢`），彻底杜绝同名混淆。
+- **乐器与离线全域适配**: `TargetNoteAutoDetection`、`SortedAndDistinctInstrumentStrings`、`StaticPitchTimelinePlot` 全面脱钩 12-EDO MIDI 假设。
 
 ---
 
-## 四、当前全量验证功能与测试架构 (370 项测试 100% 通过)
+## 三、工程核心架构与目录导航
 
 ```text
-test/
-├── unit/                                   # 纯数学、DSP 算法、音频管线单测
-│   ├── fft_test.dart                       # Radix-2 FFT/IFFT、位反转、实数变换
-│   ├── windowing_test.dart                 # Tophat / Hamming / Hanning 窗函数与积分
-│   ├── autocorrelation_test.dart           # 维纳-辛钦频域自相关与首峰滞后
-│   ├── parabolic_interpolation_test.dart   # 抛物线峰值拟合与对数能量门限
-│   ├── weighting_filters_test.dart         # IEC 61672-1 A/C 声学计权与工频衰减
-│   ├── mpm_pitch_tracker_test.dart         # McLeod Pitch Method 与首峰比率
-│   ├── two_way_mismatch_test.dart          # TWM 缺失基频反推与次谐波惩罚
-│   ├── median_filter_test.dart             # 三阶中值滤波与脉冲尖刺消除
-│   ├── outlier_smoother_test.dart          # 离群值平滑器防漏值与均值保持
-│   ├── dsp_pipeline_test.dart              # TunerDspPipeline 统一调音管线
-│   ├── audio_ring_buffer_test.dart         # 定长无锁环形缓冲区滑动时窗提取
-│   ├── microphone_audio_source_test.dart   # 真实硬件麦克风驱动与生命周期
-│   ├── wave_writer_test.dart               # 16-bit PCM WAV 音频编码
-│   ├── app_preferences_test.dart           # 偏好设置响应式与序列化
-│   ├── l10n_test.dart                      # 16 语种国际化字典完整性
-│   └── line_coordinates_test.dart          # 负高度笛卡尔视口平移与缩放
-├── domain/                                 # 乐理体系、律制、乐器与延展调音测试
-│   ├── musical_note_test.dart              # 音符模型、MIDI 与变音记号
-│   ├── pitch_frequency_converter_test.dart # 对数音分与频率互逆转换
-│   ├── rational_number_test.dart           # 有理数分数约简与五度链折叠
-│   ├── temperaments_test.dart              # 12-EDO 与 19 种欧洲历史良律
-│   ├── stretch_tuning_test.dart            # Railsback 32 散点延展曲线插值
-│   ├── scala_parser_test.dart              # Huygens-Fokker .scl & .kbm 往返互通
-│   └── instrument_tuning_test.dart         # 15 种预设乐器定弦与迟滞自动匹配
-├── widget/                                 # M3 界面与交互测试
-│   ├── tuner_app_test.dart                 # 全应用启动、导航切换与二级页面跳转
-│   ├── pitch_history_test.dart             # 波形图平滑渲染、桌面滚轮与触控板手势
-│   ├── strings_widget_test.dart            # 琴弦厚度物理侧边栏与触摸目标锁定
-│   ├── cents_gauge_test.dart               # 音分仪表盘动态指针与阻尼动画
-│   ├── tuning_indicator_dot_test.dart      # 准音三态圆点与迟滞绿灯判定
-│   ├── quick_settings_bar_test.dart        # 底部常驻声学状态栏与延展图标
-│   ├── scientific_tuner_screen_test.dart   # 科学模式频谱、自相关与示波器
-│   ├── temperament_dialog2_test.dart       # 19 种律制与 5~72 EDO 微分音弹窗
-│   ├── instruments_screen_test.dart        # 乐器管理、琴弦编辑器与图标选择
-│   ├── preferences_screen_test.dart        # 全量偏好设置对话框与出厂重置
-│   ├── stretch_tuning_graph_test.dart      # 延展调音函数图平移缩放手势
-│   ├── stretch_tuning_screens_test.dart    # 延展调音总览、编辑器与散点表格
-│   └── l10n_widget_test.dart               # 多语言界面动态切语言热更新
-└── regression/                             # 专项缺陷回归测试
-    ├── whistle_detection_regression_test.dart # 真实口哨音频流水线回归测试
-    └── l10n_chinese_completeness_test.dart    # 简体中文专业乐理词条回归测试
+tuner_flutter/
+├── lib/
+│   ├── core/theme/                       # M3 主题、动态颜色扩展 (TunerColors)
+│   ├── domain/
+│   │   ├── models/                       # 纯 Dart 乐理模型 (MusicalNote, NotePrintOptions, TuningState)
+│   │   ├── temperaments/                 # 86 种律制实体 (12-EDO, 5~72 EDO, 18 种历史古典律制)
+│   │   ├── tuning/                       # 核心声学数学库 (FrequencyToNoteConverter, MusicalScaleFrequencies, TuningMath)
+│   │   ├── stretch_tuning/               # Railsback 延展调音曲线模型
+│   │   ├── scala/                        # Scala (.scl / .kbm) 导入导出引擎
+│   │   └── instruments/                  # 15 种预设乐器、自定义乐器 IO 与定弦判定
+│   ├── dsp/
+│   │   ├── fft/                          # Radix-2 实数/复数 FFT
+│   │   ├── windowing/                    # Tophat, Hamming, Hanning 窗函数
+│   │   ├── pitch/                        # 音高跟踪引擎 (MPM, TWM, Autocorrelation, PeakFinder)
+│   │   ├── filters/                      # IEC 61672-1 A/C 声学计权与三阶中值滤波
+│   │   └── analysis/                     # 离线全曲音频批量分析器 (OfflineAudioAnalyzer)
+│   ├── audio/                            # 音频采集接口、麦克风驱动与多线程 Isolate 管线
+│   ├── data/preferences/                 # SharedPreferences 持久化配置 (AppPreferences)
+│   ├── state/                            # Riverpod 状态管理控制器 (TunerController, TunerAppState)
+│   └── ui/
+│       ├── common/                       # 顶部仪表盘、底部快速状态栏、矢量图标
+│       ├── screens/                      # 主调音屏、科学调音屏、离线音频分析屏、偏好设置、关于页
+│       ├── plot/                         # 频谱波峰图、自相关图、离线静态全览图、手势视口
+│       ├── staff/                        # 古典五线谱引擎 (NoteStaff, NoteStaffPainter, SvgPathParser)
+│       ├── tuning/                       # 音高历史波形图 (PitchHistory, PitchHistoryPainter)
+│       └── preferences/                  # 独立记谱法选择页 (NotationScreen)
+└── test/
+    ├── unit/                             # 纯 Dart 乐理、DSP 算法、音频管线测试
+    ├── widget/                           # Widget 渲染与手势交互测试
+    ├── domain/                           # 律制、琴弦、转换器测试
+    └── regression/                       # 声学物理与历史缺陷回归测试套件
 ```
 
 ---
 
-## 五、下一会话核心任务与交付建议 (Next Session Focus)
+## 四、Codex 后续会话重点任务清单 (排查与全套测试)
 
-代码实现与自动化测试现已达到 **100% 覆盖率**。下一会话推荐重点关注 **平台发布准备与真机实测**：
+在新会话中，Codex 应重点执行以下排查与测试补全任务：
 
-1. **真实多平台运行与打包验证**:
-   - 验证 Android APK 打包：执行 `./gradlew assembleRelease` 或 `flutter build apk`。
-   - 验证 macOS / iOS 桌面端构建：检查麦克风权限提示（`Info.plist` / `Entitlements`）与沙箱配置。
-2. **多乐器现场拾音真机调校**:
-   - 在真实手机设备上使用原声吉他、小提琴或钢琴进行现场拾音测试，观察低频（E2 82.4Hz）、高频（E4 329.6Hz / E6 1318.5Hz）的实际灵敏度与准音手感。
-3. **用户体验与最终验收**:
-   - 交付最终版给用户进行全面审查与体验。
-
----
-
-## 六、新会话启动提示词 (Prompt for Next Session)
-
-新会话开始时，可直接发送以下提示词，以便快速建立完整上下文：
-
-```text
-你好！我们正在进行将开源 Android Kotlin 调音器（/Users/huzongyao/flutterProjects/Tuner，分支 feature/advanced-pitch-algorithms）渐进式重构为 Flutter 应用（/Users/huzongyao/flutterProjects/tuner_flutter，分支 feature/rollback）的项目。
-
-【当前基线与质量状态】:
-项目当前处于极其稳固、高质量的交付点，HEAD Commit 为 `2e15370`。
-全部 85 项功能（包含 19 种历史律制、5~72 EDO、15 种乐器、全套 M3 设置与科学模式、16 语种国际化）已 100% 施工落地并已验证。
-全量 370 项自动化测试（单元测试、乐理测试、Widget 交互测试、声学回归测试）100% 全部通过。
-`flutter analyze` 零告警 (0 issues)，`dart format` 100% 合规，`flutter gen-l10n` 零警告。
-此前发现的 P0-01 波形跳变、P1-02 底噪乱跳、P1-03 频谱失真、口哨垂直线条、延展调音图上下反向、macOS 触控板滚轮缩放、底栏图标化优化及 14 语种 34 词条全量补齐均已按纯单切片原则彻底解决并提交。
-
-【请首先阅读核心文档恢复上下文】:
-1. /Users/huzongyao/flutterProjects/tuner_flutter/AGENTS.md
-2. /Users/huzongyao/flutterProjects/tuner_flutter/docs/session_handoff.md
-3. /Users/huzongyao/flutterProjects/tuner_flutter/docs/migration_status.md
-4. /Users/huzongyao/flutterProjects/tuner_flutter/docs/feature_matrix.md
-5. /Users/huzongyao/flutterProjects/tuner_flutter/docs/decisions.md
-6. /Users/huzongyao/flutterProjects/tuner_flutter/docs/known_issues.md
-
-【执行纪律与铁律】:
-- 严禁修改或污染原 Kotlin 仓库 /Users/huzongyao/flutterProjects/Tuner 中的任何文件。
-- 绝不暂存或修改工作区中用户未提交的非工程文件（如 android/app/build.gradle.kts）。
-- 每次改动执行单切片三道门禁：`dart format`、`flutter analyze`、`flutter test`。
-
-请基于当前完备状态，向我汇报上下文已就绪，并听候下一阶段任务指示。
-```
+1. **底层数学库与 DSP 算法深度排查及测试**:
+   - 检查 `lib/domain/tuning/tuning_math.dart` 与 `musical_scale_frequencies.dart` 的对数音分转换、插值越界保护与极值鲁棒性。
+   - 检查 `lib/domain/tuning/frequency_to_note_converter.dart` 在极端微音程阶数（如 72-EDO）及极高极低八度（C0~B8）下的音符命中率与迟滞门控。
+   - 检查 `lib/domain/temperaments/` 中 18 种历史古典律制（Kirnberger, Werckmeister, Meantone, Pythagorean, Vallotti 等）的纯五度链、纯音程比值及分值单调性。
+   - 检查 `lib/dsp/pitch/` 中 MPM、TWM 与 Autocorrelation 在低信噪比（SNR < 10dB）及高频纯音下的抗噪鲁棒性。
+   - **产出**: 补充针对边界条件、极端输入（NaN/Inf/负频率）、高精度浮点误差的底层数学库全套单测。
+2. **底层音频库与编解码管线排查及测试**:
+   - 检查 `lib/audio/audio_processing_isolate.dart` 与 `audio_pipeline_coordinator.dart` 在持续长时间运行下的内存与缓冲区溢出情况。
+   - 检查 `lib/dsp/analysis/audio_file_loader.dart` 对 8-bit、16-bit、24-bit、32-bit float WAV 格式的解码鲁棒性与异常保护。
+   - **产出**: 补充音频解码、PCM 格式转换、Isolate 消息交互的完整单元测试。
+3. **界面 UI、手势交互与 Widget 渲染排查及测试**:
+   - 检查 `InstrumentTunerScreen`、`ScientificTunerScreen` 与 `AudioAnalysisScreen` 在不同屏幕尺寸与横竖屏旋转下的响应式布局与溢出（Overflow）防护。
+   - 检查 `PitchHistory` 与 `StaticPitchTimelinePlot` 的手势拖拽（Pan）、双指缩放（Pinch-to-zoom）、滚轮滚动与边界限制。
+   - 检查 `NoteStaff` 在超出五线谱上下各 3~5 根附加线（Ledger lines）时的加线绘制与变音符号间距。
+   - 检查各设置项、弹窗与独立页面的状态持久化闭环。
+   - **产出**: 针对上述 UI 组件与屏幕编写完备的 Widget 渲染测试与手势交互测试。
+4. **执行纪律与三道门禁**:
+   - 严禁修改或污染原 Kotlin 仓库 `/Users/huzongyao/flutterProjects/Tuner`。
+   - 绝不放宽测试误差容限、删除断言或屏蔽静态分析。
+   - 提交前必须通过：
+     1. `dart format --output=none --set-exit-if-changed .`
+     2. `flutter analyze` (零 warning、零 error)
+     3. `flutter test` (100% 全部通过)
