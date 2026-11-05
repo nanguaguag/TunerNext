@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/temperaments/predefined_temperament.dart';
+import 'package:tuner_flutter/domain/tuning/frequency_to_note_converter.dart';
 import 'package:tuner_flutter/ui/dialogs/temperament_dialog.dart';
 
 void main() {
@@ -47,6 +49,44 @@ void main() {
         expect(all.any((t) => t.name.contains('Werckmeister III')), isTrue);
         expect(all.any((t) => t.name.contains('Kirnberger')), isTrue);
         expect(all.any((t) => t.name.contains('Young II')), isTrue);
+      },
+    );
+
+    test(
+      'All predefined scales remain ordered and indexable after root transposition',
+      () {
+        const root = MusicalNote(base: BaseNote.d, octave: 4);
+        for (final temperament in PredefinedTemperaments.getAll()) {
+          final rooted = PredefinedTemperaments.findByStableId(
+            temperament.stableId,
+            rootNote: root,
+          );
+          for (var i = 1; i < rooted.cents.length; i++) {
+            expect(
+              rooted.cents[i],
+              greaterThan(rooted.cents[i - 1]),
+              reason: '${rooted.name} must be monotonic after root change',
+            );
+          }
+          expect(rooted.cents.first, 0.0, reason: rooted.name);
+          expect(rooted.cents.last, closeTo(1200.0, 1e-6), reason: rooted.name);
+
+          final converter = FrequencyToNoteConverter(
+            referenceFrequency: 440,
+            referenceNote: root,
+            temperament: rooted,
+          );
+          expect(converter.noteToFrequency(root), closeTo(440, 1e-6));
+          for (var i = 0; i < rooted.size; i++) {
+            final note = converter.getNoteOfIndex(i);
+            expect(
+              converter.getNoteIndex(note),
+              i,
+              reason: '${rooted.name}: $note',
+            );
+            expect(converter.noteToFrequency(note), greaterThan(0));
+          }
+        }
       },
     );
 

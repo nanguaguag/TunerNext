@@ -52,7 +52,19 @@ class ChainOfFifthsTemperament extends Temperament {
       }
       // Generalized mapping for extended scales (e.g. 15-note extended meantone)
       final semitoneEstimate = (cents[i] / 100.0).round();
-      return MusicalNote.fromMidiNumber(rootMidi + semitoneEstimate);
+      final note = MusicalNote.fromMidiNumber(rootMidi + semitoneEstimate);
+      final centOffset = (cents[i] - semitoneEstimate * 100.0).round();
+      final offsetLabel = centOffset > 0 ? '+$centOffset' : '$centOffset';
+      return MusicalNote(
+        base: note.base,
+        modifier: note.modifier,
+        octave: note.octave,
+        enharmonicBase: note.enharmonicBase,
+        enharmonicModifier: note.enharmonicModifier,
+        customName: centOffset == 0
+            ? note.name
+            : '${note.base.name.toUpperCase()}${note.modifier.symbol}${note.octave} $offsetLabel¢',
+      );
     });
   }
 

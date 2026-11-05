@@ -157,9 +157,9 @@ class FrequencyToNoteConverter {
 
     final template = temperament.notes[localIndex];
     final targetOctave = template.octave + octaveShift;
-    final custom = template.customName?.replaceAll(
-      '${template.octave}',
-      '$targetOctave',
+    final custom = template.customName?.replaceFirstMapped(
+      RegExp(r'^([A-G][♯♭#b]?)-?\d+'),
+      (match) => '${match.group(1)}$targetOctave',
     );
 
     if (!preferSharp &&
@@ -201,10 +201,15 @@ class FrequencyToNoteConverter {
     final n = temperament.size;
     int matchIdx = -1;
     if (note.customName != null) {
-      final stripped = note.customName!.replaceAll(RegExp(r'\d+'), '');
+      String withoutOctave(String name) => name.replaceFirstMapped(
+        RegExp(r'^([A-G][♯♭#b]?)-?\d+'),
+        (match) => match.group(1)!,
+      );
+
+      final stripped = withoutOctave(note.customName!);
       matchIdx = temperament.notes.indexWhere((t) {
         if (t.customName == null) return false;
-        final tStripped = t.customName!.replaceAll(RegExp(r'\d+'), '');
+        final tStripped = withoutOctave(t.customName!);
         return tStripped == stripped;
       });
     }
