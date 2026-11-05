@@ -25,11 +25,12 @@ class AudioFileLoader {
   const AudioFileLoader();
 
   /// Decodes raw standard RIFF/WAVE binary bytes into [DecodedAudio].
-  /// Supports 8/16/24-bit PCM and 32-bit IEEE float formats (mono or stereo).
+  /// Supports 8/16/24/32-bit PCM and 32-bit IEEE float WAV (mono or stereo),
+  /// including standard WAVE_FORMAT_EXTENSIBLE PCM/float subformats.
   static DecodedAudio decodeWavBytes(Uint8List bytes) {
-    if (bytes.lengthInBytes < 44) {
+    if (bytes.lengthInBytes < 12) {
       throw const FormatException(
-        'Invalid WAV file: data too short (< 44 bytes)',
+        'Invalid WAV file: data too short for RIFF header',
       );
     }
 
@@ -38,6 +39,9 @@ class AudioFileLoader {
     // Validate RIFF header
     final riff = String.fromCharCodes(bytes.sublist(0, 4));
     final wave = String.fromCharCodes(bytes.sublist(8, 12));
+    if (riff == 'RF64') {
+      throw const FormatException('Unsupported WAV container: RF64');
+    }
     if (riff != 'RIFF' || wave != 'WAVE') {
       throw const FormatException(
         'Invalid WAV format: missing RIFF/WAVE signature',
@@ -50,6 +54,7 @@ class AudioFileLoader {
     int? numChannels;
     int? sampleRate;
     int? bitsPerSample;
+    int? blockAlign;
     int dataOffset = -1;
     int dataSize = 0;
 
@@ -72,14 +77,40 @@ class AudioFileLoader {
         audioFormat = byteData.getUint16(offset, Endian.little);
         numChannels = byteData.getUint16(offset + 2, Endian.little);
         sampleRate = byteData.getUint32(offset + 4, Endian.little);
+        blockAlign = byteData.getUint16(offset + 12, Endian.little);
         bitsPerSample = byteData.getUint16(offset + 14, Endian.little);
+        if (audioFormat == 0xfffe) {
+          if (chunkSize < 40 ||
+              byteData.getUint16(offset + 16, Endian.little) < 22) {
+            throw const FormatException(
+              'Invalid WAV file: WAVE_FORMAT_EXTENSIBLE fmt chunk is too short',
+            );
+          }
+          const guidTail = [0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113];
+          for (var i = 0; i < guidTail.length; i++) {
+            if (byteData.getUint8(offset + 28 + i) != guidTail[i]) {
+              throw const FormatException(
+                'Unsupported WAVE_FORMAT_EXTENSIBLE subformat GUID',
+              );
+            }
+          }
+          final validBits = byteData.getUint16(offset + 18, Endian.little);
+          if (validBits == 0 || validBits > bitsPerSample) {
+            throw const FormatException(
+              'Invalid WAV file: invalid extensible valid-bits value',
+            );
+          }
+          audioFormat = byteData.getUint32(offset + 24, Endian.little);
+        }
       } else if (chunkId == 'data') {
         dataOffset = offset;
         dataSize = chunkSize;
-        break;
       }
       // RIFF chunks are word aligned; the pad byte is not part of chunkSize.
       offset += chunkSize + (chunkSize.isOdd ? 1 : 0);
+    }
+    if (offset != bytes.lengthInBytes) {
+      throw const FormatException('Invalid WAV file: truncated chunk header');
     }
 
     if (audioFormat == null ||
@@ -99,9 +130,20 @@ class AudioFileLoader {
 
     Float32List samples;
 
+    final bytesPerSample = (bitsPerSample + 7) ~/ 8;
+    final expectedBlockAlign = bytesPerSample * numChannels;
+    if (blockAlign != expectedBlockAlign ||
+        dataSize % expectedBlockAlign != 0) {
+      throw const FormatException(
+        'Invalid WAV file: data does not contain complete aligned sample frames',
+      );
+    }
+
     if (audioFormat == 1 &&
-        (bitsPerSample == 8 || bitsPerSample == 16 || bitsPerSample == 24)) {
-      final bytesPerSample = bitsPerSample ~/ 8;
+        (bitsPerSample == 8 ||
+            bitsPerSample == 16 ||
+            bitsPerSample == 24 ||
+            bitsPerSample == 32)) {
       final totalPcmSamples = dataSize ~/ bytesPerSample;
       final totalFrames = totalPcmSamples ~/ numChannels;
       samples = Float32List(totalFrames);
@@ -115,13 +157,15 @@ class AudioFileLoader {
             sum += (byteData.getUint8(sIdx) - 128) / 128.0;
           } else if (bitsPerSample == 16) {
             sum += byteData.getInt16(sIdx, Endian.little) / 32768.0;
-          } else {
+          } else if (bitsPerSample == 24) {
             var value =
                 byteData.getUint8(sIdx) |
                 (byteData.getUint8(sIdx + 1) << 8) |
                 (byteData.getUint8(sIdx + 2) << 16);
             if ((value & 0x800000) != 0) value -= 0x1000000;
             sum += value / 8388608.0;
+          } else {
+            sum += byteData.getInt32(sIdx, Endian.little) / 2147483648.0;
           }
         }
         samples[f] = (sum / numChannels).clamp(-1.0, 1.0);

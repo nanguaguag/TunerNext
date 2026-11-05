@@ -40,6 +40,25 @@ void main() {
     return bytes.buffer.asUint8List();
   }
 
+  Uint8List extensibleFmt({required int subformat, int channels = 1}) {
+    final bytes = ByteData(40)
+      ..setUint16(0, 0xfffe, Endian.little)
+      ..setUint16(2, channels, Endian.little)
+      ..setUint32(4, 8000, Endian.little)
+      ..setUint32(8, 8000 * channels * 4, Endian.little)
+      ..setUint16(12, channels * 4, Endian.little)
+      ..setUint16(14, 32, Endian.little)
+      ..setUint16(16, 22, Endian.little)
+      ..setUint16(18, 32, Endian.little)
+      ..setUint32(20, 0, Endian.little)
+      ..setUint32(24, subformat, Endian.little);
+    const guidTail = [0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113];
+    for (var i = 0; i < guidTail.length; i++) {
+      bytes.setUint8(28 + i, guidTail[i]);
+    }
+    return bytes.buffer.asUint8List();
+  }
+
   group('AudioFileLoader Unit Tests', () {
     test('Roundtrip 32-bit float WAV encoding and decoding', () {
       const sampleRate = 44100;
@@ -145,6 +164,83 @@ void main() {
       expect(decoded.samples[0], -1.0);
       expect(decoded.samples[1], 0.5);
     });
+
+    test('Decodes 32-bit integer PCM and data-before-fmt chunk order', () {
+      final pcm = ByteData(8)
+        ..setInt32(0, -2147483648, Endian.little)
+        ..setInt32(4, 1073741824, Endian.little);
+      final wav = wavWithChunks([
+        ('data', pcm.buffer.asUint8List()),
+        ('fmt ', fmt(32)),
+      ]);
+      final decoded = AudioFileLoader.decodeWavBytes(wav);
+      expect(decoded.samples, orderedEquals([-1.0, 0.5]));
+    });
+
+    test('Decodes standard extensible PCM and float subformats', () {
+      final pcm = ByteData(4)..setInt32(0, 1073741824, Endian.little);
+      final extensiblePcm = AudioFileLoader.decodeWavBytes(
+        wavWithChunks([
+          ('fmt ', extensibleFmt(subformat: 1)),
+          ('data', pcm.buffer.asUint8List()),
+        ]),
+      );
+      expect(extensiblePcm.samples.single, 0.5);
+
+      final float = ByteData(4)..setFloat32(0, -0.25, Endian.little);
+      final extensibleFloat = AudioFileLoader.decodeWavBytes(
+        wavWithChunks([
+          ('fmt ', extensibleFmt(subformat: 3)),
+          ('data', float.buffer.asUint8List()),
+        ]),
+      );
+      expect(extensibleFloat.samples.single, -0.25);
+    });
+
+    test(
+      'Rejects incomplete frames, invalid alignment, and RF64 explicitly',
+      () {
+        final partialFrame = wavWithChunks([
+          ('fmt ', fmt(16, channels: 2)),
+          ('data', Uint8List.fromList([0, 0, 1])),
+        ]);
+        expect(
+          () => AudioFileLoader.decodeWavBytes(partialFrame),
+          throwsFormatException,
+        );
+        final truncatedHeader = Uint8List.fromList([
+          ...wavWithChunks([('fmt ', fmt(16)), ('data', Uint8List(0))]),
+          0x01,
+        ]);
+        expect(
+          () => AudioFileLoader.decodeWavBytes(truncatedHeader),
+          throwsFormatException,
+        );
+
+        final invalidGuid = extensibleFmt(subformat: 1)..[39] = 0;
+        final unsupported = wavWithChunks([
+          ('fmt ', invalidGuid),
+          ('data', Uint8List(4)),
+        ]);
+        expect(
+          () => AudioFileLoader.decodeWavBytes(unsupported),
+          throwsFormatException,
+        );
+        expect(
+          () => AudioFileLoader.decodeWavBytes(
+            Uint8List.fromList([
+              ...'RF64'.codeUnits,
+              0xff,
+              0xff,
+              0xff,
+              0xff,
+              ...'WAVE'.codeUnits,
+            ]),
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
     test(
       'Rejects missing format or truncated chunks without fixed-offset fallback',

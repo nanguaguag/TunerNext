@@ -24,7 +24,7 @@
 ### 2. 音频文件、DSP 与音频管线
 
 - WAV 当前支持 8/16/24-bit PCM 及 32-bit IEEE float；测试覆盖 16/32-bit 原有路径、8/24-bit 新增路径、未知块与奇数长度填充、缺失块和截断块拒绝。
-- 仍未支持或未明确验证：WAVE_FORMAT_EXTENSIBLE、RF64、32-bit 整数 PCM、data 块先于 fmt 块、块对齐字段与尾部不完整采样帧。遇到扩展编码会报不支持；块顺序目前要求 fmt 在 data 前。
+- 本次后续修复：已加入 32-bit signed PCM、标准 WAVE_FORMAT_EXTENSIBLE PCM/IEEE-float 子格式支持；fmt/data 任意顺序扫描；blockAlign 与完整采样帧校验；截断尾部 chunk header 和不支持 GUID 拒绝。新增定向 WAV 测试通过。RF64 仍不解码，现明确返回不支持格式错误（RF64 需 ds64/64-bit chunk 解析，不做静默误读）。
 - MPM 测试覆盖纯音、强二次谐波和白噪声拒绝；TWM 覆盖缺失基频与 1600Hz 口哨；Autocorrelation 覆盖周期正弦及静音路径。
 - 仍需补测：明确的 SNR 梯度突降、口哨与乐器复音混合、真实多基频和混响场景下三算法的稳定性。现有信号测试不能代表这些声学场景的全覆盖。
 - Isolate/管线已有启动、重置、算法切换、窗口配置及环形缓冲区容量相关测试；AudioRingBuffer 有回绕与溢出测试。
