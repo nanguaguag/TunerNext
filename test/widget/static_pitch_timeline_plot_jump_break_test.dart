@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
@@ -7,6 +8,114 @@ import 'package:tuner_flutter/ui/plot/static_pitch_timeline_plot.dart';
 
 void main() {
   group('StaticPitchTimelinePlot Jump Break & Robust Y-Axis Tests', () {
+    testWidgets('Pinch, two-finger pan and wheel stay within time bounds', (
+      tester,
+    ) async {
+      final frames = List<AnalysisFrame>.generate(
+        21,
+        (i) => AnalysisFrame(
+          timeSeconds: i * 0.5,
+          frequency: 440,
+          confidence: 0.9,
+          rms: 0.2,
+          isSilence: false,
+        ),
+      );
+      var seekTime = -1.0;
+      final finder = find.byType(StaticPitchTimelinePlot);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 800,
+              height: 360,
+              child: StaticPitchTimelinePlot(
+                frames: frames,
+                durationSeconds: 10,
+                currentTime: 5,
+                onSeekTime: (value) => seekTime = value,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      (double, double) viewport() {
+        final paint = tester.widget<CustomPaint>(
+          find.descendant(of: finder, matching: find.byType(CustomPaint)),
+        );
+        final dynamic painter = paint.painter!;
+        return (
+          painter.visibleStartSeconds as double,
+          painter.visibleEndSeconds as double,
+        );
+      }
+
+      final initial = viewport();
+      expect(initial, (0.0, 10.0));
+
+      final center = tester.getCenter(finder);
+      final leftFinger = await tester.startGesture(
+        center - const Offset(60, 0),
+        pointer: 1,
+      );
+      final rightFinger = await tester.startGesture(
+        center + const Offset(60, 0),
+        pointer: 2,
+      );
+      await rightFinger.moveTo(center + const Offset(180, 0));
+      await tester.pump();
+      await leftFinger.up();
+      await rightFinger.up();
+      await tester.pump();
+
+      final zoomed = viewport();
+      expect(zoomed.$2 - zoomed.$1, lessThan(10.0));
+      expect(zoomed.$1, greaterThanOrEqualTo(0.0));
+      expect(zoomed.$2, lessThanOrEqualTo(10.0));
+
+      final panCenter = tester.getCenter(finder);
+      final panLeft = await tester.startGesture(
+        panCenter - const Offset(40, 0),
+        pointer: 3,
+      );
+      final panRight = await tester.startGesture(
+        panCenter + const Offset(40, 0),
+        pointer: 4,
+      );
+      await panLeft.moveBy(const Offset(-100, 0));
+      await panRight.moveBy(const Offset(-100, 0));
+      await tester.pump();
+      await panLeft.up();
+      await panRight.up();
+      await tester.pump();
+      final panned = viewport();
+      expect(panned, isNot(zoomed));
+      expect(panned.$1, greaterThanOrEqualTo(0.0));
+      expect(panned.$2, lessThanOrEqualTo(10.0));
+
+      for (final dx in [100000.0, -100000.0]) {
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: tester.getCenter(finder),
+            scrollDelta: Offset(dx, 0),
+          ),
+        );
+        await tester.pump();
+        final scrolled = viewport();
+        expect(scrolled.$1, greaterThanOrEqualTo(0.0));
+        expect(scrolled.$2, lessThanOrEqualTo(10.0));
+      }
+
+      // Single-pointer dragging retains seek behavior in the active time window.
+      await tester.drag(finder, const Offset(80, 0));
+      await tester.pump();
+      final afterSeek = viewport();
+      expect(seekTime, inInclusiveRange(afterSeek.$1, afterSeek.$2));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('Renders frames with large pitch jumps without error or crash', (
       tester,
     ) async {

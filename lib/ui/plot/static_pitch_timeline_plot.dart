@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/tuning_state.dart';
@@ -41,6 +43,34 @@ class StaticPitchTimelinePlot extends StatefulWidget {
 }
 
 class _StaticPitchTimelinePlotState extends State<StaticPitchTimelinePlot> {
+  final Map<int, Offset> _activePointers = {};
+  double _pinchStartDistance = 0.0;
+  double _pinchStartCenterX = 0.0;
+  double _pinchStartViewportStart = 0.0;
+  double _pinchStartViewportEnd = 0.0;
+  double _viewportStart = 0.0;
+  double _viewportEnd = 0.0;
+
+  double get _duration => math.max(0.0, widget.durationSeconds);
+
+  double get _visibleStart =>
+      _viewportEnd > _viewportStart ? _viewportStart : 0.0;
+
+  double get _visibleEnd =>
+      _viewportEnd > _viewportStart ? _viewportEnd : _duration;
+
+  @override
+  void didUpdateWidget(covariant StaticPitchTimelinePlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.durationSeconds == widget.durationSeconds ||
+        _viewportEnd <= _viewportStart) {
+      return;
+    }
+    final span = math.min(_viewportEnd - _viewportStart, _duration);
+    _viewportStart = _viewportStart.clamp(0.0, math.max(0.0, _duration - span));
+    _viewportEnd = _viewportStart + span;
+  }
+
   void _handleTouch(Offset localPos, Size size) {
     const leftPad = 48.0;
     const rightPad = 16.0;
@@ -48,8 +78,97 @@ class _StaticPitchTimelinePlotState extends State<StaticPitchTimelinePlot> {
     if (plotWidth <= 0 || widget.durationSeconds <= 0) return;
 
     final frac = ((localPos.dx - leftPad) / plotWidth).clamp(0.0, 1.0);
-    final targetTime = frac * widget.durationSeconds;
+    final targetTime = _visibleStart + frac * (_visibleEnd - _visibleStart);
     widget.onSeekTime(targetTime);
+  }
+
+  void _beginPinch() {
+    final points = _activePointers.values.toList();
+    if (points.length != 2) return;
+    _pinchStartDistance = (points[0] - points[1]).distance;
+    _pinchStartCenterX = (points[0].dx + points[1].dx) / 2.0;
+    _pinchStartViewportStart = _visibleStart;
+    _pinchStartViewportEnd = _visibleEnd;
+  }
+
+  void _updatePinch(Size size) {
+    if (_activePointers.length != 2 ||
+        _pinchStartDistance <= 0.0 ||
+        _duration <= 0.0) {
+      return;
+    }
+    const leftPad = 48.0;
+    const rightPad = 16.0;
+    final plotWidth = size.width - leftPad - rightPad;
+    if (plotWidth <= 0.0) return;
+
+    final points = _activePointers.values.toList();
+    final distance = (points[0] - points[1]).distance;
+    final centerX = (points[0].dx + points[1].dx) / 2.0;
+    final initialSpan = _pinchStartViewportEnd - _pinchStartViewportStart;
+    final scale = distance / _pinchStartDistance;
+    final newSpan = (initialSpan / scale).clamp(_duration / 20.0, _duration);
+    final focalFraction = ((_pinchStartCenterX - leftPad) / plotWidth).clamp(
+      0.0,
+      1.0,
+    );
+    final anchorTime = _pinchStartViewportStart + focalFraction * initialSpan;
+    final panSeconds = -((centerX - _pinchStartCenterX) / plotWidth) * newSpan;
+    final maxStart = math.max(0.0, _duration - newSpan);
+    final nextStart = (anchorTime - focalFraction * newSpan + panSeconds).clamp(
+      0.0,
+      maxStart,
+    );
+
+    setState(() {
+      _viewportStart = nextStart;
+      _viewportEnd = nextStart + newSpan;
+    });
+  }
+
+  void _handlePointerSignal(PointerSignalEvent event, Size size) {
+    if (event is! PointerScrollEvent || _duration <= 0.0) return;
+    const leftPad = 48.0;
+    const rightPad = 16.0;
+    final plotWidth = size.width - leftPad - rightPad;
+    if (plotWidth <= 0.0) return;
+
+    final start = _visibleStart;
+    final end = _visibleEnd;
+    final span = end - start;
+    final isCmdOrCtrl =
+        HardwareKeyboard.instance.isMetaPressed ||
+        HardwareKeyboard.instance.isControlPressed;
+    final isZoom = isCmdOrCtrl;
+    if (isZoom) {
+      final pointerX = (event.localPosition.dx - leftPad) / plotWidth;
+      final focalFraction = pointerX.clamp(0.0, 1.0);
+      final anchorTime = start + focalFraction * span;
+      final zoomFactor = event.scrollDelta.dy > 0.0 ? 0.9 : 1.1;
+      final newSpan = (span / zoomFactor).clamp(_duration / 20.0, _duration);
+      final maxStart = math.max(0.0, _duration - newSpan);
+      final newStart = (anchorTime - focalFraction * newSpan).clamp(
+        0.0,
+        maxStart,
+      );
+      setState(() {
+        _viewportStart = newStart;
+        _viewportEnd = newStart + newSpan;
+      });
+    } else {
+      final delta =
+          (event.scrollDelta.dx != 0.0
+              ? event.scrollDelta.dx
+              : event.scrollDelta.dy) /
+          plotWidth *
+          span;
+      final maxStart = math.max(0.0, _duration - span);
+      final newStart = (start + delta).clamp(0.0, maxStart);
+      setState(() {
+        _viewportStart = newStart;
+        _viewportEnd = newStart + span;
+      });
+    }
   }
 
   @override
@@ -57,38 +176,58 @@ class _StaticPitchTimelinePlotState extends State<StaticPitchTimelinePlot> {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
 
-    return GestureDetector(
-      onTapDown: (details) =>
-          _handleTouch(details.localPosition, context.size ?? Size.zero),
-      onHorizontalDragUpdate: (details) =>
-          _handleTouch(details.localPosition, context.size ?? Size.zero),
-      child: Container(
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(widget.outline.cornerRadius),
-          border: Border.all(
-            color: widget.outline.color ?? theme.colorScheme.outlineVariant,
-            width: widget.outline.lineWidth,
+    return Listener(
+      onPointerDown: (event) {
+        _activePointers[event.pointer] = event.localPosition;
+        if (_activePointers.length == 2) _beginPinch();
+      },
+      onPointerMove: (event) {
+        _activePointers[event.pointer] = event.localPosition;
+        if (_activePointers.length == 2) {
+          _updatePinch(context.size ?? Size.zero);
+        } else if (_activePointers.length == 1) {
+          _handleTouch(event.localPosition, context.size ?? Size.zero);
+        }
+      },
+      onPointerUp: (event) => _activePointers.remove(event.pointer),
+      onPointerCancel: (event) => _activePointers.remove(event.pointer),
+      onPointerSignal: (event) =>
+          _handlePointerSignal(event, context.size ?? Size.zero),
+      child: GestureDetector(
+        onTapDown: (details) =>
+            _handleTouch(details.localPosition, context.size ?? Size.zero),
+        child: Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(widget.outline.cornerRadius),
+            border: Border.all(
+              color: widget.outline.color ?? theme.colorScheme.outlineVariant,
+              width: widget.outline.lineWidth,
+            ),
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: CustomPaint(
-          size: Size.infinite,
-          painter: _StaticPitchPainter(
-            frames: widget.frames,
-            durationSeconds: widget.durationSeconds,
-            currentTime: widget.currentTime,
-            targetNote: widget.targetNote,
-            targetFrequency: widget.targetFrequency,
-            tuningState: widget.tuningState,
-            toleranceInCents: widget.toleranceInCents,
-            lineColor: theme.colorScheme.primary,
-            scrubberColor: theme.colorScheme.tertiary,
-            gridColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
-            textColor: theme.colorScheme.onSurfaceVariant,
-            inTuneColor: tunerColors.inTune,
-            outOfTuneColor: tunerColors.outOfTune,
-            converter: widget.converter,
+          clipBehavior: Clip.antiAlias,
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _StaticPitchPainter(
+              frames: widget.frames,
+              durationSeconds: widget.durationSeconds,
+              currentTime: widget.currentTime,
+              targetNote: widget.targetNote,
+              targetFrequency: widget.targetFrequency,
+              tuningState: widget.tuningState,
+              toleranceInCents: widget.toleranceInCents,
+              lineColor: theme.colorScheme.primary,
+              scrubberColor: theme.colorScheme.tertiary,
+              gridColor: theme.colorScheme.outlineVariant.withValues(
+                alpha: 0.5,
+              ),
+              textColor: theme.colorScheme.onSurfaceVariant,
+              inTuneColor: tunerColors.inTune,
+              outOfTuneColor: tunerColors.outOfTune,
+              converter: widget.converter,
+              visibleStartSeconds: _visibleStart,
+              visibleEndSeconds: _visibleEnd,
+            ),
           ),
         ),
       ),
@@ -111,6 +250,8 @@ class _StaticPitchPainter extends CustomPainter {
     required this.textColor,
     required this.inTuneColor,
     required this.outOfTuneColor,
+    required this.visibleStartSeconds,
+    required this.visibleEndSeconds,
     this.converter,
   });
 
@@ -122,6 +263,8 @@ class _StaticPitchPainter extends CustomPainter {
   final TuningState tuningState;
   final int toleranceInCents;
   final FrequencyToNoteConverter? converter;
+  final double visibleStartSeconds;
+  final double visibleEndSeconds;
 
   final Color lineColor;
   final Color scrubberColor;
@@ -188,8 +331,13 @@ class _StaticPitchPainter extends CustomPainter {
 
     final midiSpan = math.max(1.0, midiMax - midiMin);
     final dur = math.max(0.1, durationSeconds);
+    final visibleStart = visibleStartSeconds.clamp(0.0, dur);
+    final visibleEnd = visibleEndSeconds.clamp(visibleStart, dur);
+    final visibleSpan = math.max(1e-6, visibleEnd - visibleStart);
 
-    double timeToX(double t) => leftPad + (t / dur).clamp(0.0, 1.0) * plotWidth;
+    double timeToX(double t) =>
+        leftPad +
+        ((t - visibleStart) / visibleSpan).clamp(0.0, 1.0) * plotWidth;
     double midiToY(double m) =>
         topPad + (1.0 - (m - midiMin) / midiSpan).clamp(0.0, 1.0) * plotHeight;
 
@@ -259,7 +407,7 @@ class _StaticPitchPainter extends CustomPainter {
     // 3. Time axis labels at bottom
     final numTimeSteps = 5;
     for (var i = 0; i <= numTimeSteps; i++) {
-      final t = (dur / numTimeSteps) * i;
+      final t = visibleStart + (visibleSpan / numTimeSteps) * i;
       final x = timeToX(t);
       canvas.drawLine(
         Offset(x, topPad + plotHeight),
@@ -287,6 +435,10 @@ class _StaticPitchPainter extends CustomPainter {
 
     for (var i = 0; i < frames.length; i++) {
       final f = frames[i];
+      if (f.timeSeconds < visibleStart || f.timeSeconds > visibleEnd) {
+        hasActivePoint = false;
+        continue;
+      }
       if (f.isSilence || f.frequency <= 0) {
         hasActivePoint = false;
         continue;
@@ -329,7 +481,8 @@ class _StaticPitchPainter extends CustomPainter {
 
     canvas.restore();
 
-    // 5. Draw interactive time scrubber cursor
+    // 5. Draw interactive time scrubber cursor while it is inside the viewport.
+    if (currentTime < visibleStart || currentTime > visibleEnd) return;
     final scrubberX = timeToX(currentTime);
     final scrubberPaint = Paint()
       ..color = scrubberColor
@@ -359,6 +512,8 @@ class _StaticPitchPainter extends CustomPainter {
         old.currentTime != currentTime ||
         old.targetNote != targetNote ||
         old.targetFrequency != targetFrequency ||
-        old.tuningState != tuningState;
+        old.tuningState != tuningState ||
+        old.visibleStartSeconds != visibleStartSeconds ||
+        old.visibleEndSeconds != visibleEndSeconds;
   }
 }

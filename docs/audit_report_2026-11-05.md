@@ -34,8 +34,8 @@
 
 - InstrumentTunerScreen、ScientificTunerScreen、AudioAnalysisScreen 已增加 320×568 且 1.8×文字缩放测试；本轮调整后这些用例通过。ScientificTunerScreen 原有 800×1200 竖屏和 1200×700 横屏渲染测试。
 - 仍需在真实设备/更广断点验证极窄横屏、系统超大无障碍字体、键盘弹出和安全区变化；Widget 测试不是设备级布局验收。
-- PitchHistory 已有拖动、点击复位和波形自适应测试；组件代码支持捏合及滚轮/触控板信号，但自动化用例没有完整验证各输入路径和视口边界。
-- 已发现未满足的交互需求：PitchHistory 的 pan delta 没有边界钳制；StaticPitchTimelinePlot 现有交互只用于水平 Seek，没有独立 Pan/Pinch/滚轮缩放视口。静态时间轴的 Seek 值有 0..duration 限制，但不等于视口缩放边界测试。
+- PitchHistory 的 pan/zoom 现在被限制在当前律制频率表内；Widget 测试验证上下大幅拖动、鼠标滚轮及双指捏合后都不越界。
+- StaticPitchTimelinePlot 现在保留单指 Seek，并增加双指缩放/平移和滚轮平移/修饰键缩放；视口被限制在 0..duration，测试覆盖放大、平移、边界回弹和活动视口内 Seek。
 - NoteStaff 已覆盖四类谱表、升降/重升重降符号回退和 C6/C4 一类附加线位置；模型会把超出可视加线范围的音移八度并绘制八度标记。
 - 仍需补测：超出五根附加线的高低音、多个升降号与双音同时绘制时的水平间距，以及针对实际 Canvas 绘制结果的截图/像素布局回归。
 
@@ -54,8 +54,6 @@
 
 ## 建议后续切片顺序
 
-1. 给 PitchHistory 增加有定义的视口边界并测试拖动、捏合和桌面滚轮边界。
-2. 明确 StaticPitchTimelinePlot 需要的交互模型；若需要全览图缩放，单独实现 Pan/Pinch/滚轮及双向限位测试。
-3. 增加长稳音频重配置测试和低 SNR/复音信号测试。
-4. 补齐五线谱极端加线/变音符号排版测试与偏好逐项持久化闭环。
-5. 明确 WAV 对 WAVE_FORMAT_EXTENSIBLE、RF64、非标准块顺序及尾部不完整帧的兼容策略，并按策略补测试。
+1. 增加长稳音频重配置测试和低 SNR/复音信号测试。
+2. 补齐五线谱极端加线/变音符号排版测试与偏好逐项持久化闭环。
+3. 明确 WAV 对 WAVE_FORMAT_EXTENSIBLE、RF64、非标准块顺序及尾部不完整帧的兼容策略，并按策略补测试。
