@@ -19,6 +19,12 @@ class AppPreferences extends ChangeNotifier {
   static const _kReferenceFrequency = 'pref_reference_frequency';
   static const _kReferenceNoteBase = 'pref_reference_note_base';
   static const _kReferenceNoteOctave = 'pref_reference_note_octave';
+  static const _kReferenceNoteModifier = 'pref_reference_note_modifier';
+  static const _kReferenceNoteEnharmonicBase =
+      'pref_reference_note_enharmonic_base';
+  static const _kReferenceNoteEnharmonicModifier =
+      'pref_reference_note_enharmonic_modifier';
+  static const _kReferenceNoteCustomName = 'pref_reference_note_custom_name';
   static const _kTemperamentName = 'pref_temperament_name';
   static const _kToleranceInCents = 'pref_tolerance_in_cents';
   static const _kPreferFlat = 'pref_prefer_flat';
@@ -152,9 +158,30 @@ class AppPreferences extends ChangeNotifier {
 
     final noteBaseIndex = prefs.getInt(_kReferenceNoteBase) ?? BaseNote.a.index;
     final noteOctave = prefs.getInt(_kReferenceNoteOctave) ?? 4;
+    final noteModifierIndex =
+        prefs.getInt(_kReferenceNoteModifier) ?? NoteModifier.none.index;
+    final enharmonicBaseIndex = prefs.getInt(_kReferenceNoteEnharmonicBase);
+    final enharmonicModifierIndex = prefs.getInt(
+      _kReferenceNoteEnharmonicModifier,
+    );
     referenceNote = MusicalNote(
       base: BaseNote.values[noteBaseIndex.clamp(0, BaseNote.values.length - 1)],
+      modifier: NoteModifier
+          .values[noteModifierIndex.clamp(0, NoteModifier.values.length - 1)],
       octave: noteOctave,
+      enharmonicBase: enharmonicBaseIndex == null
+          ? null
+          : BaseNote.values[enharmonicBaseIndex.clamp(
+              0,
+              BaseNote.values.length - 1,
+            )],
+      enharmonicModifier: enharmonicModifierIndex == null
+          ? null
+          : NoteModifier.values[enharmonicModifierIndex.clamp(
+              0,
+              NoteModifier.values.length - 1,
+            )],
+      customName: prefs.getString(_kReferenceNoteCustomName),
     );
 
     temperamentName = prefs.getString(_kTemperamentName) ?? 'EDO 12';
@@ -232,6 +259,22 @@ class AppPreferences extends ChangeNotifier {
     await prefs.setDouble(_kReferenceFrequency, referenceFrequency);
     await prefs.setInt(_kReferenceNoteBase, referenceNote.base.index);
     await prefs.setInt(_kReferenceNoteOctave, referenceNote.octave);
+    await prefs.setInt(_kReferenceNoteModifier, referenceNote.modifier.index);
+    if (referenceNote.enharmonicBase case final base?) {
+      await prefs.setInt(_kReferenceNoteEnharmonicBase, base.index);
+    } else {
+      await prefs.remove(_kReferenceNoteEnharmonicBase);
+    }
+    if (referenceNote.enharmonicModifier case final modifier?) {
+      await prefs.setInt(_kReferenceNoteEnharmonicModifier, modifier.index);
+    } else {
+      await prefs.remove(_kReferenceNoteEnharmonicModifier);
+    }
+    if (referenceNote.customName case final customName?) {
+      await prefs.setString(_kReferenceNoteCustomName, customName);
+    } else {
+      await prefs.remove(_kReferenceNoteCustomName);
+    }
     await prefs.setString(_kTemperamentName, temperamentName);
     await prefs.setInt(_kToleranceInCents, toleranceInCents);
     await prefs.setBool(_kPreferFlat, preferFlat);
