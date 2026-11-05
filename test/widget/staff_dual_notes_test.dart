@@ -19,6 +19,7 @@ void main() {
     bool showTargetNote = true,
     bool showCurrentNote = true,
     bool isChromatic = false,
+    int keySignature = 0,
   }) {
     return MaterialApp(
       home: Scaffold(
@@ -34,6 +35,7 @@ void main() {
               showTargetNote: showTargetNote,
               showCurrentNote: showCurrentNote,
               isChromatic: isChromatic,
+              keySignature: keySignature,
               staffClef: StaffClef.treble,
             ),
           ),
@@ -166,6 +168,42 @@ void main() {
         ..sort();
       expect(unionLedgers, equals([28, 40, 42]));
     });
+
+    testWidgets(
+      'Extreme dual notes with key signature and double accidentals paint',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestStaff(
+            targetNote: const MusicalNote(
+              base: BaseNote.c,
+              modifier: NoteModifier.doubleSharp,
+              octave: 12,
+            ),
+            currentNote: const MusicalNote(
+              base: BaseNote.b,
+              modifier: NoteModifier.doubleFlat,
+              octave: -4,
+            ),
+            keySignature: 7,
+            centsDeviation: -25,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final painter =
+            tester
+                    .widget<CustomPaint>(
+                      find.descendant(
+                        of: find.byType(NoteStaff),
+                        matching: find.byType(CustomPaint),
+                      ),
+                    )
+                    .painter!
+                as NoteStaffPainter;
+        expect(painter.targetNote!.modifier, NoteModifier.doubleSharp);
+        expect(painter.currentNote!.modifier, NoteModifier.doubleFlat);
+        expect(painter.keySignature, 7);
+      },
+    );
 
     testWidgets('TuningState colors correctly apply to currentNoteColor', (
       tester,

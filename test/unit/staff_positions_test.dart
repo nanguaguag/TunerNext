@@ -21,5 +21,41 @@ void main() {
       const g2 = MusicalNote(base: BaseNote.g, octave: 2);
       expect(StaffPositions.diatonicPosition(g2), equals(18));
     });
+
+    test('extreme octaves fold to bounded staff with correct octave mark', () {
+      for (final clef in StaffClef.values) {
+        final layout = clef.layout();
+        for (final soundingPosition in [-100, -14, 0, 28, 56, 100]) {
+          final placement = staffPlacement(soundingPosition, clef);
+          expect(
+            placement.position,
+            inInclusiveRange(layout.lowestPosition, layout.highestPosition),
+          );
+          expect(
+            placement.position -
+                (placement.octaveMark - layout.writtenOctaves) * 7,
+            soundingPosition + layout.writtenOctaves * 7,
+          );
+          final ledgers = ledgerLinePositions(placement.position, clef);
+          expect(ledgers.length, lessThanOrEqualTo(maxLedgerLines + 1));
+        }
+      }
+    });
+
+    test('ledger lines extend in even steps through the five line limit', () {
+      final trebleTop = trebleStaff.topLine;
+      final trebleBottom = trebleStaff.bottomLine;
+      expect(
+        ledgerLinePositions(trebleTop + 2 * maxLedgerLines, StaffClef.treble),
+        equals(List.generate(maxLedgerLines, (i) => trebleTop + 2 + i * 2)),
+      );
+      expect(
+        ledgerLinePositions(
+          trebleBottom - 2 * maxLedgerLines,
+          StaffClef.treble,
+        ),
+        equals(List.generate(maxLedgerLines, (i) => trebleBottom - 2 - i * 2)),
+      );
+    });
   });
 }
