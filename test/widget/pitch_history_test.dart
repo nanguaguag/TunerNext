@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/core/theme/tuner_theme.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
+import 'package:tuner_flutter/domain/tuning/frequency_to_note_converter.dart';
 import 'package:tuner_flutter/ui/plot/plot_window_outline.dart';
 import 'package:tuner_flutter/ui/tuning/pitch_history.dart';
 import 'package:tuner_flutter/ui/tuning/pitch_history_state.dart';
@@ -160,6 +162,56 @@ void main() {
         final historyFinder = find.byType(PitchHistory);
         await tester.drag(historyFinder, const Offset(0.0, 40.0));
         await tester.pump();
+
+        void expectViewportWithinScale() {
+          final plot = tester.widget<CustomPaint>(
+            find
+                .descendant(
+                  of: historyFinder,
+                  matching: find.byType(CustomPaint),
+                )
+                .first,
+          );
+          final dynamic painter = plot.painter!;
+          final scale = FrequencyToNoteConverter().scaleFrequencies;
+          expect(painter.indexMin, greaterThanOrEqualTo(scale.indexStart));
+          expect(painter.indexMax, lessThanOrEqualTo(scale.indexEnd - 1));
+        }
+
+        // Large touch movement in both directions clamps to available notes.
+        await tester.drag(historyFinder, const Offset(0.0, -10000.0));
+        await tester.pump();
+        expectViewportWithinScale();
+
+        await tester.drag(historyFinder, const Offset(0.0, 20000.0));
+        await tester.pump();
+        expectViewportWithinScale();
+
+        // Desktop wheel pan is subject to the same scale bounds.
+        await tester.sendEventToBinding(
+          PointerScrollEvent(
+            position: tester.getCenter(historyFinder),
+            scrollDelta: const Offset(0, -100000),
+          ),
+        );
+        await tester.pump();
+        expectViewportWithinScale();
+
+        final center = tester.getCenter(historyFinder);
+        final firstFinger = await tester.startGesture(
+          center - const Offset(20, 0),
+          pointer: 1,
+        );
+        final secondFinger = await tester.startGesture(
+          center + const Offset(20, 0),
+          pointer: 2,
+        );
+        await secondFinger.moveTo(center + const Offset(120, 0));
+        await tester.pump();
+        await firstFinger.up();
+        await secondFinger.up();
+        await tester.pump();
+        expectViewportWithinScale();
 
         expect(tester.takeException(), isNull);
 

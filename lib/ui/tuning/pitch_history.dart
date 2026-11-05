@@ -212,6 +212,18 @@ class _PitchHistoryState extends State<PitchHistory>
     }
   }
 
+  double _clampPanDelta(double delta, {required double zoomFactor}) {
+    final scale = _effectiveConverter.scaleFrequencies;
+    final baseCenter = (_currentIndexMin + _currentIndexMax) / 2.0;
+    final halfSpan = ((_currentIndexMax - _currentIndexMin) / 2.0) * zoomFactor;
+    final minCenter = scale.indexStart + halfSpan;
+    final maxCenter = scale.indexEnd - 1.0 - halfSpan;
+    if (minCenter > maxCenter) return 0.0;
+
+    final nextCenter = (baseCenter + delta).clamp(minCenter, maxCenter);
+    return nextCenter - baseCenter;
+  }
+
   static (double, double) _computeTargetIndexRange(
     MusicalNote targetNote,
     double? latestFreq,
@@ -319,13 +331,21 @@ class _PitchHistoryState extends State<PitchHistory>
             final scaleChange = pointerSignal.scrollDelta.dy > 0 ? 1.08 : 0.92;
             setState(() {
               _isUserInteracting = true;
-              _zoomFactor = (_zoomFactor * scaleChange).clamp(0.2, 5.0);
+              final nextZoom = (_zoomFactor * scaleChange).clamp(0.2, 5.0);
+              _zoomFactor = nextZoom;
+              _panDeltaIndex = _clampPanDelta(
+                _panDeltaIndex,
+                zoomFactor: nextZoom,
+              );
             });
           } else {
             final deltaIdx = (pointerSignal.scrollDelta.dy / height) * span;
             setState(() {
               _isUserInteracting = true;
-              _panDeltaIndex -= deltaIdx;
+              _panDeltaIndex = _clampPanDelta(
+                _panDeltaIndex - deltaIdx,
+                zoomFactor: _zoomFactor,
+              );
             });
           }
         }
@@ -342,10 +362,15 @@ class _PitchHistoryState extends State<PitchHistory>
 
         setState(() {
           _isUserInteracting = true;
-          _panDeltaIndex += deltaIdx;
+          var nextZoom = _zoomFactor;
           if ((scaleDelta - 1.0).abs() > 0.005) {
-            _zoomFactor = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
+            nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
           }
+          _zoomFactor = nextZoom;
+          _panDeltaIndex = _clampPanDelta(
+            _panDeltaIndex + deltaIdx,
+            zoomFactor: nextZoom,
+          );
         });
       },
       child: GestureDetector(
@@ -379,10 +404,15 @@ class _PitchHistoryState extends State<PitchHistory>
 
           setState(() {
             _isUserInteracting = true;
-            _panDeltaIndex += deltaIdx;
+            var nextZoom = _zoomFactor;
             if ((scaleDelta - 1.0).abs() > 0.01) {
-              _zoomFactor = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
+              nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
             }
+            _zoomFactor = nextZoom;
+            _panDeltaIndex = _clampPanDelta(
+              _panDeltaIndex + deltaIdx,
+              zoomFactor: nextZoom,
+            );
           });
         },
         child: ListenableBuilder(
