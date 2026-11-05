@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/temperaments/predefined_temperament.dart';
 import 'package:tuner_flutter/domain/tuning/frequency_to_note_converter.dart';
+import 'package:tuner_flutter/domain/tuning/tuning_math.dart';
 import 'package:tuner_flutter/ui/dialogs/temperament_dialog.dart';
 
 void main() {
@@ -89,6 +90,75 @@ void main() {
         }
       },
     );
+
+    test('All roots preserve monotonic frequencies and reference pitch', () {
+      for (final temperament in PredefinedTemperaments.getAll()) {
+        for (final base in BaseNote.values) {
+          final root = MusicalNote(base: base, octave: 4);
+          final rooted = PredefinedTemperaments.findByStableId(
+            temperament.stableId,
+            rootNote: root,
+          );
+          final converter = FrequencyToNoteConverter(
+            referenceFrequency: 440,
+            referenceNote: root,
+            temperament: rooted,
+          );
+          expect(
+            converter.noteToFrequency(root),
+            closeTo(440, 1e-6),
+            reason: '${rooted.name} rooted at $root',
+          );
+          for (var i = 1; i < rooted.cents.length; i++) {
+            expect(
+              rooted.cents[i],
+              greaterThan(rooted.cents[i - 1]),
+              reason: '${rooted.name} rooted at $root',
+            );
+          }
+        }
+      }
+    });
+
+    test('72-EDO indexes round-trip across C0 through B8', () {
+      final edo72 = PredefinedTemperaments.getEdoTemperaments().firstWhere(
+        (temperament) => temperament.equalOctaveDivision == 72,
+      );
+      final converter = FrequencyToNoteConverter(
+        referenceFrequency: 440,
+        referenceNote: const MusicalNote(base: BaseNote.a, octave: 4),
+        temperament: edo72,
+        frequencyMin: 16,
+        frequencyMax: 20000,
+      );
+      for (var index = -360; index <= 360; index++) {
+        final note = converter.getNoteOfIndex(index);
+        if (note.octave < 0 || note.octave > 8) continue;
+        final frequency = converter.noteToFrequency(note);
+        expect(frequency, greaterThan(0), reason: '$note at index $index');
+        expect(
+          converter.getNoteIndex(converter.frequencyToNote(frequency)),
+          index,
+          reason: '$note at index $index (${frequency}Hz)',
+        );
+      }
+      final previous = converter.getNoteOfIndex(0);
+      final previousFrequency = converter.noteToFrequency(previous);
+      final heldPitch = previousFrequency * TuningMath.centsToRatio(8);
+      final releasedPitch = previousFrequency * TuningMath.centsToRatio(15);
+      expect(
+        converter.getNoteIndex(
+          converter.detectTarget(heldPitch, previousTarget: previous).note,
+        ),
+        0,
+      );
+      expect(
+        converter.getNoteIndex(
+          converter.detectTarget(releasedPitch, previousTarget: previous).note,
+        ),
+        1,
+      );
+    });
 
     testWidgets(
       'TemperamentDialog displays grouped EDO and Historical sections',
