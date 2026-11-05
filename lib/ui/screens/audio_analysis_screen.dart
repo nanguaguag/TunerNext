@@ -671,11 +671,20 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                           ),
                         ],
                       ),
-                      Chip(
-                        avatar: const Icon(Icons.analytics_outlined, size: 16),
-                        label: Text(
-                          '${_result.algorithm.name.toUpperCase()} • ${_result.weightingMode.name.replaceAll('Weighting', ' Wt')}',
-                          style: const TextStyle(fontSize: 12),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Chip(
+                            avatar: const Icon(
+                              Icons.analytics_outlined,
+                              size: 16,
+                            ),
+                            label: Text(
+                              '${_result.algorithm.name.toUpperCase()} • ${_result.weightingMode.name.replaceAll('Weighting', ' Wt')}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
                         ),
                       ),
                     ],

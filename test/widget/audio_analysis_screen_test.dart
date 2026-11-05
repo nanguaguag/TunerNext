@@ -189,5 +189,31 @@ void main() {
         expect(reanalyzedWeight, AcousticWeightingMode.none);
       },
     );
+
+    testWidgets('compact viewport tolerates enlarged text without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: AudioAnalysisScreen(
+              analysisResult: mockResult,
+              fileName: 'compact_test.wav',
+              decodedAudio: mockDecodedAudio,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(AudioAnalysisScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 }

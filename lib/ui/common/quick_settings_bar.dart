@@ -79,22 +79,25 @@ class QuickSettingsBar extends StatelessWidget {
           Expanded(
             child: InkWell(
               onTap: onReferenceNoteClicked,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    notePrintOptions?.formatNote(
-                          referenceNote,
-                          preferFlat: preferFlat,
-                        ) ??
-                        referenceNote.name,
-                    style: textStyle.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    '${referenceFrequency.toStringAsFixed(1)} Hz',
-                    style: textStyle,
-                  ),
-                ],
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      notePrintOptions?.formatNote(
+                            referenceNote,
+                            preferFlat: preferFlat,
+                          ) ??
+                          referenceNote.name,
+                      style: textStyle.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      '${referenceFrequency.toStringAsFixed(1)} Hz',
+                      style: textStyle,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

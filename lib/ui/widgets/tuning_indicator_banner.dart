@@ -165,20 +165,38 @@ class TuningIndicatorBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Status Pill & Cent deviation
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _buildStatusBadge(tuningState, statusColor, theme),
-                        Text(
-                          tuningState == TuningState.unknown
-                              ? '-- ct'
-                              : '${deviationCents >= 0 ? '+' : ''}${deviationCents.toStringAsFixed(1)} ct',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: statusColor,
+                    LayoutBuilder(
+                      builder: (context, _) => Row(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: _buildStatusBadge(
+                                tuningState,
+                                statusColor,
+                                theme,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text(
+                                tuningState == TuningState.unknown
+                                    ? '-- ct'
+                                    : '${deviationCents >= 0 ? '+' : ''}${deviationCents.toStringAsFixed(1)} ct',
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: statusColor,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
 
                     const SizedBox(height: 8.0),
@@ -193,10 +211,9 @@ class TuningIndicatorBanner extends StatelessWidget {
                     const SizedBox(height: 6.0),
 
                     // Frequency Readout
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final measured = Text(
                           measuredFreq > 0.0
                               ? '${measuredFreq.toStringAsFixed(1)} Hz'
                               : '0.0 Hz',
@@ -204,14 +221,45 @@ class TuningIndicatorBanner extends StatelessWidget {
                             color: theme.colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
-                        ),
-                        Text(
+                        );
+                        final target = Text(
                           'Target: ${targetFrequency.toStringAsFixed(1)} Hz',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.outline,
                           ),
-                        ),
-                      ],
+                        );
+                        if (constraints.maxWidth < 250) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              measured,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: target,
+                              ),
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: measured,
+                              ),
+                            ),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerRight,
+                                child: target,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),

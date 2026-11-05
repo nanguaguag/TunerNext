@@ -92,6 +92,31 @@ void main() {
       expect(find.byType(NoteStaff), findsOneWidget);
     });
 
+    testWidgets('compact viewport tolerates enlarged text without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: const ScientificTunerScreen(
+              targetNote: MusicalNote(base: BaseNote.a, octave: 4),
+              currentFrequency: 440,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(ScientificTunerScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       'renders dense SpectrumPlot and AutocorrelationPlot when raw buffers provided',
       (tester) async {

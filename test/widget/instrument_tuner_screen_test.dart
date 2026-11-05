@@ -56,6 +56,32 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('compact viewport tolerates enlarged text without overflow', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: TunerTheme.light(),
+          home: MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(1.8)),
+            child: const InstrumentTunerScreen(
+              initialInstrument: PredefinedInstruments.guitarStandard,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(InstrumentTunerScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('opening reference note dialog from quick bar works', (
       tester,
     ) async {
