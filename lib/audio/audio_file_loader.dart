@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
 
@@ -39,13 +40,14 @@ class AudioFileLoader {
     // Validate RIFF header
     final riff = String.fromCharCodes(bytes.sublist(0, 4));
     final wave = String.fromCharCodes(bytes.sublist(8, 12));
-    if (riff == 'RF64') {
-      throw const FormatException('Unsupported WAV container: RF64');
-    }
-    if (riff != 'RIFF' || wave != 'WAVE') {
+    final isRf64 = riff == 'RF64';
+    if ((riff != 'RIFF' && !isRf64) || wave != 'WAVE') {
       throw const FormatException(
         'Invalid WAV format: missing RIFF/WAVE signature',
       );
+    }
+    if (isRf64 && byteData.getUint32(4, Endian.little) != 0xffffffff) {
+      throw const FormatException('Invalid RF64 file: missing size sentinel');
     }
 
     // Parse chunks
@@ -54,14 +56,73 @@ class AudioFileLoader {
     int? numChannels;
     int? sampleRate;
     int? bitsPerSample;
+    int? validBitsPerSample;
     int? blockAlign;
+    int? rf64DataSize;
+    var hasDs64 = false;
+    final rf64ChunkSizes = <String, List<int>>{};
     int dataOffset = -1;
     int dataSize = 0;
 
     while (offset + 8 <= bytes.lengthInBytes) {
       final chunkId = String.fromCharCodes(bytes.sublist(offset, offset + 4));
-      final chunkSize = byteData.getUint32(offset + 4, Endian.little);
+      final rawChunkSize = byteData.getUint32(offset + 4, Endian.little);
       offset += 8;
+      var chunkSize = rawChunkSize;
+      if (chunkId == 'ds64') {
+        if (!isRf64 || chunkSize < 28) {
+          throw const FormatException(
+            'Invalid WAV file: unexpected ds64 chunk',
+          );
+        }
+        if (offset + chunkSize > bytes.lengthInBytes) {
+          throw const FormatException(
+            'Invalid RF64 file: truncated ds64 chunk',
+          );
+        }
+        final riffSize = byteData.getUint64(offset, Endian.little);
+        final dataSize64 = byteData.getUint64(offset + 8, Endian.little);
+        if (riffSize > bytes.lengthInBytes - 8 ||
+            dataSize64 > bytes.lengthInBytes) {
+          throw const FormatException(
+            'Invalid RF64 file: ds64 size exceeds file',
+          );
+        }
+        rf64DataSize = dataSize64;
+        final tableLength = byteData.getUint32(offset + 24, Endian.little);
+        if (28 + tableLength * 12 > chunkSize) {
+          throw const FormatException(
+            'Invalid RF64 file: truncated ds64 table',
+          );
+        }
+        for (var i = 0; i < tableLength; i++) {
+          final entryOffset = offset + 28 + i * 12;
+          final id = String.fromCharCodes(
+            bytes.sublist(entryOffset, entryOffset + 4),
+          );
+          final size = byteData.getUint64(entryOffset + 4, Endian.little);
+          rf64ChunkSizes.putIfAbsent(id, () => []).add(size);
+        }
+        hasDs64 = true;
+      } else if (rawChunkSize == 0xffffffff) {
+        if (!isRf64 || !hasDs64) {
+          throw const FormatException(
+            'Invalid WAV file: unresolved chunk size',
+          );
+        }
+        if (chunkId == 'data' && rf64DataSize != null) {
+          chunkSize = rf64DataSize;
+          rf64DataSize = null;
+        } else {
+          final tableSizes = rf64ChunkSizes[chunkId];
+          if (tableSizes == null || tableSizes.isEmpty) {
+            throw FormatException(
+              'Invalid RF64 file: missing ds64 size for $chunkId',
+            );
+          }
+          chunkSize = tableSizes.removeAt(0);
+        }
+      }
 
       if (offset + chunkSize > bytes.lengthInBytes) {
         throw const FormatException(
@@ -79,6 +140,7 @@ class AudioFileLoader {
         sampleRate = byteData.getUint32(offset + 4, Endian.little);
         blockAlign = byteData.getUint16(offset + 12, Endian.little);
         bitsPerSample = byteData.getUint16(offset + 14, Endian.little);
+        validBitsPerSample = bitsPerSample;
         if (audioFormat == 0xfffe) {
           if (chunkSize < 40 ||
               byteData.getUint16(offset + 16, Endian.little) < 22) {
@@ -100,6 +162,7 @@ class AudioFileLoader {
               'Invalid WAV file: invalid extensible valid-bits value',
             );
           }
+          validBitsPerSample = validBits;
           audioFormat = byteData.getUint32(offset + 24, Endian.little);
         }
       } else if (chunkId == 'data') {
@@ -108,6 +171,9 @@ class AudioFileLoader {
       }
       // RIFF chunks are word aligned; the pad byte is not part of chunkSize.
       offset += chunkSize + (chunkSize.isOdd ? 1 : 0);
+    }
+    if (isRf64 && !hasDs64) {
+      throw const FormatException('Invalid RF64 file: missing ds64 chunk');
     }
     if (offset != bytes.lengthInBytes) {
       throw const FormatException('Invalid WAV file: truncated chunk header');
@@ -130,6 +196,7 @@ class AudioFileLoader {
 
     Float32List samples;
 
+    final validBits = validBitsPerSample!;
     final bytesPerSample = (bitsPerSample + 7) ~/ 8;
     final expectedBlockAlign = bytesPerSample * numChannels;
     if (blockAlign != expectedBlockAlign ||
@@ -154,23 +221,36 @@ class AudioFileLoader {
           final sIdx = dataOffset + (f * numChannels + c) * bytesPerSample;
           if (bitsPerSample == 8) {
             // 8-bit PCM is unsigned and centered at 128.
-            sum += (byteData.getUint8(sIdx) - 128) / 128.0;
+            final sample = byteData.getUint8(sIdx) - 128;
+            sum +=
+                (sample >> (bitsPerSample - validBits)) /
+                math.pow(2.0, validBits - 1);
           } else if (bitsPerSample == 16) {
-            sum += byteData.getInt16(sIdx, Endian.little) / 32768.0;
+            final sample = byteData.getInt16(sIdx, Endian.little);
+            sum +=
+                (sample >> (bitsPerSample - validBits)) /
+                math.pow(2.0, validBits - 1);
           } else if (bitsPerSample == 24) {
             var value =
                 byteData.getUint8(sIdx) |
                 (byteData.getUint8(sIdx + 1) << 8) |
                 (byteData.getUint8(sIdx + 2) << 16);
             if ((value & 0x800000) != 0) value -= 0x1000000;
-            sum += value / 8388608.0;
+            sum +=
+                (value >> (bitsPerSample - validBits)) /
+                math.pow(2.0, validBits - 1);
           } else {
-            sum += byteData.getInt32(sIdx, Endian.little) / 2147483648.0;
+            final sample = byteData.getInt32(sIdx, Endian.little);
+            sum +=
+                (sample >> (bitsPerSample - validBits)) /
+                math.pow(2.0, validBits - 1);
           }
         }
         samples[f] = (sum / numChannels).clamp(-1.0, 1.0);
       }
-    } else if (audioFormat == 3 && bitsPerSample == 32) {
+    } else if (audioFormat == 3 &&
+        bitsPerSample == 32 &&
+        validBitsPerSample == 32) {
       // 32-bit IEEE 754 Float
       final totalPcmSamples = dataSize ~/ 4;
       final totalFrames = totalPcmSamples ~/ numChannels;

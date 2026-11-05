@@ -40,7 +40,11 @@ void main() {
     return bytes.buffer.asUint8List();
   }
 
-  Uint8List extensibleFmt({required int subformat, int channels = 1}) {
+  Uint8List extensibleFmt({
+    required int subformat,
+    int channels = 1,
+    int validBits = 32,
+  }) {
     final bytes = ByteData(40)
       ..setUint16(0, 0xfffe, Endian.little)
       ..setUint16(2, channels, Endian.little)
@@ -49,7 +53,7 @@ void main() {
       ..setUint16(12, channels * 4, Endian.little)
       ..setUint16(14, 32, Endian.little)
       ..setUint16(16, 22, Endian.little)
-      ..setUint16(18, 32, Endian.little)
+      ..setUint16(18, validBits, Endian.little)
       ..setUint32(20, 0, Endian.little)
       ..setUint32(24, subformat, Endian.little);
     const guidTail = [0, 0, 16, 0, 128, 0, 0, 170, 0, 56, 155, 113];
@@ -57,6 +61,44 @@ void main() {
       bytes.setUint8(28 + i, guidTail[i]);
     }
     return bytes.buffer.asUint8List();
+  }
+
+  Uint8List rf64Wav(Uint8List samples) {
+    final format = fmt(16);
+    final riffSize = 4 + (8 + 28) + (8 + format.length) + 8 + samples.length;
+    final ds64 = ByteData(28)
+      ..setUint64(0, riffSize, Endian.little)
+      ..setUint64(8, samples.length, Endian.little)
+      ..setUint64(16, samples.length ~/ 2, Endian.little)
+      ..setUint32(24, 0, Endian.little);
+    final body = BytesBuilder()
+      ..add('WAVE'.codeUnits)
+      ..add('ds64'.codeUnits)
+      ..add((ByteData(4)..setUint32(0, 28, Endian.little)).buffer.asUint8List())
+      ..add(ds64.buffer.asUint8List())
+      ..add('fmt '.codeUnits)
+      ..add(
+        (ByteData(
+          4,
+        )..setUint32(0, format.length, Endian.little)).buffer.asUint8List(),
+      )
+      ..add(format)
+      ..add('data'.codeUnits)
+      ..add(
+        (ByteData(
+          4,
+        )..setUint32(0, 0xffffffff, Endian.little)).buffer.asUint8List(),
+      )
+      ..add(samples);
+    return (BytesBuilder()
+          ..add('RF64'.codeUnits)
+          ..add(
+            (ByteData(
+              4,
+            )..setUint32(0, 0xffffffff, Endian.little)).buffer.asUint8List(),
+          )
+          ..add(body.toBytes()))
+        .toBytes();
   }
 
   group('AudioFileLoader Unit Tests', () {
@@ -187,6 +229,16 @@ void main() {
       );
       expect(extensiblePcm.samples.single, 0.5);
 
+      final padded24BitSample = ByteData(4)
+        ..setInt32(0, 1073741952, Endian.little);
+      final valid24BitPcm = AudioFileLoader.decodeWavBytes(
+        wavWithChunks([
+          ('fmt ', extensibleFmt(subformat: 1, validBits: 24)),
+          ('data', padded24BitSample.buffer.asUint8List()),
+        ]),
+      );
+      expect(valid24BitPcm.samples.single, 0.5);
+
       final float = ByteData(4)..setFloat32(0, -0.25, Endian.little);
       final extensibleFloat = AudioFileLoader.decodeWavBytes(
         wavWithChunks([
@@ -197,50 +249,66 @@ void main() {
       expect(extensibleFloat.samples.single, -0.25);
     });
 
-    test(
-      'Rejects incomplete frames, invalid alignment, and RF64 explicitly',
-      () {
-        final partialFrame = wavWithChunks([
-          ('fmt ', fmt(16, channels: 2)),
-          ('data', Uint8List.fromList([0, 0, 1])),
-        ]);
-        expect(
-          () => AudioFileLoader.decodeWavBytes(partialFrame),
-          throwsFormatException,
-        );
-        final truncatedHeader = Uint8List.fromList([
-          ...wavWithChunks([('fmt ', fmt(16)), ('data', Uint8List(0))]),
-          0x01,
-        ]);
-        expect(
-          () => AudioFileLoader.decodeWavBytes(truncatedHeader),
-          throwsFormatException,
-        );
+    test('Rejects incomplete frames and invalid RF64 metadata', () {
+      final partialFrame = wavWithChunks([
+        ('fmt ', fmt(16, channels: 2)),
+        ('data', Uint8List.fromList([0, 0, 1])),
+      ]);
+      expect(
+        () => AudioFileLoader.decodeWavBytes(partialFrame),
+        throwsFormatException,
+      );
+      final badAlignmentFmt = fmt(16);
+      ByteData.sublistView(badAlignmentFmt).setUint16(12, 1, Endian.little);
+      final badAlignment = wavWithChunks([
+        ('fmt ', badAlignmentFmt),
+        ('data', Uint8List.fromList([0, 0])),
+      ]);
+      expect(
+        () => AudioFileLoader.decodeWavBytes(badAlignment),
+        throwsFormatException,
+      );
+      final truncatedHeader = Uint8List.fromList([
+        ...wavWithChunks([('fmt ', fmt(16)), ('data', Uint8List(0))]),
+        0x01,
+      ]);
+      expect(
+        () => AudioFileLoader.decodeWavBytes(truncatedHeader),
+        throwsFormatException,
+      );
 
-        final invalidGuid = extensibleFmt(subformat: 1)..[39] = 0;
-        final unsupported = wavWithChunks([
-          ('fmt ', invalidGuid),
-          ('data', Uint8List(4)),
-        ]);
-        expect(
-          () => AudioFileLoader.decodeWavBytes(unsupported),
-          throwsFormatException,
-        );
-        expect(
-          () => AudioFileLoader.decodeWavBytes(
-            Uint8List.fromList([
-              ...'RF64'.codeUnits,
-              0xff,
-              0xff,
-              0xff,
-              0xff,
-              ...'WAVE'.codeUnits,
-            ]),
-          ),
-          throwsFormatException,
-        );
-      },
-    );
+      final invalidGuid = extensibleFmt(subformat: 1)..[39] = 0;
+      final unsupported = wavWithChunks([
+        ('fmt ', invalidGuid),
+        ('data', Uint8List(4)),
+      ]);
+      expect(
+        () => AudioFileLoader.decodeWavBytes(unsupported),
+        throwsFormatException,
+      );
+      final invalidRf64 = Uint8List.fromList([
+        ...'RF64'.codeUnits,
+        0xff,
+        0xff,
+        0xff,
+        0xff,
+        ...'WAVE'.codeUnits,
+      ]);
+      expect(
+        () => AudioFileLoader.decodeWavBytes(invalidRf64),
+        throwsFormatException,
+      );
+    });
+
+    test('Decodes small RF64 files through ds64 64-bit chunk sizes', () {
+      final samples = ByteData(4)
+        ..setInt16(0, -16384, Endian.little)
+        ..setInt16(2, 8192, Endian.little);
+      final decoded = AudioFileLoader.decodeWavBytes(
+        rf64Wav(samples.buffer.asUint8List()),
+      );
+      expect(decoded.samples, orderedEquals([-0.5, 0.25]));
+    });
 
     test(
       'Rejects missing format or truncated chunks without fixed-offset fallback',
