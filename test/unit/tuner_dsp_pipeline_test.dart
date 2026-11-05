@@ -149,5 +149,88 @@ void main() {
         expect(resSpike.smoothedFrequency, closeTo(440.0, 0.5));
       },
     );
+
+    test(
+      'SNR drop followed by mixed bass, whistle, and harmonics stays finite',
+      () {
+        for (final algorithm in [
+          PitchAlgorithm.classic,
+          PitchAlgorithm.mpm,
+          PitchAlgorithm.twm,
+        ]) {
+          final pipeline = TunerDspPipeline(
+            frameSize: frameSize,
+            algorithm: algorithm,
+          );
+          var randomState = 41;
+          Float32List frame(
+            int frameNumber, {
+            required double noiseAmplitude,
+            bool mix = false,
+          }) {
+            final samples = Float32List(frameSize);
+            for (var i = 0; i < frameSize; i++) {
+              final absoluteSample = frameNumber * frameSize + i;
+              final t = absoluteSample / sampleRate;
+              randomState = (randomState * 1664525 + 1013904223) & 0x7fffffff;
+              final noise = (randomState / 0x7fffffff * 2 - 1) * noiseAmplitude;
+              samples[i] = mix
+                  ? 0.25 * math.sin(2 * math.pi * 110 * t) +
+                        0.20 * math.sin(2 * math.pi * 220 * t) +
+                        0.16 * math.sin(2 * math.pi * 1600 * t) +
+                        noise
+                  : 0.55 * math.sin(2 * math.pi * 440 * t) +
+                        0.15 * math.sin(2 * math.pi * 880 * t) +
+                        noise;
+            }
+            return samples;
+          }
+
+          for (var i = 0; i < 5; i++) {
+            pipeline.process(
+              frame(i, noiseAmplitude: 0.005),
+              sampleRate: sampleRate,
+            );
+          }
+          final droppedSnr = pipeline.process(
+            frame(5, noiseAmplitude: 0.08),
+            sampleRate: sampleRate,
+          );
+          expect(droppedSnr.algorithm, algorithm);
+          expect(droppedSnr.isSilence, isFalse);
+          expect(droppedSnr.rawFrequency, closeTo(440, 5));
+          expect(droppedSnr.rawFrequency.isFinite, isTrue);
+          expect(droppedSnr.confidence.isFinite, isTrue);
+          expect(droppedSnr.isSilence || droppedSnr.rawFrequency > 0, isTrue);
+
+          final mixedResults = [
+            for (var i = 6; i < 11; i++)
+              pipeline.process(
+                frame(i, noiseAmplitude: 0.01, mix: true),
+                sampleRate: sampleRate,
+              ),
+          ];
+          for (final result in mixedResults) {
+            expect(result.rawFrequency.isFinite, isTrue);
+            expect(result.confidence.isFinite, isTrue);
+            if (!result.isSilence) {
+              expect(result.rawFrequency, inInclusiveRange(80, 2000));
+            }
+          }
+          final recentVoiced = mixedResults
+              .where((result) => !result.isSilence)
+              .map((result) => result.smoothedFrequency)
+              .toList();
+          expect(recentVoiced, isNotEmpty);
+          expect(
+            (recentVoiced[recentVoiced.length - 1] -
+                    recentVoiced[recentVoiced.length - 2])
+                .abs(),
+            lessThan(recentVoiced.last * 0.03),
+            reason: '$algorithm should settle on a stable dominant pitch',
+          );
+        }
+      },
+    );
   });
 }
