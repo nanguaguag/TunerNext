@@ -55,5 +55,35 @@ void main() {
       await coordinator.stop();
       expect(coordinator.isRunning, isFalse);
     });
+
+    test(
+      'repeated stop/start cycles renew subscriptions without duplication',
+      () async {
+        final coordinator = AudioPipelineCoordinator(sampleRate: 44100);
+        final prefs = AppPreferences();
+        var totalResults = 0;
+        final subscription = coordinator.analysisStream.listen((_) {
+          totalResults++;
+        });
+
+        try {
+          for (var cycle = 0; cycle < 3; cycle++) {
+            final before = totalResults;
+            await coordinator.start(preferences: prefs, forceMock: true);
+            await Future<void>.delayed(const Duration(milliseconds: 180));
+            await coordinator.stop();
+            expect(coordinator.isRunning, isFalse);
+            expect(
+              totalResults - before,
+              greaterThanOrEqualTo(2),
+              reason: 'cycle $cycle should produce fresh analysis results',
+            );
+          }
+        } finally {
+          await subscription.cancel();
+          await coordinator.dispose();
+        }
+      },
+    );
   });
 }

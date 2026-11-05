@@ -41,6 +41,52 @@ void main() {
 
   group('End-to-End DSP Worker Pitch Detection Tests', () {
     test(
+      'Sustained input keeps worker responsive without stream errors',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 512,
+          stride: 128,
+          algorithm: PitchAlgorithm.mpm,
+          includeSpectrum: false,
+          includeWaveformSnapshot: false,
+        );
+        var resultCount = 0;
+        final errors = <WorkerErrorMessage>[];
+        final enoughResults = Completer<void>();
+        final resultSubscription = isolate.unthrottledResultStream.listen((_) {
+          resultCount++;
+          if (resultCount >= 750 && !enoughResults.isCompleted) {
+            enoughResults.complete();
+          }
+        });
+        final errorSubscription = isolate.errorStream.listen(errors.add);
+        final source = MockAudioSource(
+          sampleRate: 44100,
+          initialSignal: const MockSineWaveSignal(
+            frequency: 440,
+            amplitude: 0.6,
+          ),
+        );
+
+        try {
+          for (var i = 0; i < 800; i++) {
+            isolate.postSamples(source.generateBuffer(128));
+            await Future<void>.delayed(const Duration(milliseconds: 1));
+          }
+          await enoughResults.future.timeout(const Duration(seconds: 10));
+          expect(resultCount, greaterThanOrEqualTo(750));
+          expect(errors, isEmpty);
+        } finally {
+          await resultSubscription.cancel();
+          await errorSubscription.cancel();
+          await isolate.dispose();
+        }
+      },
+    );
+
+    test(
       'Detects A4 (440 Hz) sine wave accurately on background thread',
       () async {
         final isolate = AudioProcessingIsolate();
