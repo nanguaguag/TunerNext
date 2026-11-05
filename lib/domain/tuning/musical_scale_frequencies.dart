@@ -167,6 +167,29 @@ class MusicalScaleFrequencies {
         'Cents array must contain at least 2 entries (octave bounds)',
       );
     }
+    if (cents.first < 0.0 || cents.any((value) => !value.isFinite)) {
+      throw ArgumentError('Cents values must be finite and non-negative');
+    }
+    for (var i = 1; i < cents.length; i++) {
+      if (cents[i] <= cents[i - 1]) {
+        throw ArgumentError('Cents values must be strictly increasing');
+      }
+    }
+    if (!referenceFrequency.isFinite || referenceFrequency <= 0.0) {
+      throw ArgumentError.value(
+        referenceFrequency,
+        'referenceFrequency',
+        'Must be finite and positive',
+      );
+    }
+    if (!frequencyMin.isFinite ||
+        !frequencyMax.isFinite ||
+        frequencyMin <= 0.0 ||
+        frequencyMax <= frequencyMin) {
+      throw ArgumentError(
+        'Frequency bounds must be finite, positive, and increasing',
+      );
+    }
     if (referenceIndexWithinOctave < 0 ||
         referenceIndexWithinOctave >= cents.length - 1) {
       throw RangeError.range(
@@ -182,8 +205,17 @@ class MusicalScaleFrequencies {
     final octaveSpanCents = cents.last - cents.first;
 
     double applyStretch(double f) {
+      if (!f.isFinite || f <= 0.0) {
+        throw ArgumentError('Scale calculation produced an invalid frequency');
+      }
       if (stretchFunction != null) {
-        return stretchFunction(f);
+        final stretched = stretchFunction(f);
+        if (!stretched.isFinite || stretched <= 0.0) {
+          throw ArgumentError(
+            'Stretch function must return a finite positive frequency',
+          );
+        }
+        return stretched;
       }
       return f;
     }
@@ -214,7 +246,11 @@ class MusicalScaleFrequencies {
         centsNext,
         referenceFrequency,
       );
-      currentFrequency = applyStretch(rawFreq);
+      final nextFrequency = applyStretch(rawFreq);
+      if (nextFrequency <= currentFrequency) {
+        throw ArgumentError('Stretch function must preserve scale ordering');
+      }
+      currentFrequency = nextFrequency;
     }
 
     // 2. Collect frequencies from reference down to frequencyMin
@@ -243,7 +279,11 @@ class MusicalScaleFrequencies {
         centsNext,
         referenceFrequency,
       );
-      currentFrequency = applyStretch(rawFreq);
+      final nextFrequency = applyStretch(rawFreq);
+      if (nextFrequency >= currentFrequency) {
+        throw ArgumentError('Stretch function must preserve scale ordering');
+      }
+      currentFrequency = nextFrequency;
     }
 
     // 3. Merge into unified ascending array and establish reference index
@@ -275,6 +315,11 @@ class MusicalScaleFrequencies {
     // Enforce exact reference frequency at the reference index
     if (refIndex >= 0 && refIndex < mergedFrequencies.length) {
       mergedFrequencies[refIndex] = referenceFrequency;
+    }
+    if (mergedFrequencies.length < 2) {
+      throw ArgumentError(
+        'Frequency range must contain at least two scale notes',
+      );
     }
 
     return MusicalScaleFrequencies(mergedFrequencies, refIndex);

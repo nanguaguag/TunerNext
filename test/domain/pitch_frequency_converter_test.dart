@@ -168,6 +168,71 @@ void main() {
         greaterThanOrEqualTo(frequencyMin),
       );
     });
+
+    test('Rejects invalid bounds and malformed scales before iteration', () {
+      MusicalScaleFrequencies build({
+        List<double> cents = const [0, 600, 1200],
+        double frequencyMin = 16,
+        double frequencyMax = 20000,
+        double referenceFrequency = 440,
+      }) => MusicalScaleFrequencies.create(
+        cents: cents,
+        referenceIndexWithinOctave: 1,
+        referenceFrequency: referenceFrequency,
+        frequencyMin: frequencyMin,
+        frequencyMax: frequencyMax,
+      );
+
+      expect(() => build(frequencyMin: 0), throwsArgumentError);
+      expect(() => build(frequencyMax: double.infinity), throwsArgumentError);
+      expect(
+        () => build(frequencyMin: 100, frequencyMax: 100),
+        throwsArgumentError,
+      );
+      expect(
+        () => build(cents: const [0, 700, 600, 1200]),
+        throwsArgumentError,
+      );
+      expect(
+        () => build(cents: const [0, double.nan, 1200]),
+        throwsArgumentError,
+      );
+      expect(
+        () => MusicalScaleFrequencies.create(
+          cents: const [0, 600, 1200],
+          referenceIndexWithinOctave: 1,
+          referenceFrequency: 440,
+          frequencyMin: 450,
+          frequencyMax: 460,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('Rejects non-monotonic stretch output instead of looping', () {
+      expect(
+        () => MusicalScaleFrequencies.create(
+          cents: const [0, 600, 1200],
+          referenceIndexWithinOctave: 1,
+          referenceFrequency: 440,
+          frequencyMin: 16,
+          frequencyMax: 20000,
+          stretchFunction: (_) => 440,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => MusicalScaleFrequencies.create(
+          cents: const [0, 600, 1200],
+          referenceIndexWithinOctave: 1,
+          referenceFrequency: 440,
+          frequencyMin: 16,
+          frequencyMax: 20000,
+          stretchFunction: (_) => double.infinity,
+        ),
+        throwsArgumentError,
+      );
+    });
   });
 
   group('MusicalNote MIDI Conversion Tests', () {
