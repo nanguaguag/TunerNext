@@ -127,6 +127,114 @@ void main() {
 
   group('Runtime Configuration & FFT Spectrum Tests', () {
     test(
+      'Repeated window and sample-rate reconfiguration keeps worker live',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 1024,
+          stride: 256,
+          includeSpectrum: true,
+          includeWaveformSnapshot: true,
+          snapshotSize: 1024,
+          maxFps: null,
+        );
+
+        final results = <AudioAnalysisResult>[];
+        final errors = <WorkerErrorMessage>[];
+        final subscription = isolate.unthrottledResultStream.listen(
+          results.add,
+        );
+        final errorSubscription = isolate.errorStream.listen(errors.add);
+
+        const configurations = [
+          (48000, 2048, 512, PitchAlgorithm.twm),
+          (22050, 512, 128, PitchAlgorithm.classic),
+          (44100, 1024, 256, PitchAlgorithm.mpm),
+          (32000, 4096, 1024, PitchAlgorithm.mpm),
+          (44100, 1024, 256, PitchAlgorithm.twm),
+        ];
+
+        for (final (sampleRate, windowSize, stride, algorithm)
+            in configurations) {
+          final resultCompleter = Completer<AudioAnalysisResult>();
+          final expectedSpectrumSize = windowSize ~/ 2 + 1;
+          final observedSubscription = isolate.unthrottledResultStream.listen((
+            result,
+          ) {
+            if (result.algorithm == algorithm &&
+                result.spectrumAmplitudes?.length == expectedSpectrumSize &&
+                result.waveformSnapshot?.length == windowSize &&
+                !resultCompleter.isCompleted) {
+              resultCompleter.complete(result);
+            }
+          });
+
+          isolate.configure(
+            sampleRate: sampleRate,
+            windowSize: windowSize,
+            stride: stride,
+            algorithm: algorithm,
+            includeSpectrum: true,
+            includeWaveformSnapshot: true,
+            snapshotSize: windowSize,
+          );
+          final source = MockAudioSource(
+            sampleRate: sampleRate,
+            initialSignal: const MockSineWaveSignal(
+              frequency: 440,
+              amplitude: 0.8,
+            ),
+          );
+          for (var i = 0; i < 12; i++) {
+            isolate.postSamples(source.generateBuffer(windowSize ~/ 2));
+          }
+
+          final AudioAnalysisResult result;
+          try {
+            result = await resultCompleter.future.timeout(
+              const Duration(seconds: 5),
+            );
+          } on TimeoutException {
+            throw TestFailure(
+              'No $algorithm result with windowSize=$windowSize, '
+              'spectrumSize=$expectedSpectrumSize. '
+              'Recent frames: ${results.map((r) => (r.algorithm, r.spectrumAmplitudes?.length, r.waveformSnapshot?.length)).toList()}',
+            );
+          }
+          expect(result.isSilence, isFalse);
+          expect(result.smoothedFrequency, closeTo(440, 2));
+          await observedSubscription.cancel();
+        }
+
+        // Reset after repeated reconfiguration; silence must not retain pitch history.
+        final silenceCompleter = Completer<AudioAnalysisResult>();
+        final silenceSubscription = isolate.unthrottledResultStream.listen((
+          result,
+        ) {
+          if (result.isSilence && !silenceCompleter.isCompleted) {
+            silenceCompleter.complete(result);
+          }
+        });
+        isolate.reset();
+        for (var i = 0; i < 8; i++) {
+          isolate.postSamples(Float32List(512));
+        }
+        final silence = await silenceCompleter.future.timeout(
+          const Duration(seconds: 5),
+        );
+        expect(silence.smoothedFrequency, 0);
+        expect(errors, isEmpty);
+        expect(results, isNotEmpty);
+
+        await silenceSubscription.cancel();
+        await subscription.cancel();
+        await errorSubscription.cancel();
+        await isolate.dispose();
+      },
+    );
+
+    test(
       'Switches algorithm dynamically and generates FFT magnitude spectrum',
       () async {
         final isolate = AudioProcessingIsolate();

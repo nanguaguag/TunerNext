@@ -124,7 +124,7 @@ class TunerDspPipeline {
        );
 
   /// Number of PCM samples required per analysis frame.
-  final int frameSize;
+  int frameSize;
 
   /// Active pitch detection algorithm.
   PitchAlgorithm algorithm;
@@ -165,7 +165,7 @@ class TunerDspPipeline {
 
   int _consecutiveNoiseFrames = 0;
 
-  final ClassicPitchDetector _classicDetector;
+  ClassicPitchDetector _classicDetector;
   McLeodPitchDetector _mpmDetector;
   TwoWayMismatchDetector _twmDetector;
   final PitchMedianFilter _medianFilter;
@@ -184,6 +184,20 @@ class TunerDspPipeline {
       algorithm = newAlgorithm;
       reset();
     }
+  }
+
+  /// Updates the analysis frame size and rebuilds detectors that cache it.
+  void setFrameSize(int newFrameSize) {
+    if (newFrameSize <= 0 || frameSize == newFrameSize) return;
+    final detector = _classicDetector;
+    frameSize = newFrameSize;
+    _classicDetector = ClassicPitchDetector(
+      frameSize: newFrameSize,
+      silenceThresholdRms: detector.silenceThresholdRms,
+      subharmonicsTolerance: detector.subharmonicsTolerance,
+      subharmonicPeakRatio: detector.subharmonicPeakRatio,
+    );
+    reset();
   }
 
   /// Updates the acoustic weighting mode.

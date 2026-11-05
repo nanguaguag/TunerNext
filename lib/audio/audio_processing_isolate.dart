@@ -227,6 +227,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
       }
       if (message.windowSize != null && message.windowSize! > 0) {
         currentWindowSize = message.windowSize!;
+        pipeline.setFrameSize(currentWindowSize);
         analysisBuffer = Float32List(currentWindowSize);
         ringBuffer = AudioRingBuffer(
           capacity: math.max(16384, currentWindowSize * 4),
