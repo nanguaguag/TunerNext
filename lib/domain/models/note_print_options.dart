@@ -157,6 +157,16 @@ class NotePrintOptions {
     bool withOctave = true,
     bool preferFlat = false,
   }) {
+    // Generic EDO notes carry their fractional-semitone distinction in a
+    // trailing offset such as "G#1 -50¢". Retain that suffix after applying
+    // notation preferences, or neighboring scale degrees collapse to the same
+    // label in pitch-history axes.
+    final microtonalOffset = RegExp(
+      r' ([+-]\d+¢)$',
+    ).firstMatch(note.customName ?? '')?.group(1);
+    String withOffset(String value) =>
+        microtonalOffset == null ? value : '$value $microtonalOffset';
+
     // 1. Resolve effective note base and modifier taking preferFlat into account
     BaseNote effectiveBase = note.base;
     NoteModifier effectiveModifier = note.modifier;
@@ -203,7 +213,7 @@ class NotePrintOptions {
     }
 
     if (!withOctave) {
-      return stem;
+      return withOffset(stem);
     }
 
     // 3. Resolve octave formatting
@@ -211,40 +221,40 @@ class NotePrintOptions {
 
     switch (octaveNotation) {
       case OctaveNotation.scientific:
-        return '$stem$octave';
+        return withOffset('$stem$octave');
 
       case OctaveNotation.helmholtz:
         final baseStr = octave >= 3 ? stem.toLowerCase() : stem;
         if (octave <= -1) {
           final sub = _toSubscript(-octave + 2);
-          return '$baseStr$sub';
+          return withOffset('$baseStr$sub');
         } else if (octave == 0) {
-          return '$baseStr,,';
+          return withOffset('$baseStr,,');
         } else if (octave == 1) {
-          return '$baseStr,';
+          return withOffset('$baseStr,');
         } else if (octave == 2 || octave == 3) {
-          return baseStr;
+          return withOffset(baseStr);
         } else if (octave == 4) {
-          return "$baseStr'";
+          return withOffset("$baseStr'");
         } else if (octave == 5) {
-          return "$baseStr''";
+          return withOffset("$baseStr''");
         } else {
           // octave >= 6
           final sup = _toSuperscript(octave - 3);
-          return '$baseStr$sup';
+          return withOffset('$baseStr$sup');
         }
 
       case OctaveNotation.helmholtzNumbered:
         final baseStr = octave >= 3 ? stem.toLowerCase() : stem;
         if (octave == 2 || octave == 3) {
-          return baseStr;
+          return withOffset(baseStr);
         } else if (octave <= 1) {
           final sub = _toSubscript(-octave + 2);
-          return '$baseStr$sub';
+          return withOffset('$baseStr$sub');
         } else {
           // octave >= 4
           final sup = _toSuperscript(octave - 3);
-          return '$baseStr$sup';
+          return withOffset('$baseStr$sup');
         }
     }
   }

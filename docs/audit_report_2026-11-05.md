@@ -36,6 +36,7 @@
 - 仍需在真实设备/更广断点验证极窄横屏、键盘弹出和安全区变化；Widget 测试不是设备级布局验收。
 - PitchHistory 的 pan/zoom 现在被限制在当前律制频率表内；Widget 测试验证上下大幅拖动、鼠标滚轮及双指捏合后都不越界。
 - StaticPitchTimelinePlot 现在保留单指 Seek，并增加双指缩放/平移和滚轮平移/修饰键缩放；视口被限制在 0..duration，测试覆盖放大、平移、边界回弹和活动视口内 Seek。
+- 用户实测发现 EDO24 的 PitchHistory 轴标签重复。原因是非 12-EDO 的 `MusicalNote.customName` 带有微音音分偏移，但启用偏好记谱时 `NotePrintOptions.formatNote` 丢弃了该偏移，令相邻音级显示为同名。此前测试检查了模型 `.name` 唯一性、坐标索引单调性和 Widget 无异常绘制，没有验证经过偏好格式化器后的最终轴标签。现已保留 `±N¢` 后缀，并增加 24 个 EDO24 格式标签唯一性回归，覆盖含八度和不含八度两种标签。
 - NoteStaff 已覆盖四类谱表、升降/重升重降符号回退和 C6/C4 一类附加线位置；模型会把超出可视加线范围的音移八度并绘制八度标记。
 - 覆盖各谱表极端八度输入的折返与八度标记、附加线范围，以及双目标音分别带重升/重降且同时启用七个升号时的 Widget 绘制无异常。当前验证断言 painter 状态和无异常绘制，未建立 Canvas 像素黄金基线；真实设备 Canvas 截图仍未覆盖。
 
@@ -49,7 +50,7 @@
 
 - `dart format --output=none --set-exit-if-changed .`：通过，218 个 Dart 文件无格式差异。
 - `flutter analyze`：通过，0 issues。
-- `flutter test --reporter compact`：通过，466 项全部通过。
+- `flutter test --reporter compact`：通过，467 项全部通过（含 EDO24 标签回归）。
 - `git diff --check`：通过。
 
 ## 剩余验证边界

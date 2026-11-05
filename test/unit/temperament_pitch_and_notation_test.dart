@@ -123,6 +123,30 @@ void main() {
       enharmonicModifier: NoteModifier.flat,
     );
     const e2 = MusicalNote(base: BaseNote.e, octave: 2);
+
+    test('EDO24 microtonal degrees retain distinct formatted labels', () {
+      final converter = FrequencyToNoteConverter(
+        temperament: EqualTemperament.edo(24),
+      );
+      const options = NotePrintOptions();
+      final labels = List<String>.generate(
+        24,
+        (index) => options.formatNote(converter.getNoteOfIndex(index)),
+      );
+
+      expect(labels.toSet(), hasLength(24));
+      expect(labels.any((label) => label.endsWith(' -50¢')), isTrue);
+      expect(
+        List<String>.generate(
+          24,
+          (index) => options.formatNote(
+            converter.getNoteOfIndex(index),
+            withOctave: false,
+          ),
+        ).toSet(),
+        hasLength(24),
+      );
+    });
     const c1 = MusicalNote(base: BaseNote.c, octave: 1);
     const c6 = MusicalNote(base: BaseNote.c, octave: 6);
 
