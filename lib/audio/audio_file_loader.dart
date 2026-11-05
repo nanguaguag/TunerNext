@@ -261,10 +261,15 @@ class AudioFileLoader {
         for (var c = 0; c < numChannels; c++) {
           final sIdx = (f * numChannels + c) * 4;
           if (dataOffset + sIdx + 4 <= bytes.lengthInBytes) {
-            sum += byteData.getFloat32(dataOffset + sIdx, Endian.little);
+            final sample = byteData.getFloat32(
+              dataOffset + sIdx,
+              Endian.little,
+            );
+            if (!sample.isNaN) sum += sample;
           }
         }
-        samples[f] = (sum / numChannels).clamp(-1.0, 1.0);
+        final average = sum / numChannels;
+        samples[f] = average.isNaN ? 0.0 : average.clamp(-1.0, 1.0);
       }
     } else {
       throw FormatException(

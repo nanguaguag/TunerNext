@@ -176,6 +176,21 @@ void main() {
       expect(decoded.samples[numSamples - 1], closeTo(0.49, 0.02));
     });
 
+    test('Sanitizes non-finite 32-bit float WAV samples', () {
+      final samples = ByteData(16)
+        ..setFloat32(0, double.nan, Endian.little)
+        ..setFloat32(4, double.infinity, Endian.little)
+        ..setFloat32(8, double.negativeInfinity, Endian.little)
+        ..setFloat32(12, 0.25, Endian.little);
+      final decoded = AudioFileLoader.decodeWavBytes(
+        wavWithChunks([
+          ('fmt ', fmt(32, format: 3)),
+          ('data', samples.buffer.asUint8List()),
+        ]),
+      );
+      expect(decoded.samples, orderedEquals([0.0, 1.0, -1.0, 0.25]));
+    });
+
     test('Throws on corrupted or truncated WAV data', () {
       expect(
         () => AudioFileLoader.decodeWavBytes(Uint8List(10)),
