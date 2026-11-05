@@ -5,6 +5,41 @@ import 'package:tuner_flutter/audio/audio_file_loader.dart';
 import 'package:tuner_flutter/audio/wave_writer.dart';
 
 void main() {
+  Uint8List wavWithChunks(List<(String, Uint8List)> chunks) {
+    final body = BytesBuilder()..add('WAVE'.codeUnits);
+    for (final (id, data) in chunks) {
+      body
+        ..add(id.codeUnits)
+        ..add(
+          (ByteData(
+            4,
+          )..setUint32(0, data.length, Endian.little)).buffer.asUint8List(),
+        )
+        ..add(data);
+      if (data.length.isOdd) body.addByte(0);
+    }
+    final riffBody = body.toBytes();
+    return (BytesBuilder()
+          ..add('RIFF'.codeUnits)
+          ..add(
+            (ByteData(4)..setUint32(0, riffBody.length, Endian.little)).buffer
+                .asUint8List(),
+          )
+          ..add(riffBody))
+        .toBytes();
+  }
+
+  Uint8List fmt(int bits, {int format = 1, int channels = 1, int rate = 8000}) {
+    final bytes = ByteData(16)
+      ..setUint16(0, format, Endian.little)
+      ..setUint16(2, channels, Endian.little)
+      ..setUint32(4, rate, Endian.little)
+      ..setUint32(8, rate * channels * (bits ~/ 8), Endian.little)
+      ..setUint16(12, channels * (bits ~/ 8), Endian.little)
+      ..setUint16(14, bits, Endian.little);
+    return bytes.buffer.asUint8List();
+  }
+
   group('AudioFileLoader Unit Tests', () {
     test('Roundtrip 32-bit float WAV encoding and decoding', () {
       const sampleRate = 44100;
@@ -90,5 +125,58 @@ void main() {
         throwsA(isA<FormatException>()),
       );
     });
+
+    test('Decodes unsigned 8-bit PCM with a non-standard chunk order', () {
+      final wav = wavWithChunks([
+        ('JUNK', Uint8List.fromList([1, 2, 3])),
+        ('fmt ', fmt(8)),
+        ('data', Uint8List.fromList([0, 128, 255])),
+      ]);
+      final decoded = AudioFileLoader.decodeWavBytes(wav);
+      expect(decoded.samples, orderedEquals([-1.0, 0.0, 127 / 128]));
+    });
+
+    test('Decodes signed 24-bit PCM including its negative endpoint', () {
+      final wav = wavWithChunks([
+        ('fmt ', fmt(24)),
+        ('data', Uint8List.fromList([0, 0, 128, 0, 0, 64])),
+      ]);
+      final decoded = AudioFileLoader.decodeWavBytes(wav);
+      expect(decoded.samples[0], -1.0);
+      expect(decoded.samples[1], 0.5);
+    });
+
+    test(
+      'Rejects missing format or truncated chunks without fixed-offset fallback',
+      () {
+        final missingFmt = wavWithChunks([
+          ('data', Uint8List.fromList([0, 0])),
+        ]);
+        expect(
+          () => AudioFileLoader.decodeWavBytes(missingFmt),
+          throwsFormatException,
+        );
+
+        final truncatedChunk = Uint8List.fromList([
+          ...'RIFF'.codeUnits,
+          40,
+          0,
+          0,
+          0,
+          ...'WAVE'.codeUnits,
+          ...'data'.codeUnits,
+          8,
+          0,
+          0,
+          0,
+          1,
+          2,
+        ]);
+        expect(
+          () => AudioFileLoader.decodeWavBytes(truncatedChunk),
+          throwsFormatException,
+        );
+      },
+    );
   });
 }
