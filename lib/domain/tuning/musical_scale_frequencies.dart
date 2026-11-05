@@ -10,6 +10,18 @@ class MusicalScaleFrequencies {
     if (_frequencies.isEmpty) {
       throw ArgumentError('Frequencies list cannot be empty');
     }
+    for (var i = 0; i < _frequencies.length; i++) {
+      if (!(_frequencies[i].isFinite && _frequencies[i] > 0.0)) {
+        throw ArgumentError.value(
+          _frequencies[i],
+          'frequencies[$i]',
+          'Must be finite and positive',
+        );
+      }
+      if (i > 0 && _frequencies[i] <= _frequencies[i - 1]) {
+        throw ArgumentError('Frequencies must be strictly increasing');
+      }
+    }
   }
 
   final Float64List _frequencies;
@@ -45,6 +57,10 @@ class MusicalScaleFrequencies {
   /// If [index] is out of bounds, values are extrapolated geometrically using
   /// the step ratio of the nearest interval.
   double getInterpolated(double index) {
+    if (index.isNaN) return double.nan;
+    if (_frequencies.length == 1) return _frequencies.first;
+    if (index == double.infinity) return double.infinity;
+    if (index == double.negativeInfinity) return 0.0;
     final noteIndexLower = index.floor();
     if (noteIndexLower < indexStart) {
       final f0 = this[indexStart];

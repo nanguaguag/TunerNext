@@ -56,9 +56,54 @@ void main() {
         equals(double.negativeInfinity),
       );
     });
+
+    test('Infinite values follow the representable logarithmic limits', () {
+      expect(TuningMath.ratioToCents(double.infinity), double.infinity);
+      expect(TuningMath.ratioToCents(double.minPositive), lessThan(0));
+      expect(TuningMath.centsToRatio(double.infinity), double.infinity);
+      expect(TuningMath.centsToRatio(double.negativeInfinity), 0.0);
+      expect(
+        TuningMath.frequencyToCents(double.infinity, 440),
+        double.infinity,
+      );
+      expect(
+        TuningMath.frequencyToCents(440, double.infinity),
+        double.negativeInfinity,
+      );
+      expect(
+        TuningMath.centsToFrequency(double.infinity, 440),
+        double.infinity,
+      );
+      expect(TuningMath.centsToFrequency(double.negativeInfinity, 440), 0.0);
+    });
   });
 
   group('MusicalScaleFrequencies Unit Tests (Parity with Kotlin Baseline)', () {
+    test(
+      'Direct tables validate values and support singleton interpolation',
+      () {
+        expect(() => MusicalScaleFrequencies([], 0), throwsArgumentError);
+        expect(() => MusicalScaleFrequencies([0, 440], 0), throwsArgumentError);
+        expect(
+          () => MusicalScaleFrequencies([440, double.infinity], 0),
+          throwsArgumentError,
+        );
+        expect(
+          () => MusicalScaleFrequencies([440, 440], 0),
+          throwsArgumentError,
+        );
+        final singleton = MusicalScaleFrequencies([440], 0);
+        expect(singleton.getInterpolated(-100), 440);
+        expect(singleton.getInterpolated(100), 440);
+        expect(singleton.getInterpolated(double.nan).isNaN, isTrue);
+
+        final scale = MusicalScaleFrequencies([220, 440, 880], 1);
+        expect(scale.getInterpolated(double.infinity), double.infinity);
+        expect(scale.getInterpolated(double.negativeInfinity), 0);
+        expect(scale.getInterpolated(double.nan).isNaN, isTrue);
+      },
+    );
+
     test('12-EDO scale construction and octave doubling/halving', () {
       final cents = List<double>.generate(13, (i) => i * 100.0);
       const referenceFrequency = 440.0;
