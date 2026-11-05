@@ -82,6 +82,31 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets(
+      'compact landscape tolerates very large text without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(568, 320);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: TunerTheme.light(),
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2.5)),
+              child: const InstrumentTunerScreen(
+                initialInstrument: PredefinedInstruments.guitarStandard,
+              ),
+            ),
+          ),
+        );
+        expect(find.byType(InstrumentTunerScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('opening reference note dialog from quick bar works', (
       tester,
     ) async {

@@ -215,5 +215,32 @@ void main() {
       expect(find.byType(AudioAnalysisScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'compact landscape tolerates very large text without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(568, 320);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2.5)),
+              child: AudioAnalysisScreen(
+                analysisResult: mockResult,
+                fileName: 'compact_landscape.wav',
+                decodedAudio: mockDecodedAudio,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(AudioAnalysisScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

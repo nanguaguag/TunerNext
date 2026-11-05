@@ -174,6 +174,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   }) {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
+    final compactHeight = MediaQuery.sizeOf(context).height < 400;
 
     return Container(
       decoration: BoxDecoration(
@@ -193,38 +194,41 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               horizontal: 10.0,
               vertical: 4.0,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      title,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-                if (subtitle != null) ...[
-                  const SizedBox(width: 4),
-                  Flexible(
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: compactHeight ? 1.4 : 10.0,
+              child: Row(
+                children: [
+                  Expanded(
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.centerLeft,
                       child: Text(
-                        subtitle,
+                        title,
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: tunerColors.positive,
+                          color: theme.colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                   ),
+                  if (subtitle != null) ...[
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          subtitle,
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: tunerColors.positive,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const Divider(height: 1),

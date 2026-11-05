@@ -35,8 +35,8 @@
 
 ### 3. UI、手势与布局
 
-- InstrumentTunerScreen、ScientificTunerScreen、AudioAnalysisScreen 已增加 320×568 且 1.8×文字缩放测试；本轮调整后这些用例通过。ScientificTunerScreen 原有 800×1200 竖屏和 1200×700 横屏渲染测试。
-- 仍需在真实设备/更广断点验证极窄横屏、系统超大无障碍字体、键盘弹出和安全区变化；Widget 测试不是设备级布局验收。
+- InstrumentTunerScreen、ScientificTunerScreen、AudioAnalysisScreen 已覆盖 320×568/1.8×文字缩放与 568×320/2.5×文字缩放。新增横屏测试复现三处溢出，已对短高度下的调音读数 banner、科学模式卡片标题和离线播放控制做局部紧凑适配，三页用例通过。ScientificTunerScreen 另有 800×1200 竖屏和 1200×700 横屏渲染测试。
+- 仍需在真实设备/更广断点验证极窄横屏、键盘弹出和安全区变化；Widget 测试不是设备级布局验收。
 - PitchHistory 的 pan/zoom 现在被限制在当前律制频率表内；Widget 测试验证上下大幅拖动、鼠标滚轮及双指捏合后都不越界。
 - StaticPitchTimelinePlot 现在保留单指 Seek，并增加双指缩放/平移和滚轮平移/修饰键缩放；视口被限制在 0..duration，测试覆盖放大、平移、边界回弹和活动视口内 Seek。
 - NoteStaff 已覆盖四类谱表、升降/重升重降符号回退和 C6/C4 一类附加线位置；模型会把超出可视加线范围的音移八度并绘制八度标记。

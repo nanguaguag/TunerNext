@@ -118,6 +118,32 @@ void main() {
     });
 
     testWidgets(
+      'compact landscape tolerates very large text without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(568, 320);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(2.5)),
+              child: const ScientificTunerScreen(
+                targetNote: MusicalNote(base: BaseNote.a, octave: 4),
+                currentFrequency: 440,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(ScientificTunerScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
       'renders dense SpectrumPlot and AutocorrelationPlot when raw buffers provided',
       (tester) async {
         await tester.binding.setSurfaceSize(const Size(800, 1200));

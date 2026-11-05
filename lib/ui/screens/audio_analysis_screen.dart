@@ -481,6 +481,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final compactHeight = MediaQuery.sizeOf(context).height < 400;
     final outline = PlotWindowOutline(
       lineWidth: 1.0,
       cornerRadius: 12.0,
@@ -522,9 +523,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
             if (_isAnalyzing) const LinearProgressIndicator(),
             // 1. Top Tuning Indicator Banner
             Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 16.0,
-                vertical: 6.0,
+                vertical: compactHeight ? 2.0 : 6.0,
               ),
               child: TuningIndicatorBanner(
                 targetNote: _targetNote,
@@ -555,7 +556,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
               ),
             ),
 
-            const SizedBox(height: 6.0),
+            SizedBox(height: compactHeight ? 3.0 : 6.0),
 
             // 2. Middle Row: Strings on sidebar + Static Pitch History Timeline
             Expanded(
@@ -599,13 +600,13 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
               ),
             ),
 
-            const SizedBox(height: 8.0),
+            SizedBox(height: compactHeight ? 4.0 : 8.0),
 
             // 3. Bottom Playback & Scrubber Controls
             Container(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 16.0,
-                vertical: 8.0,
+                vertical: compactHeight ? 4.0 : 8.0,
               ),
               decoration: BoxDecoration(
                 color: theme.colorScheme.surfaceContainerHighest.withValues(
@@ -615,81 +616,84 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                   top: Radius.circular(16.0),
                 ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Time Slider
-                  Row(
-                    children: [
-                      Text(
-                        '${_currentTime.toStringAsFixed(1)}s',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Expanded(
-                        child: Slider(
-                          value: _currentTime.clamp(
-                            0.0,
-                            _result.durationSeconds,
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: compactHeight ? 1.4 : 10.0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Time Slider
+                    Row(
+                      children: [
+                        Text(
+                          '${_currentTime.toStringAsFixed(1)}s',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
                           ),
-                          min: 0.0,
-                          max: math.max(0.1, _result.durationSeconds),
-                          onChanged: _seekTo,
                         ),
-                      ),
-                      Text(
-                        '${_result.durationSeconds.toStringAsFixed(1)}s',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        Expanded(
+                          child: Slider(
+                            value: _currentTime.clamp(
+                              0.0,
+                              _result.durationSeconds,
+                            ),
+                            min: 0.0,
+                            max: math.max(0.1, _result.durationSeconds),
+                            onChanged: _seekTo,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
+                        Text(
+                          '${_result.durationSeconds.toStringAsFixed(1)}s',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
 
-                  // Playback button, mute button & Config status pill
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton.filledTonal(
-                            icon: Icon(
-                              _isPlaying ? Icons.pause : Icons.play_arrow,
+                    // Playback button, mute button & Config status pill
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton.filledTonal(
+                              icon: Icon(
+                                _isPlaying ? Icons.pause : Icons.play_arrow,
+                              ),
+                              tooltip: _isPlaying ? 'Pause' : 'Play',
+                              onPressed: _togglePlayback,
                             ),
-                            tooltip: _isPlaying ? 'Pause' : 'Play',
-                            onPressed: _togglePlayback,
-                          ),
-                          const SizedBox(width: 8.0),
-                          IconButton(
-                            icon: Icon(
-                              _isMuted ? Icons.volume_off : Icons.volume_up,
+                            const SizedBox(width: 8.0),
+                            IconButton(
+                              icon: Icon(
+                                _isMuted ? Icons.volume_off : Icons.volume_up,
+                              ),
+                              tooltip: _isMuted ? 'Unmute' : 'Mute',
+                              onPressed: _toggleMute,
                             ),
-                            tooltip: _isMuted ? 'Unmute' : 'Mute',
-                            onPressed: _toggleMute,
-                          ),
-                        ],
-                      ),
-                      Flexible(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: Chip(
-                            avatar: const Icon(
-                              Icons.analytics_outlined,
-                              size: 16,
-                            ),
-                            label: Text(
-                              '${_result.algorithm.name.toUpperCase()} • ${_result.weightingMode.name.replaceAll('Weighting', ' Wt')}',
-                              style: const TextStyle(fontSize: 12),
+                          ],
+                        ),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: Chip(
+                              avatar: const Icon(
+                                Icons.analytics_outlined,
+                                size: 16,
+                              ),
+                              label: Text(
+                                '${_result.algorithm.name.toUpperCase()} • ${_result.weightingMode.name.replaceAll('Weighting', ' Wt')}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

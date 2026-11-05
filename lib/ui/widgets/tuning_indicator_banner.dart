@@ -48,6 +48,8 @@ class TuningIndicatorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
+    final compactHeight = MediaQuery.sizeOf(context).height < 400;
+    final noteBadgeSize = compactHeight ? 60.0 : 76.0;
 
     final measuredFreq = measuredFrequency ?? 0.0;
 
@@ -57,8 +59,11 @@ class TuningIndicatorBanner extends StatelessWidget {
       TuningState.unknown => theme.colorScheme.outline,
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+    final banner = Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.0,
+        vertical: compactHeight ? 5.0 : 10.0,
+      ),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainer,
         border: Border(
@@ -110,7 +115,7 @@ class TuningIndicatorBanner extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 10.0),
+          SizedBox(height: compactHeight ? 4.0 : 10.0),
 
           // Main Tuning Readout Row
           Row(
@@ -118,8 +123,8 @@ class TuningIndicatorBanner extends StatelessWidget {
             children: [
               // Large Circular Note Badge
               Container(
-                width: 76.0,
-                height: 76.0,
+                width: noteBadgeSize,
+                height: noteBadgeSize,
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
@@ -157,7 +162,7 @@ class TuningIndicatorBanner extends StatelessWidget {
                 ),
               ),
 
-              const SizedBox(width: 16.0),
+              SizedBox(width: compactHeight ? 8.0 : 16.0),
 
               // Cent Meter & Frequency Readouts
               Expanded(
@@ -199,7 +204,7 @@ class TuningIndicatorBanner extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 8.0),
+                    SizedBox(height: compactHeight ? 4.0 : 8.0),
 
                     // Cent Deviation Meter Bar
                     _CentMeterBar(
@@ -208,7 +213,7 @@ class TuningIndicatorBanner extends StatelessWidget {
                       statusColor: statusColor,
                     ),
 
-                    const SizedBox(height: 6.0),
+                    SizedBox(height: compactHeight ? 3.0 : 6.0),
 
                     // Frequency Readout
                     LayoutBuilder(
@@ -268,6 +273,11 @@ class TuningIndicatorBanner extends StatelessWidget {
           ),
         ],
       ),
+    );
+    if (!compactHeight) return banner;
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.4,
+      child: banner,
     );
   }
 
