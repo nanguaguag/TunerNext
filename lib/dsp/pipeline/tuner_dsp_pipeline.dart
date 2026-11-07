@@ -71,6 +71,9 @@ class TunerPipelineResult {
 /// [Pitch Engine Dispatcher] (MPM / TWM / Classic / HybridJacobsen)
 ///        │
 ///        ▼
+/// [Harmonic Spectral Refinement] (matching-pitch blend / harmonic identity)
+///        │
+///        ▼
 /// [Unweighted Periodicity / Spectral Flatness Gate] ──(noise)──> Return Silence
 ///        │
 ///        ▼
@@ -94,6 +97,7 @@ class TunerDspPipeline {
     this.useMedianFilter = true,
     this.useOctaveJumpGate = true,
     this.useSmoother = true,
+    this.useSpectralRefinement = true,
     int smootherOrder = 3,
     this.frequencyMin = 16.0,
     this.frequencyMax = 20000.0,
@@ -144,6 +148,11 @@ class TunerDspPipeline {
 
   /// Whether motion-adaptive cents smoothing and time-based validation is enabled.
   bool useSmoother;
+
+  /// Blend matching candidates over 200–400 Hz, prefer spectra above 400 Hz,
+  /// and resolve supported 2x/3x/4x disagreements. Both crossover frequencies
+  /// are in Hz; TWM already provides spectra. Disable for a time-only comparison.
+  final bool useSpectralRefinement;
 
   /// Stationary smoothing strength; each order above one adds 10 ms time constant.
   int _smootherOrder;
@@ -332,13 +341,70 @@ class TunerDspPipeline {
     }
 
     // Step 2: Pitch Detection Engine Dispatch
-    final detection = _activeDetector.detectPitch(
+    var detection = _activeDetector.detectPitch(
       samples: _signalQuality.samples,
       sampleRate: sampleRate,
       frequencyMin: frequencyMin,
       frequencyMax: frequencyMax,
       weighting: _weighting,
     );
+
+    // High-frequency time-lag interpolation is used as a candidate, while a
+    // Hann spectral harmonic fit supplies frequency precision and identity.
+    // No phase unwrapping or mean of incompatible octave candidates is used.
+    if (useSpectralRefinement &&
+        algorithm != PitchAlgorithm.twm &&
+        !detection.isSilence) {
+      final spectral = _twmDetector.detectPitch(
+        samples: _signalQuality.samples,
+        sampleRate: sampleRate,
+        frequencyMin: frequencyMin,
+        frequencyMax: frequencyMax,
+      );
+      final lower = math.min(detection.frequency, spectral.frequency);
+      final higher = math.max(detection.frequency, spectral.frequency);
+      final multiple = lower.isFinite && higher.isFinite && lower > 0
+          ? (higher / lower).round()
+          : 0;
+      final harmonicDisagreement =
+          multiple >= 2 &&
+          multiple <= 4 &&
+          (1200 * math.log(higher / (multiple * lower)) / math.ln2).abs() <=
+              TwoWayMismatchDetector.harmonicMatchToleranceCents;
+      final sameIdentity =
+          lower > 0 &&
+          lower.isFinite &&
+          higher.isFinite &&
+          (1200 * math.log(higher / lower) / math.ln2).abs() <=
+              TwoWayMismatchDetector.harmonicMatchToleranceCents;
+      if (!spectral.isSilence &&
+          (spectral.frequency >= 400 ||
+              harmonicDisagreement ||
+              (sameIdentity && spectral.frequency > 200)) &&
+          spectral.frequency.isFinite &&
+          spectral.confidence >= minConfidence &&
+          spectral.noiseRatio <= maxNoiseRatio &&
+          _signalQuality.periodicity(sampleRate / spectral.frequency) >=
+              minPeriodicity) {
+        var refined = spectral.frequency;
+        if (sameIdentity && spectral.frequency < 400) {
+          final weight = ((spectral.frequency - 200) / 200).clamp(0.0, 1.0);
+          refined = math.exp(
+            (1 - weight) * math.log(detection.frequency) +
+                weight * math.log(spectral.frequency),
+          );
+        }
+        detection = PitchDetectionResult(
+          frequency: refined,
+          periodSamples: sampleRate / refined,
+          confidence: math.min(detection.confidence, spectral.confidence),
+          noiseRatio: math.max(detection.noiseRatio, spectral.noiseRatio),
+          harmonicEnergy: spectral.harmonicEnergy,
+          inharmonicity: spectral.inharmonicity,
+          isSilence: false,
+        );
+      }
+    }
 
     final isUnvoicedOrNoise =
         detection.isSilence ||

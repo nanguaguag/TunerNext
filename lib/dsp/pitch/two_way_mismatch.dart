@@ -95,6 +95,63 @@ class TwoWayMismatchDetector implements PitchDetector {
   AutoCorrelationData? _autoCorr;
   Float32List? _spectrumBuffer;
 
+  /// Cents tolerance for assigning measured peaks to candidate harmonics.
+  /// This validates harmonic identity, not final pitch accuracy. 25 cents is
+  /// narrow enough to distinguish neighboring harmonic numbers in this model.
+  static const harmonicMatchToleranceCents = 25.0;
+
+  static List<({SpectralPeak peak, int harmonic})> _matchedHarmonics(
+    double candidate,
+    List<SpectralPeak> peaks,
+    int maxHarmonics,
+    double inharmonicity,
+  ) {
+    final matches = <({SpectralPeak peak, int harmonic})>[];
+    for (final peak in peaks) {
+      var closest = double.infinity;
+      var harmonic = 0;
+      for (var n = 1; n <= maxHarmonics; n++) {
+        final predicted = candidate * n * math.sqrt(1 + inharmonicity * n * n);
+        final cents = (1200 * math.log(peak.frequency / predicted) / math.ln2)
+            .abs();
+        if (cents < closest) {
+          closest = cents;
+          harmonic = n;
+        }
+      }
+      if (closest <= harmonicMatchToleranceCents) {
+        matches.add((peak: peak, harmonic: harmonic));
+      }
+    }
+    return matches;
+  }
+
+  static bool _supportsMissingFundamental(
+    List<SpectralPeak> peaks,
+    List<({SpectralPeak peak, int harmonic})> matches,
+  ) {
+    if (matches.length < 2) return false;
+    var divisor = 0;
+    var matchedPower = 0.0;
+    for (final match in matches) {
+      var a = divisor, b = match.harmonic;
+      while (b != 0) {
+        final remainder = a % b;
+        a = b;
+        b = remainder;
+      }
+      divisor = a;
+      matchedPower += match.peak.amplitude * match.peak.amplitude;
+    }
+    final totalPower = peaks.fold<double>(
+      0,
+      (sum, p) => sum + p.amplitude * p.amplitude,
+    );
+    // At least two coprime harmonics explaining >=90% of peak power support
+    // a virtual fundamental. Even-only harmonics cannot prove a lower octave.
+    return divisor == 1 && matchedPower >= 0.9 * totalPower;
+  }
+
   /// Computes bidirectional mismatch error for fundamental candidate [fCand].
   static double computeMismatch(
     double fCand,
@@ -111,13 +168,21 @@ class TwoWayMismatchDetector implements PitchDetector {
     }
     if (maxAmp <= 0.0) return double.infinity;
 
-    final maxObservedFreq = peaks.last.frequency;
+    final maxObservedFreq = peaks.map((p) => p.frequency).reduce(math.max);
+    final matches = _matchedHarmonics(
+      fCand,
+      peaks,
+      maxHarmonics,
+      inharmonicity,
+    );
+    final supportedMissing = _supportsMissingFundamental(peaks, matches);
 
     // 1. Predicted-to-Measured Error
     var errPtoM = 0.0;
     var numHarmonicsEvaluated = 0;
 
     for (var n = 1; n <= maxHarmonics; n++) {
+      if (n == 1 && supportedMissing) continue;
       final fPred = n * fCand * math.sqrt(1.0 + inharmonicity * n * n);
       if (fPred > maxObservedFreq * 1.2) break;
 
@@ -250,9 +315,32 @@ class TwoWayMismatchDetector implements PitchDetector {
       return TwmResult(frequency: 0.0, error: minError, confidence: 0.0);
     }
 
-    // Quadratic interpolation refinement around the minimum error
+    // Refine the common fundamental from all matching harmonics in log pitch.
+    // Strong overtones contribute precision without changing their identity.
     var refinedFreq = bestCandidate;
-    if (minError > 0.005) {
+    final matching = _matchedHarmonics(
+      bestCandidate,
+      peaks,
+      maxHarmonics,
+      inharmonicity,
+    );
+    if (matching.isNotEmpty) {
+      var weightedLog = 0.0;
+      var totalWeight = 0.0;
+      for (final match in matching) {
+        final divisor =
+            match.harmonic *
+            math.sqrt(1 + inharmonicity * match.harmonic * match.harmonic);
+        final weight = match.peak.amplitude * match.peak.amplitude;
+        weightedLog += weight * math.log(match.peak.frequency / divisor);
+        totalWeight += weight;
+      }
+      if (totalWeight > 0) {
+        refinedFreq = math
+            .exp(weightedLog / totalWeight)
+            .clamp(frequencyMin, frequencyMax);
+      }
+    } else if (minError > 0.005) {
       final step = bestCandidate * 0.005;
       final e0 = computeMismatch(
         bestCandidate - step,
@@ -394,7 +482,7 @@ class TwoWayMismatchDetector implements PitchDetector {
       sampleRate,
       2 * size,
       frequencyMin,
-      frequencyMax,
+      sampleRate / 2,
     );
 
     if (peaks.isEmpty) return PitchDetectionResult.silence;

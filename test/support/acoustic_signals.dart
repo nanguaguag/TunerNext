@@ -64,6 +64,7 @@ Float32List bowedTone({
   double vibratoCents = 0,
   double vibratoHz = 6,
   List<double> harmonics = const [0.2, 0.6, 0.3],
+  List<double> Function(double time)? harmonicEnvelope,
   double rms = 0.1,
 }) {
   final samples = Float32List(length);
@@ -72,10 +73,11 @@ Float32List bowedTone({
     final time = i / sampleRate;
     final cents = vibratoCents * math.sin(2 * math.pi * vibratoHz * time);
     final instantaneousFrequency = frequency * math.pow(2, cents / 1200);
+    final amplitudes = harmonicEnvelope?.call(time) ?? harmonics;
     var value = 0.0;
-    for (var h = 1; h <= harmonics.length; h++) {
+    for (var h = 1; h <= amplitudes.length; h++) {
       if (h * instantaneousFrequency < sampleRate / 2) {
-        value += harmonics[h - 1] * math.sin(h * phase);
+        value += amplitudes[h - 1] * math.sin(h * phase);
       }
     }
     samples[i] = value;

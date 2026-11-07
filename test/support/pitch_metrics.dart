@@ -3,6 +3,9 @@ import 'dart:math' as math;
 double centsOf(double frequency, double reference) =>
     1200 * math.log(frequency / reference) / math.ln2;
 
+double vibratoCentsAt(double time, double amplitude, double rate) =>
+    amplitude * math.sin(2 * math.pi * rate * time);
+
 double percentile95(List<double> errors) {
   final sorted = List<double>.of(errors)..sort();
   return sorted[((sorted.length - 1) * 0.95).ceil()];
