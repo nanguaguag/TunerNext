@@ -278,6 +278,16 @@ class _StaticPitchPainter extends CustomPainter {
   static const double topPad = 12.0;
   static const double bottomPad = 24.0;
 
+  bool _isVoicedFrame(AnalysisFrame frame) =>
+      !frame.isSilence &&
+      frame.frequency.isFinite &&
+      frame.frequency > 0 &&
+      frame.timeSeconds.isFinite;
+
+  double _frequencyIndex(double frequency) => converter != null
+      ? converter!.scaleFrequencies.getFrequencyIndex(frequency)
+      : 69.0 + 12.0 * (math.log(frequency) - math.log(440.0)) / math.ln2;
+
   @override
   void paint(Canvas canvas, Size size) {
     if (size.width <= leftPad + rightPad || size.height <= topPad + bottomPad) {
@@ -288,16 +298,13 @@ class _StaticPitchPainter extends CustomPainter {
     final plotHeight = size.height - topPad - bottomPad;
     final plotRect = Rect.fromLTWH(leftPad, topPad, plotWidth, plotHeight);
 
-    // Compute robust MIDI / scale index range across valid frames or fallback around target note
+    // Display every voiced frequency accepted by the analyzer. The viewport
+    // must not introduce a second frequency gate or hide brief valid high notes.
     final validMidis = <double>[];
     for (final frame in frames) {
-      if (!frame.isSilence &&
-          frame.frequency >= 40.0 &&
-          frame.frequency <= 4200.0) {
-        final m = converter != null
-            ? converter!.scaleFrequencies.getFrequencyIndex(frame.frequency)
-            : (69.0 + (12.0 * math.log(frame.frequency / 440.0) / math.ln2));
-        validMidis.add(m);
+      if (_isVoicedFrame(frame)) {
+        final m = _frequencyIndex(frame.frequency);
+        if (m.isFinite) validMidis.add(m);
       }
     }
 
@@ -309,17 +316,8 @@ class _StaticPitchPainter extends CustomPainter {
     var midiMax = targetMidi + 4.0;
 
     if (validMidis.isNotEmpty) {
-      validMidis.sort();
-      // Use 2% and 98% quantiles to reject transient cymbal/drum noise spikes
-      final p02 = validMidis[(validMidis.length * 0.02).floor()];
-      final p98 =
-          validMidis[(validMidis.length * 0.98).floor().clamp(
-            0,
-            validMidis.length - 1,
-          )];
-
-      midiMin = math.min(p02 - 1.5, targetMidi - 2.0);
-      midiMax = math.max(p98 + 1.5, targetMidi + 2.0);
+      midiMin = math.min(validMidis.reduce(math.min) - 1.5, targetMidi - 2.0);
+      midiMax = math.max(validMidis.reduce(math.max) + 1.5, targetMidi + 2.0);
 
       // Ensure at least 8 semitones span for pleasing aesthetics
       if (midiMax - midiMin < 8.0) {
@@ -339,7 +337,7 @@ class _StaticPitchPainter extends CustomPainter {
         leftPad +
         ((t - visibleStart) / visibleSpan).clamp(0.0, 1.0) * plotWidth;
     double midiToY(double m) =>
-        topPad + (1.0 - (m - midiMin) / midiSpan).clamp(0.0, 1.0) * plotHeight;
+        topPad + (1.0 - (m - midiMin) / midiSpan) * plotHeight;
 
     final gridPaint = Paint()
       ..color = gridColor
@@ -439,14 +437,16 @@ class _StaticPitchPainter extends CustomPainter {
         hasActivePoint = false;
         continue;
       }
-      if (f.isSilence || f.frequency <= 0) {
+      if (!_isVoicedFrame(f)) {
         hasActivePoint = false;
         continue;
       }
 
-      final m = converter != null
-          ? converter!.scaleFrequencies.getFrequencyIndex(f.frequency)
-          : (69.0 + (12.0 * math.log(f.frequency / 440.0) / math.ln2));
+      final m = _frequencyIndex(f.frequency);
+      if (!m.isFinite) {
+        hasActivePoint = false;
+        continue;
+      }
       final x = timeToX(f.timeSeconds);
       final y = midiToY(m);
 
@@ -513,6 +513,13 @@ class _StaticPitchPainter extends CustomPainter {
         old.targetNote != targetNote ||
         old.targetFrequency != targetFrequency ||
         old.tuningState != tuningState ||
+        old.converter != converter ||
+        old.durationSeconds != durationSeconds ||
+        old.lineColor != lineColor ||
+        old.scrubberColor != scrubberColor ||
+        old.gridColor != gridColor ||
+        old.textColor != textColor ||
+        old.inTuneColor != inTuneColor ||
         old.visibleStartSeconds != visibleStartSeconds ||
         old.visibleEndSeconds != visibleEndSeconds;
   }

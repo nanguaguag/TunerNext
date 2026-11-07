@@ -15,6 +15,10 @@ class PitchHistoryState extends ChangeNotifier {
 
   int _capacity;
   final List<double?> _frequencies;
+  int _revision = 0;
+
+  /// Changes even when a full buffer keeps the same size and latest pitch.
+  int get revision => _revision;
 
   /// Maximum number of historical points stored.
   int get capacity => _capacity;
@@ -30,21 +34,23 @@ class PitchHistoryState extends ChangeNotifier {
       _frequencies.isNotEmpty ? _frequencies.last : null;
 
   /// Adds a new frequency sample to history.
-  /// If [frequency] is non-positive or NaN, it is stored as `null` (mute break).
+  /// Non-finite or non-positive input is stored as `null` (mute break).
   void addFrequency(double? frequency) {
-    final valid = frequency != null && frequency > 0.0 && !frequency.isNaN;
+    final valid = frequency != null && frequency > 0.0 && frequency.isFinite;
     final val = valid ? frequency : null;
 
     if (_frequencies.length >= _capacity) {
       _frequencies.removeAt(0);
     }
     _frequencies.add(val);
+    _revision++;
     notifyListeners();
   }
 
   /// Clears all historical samples.
   void clear() {
     _frequencies.clear();
+    _revision++;
     notifyListeners();
   }
 
@@ -57,6 +63,7 @@ class PitchHistoryState extends ChangeNotifier {
     if (_frequencies.length > _capacity) {
       _frequencies.removeRange(0, _frequencies.length - _capacity);
     }
+    _revision++;
     notifyListeners();
   }
 

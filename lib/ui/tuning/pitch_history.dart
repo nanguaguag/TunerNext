@@ -127,6 +127,15 @@ class _PitchHistoryState extends State<PitchHistory>
 
   double _currentIndexMin = 0.0;
   double _currentIndexMax = 0.0;
+  double _destinationIndexMin = 0.0;
+  double _destinationIndexMax = 0.0;
+  double? _trackedPitchIndex;
+  double? _paintedIndexMin;
+  double? _paintedIndexMax;
+
+  // Original scale-step padding, also used as the follow hysteresis band.
+  static const _visibleHalfSpan = 1.5;
+  static const _followPadding = 0.38;
 
   // Gesture state tracking
   double _panDeltaIndex = 0.0;
@@ -145,6 +154,8 @@ class _PitchHistoryState extends State<PitchHistory>
     );
     _currentIndexMin = initMin;
     _currentIndexMax = initMax;
+    _destinationIndexMin = initMin;
+    _destinationIndexMax = initMax;
 
     _animController =
         AnimationController(
@@ -169,6 +180,13 @@ class _PitchHistoryState extends State<PitchHistory>
     if (widget.state != oldWidget.state) {
       oldWidget.state.removeListener(_onStateUpdated);
       widget.state.addListener(_onStateUpdated);
+      _trackedPitchIndex = null;
+    }
+    if (widget.converter != oldWidget.converter ||
+        (widget.converter == null &&
+            (widget.targetFrequency != oldWidget.targetFrequency ||
+                widget.targetNote != oldWidget.targetNote))) {
+      _trackedPitchIndex = null;
     }
     _checkAnimateRange();
   }
@@ -181,7 +199,7 @@ class _PitchHistoryState extends State<PitchHistory>
   }
 
   void _onStateUpdated() {
-    _checkAnimateRange();
+    setState(_checkAnimateRange);
   }
 
   void _checkAnimateRange() {
@@ -192,8 +210,20 @@ class _PitchHistoryState extends State<PitchHistory>
       _effectiveConverter,
     );
 
-    if ((targetMin - _currentIndexMin).abs() > 0.05 ||
-        (targetMax - _currentIndexMax).abs() > 0.05) {
+    // Compare endpoints, not intermediate animated coordinates: audio frames
+    // arrive much faster than the 260 ms animation and must not restart it.
+    if (targetMin != _destinationIndexMin ||
+        targetMax != _destinationIndexMax) {
+      _animController.stop();
+      _destinationIndexMin = targetMin;
+      _destinationIndexMax = targetMax;
+      // Expand immediately so a newly detected note is visible on its first
+      // frame. Only the unused part of the viewport contracts with animation.
+      _currentIndexMin = math.min(_currentIndexMin, targetMin);
+      _currentIndexMax = math.max(_currentIndexMax, targetMax);
+      if (_currentIndexMin == targetMin && _currentIndexMax == targetMax) {
+        return;
+      }
       _indexMinAnimation =
           Tween<double>(begin: _currentIndexMin, end: targetMin).animate(
             CurvedAnimation(
@@ -212,6 +242,18 @@ class _PitchHistoryState extends State<PitchHistory>
     }
   }
 
+  void _beginManualInteraction() {
+    _animController.stop();
+    if (!_isUserInteracting) {
+      // Start from the padded range actually on screen, without a gesture jump.
+      _currentIndexMin = _paintedIndexMin ?? _currentIndexMin;
+      _currentIndexMax = _paintedIndexMax ?? _currentIndexMax;
+    }
+    _destinationIndexMin = _currentIndexMin;
+    _destinationIndexMax = _currentIndexMax;
+    _isUserInteracting = true;
+  }
+
   double _clampPanDelta(double delta, {required double zoomFactor}) {
     final scale = _effectiveConverter.scaleFrequencies;
     final baseCenter = (_currentIndexMin + _currentIndexMax) / 2.0;
@@ -224,32 +266,37 @@ class _PitchHistoryState extends State<PitchHistory>
     return nextCenter - baseCenter;
   }
 
-  static (double, double) _computeTargetIndexRange(
+  (double, double) _computeTargetIndexRange(
     MusicalNote targetNote,
     double? latestFreq,
     FrequencyToNoteConverter converter,
   ) {
     final targetIndex = (converter.getNoteIndex(targetNote) ?? 0).toDouble();
-    final currentIndex = (latestFreq != null && latestFreq > 0.0)
+    final currentIndex =
+        (latestFreq != null && latestFreq > 0.0 && latestFreq.isFinite)
         ? converter.scaleFrequencies.getFrequencyIndex(latestFreq)
         : null;
 
-    const visibleRangeInIndices = 1.5;
-    const visibleRangeInIndices2 = 0.38;
-
-    if (currentIndex == null) {
-      return (
-        targetIndex - visibleRangeInIndices,
-        targetIndex + visibleRangeInIndices,
-      );
+    if (widget.state.size == 0) _trackedPitchIndex = null;
+    if (currentIndex != null &&
+        (_trackedPitchIndex == null ||
+            (currentIndex - _trackedPitchIndex!).abs() >
+                _visibleHalfSpan - _followPadding)) {
+      _trackedPitchIndex = currentIndex.roundToDouble();
+    }
+    // Keep the last voiced range through silence, while null points continue
+    // advancing the history. Clearing the history explicitly resets the range.
+    final trackedIndex = _trackedPitchIndex;
+    if (trackedIndex == null) {
+      return (targetIndex - _visibleHalfSpan, targetIndex + _visibleHalfSpan);
     } else {
       final lower = math.min(
-        targetIndex - visibleRangeInIndices,
-        currentIndex.floorToDouble() - visibleRangeInIndices2,
+        targetIndex - _visibleHalfSpan,
+        trackedIndex - _visibleHalfSpan,
       );
       final upper = math.max(
-        targetIndex + visibleRangeInIndices,
-        currentIndex.ceilToDouble() + visibleRangeInIndices2,
+        targetIndex + _visibleHalfSpan,
+        trackedIndex + _visibleHalfSpan,
       );
       return (lower, upper);
     }
@@ -315,152 +362,193 @@ class _PitchHistoryState extends State<PitchHistory>
     final effectiveIndexMin = centerIndex - halfSpan;
     final effectiveIndexMax = centerIndex + halfSpan;
 
-    return Listener(
-      onPointerSignal: (pointerSignal) {
-        if (pointerSignal is PointerScrollEvent) {
-          final renderBox = context.findRenderObject() as RenderBox?;
-          if (renderBox == null) return;
-          final height = renderBox.size.height;
-          if (height <= 0) return;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var paintIndexMin = effectiveIndexMin;
+        var paintIndexMax = effectiveIndexMax;
+        if (!_isUserInteracting) {
+          final plotHeight =
+              constraints.maxHeight - widget.plotWindowPadding.vertical;
+          // Reserve the actual circle/triangle extent in pixels, even when a
+          // locked low target and high violin note span several octaves.
+          final inset =
+              1.53 * math.max(widget.pointSize, widget.pointSizeInactive) + 2.0;
+          final fraction = plotHeight > 0
+              ? (inset / plotHeight).clamp(0.0, 0.4)
+              : 0.0;
+          final indices = [
+            (effectiveConv.getNoteIndex(widget.targetNote) ?? 0).toDouble(),
+            if (_trackedPitchIndex != null) ...[
+              _trackedPitchIndex! - (_visibleHalfSpan - _followPadding),
+              _trackedPitchIndex! + (_visibleHalfSpan - _followPadding),
+            ],
+          ];
+          // Protect the whole hysteresis band so pixel padding itself does not
+          // resize the grid on each vibrato sample. Solve both edges together.
+          final low = indices.reduce(math.min);
+          final high = indices.reduce(math.max);
+          final span = [
+            paintIndexMax - paintIndexMin,
+            (high - low) / (1 - 2 * fraction),
+            (high - paintIndexMin) / (1 - fraction),
+            (paintIndexMax - low) / (1 - fraction),
+          ].reduce(math.max);
+          paintIndexMin = math.min(paintIndexMin, low - fraction * span);
+          paintIndexMax = paintIndexMin + span;
+        }
+        _paintedIndexMin = paintIndexMin;
+        _paintedIndexMax = paintIndexMax;
+        return Listener(
+          onPointerSignal: (pointerSignal) {
+            if (pointerSignal is PointerScrollEvent) {
+              final renderBox = context.findRenderObject() as RenderBox?;
+              if (renderBox == null) return;
+              final height = renderBox.size.height;
+              if (height <= 0) return;
 
-          final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
-          final isCmdOrCtrl =
-              HardwareKeyboard.instance.isMetaPressed ||
-              HardwareKeyboard.instance.isControlPressed;
-          if (isCmdOrCtrl) {
-            final scaleChange = pointerSignal.scrollDelta.dy > 0 ? 1.08 : 0.92;
+              final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+              final isCmdOrCtrl =
+                  HardwareKeyboard.instance.isMetaPressed ||
+                  HardwareKeyboard.instance.isControlPressed;
+              if (isCmdOrCtrl) {
+                final scaleChange = pointerSignal.scrollDelta.dy > 0
+                    ? 1.08
+                    : 0.92;
+                setState(() {
+                  _beginManualInteraction();
+                  final nextZoom = (_zoomFactor * scaleChange).clamp(0.2, 5.0);
+                  _zoomFactor = nextZoom;
+                  _panDeltaIndex = _clampPanDelta(
+                    _panDeltaIndex,
+                    zoomFactor: nextZoom,
+                  );
+                });
+              } else {
+                final deltaIdx = (pointerSignal.scrollDelta.dy / height) * span;
+                setState(() {
+                  _beginManualInteraction();
+                  _panDeltaIndex = _clampPanDelta(
+                    _panDeltaIndex - deltaIdx,
+                    zoomFactor: _zoomFactor,
+                  );
+                });
+              }
+            }
+          },
+          onPointerPanZoomUpdate: (event) {
+            final renderBox = context.findRenderObject() as RenderBox?;
+            if (renderBox == null) return;
+            final height = renderBox.size.height;
+            if (height <= 0) return;
+
+            final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+            final deltaIdx = (event.panDelta.dy / height) * span;
+            final scaleDelta = event.scale;
+
             setState(() {
-              _isUserInteracting = true;
-              final nextZoom = (_zoomFactor * scaleChange).clamp(0.2, 5.0);
+              _beginManualInteraction();
+              var nextZoom = _zoomFactor;
+              if ((scaleDelta - 1.0).abs() > 0.005) {
+                nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
+              }
               _zoomFactor = nextZoom;
               _panDeltaIndex = _clampPanDelta(
-                _panDeltaIndex,
+                _panDeltaIndex + deltaIdx,
                 zoomFactor: nextZoom,
               );
             });
-          } else {
-            final deltaIdx = (pointerSignal.scrollDelta.dy / height) * span;
-            setState(() {
-              _isUserInteracting = true;
-              _panDeltaIndex = _clampPanDelta(
-                _panDeltaIndex - deltaIdx,
-                zoomFactor: _zoomFactor,
-              );
-            });
-          }
-        }
-      },
-      onPointerPanZoomUpdate: (event) {
-        final renderBox = context.findRenderObject() as RenderBox?;
-        if (renderBox == null) return;
-        final height = renderBox.size.height;
-        if (height <= 0) return;
-
-        final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
-        final deltaIdx = (event.panDelta.dy / height) * span;
-        final scaleDelta = event.scale;
-
-        setState(() {
-          _isUserInteracting = true;
-          var nextZoom = _zoomFactor;
-          if ((scaleDelta - 1.0).abs() > 0.005) {
-            nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
-          }
-          _zoomFactor = nextZoom;
-          _panDeltaIndex = _clampPanDelta(
-            _panDeltaIndex + deltaIdx,
-            zoomFactor: nextZoom,
-          );
-        });
-      },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          setState(() {
-            _isUserInteracting = false;
-            _panDeltaIndex = 0.0;
-            _zoomFactor = 1.0;
-          });
-          _checkAnimateRange();
-        },
-        onScaleStart: (details) {
-          _prevScale = 1.0;
-          _prevFocal = details.localFocalPoint;
-        },
-        onScaleUpdate: (details) {
-          final renderBox = context.findRenderObject() as RenderBox?;
-          if (renderBox == null) return;
-          final height = renderBox.size.height;
-          if (height <= 0) return;
-
-          final dy = details.localFocalPoint.dy - _prevFocal.dy;
-          final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
-          // Drag down reveals higher notes above; drag up reveals lower notes
-          final deltaIdx = (dy / height) * span;
-
-          final scaleDelta = details.scale / _prevScale;
-          _prevScale = details.scale;
-          _prevFocal = details.localFocalPoint;
-
-          setState(() {
-            _isUserInteracting = true;
-            var nextZoom = _zoomFactor;
-            if ((scaleDelta - 1.0).abs() > 0.01) {
-              nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
-            }
-            _zoomFactor = nextZoom;
-            _panDeltaIndex = _clampPanDelta(
-              _panDeltaIndex + deltaIdx,
-              zoomFactor: nextZoom,
-            );
-          });
-        },
-        child: ListenableBuilder(
-          listenable: widget.state,
-          builder: (context, _) {
-            return CustomPaint(
-              size: Size.infinite,
-              painter: _PitchHistoryPainter(
-                state: widget.state,
-                targetNote: widget.targetNote,
-                targetFrequency: resolvedTargetFreq,
-                tuningState: widget.tuningState,
-                toleranceInCents: widget.toleranceInCents,
-                padding: widget.plotWindowPadding,
-                outline: widget.plotWindowOutline,
-                lineWidth: widget.lineWidth,
-                lineWidthInactive: widget.lineWidthInactive,
-                lineColor: resolvedLineColor,
-                lineColorInactive: resolvedLineColorInactive,
-                pointSize: widget.pointSize,
-                pointSizeInactive: widget.pointSizeInactive,
-                colorInTune: resolvedInTuneColor,
-                colorOutOfTune: resolvedOutOfTuneColor,
-                colorInactive: resolvedInactiveColor,
-                colorOnInTune: resolvedOnInTuneColor,
-                colorOnOutOfTune: resolvedOnOutOfTuneColor,
-                colorOnInactive: resolvedOnInactiveColor,
-                targetNoteLineWidth: widget.targetNoteLineWidth,
-                toleranceLineColor: resolvedToleranceLineColor,
-                toleranceLabelStyle: resolvedToleranceLabelStyle,
-                toleranceLabelColor: resolvedToleranceLabelColor,
-                tickLineWidth: widget.tickLineWidth,
-                tickLineColor: resolvedTickLineColor,
-                tickLabelStyle: resolvedTickLabelStyle,
-                tickLabelColor: resolvedTickLabelColor,
-                centDeviationStyle: resolvedCentDeviationStyle,
-                centDeviationColor: resolvedCentDeviationColor,
-                preferSharp: widget.preferSharp,
-                notePrintOptions: widget.notePrintOptions,
-                converter: effectiveConv,
-                indexMin: effectiveIndexMin,
-                indexMax: effectiveIndexMax,
-                isUserInteracting: _isUserInteracting,
-              ),
-            );
           },
-        ),
-      ),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              setState(() {
+                _isUserInteracting = false;
+                _panDeltaIndex = 0.0;
+                _zoomFactor = 1.0;
+              });
+              _checkAnimateRange();
+            },
+            onScaleStart: (details) {
+              _prevScale = 1.0;
+              _prevFocal = details.localFocalPoint;
+            },
+            onScaleUpdate: (details) {
+              final renderBox = context.findRenderObject() as RenderBox?;
+              if (renderBox == null) return;
+              final height = renderBox.size.height;
+              if (height <= 0) return;
+
+              final dy = details.localFocalPoint.dy - _prevFocal.dy;
+              final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+              // Drag down reveals higher notes above; drag up reveals lower notes
+              final deltaIdx = (dy / height) * span;
+
+              final scaleDelta = details.scale / _prevScale;
+              _prevScale = details.scale;
+              _prevFocal = details.localFocalPoint;
+
+              setState(() {
+                _beginManualInteraction();
+                var nextZoom = _zoomFactor;
+                if ((scaleDelta - 1.0).abs() > 0.01) {
+                  nextZoom = (_zoomFactor / scaleDelta).clamp(0.2, 5.0);
+                }
+                _zoomFactor = nextZoom;
+                _panDeltaIndex = _clampPanDelta(
+                  _panDeltaIndex + deltaIdx,
+                  zoomFactor: nextZoom,
+                );
+              });
+            },
+            child: ListenableBuilder(
+              listenable: widget.state,
+              builder: (context, _) {
+                return CustomPaint(
+                  size: Size.infinite,
+                  painter: _PitchHistoryPainter(
+                    state: widget.state,
+                    targetNote: widget.targetNote,
+                    targetFrequency: resolvedTargetFreq,
+                    tuningState: widget.tuningState,
+                    toleranceInCents: widget.toleranceInCents,
+                    padding: widget.plotWindowPadding,
+                    outline: widget.plotWindowOutline,
+                    lineWidth: widget.lineWidth,
+                    lineWidthInactive: widget.lineWidthInactive,
+                    lineColor: resolvedLineColor,
+                    lineColorInactive: resolvedLineColorInactive,
+                    pointSize: widget.pointSize,
+                    pointSizeInactive: widget.pointSizeInactive,
+                    colorInTune: resolvedInTuneColor,
+                    colorOutOfTune: resolvedOutOfTuneColor,
+                    colorInactive: resolvedInactiveColor,
+                    colorOnInTune: resolvedOnInTuneColor,
+                    colorOnOutOfTune: resolvedOnOutOfTuneColor,
+                    colorOnInactive: resolvedOnInactiveColor,
+                    targetNoteLineWidth: widget.targetNoteLineWidth,
+                    toleranceLineColor: resolvedToleranceLineColor,
+                    toleranceLabelStyle: resolvedToleranceLabelStyle,
+                    toleranceLabelColor: resolvedToleranceLabelColor,
+                    tickLineWidth: widget.tickLineWidth,
+                    tickLineColor: resolvedTickLineColor,
+                    tickLabelStyle: resolvedTickLabelStyle,
+                    tickLabelColor: resolvedTickLabelColor,
+                    centDeviationStyle: resolvedCentDeviationStyle,
+                    centDeviationColor: resolvedCentDeviationColor,
+                    preferSharp: widget.preferSharp,
+                    notePrintOptions: widget.notePrintOptions,
+                    converter: effectiveConv,
+                    indexMin: paintIndexMin,
+                    indexMax: paintIndexMax,
+                    historyRevision: widget.state.revision,
+                    isUserInteracting: _isUserInteracting,
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -502,6 +590,7 @@ class _PitchHistoryPainter extends CustomPainter {
     required this.indexMin,
     required this.indexMax,
     required this.isUserInteracting,
+    required this.historyRevision,
   });
 
   final PitchHistoryState state;
@@ -545,6 +634,7 @@ class _PitchHistoryPainter extends CustomPainter {
   final double indexMin;
   final double indexMax;
   final bool isUserInteracting;
+  final int historyRevision;
 
   Color get tuningColor {
     switch (tuningState) {
@@ -616,7 +706,17 @@ class _PitchHistoryPainter extends CustomPainter {
     }
 
     // 3. Draw horizontal scale degree tick lines & note labels (YTicks)
-    final firstTick = indexMin.ceil();
+    final sampleLabel = TextPainter(
+      text: TextSpan(text: 'Ag', style: tickLabelStyle),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    // Thin ticks by measured text height when a manual lock spans many octaves.
+    // The target badge remains visible independently of this grid spacing.
+    final tickStride = math.max(
+      1,
+      ((sampleLabel.height + 4.0) * indexDelta / plotRect.height).ceil(),
+    );
+    final firstTick = (indexMin / tickStride).ceil() * tickStride;
     final lastTick = indexMax.floor();
 
     final tickPaint = Paint()
@@ -624,7 +724,7 @@ class _PitchHistoryPainter extends CustomPainter {
       ..strokeWidth = tickLineWidth
       ..style = PaintingStyle.stroke;
 
-    for (int m = firstTick; m <= lastTick; m++) {
+    for (int m = firstTick; m <= lastTick; m += tickStride) {
       final y = indexToY(m.toDouble());
       if (y >= plotTop && y <= plotBottom) {
         canvas.drawLine(Offset(plotLeft, y), Offset(plotRight, y), tickPaint);
@@ -755,10 +855,11 @@ class _PitchHistoryPainter extends CustomPainter {
 
     final historyPath = Path();
     Offset? lastPoint;
+    final frequencies = state.frequencies;
 
     for (int i = 0; i < state.size - 1; i++) {
-      final f0 = state.frequencies[i];
-      final f1 = state.frequencies[i + 1];
+      final f0 = frequencies[i];
+      final f1 = frequencies[i + 1];
       if (f0 != null && f0 > 0.0 && f1 != null && f1 > 0.0) {
         final x0 = plotLeft + (i * xStep);
         final x1 = plotLeft + ((i + 1) * xStep);
@@ -853,10 +954,14 @@ class _PitchHistoryPainter extends CustomPainter {
 
           final devX = (xLast - (devTp.width / 2.0)).clamp(
             plotLeft,
-            plotRight - devTp.width,
+            math.max(plotLeft, plotRight - devTp.width),
           );
 
-          devTp.paint(canvas, Offset(devX, devY));
+          final badgeY = devY.clamp(
+            plotTop,
+            math.max(plotTop, plotBottom - devTp.height),
+          );
+          devTp.paint(canvas, Offset(devX.toDouble(), badgeY.toDouble()));
         }
       }
     }
@@ -936,6 +1041,7 @@ class _PitchHistoryPainter extends CustomPainter {
         oldDelegate.indexMax != indexMax ||
         oldDelegate.converter != converter ||
         oldDelegate.isUserInteracting != isUserInteracting ||
-        oldDelegate.state != state;
+        oldDelegate.state != state ||
+        oldDelegate.historyRevision != historyRevision;
   }
 }

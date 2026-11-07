@@ -63,6 +63,15 @@ void main() {
       expect(state.latestFrequency, isNull);
     });
 
+    test('infinite values become silence breaks before coordinate mapping', () {
+      final state = PitchHistoryState(capacity: 4);
+      state.addFrequency(440);
+      state.addFrequency(double.infinity);
+      state.addFrequency(double.negativeInfinity);
+      state.addFrequency(880);
+      expect(state.frequencies, [440, null, null, 880]);
+    });
+
     test('resize trims excess oldest items or expands capacity', () {
       final state = PitchHistoryState(capacity: 5);
       for (var f in [10.0, 20.0, 30.0, 40.0, 50.0]) {
