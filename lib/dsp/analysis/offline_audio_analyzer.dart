@@ -160,7 +160,11 @@ class OfflineAudioAnalyzer {
       final timeSec = offset / sampleRate;
 
       // Pipeline pitch result
-      final res = pipeline.process(frame, sampleRate: sampleRate);
+      final res = pipeline.process(
+        frame,
+        sampleRate: sampleRate,
+        hopSize: stride,
+      );
 
       // FFT Spectrum
       for (var i = 0; i < windowSize; i++) {

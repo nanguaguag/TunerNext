@@ -40,6 +40,7 @@ void main() {
           final result = pipeline.process(
             samples.sublist(offset, offset + size),
             sampleRate: sampleRate,
+            hopSize: stride,
           );
           elapsedMicros += result.executionTime.inMicroseconds;
           if (result.isSilence) continue;

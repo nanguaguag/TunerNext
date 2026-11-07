@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import '../../domain/models/dsp_enums.dart';
 import '../filters/acoustic_weighting.dart';
-import '../filters/outlier_removing_smoother.dart';
+import '../filters/cents_pitch_smoother.dart';
 import '../filters/pitch_temporal_filter.dart';
 import '../filters/pitch_signal_quality.dart';
 import '../pitch/classic_pitch_detector.dart';
@@ -26,7 +26,7 @@ class TunerPipelineResult {
   /// Raw instantaneous frequency in Hertz detected by the underlying engine.
   final double rawFrequency;
 
-  /// Post-processed frequency in Hertz after median filtering, octave gate, and smoothing.
+  /// Frequency after selective median, octave validation and adaptive cents smoothing.
   final double smoothedFrequency;
 
   /// Detection clarity / confidence metric in `[0.0, 1.0]`.
@@ -77,10 +77,10 @@ class TunerPipelineResult {
 /// [Octave Jump Gate] (Suppresses transient 2x/3x bow attacks)
 ///        │
 ///        ▼
-/// [Pitch Median Filter] (3-tap single-sample spike suppressor)
+/// [Selective Pitch Median] (continuous cents motion passes without delay)
 ///        │
 ///        ▼
-/// [Outlier-Removing Smoother] (Multi-buffer online averager)
+/// [Adaptive Cents Smoother] (audio-time candidate validation and low-pass)
 ///        │
 ///        ▼
 /// Output: TunerPipelineResult
@@ -124,11 +124,7 @@ class TunerDspPipeline {
        ),
        _medianFilter = PitchMedianFilter(),
        _octaveJumpGate = OctaveJumpGate(),
-       _smoother = OutlierRemovingSmoother(
-         size: smootherOrder,
-         minValue: frequencyMin,
-         maxValue: frequencyMax,
-       );
+       _smoother = CentsPitchSmoother(order: smootherOrder);
 
   /// Number of PCM samples required per analysis frame.
   int frameSize;
@@ -140,16 +136,16 @@ class TunerDspPipeline {
   AcousticWeightingMode _weightingMode;
   AcousticWeighting _weighting;
 
-  /// Whether 3-tap median filtering is enabled.
+  /// Whether selective 3-tap median filtering of large impulses is enabled.
   bool useMedianFilter;
 
   /// Whether octave jump fold-back gate is enabled.
   bool useOctaveJumpGate;
 
-  /// Whether multi-buffer outlier-removing smoothing is enabled.
+  /// Whether motion-adaptive cents smoothing and time-based validation is enabled.
   bool useSmoother;
 
-  /// Number of taps in the smoothing buffer.
+  /// Stationary smoothing strength; each order above one adds 10 ms time constant.
   int _smootherOrder;
 
   /// Minimum allowable frequency in Hertz.
@@ -187,7 +183,7 @@ class TunerDspPipeline {
   TwoWayMismatchDetector _twmDetector;
   final PitchMedianFilter _medianFilter;
   final OctaveJumpGate _octaveJumpGate;
-  OutlierRemovingSmoother _smoother;
+  CentsPitchSmoother _smoother;
 
   AcousticWeightingMode get weightingMode => _weightingMode;
   AcousticWeighting get acousticWeighting => _weighting;
@@ -230,11 +226,7 @@ class TunerDspPipeline {
   void setSmootherOrder(int order) {
     if (_smootherOrder != order) {
       _smootherOrder = order;
-      _smoother = OutlierRemovingSmoother(
-        size: _smootherOrder,
-        minValue: frequencyMin,
-        maxValue: frequencyMax,
-      );
+      _smoother = CentsPitchSmoother(order: _smootherOrder);
     }
   }
 
@@ -311,10 +303,18 @@ class TunerDspPipeline {
   }
 
   /// Processes an audio frame and returns complete analysis telemetry.
-  TunerPipelineResult process(Float32List samples, {required int sampleRate}) {
+  /// [hopSize] is the actual advance between consecutive analysis frames.
+  /// Standalone callers default to a quarter-window hop; audio workers and
+  /// offline analysis pass their configured stride explicitly.
+  TunerPipelineResult process(
+    Float32List samples, {
+    required int sampleRate,
+    int? hopSize,
+  }) {
     final stopwatch = Stopwatch()..start();
 
-    if (samples.length < frameSize || sampleRate <= 0) {
+    final hop = hopSize ?? math.max(1, frameSize ~/ 4);
+    if (samples.length < frameSize || sampleRate <= 0 || hop <= 0) {
       return _unpitched(stopwatch);
     }
 
@@ -373,27 +373,19 @@ class TunerDspPipeline {
       freq = _octaveJumpGate.filter(freq);
     }
 
-    // 3b: Pitch Median Filter
     if (useMedianFilter) {
-      freq = _medianFilter.filter(freq);
+      freq = _medianFilter.filter(freq, bypassContinuousMotion: true);
     }
 
-    // 3c: Outlier-Removing Smoother
-    var smoothed = freq;
-    if (useSmoother) {
-      final s = _smoother(freq);
-      if (s > 0.0) {
-        smoothed = s;
-      } else if (_smoother.isLastValueOutlier) {
-        // Outlier spike: maintain steady-state mean or current mean, strictly preventing outlier leakage
-        smoothed = _smoother.smoothedValue > 0.0
-            ? _smoother.smoothedValue
-            : _smoother.currentMean;
-      } else {
-        // Buffer is warming up with a valid (non-outlier) sample
-        smoothed = _smoother.currentMean > 0.0 ? _smoother.currentMean : freq;
-      }
-    }
+    // 3b: Log-pitch impulse guard and motion-adaptive smoothing. Continuous
+    // valid motion is not delayed by a running three-sample median.
+    final smoothed = _smoother.filter(
+      freq,
+      elapsedSeconds: hop / sampleRate,
+      rejectOutliers: useSmoother,
+      smooth: useSmoother,
+      observationFrequency: detection.frequency,
+    );
 
     return TunerPipelineResult(
       rawFrequency: detection.frequency,

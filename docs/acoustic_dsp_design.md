@@ -3,6 +3,8 @@
 日期：2026-11-08。施工分支 `feature/rollback`，审查起点 `adf62d0`。
 Kotlin 对照分支 `feature/advanced-pitch-algorithms`，HEAD `d570fa9`，全程只读。
 
+后续进展：第 4 节的音分时序平滑已推进为独立切片，实际调用链和验收见 [音分平滑](cents_smoothing.md)。以下保留噪声切片时的原始测量与设计记录。
+
 ## 1. 本次范围与实际调用链
 
 按照 AGENTS.md 的单切片约束，本次实现边界为：**公共 DSP 管线可靠拒绝无音高帧，同时保留有效弦乐音**。

@@ -99,6 +99,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
           final result = pipeline.process(
             analysisBuffer,
             sampleRate: currentSampleRate,
+            hopSize: currentStride,
           );
 
           Float32List? snapshot;
