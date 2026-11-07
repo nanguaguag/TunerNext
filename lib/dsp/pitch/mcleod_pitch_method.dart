@@ -12,8 +12,8 @@ import 'polynomial_fit.dart';
 /// Philip McLeod and Geoff Wyvill, "A Smarter Way to Find Pitch", ICMC 2005.
 ///
 /// MPM evaluates the Normalized Square Difference Function (NSDF) and selects
-/// the first peak exceeding a ratio [peakThresholdRatio] of the global maximum peak,
-/// completely eliminating octave-doubling confusion typical of string instruments.
+/// the first peak exceeding a ratio [peakThresholdRatio] of the global maximum
+/// after the initial positive lobe. Harmonic ambiguity still requires validation.
 class McLeodPitchDetector implements PitchDetector {
   /// Creates an instance of [McLeodPitchDetector].
   ///
@@ -158,13 +158,19 @@ class McLeodPitchDetector implements PitchDetector {
 
     if (minLag >= maxLag) return PitchDetectionResult.silence;
 
-    // 5. Search for positive local maxima
+    // 5. Ignore the initial positive lobe containing zero lag, as required by
+    // MPM peak picking. Colored noise can have small local maxima on this
+    // slowly decaying shoulder; those are not completed signal periods.
     final peakIndices = <int>[];
     var maxPeakVal = double.negativeInfinity;
+    var crossedZero = false;
 
-    for (var tau = minLag; tau < maxLag; tau++) {
+    for (var tau = 1; tau < maxLag; tau++) {
       final val = _nsdfBuffer![tau];
-      if (val > 0.0 &&
+      if (val <= 0) crossedZero = true;
+      if (crossedZero &&
+          tau >= minLag &&
+          val > 0.0 &&
           val >= _nsdfBuffer![tau - 1] &&
           val >= _nsdfBuffer![tau + 1]) {
         peakIndices.add(tau);

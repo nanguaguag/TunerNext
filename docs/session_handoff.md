@@ -1,5 +1,23 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
+## 2026-11-08 增补：公共 DSP 噪声判定切片
+
+本增补优先于下方历史快照。当前分支 `feature/rollback`，施工起点 `adf62d0`；Kotlin 基线 `d570fa9` 全程只读，保留其原有工作区状态。
+
+- 实际调用链：实时 `AudioProcessingIsolate` 和离线 `OfflineAudioAnalyzer` 都接入 `TunerDspPipeline.process`。
+- 修复：有限 PCM/去 DC/AC RMS、候选周期精确 NSDF 与 Hann 谱平坦度独立校验、MPM 跳过初始正瓣、无音高帧立即清空滤波历史。
+- 验证：修改前原有 467 项通过，首批新增 30 项有 14 项失败；最终新增 65 项，全量 **532/532** 通过（`flutter test --reporter expanded`，约 35 秒）。
+- 最终门禁：`dart format --output=none --set-exit-if-changed .`，224 文件、0 改动；`flutter analyze`，0 issues；全量测试通过。未放宽旧断言或屏蔽分析。
+- 仿真：多种子白/粉红噪声、零输入、DC/NaN/Inf、±10 dB SNR、44.1/48 kHz、196–4000 Hz 强谐波、5–7 Hz 揉弦，以及后台/离线链路。
+- 设计与证据：[声学 DSP 设计](acoustic_dsp_design.md)；可复现测量：`dart run tool/acoustic_audit.dart`。
+
+后续只选择一个切片推进。优先建议音分时序平滑：3500 Hz、±40¢/6 Hz 强谐波揉弦，TWM 原始 P95 误差 1.688¢，现有平滑后 33.410¢。这项尚未修复，双轨融合和 UI 高音视口也尚未实现。
+hybridJacobsen/pYIN 当前是 Classic/MPM 回退，跨帧相位类未接入生产链，禁止误称为已完成的独立引擎。
+
+下方为 2026-11-05 历史记录，其中版本号、测试数量与全覆盖声明不能代替当前代码证据。
+
+---
+
 > **交接时间**: 2026-11-05  
 > **当前可信 Git 分支**: `feature/rollback`  
 > **最新 Commit**: `ee0bc8e` ("fix(temperaments): decouple UI charts, note scales, and state persistence from hardcoded 12-EDO MIDI")  

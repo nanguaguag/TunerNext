@@ -5,6 +5,7 @@ import '../../domain/models/dsp_enums.dart';
 import '../filters/acoustic_weighting.dart';
 import '../filters/outlier_removing_smoother.dart';
 import '../filters/pitch_temporal_filter.dart';
+import '../filters/pitch_signal_quality.dart';
 import '../pitch/classic_pitch_detector.dart';
 import '../pitch/mcleod_pitch_method.dart';
 import '../pitch/pitch_detector_interface.dart';
@@ -31,7 +32,7 @@ class TunerPipelineResult {
   /// Detection clarity / confidence metric in `[0.0, 1.0]`.
   final double confidence;
 
-  /// Time-domain root-mean-square amplitude.
+  /// Time-domain AC root-mean-square amplitude (DC bias removed).
   final double rms;
 
   /// True if frame is below silence threshold or contains no voiced tone.
@@ -61,13 +62,16 @@ class TunerPipelineResult {
 /// Input PCM Samples
 ///        │
 ///        ▼
-/// [RMS Silence Check] ──(silent)──> Return Silence
+/// [Finite PCM / DC Removal / AC RMS Check] ──(silent)──> Return Silence
 ///        │
 ///        ▼
 /// [Acoustic Weighting] (A-Weighting / C-Weighting / Flat)
 ///        │
 ///        ▼
 /// [Pitch Engine Dispatcher] (MPM / TWM / Classic / HybridJacobsen)
+///        │
+///        ▼
+/// [Unweighted Periodicity / Spectral Flatness Gate] ──(noise)──> Return Silence
 ///        │
 ///        ▼
 /// [Octave Jump Gate] (Suppresses transient 2x/3x bow attacks)
@@ -96,6 +100,8 @@ class TunerDspPipeline {
     this.silenceThresholdRms = 1e-4,
     this.minConfidence = 0.25,
     this.maxNoiseRatio = 0.80,
+    this.minPeriodicity = 0.6,
+    this.maxSpectralFlatness = 0.5,
     this.sensitivity = 50,
     double mpmCutoffClarity = 0.45,
     double mpmPeakThresholdRatio = 0.85,
@@ -105,6 +111,7 @@ class TunerDspPipeline {
   }) : _weightingMode = weightingMode,
        _weighting = AcousticWeighting.fromMode(weightingMode),
        _smootherOrder = smootherOrder,
+       _signalQuality = PitchSignalQuality(frameSize),
        _classicDetector = ClassicPitchDetector(frameSize: frameSize),
        _mpmDetector = McLeodPitchDetector(
          cutoffClarity: mpmCutoffClarity,
@@ -151,7 +158,7 @@ class TunerDspPipeline {
   /// Maximum allowable frequency in Hertz.
   final double frequencyMax;
 
-  /// RMS threshold below which signals are deemed silent.
+  /// AC RMS threshold below which signals are deemed silent.
   final double silenceThresholdRms;
 
   /// Minimum detection clarity / confidence required to treat a frame as voiced pitch.
@@ -160,11 +167,21 @@ class TunerDspPipeline {
   /// Maximum acceptable non-periodic noise ratio before rejecting frame as turbulent noise.
   final double maxNoiseRatio;
 
+  /// Minimum exact unweighted NSDF near the candidate period, in [0, 1].
+  /// 0.6 corresponds approximately to a 1.8 dB periodic-to-white-noise ratio
+  /// for a stationary additive-noise tone. It rejects noise even when a
+  /// spectral engine assigns high harmonic-match confidence.
+  final double minPeriodicity;
+
+  /// Maximum Hann power-spectrum flatness, in [0, 1]. Default 0.5 rejects
+  /// broadband noise (single-frame Gaussian noise averages about 0.56).
+  /// Periodicity is also required because colored noise can have low flatness.
+  final double maxSpectralFlatness;
+
   /// User sensitivity threshold [0, 100]. Higher values detect weaker acoustic signals.
   int sensitivity;
 
-  int _consecutiveNoiseFrames = 0;
-
+  PitchSignalQuality _signalQuality;
   ClassicPitchDetector _classicDetector;
   McLeodPitchDetector _mpmDetector;
   TwoWayMismatchDetector _twmDetector;
@@ -191,6 +208,7 @@ class TunerDspPipeline {
     if (newFrameSize <= 0 || frameSize == newFrameSize) return;
     final detector = _classicDetector;
     frameSize = newFrameSize;
+    _signalQuality = PitchSignalQuality(newFrameSize);
     _classicDetector = ClassicPitchDetector(
       frameSize: newFrameSize,
       silenceThresholdRms: detector.silenceThresholdRms,
@@ -297,38 +315,25 @@ class TunerDspPipeline {
     final stopwatch = Stopwatch()..start();
 
     if (samples.length < frameSize || sampleRate <= 0) {
-      return TunerPipelineResult.silence;
+      return _unpitched(stopwatch);
     }
 
-    // Step 1: RMS Energy and Dynamic Sensitivity check
-    var sumSq = 0.0;
-    for (var i = 0; i < frameSize; i++) {
-      final s = samples[i];
-      sumSq += s * s;
+    // Step 1: finite PCM, DC removal, AC energy and dynamic sensitivity.
+    if (!_signalQuality.prepare(samples)) {
+      return _unpitched(stopwatch);
     }
-    final rms = math.sqrt(sumSq / frameSize);
+    final rms = _signalQuality.rms;
     final energy = rms * rms;
     final energyLevel = transformEnergyToLevelFrom0To100(energy);
     final requiredEnergyLevel = (100 - sensitivity - 0.0001).clamp(0.0, 100.0);
 
     if (rms < silenceThresholdRms || energyLevel < requiredEnergyLevel) {
-      _medianFilter.reset();
-      _octaveJumpGate.reset();
-      _smoother.reset();
-      return TunerPipelineResult(
-        rawFrequency: 0.0,
-        smoothedFrequency: 0.0,
-        confidence: 0.0,
-        rms: rms,
-        isSilence: true,
-        algorithm: algorithm,
-        executionTime: stopwatch.elapsed,
-      );
+      return _unpitched(stopwatch, rms: rms);
     }
 
     // Step 2: Pitch Detection Engine Dispatch
     final detection = _activeDetector.detectPitch(
-      samples: samples,
+      samples: _signalQuality.samples,
       sampleRate: sampleRate,
       frequencyMin: frequencyMin,
       frequencyMax: frequencyMax,
@@ -338,29 +343,27 @@ class TunerDspPipeline {
     final isUnvoicedOrNoise =
         detection.isSilence ||
         detection.frequency <= 0.0 ||
-        detection.frequency.isNaN ||
+        !detection.frequency.isFinite ||
+        detection.frequency < frequencyMin ||
+        detection.frequency > math.min(frequencyMax, sampleRate / 2) ||
+        !detection.confidence.isFinite ||
+        !detection.noiseRatio.isFinite ||
         detection.confidence < minConfidence ||
         detection.noiseRatio > maxNoiseRatio;
 
     if (isUnvoicedOrNoise) {
-      _consecutiveNoiseFrames++;
-      _medianFilter.reset();
-      _octaveJumpGate.reset();
-      if (_consecutiveNoiseFrames >= 3) {
-        _smoother.reset();
-      }
-      return TunerPipelineResult(
-        rawFrequency: 0.0,
-        smoothedFrequency: 0.0,
-        confidence: detection.confidence,
-        rms: rms,
-        isSilence: true,
-        algorithm: algorithm,
-        executionTime: stopwatch.elapsed,
-      );
+      return _unpitched(stopwatch, rms: rms);
     }
 
-    _consecutiveNoiseFrames = 0;
+    // Engine confidence is not independent acoustic evidence (e.g. TWM).
+    // Check the proposed period against the original, unweighted AC waveform.
+    final periodicity = _signalQuality.periodicity(
+      sampleRate / detection.frequency,
+    );
+    if (periodicity < minPeriodicity ||
+        _signalQuality.spectralFlatness() > maxSpectralFlatness) {
+      return _unpitched(stopwatch, rms: rms);
+    }
 
     // Step 3: Post-processing filtering chain
     var freq = detection.frequency;
@@ -403,6 +406,21 @@ class TunerDspPipeline {
     );
   }
 
+  TunerPipelineResult _unpitched(Stopwatch stopwatch, {double rms = 0}) {
+    // A noise/silence gap starts a new pitch segment, including a one-frame gap.
+    // Never let pre-gap smoothing history suppress the next legitimate onset.
+    reset();
+    return TunerPipelineResult(
+      rawFrequency: 0,
+      smoothedFrequency: 0,
+      confidence: 0,
+      rms: rms,
+      isSilence: true,
+      algorithm: algorithm,
+      executionTime: stopwatch.elapsed,
+    );
+  }
+
   /// Resets all internal detector states, filters, and smoothing buffers.
   void reset() {
     _classicDetector.reset();
@@ -411,6 +429,5 @@ class TunerDspPipeline {
     _medianFilter.reset();
     _octaveJumpGate.reset();
     _smoother.reset();
-    _consecutiveNoiseFrames = 0;
   }
 }

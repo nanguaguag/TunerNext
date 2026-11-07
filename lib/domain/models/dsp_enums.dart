@@ -1,19 +1,19 @@
 /// Supported pitch detection and estimation algorithms.
 enum PitchAlgorithm {
-  /// Baseline algorithm using FFT-based autocorrelation and phase vocoder.
+  /// Baseline FFT-based autocorrelation with sub-sample peak interpolation.
   classic,
 
-  /// Classic algorithm enhanced with 3-bin complex Jacobsen interpolation.
+  /// Reserved Jacobsen mode; currently dispatched to the Classic detector.
   hybridJacobsen,
 
   /// McLeod Pitch Method utilizing Normalized Square Difference Function (NSDF)
-  /// with first-peak thresholding to eliminate octave-doubling.
+  /// with first-peak thresholding to reduce octave ambiguity.
   mpm,
 
   /// Two-Way Mismatch evaluating harmonic spectral peak mismatch and inharmonicity.
   twm,
 
-  /// Probabilistic continuity tracking with multi-candidate state evaluation.
+  /// Reserved probabilistic mode; currently dispatched to the MPM detector.
   pyin,
 }
 
