@@ -99,12 +99,12 @@
 
 ---
 
-### 切片 D：五线谱引擎 (`lib/ui/staff/`) 专项修复
-- [ ] **[STAFF-P0-1]** `NoteStaffPainter` 使用重拼后的 `spelledTarget.note`/`spelledCurrent.note` 计算 `staffPosition` (`lib/ui/staff/note_staff_painter.dart:200-212`)
-- [ ] **[STAFF-P0-2]** 修复 `SvgPathParser` 在 `Z`/`z` 后遇数字陷入死循环 (`lib/ui/staff/svg_path_parser.dart:31-53,204-216`)
-- [ ] **[STAFF-P1-1]** `InstrumentTunerScreen` 接入 `chromaticAsStaff` 开关展示五线谱 (`lib/ui/screens/instrument_tuner_screen.dart:358-407`)
-- [ ] **[STAFF-P1-2]** 分列独立绘制目标音与实测音附加线，消除跨列幽灵线 (`lib/ui/staff/note_staff_painter.dart:215-273`)
-- [ ] **[STAFF-P1-3..5 / P2]** 接入 `preferFlat` 与 `NotePrintOptions`；补齐 `shouldRepaint`；持久化 `staffClef` 与 `keySignature`；分音处理 `octaveMark`、裁切防重叠、非 12 音隐藏调号、谱号按钮改用真实矢量图标、修复 `_switchEnharmonic` 跨 C/B 八度偏移并缓存谱号 `Path`
+### 切片 D：五线谱引擎 (`lib/ui/staff/`) 专项修复（已完成并通过全量门禁）
+- [x] **[STAFF-P0-1]** `NoteStaffPainter` 使用重拼后的 `spelledTarget.note`/`spelledCurrent.note` 计算 `staffPosition` —— 已将 `staffPosition` 输入由原始 `target`/`current` 改为重拼后的 `spelledTarget.note` / `spelledCurrent.note` (`lib/ui/staff/note_staff_painter.dart`, `test/regression/slice_d_staff_engine_test.dart`)
+- [x] **[STAFF-P0-2]** 修复 `SvgPathParser` 在 `Z`/`z` 后遇数字陷入死循环 —— `Z`/`z` 后清空 `lastCommand` 并在循环底部兜底推进索引，杜绝死循环 (`lib/ui/staff/svg_path_parser.dart`, `test/regression/slice_d_staff_engine_test.dart`)
+- [x] **[STAFF-P1-1]** `InstrumentTunerScreen` 接入 `chromaticAsStaff` 开关展示五线谱 —— 当开启 `chromaticAsStaff` 且处于半音模式时，主屏在竖屏/分栏横屏均挂载真实交互式 `NoteStaff` 并传通 `showStaffTargetNote`、`showStaffCurrentNote`、`preferFlat`、`NotePrintOptions` 与 `temperamentSize` (`lib/ui/screens/instrument_tuner_screen.dart`, `lib/main.dart`, `test/regression/slice_d_staff_engine_test.dart`)
+- [x] **[STAFF-P1-2]** 分列独立绘制目标音与实测音附加线，消除跨列幽灵线 —— 移除并集跨列绘制，`targetLedgers` 与 `currentLedgers` 各自仅在所属音符列绘制 (`lib/ui/staff/note_staff_painter.dart`, `test/regression/slice_d_staff_engine_test.dart`)
+- [x] **[STAFF-P1-3..5 / P2]** 接入 `preferFlat` 与 `NotePrintOptions`；补齐 `shouldRepaint`；持久化 `staffClef` 与 `keySignature`；分音处理 `octaveMark`、裁切防重叠、非 12 音隐藏调号、谱号按钮改用真实矢量图标、修复 `_switchEnharmonic` 跨 C/B 八度偏移并缓存谱号 `Path` —— 全项已修复；`AppPreferences` 与 `TunerController` 已持久化并同步 `staffClef`/`keySignature`；`NoteStaff` 谱号按钮与菜单均替换为实时绘制 Gonville 矢量 `_ClefVectorIcon`；`_switchEnharmonic` 按 `midiNumber` 对齐跨越 C/B 边界 (`lib/ui/staff/note_staff.dart`, `lib/ui/staff/note_staff_painter.dart`, `lib/ui/staff/staff_models.dart`, `lib/data/preferences/app_preferences.dart`, `lib/state/tuner_controller.dart`, `lib/ui/screens/scientific_tuner_screen.dart`)
 
 ---
 

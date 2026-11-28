@@ -158,9 +158,30 @@ class SpelledNote {
 SpelledNote spellNote(
   MusicalNote note, {
   bool useEnharmonic = false,
+  bool? preferFlat,
   int? keySignature,
 }) {
-  final preferred = useEnharmonic ? _switchEnharmonic(note) : note;
+  late final MusicalNote preferred;
+  if (useEnharmonic) {
+    preferred = _switchEnharmonic(note);
+  } else if (preferFlat != null &&
+      note.enharmonicBase != null &&
+      note.enharmonicModifier != null) {
+    final preferFlatFlip =
+        preferFlat &&
+        note.modifier.semitoneOffset > 0 &&
+        note.enharmonicModifier!.semitoneOffset < 0;
+    final preferSharpFlip =
+        !preferFlat &&
+        note.modifier.semitoneOffset < 0 &&
+        note.enharmonicModifier!.semitoneOffset > 0;
+    preferred = (preferFlatFlip || preferSharpFlip)
+        ? _switchEnharmonic(note)
+        : note;
+  } else {
+    preferred = note;
+  }
+
   if (keySignature == null) {
     return SpelledNote(
       note: preferred,
@@ -169,7 +190,7 @@ SpelledNote spellNote(
   }
 
   final candidates = note.enharmonicBase == null
-      ? [note]
+      ? [preferred]
       : [preferred, _switchEnharmonic(preferred)];
 
   MusicalNote? spelled;
@@ -205,10 +226,19 @@ MusicalNote _switchEnharmonic(MusicalNote note) {
   if (note.enharmonicBase == null || note.enharmonicModifier == null) {
     return note;
   }
-  return MusicalNote(
+  final sameOctave = MusicalNote(
     base: note.enharmonicBase!,
     modifier: note.enharmonicModifier!,
     octave: note.octave,
+    enharmonicBase: note.base,
+    enharmonicModifier: note.modifier,
+  );
+  final octaveShift = ((note.midiNumber - sameOctave.midiNumber) / 12.0)
+      .round();
+  return MusicalNote(
+    base: note.enharmonicBase!,
+    modifier: note.enharmonicModifier!,
+    octave: note.octave + octaveShift,
     enharmonicBase: note.base,
     enharmonicModifier: note.modifier,
   );

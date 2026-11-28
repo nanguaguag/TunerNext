@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/musical_note.dart';
+import '../../ui/staff/staff_models.dart';
 
 /// Central container and persistence layer for user preferences.
 ///
@@ -55,6 +56,8 @@ class AppPreferences extends ChangeNotifier {
   static const _kWaveWriterDuration = 'pref_wave_writer_duration';
   static const _kDisplayOnLockScreen = 'pref_display_on_lock_screen';
   static const _kWaveformStrokeWidth = 'pref_waveform_stroke_width';
+  static const _kStaffClef = 'pref_staff_clef';
+  static const _kKeySignature = 'pref_key_signature';
 
   // --- Properties ---
   ThemeMode themeMode = ThemeMode.system;
@@ -97,6 +100,8 @@ class AppPreferences extends ChangeNotifier {
   int waveWriterDuration = 1;
   bool displayOnLockScreen = false;
   double waveformStrokeWidth = 2.0;
+  StaffClef staffClef = StaffClef.grand;
+  int keySignature = 0;
 
   int get windowSize => 1 << windowSizeExponent;
 
@@ -137,6 +142,8 @@ class AppPreferences extends ChangeNotifier {
     waveWriterDuration = 1;
     displayOnLockScreen = false;
     waveformStrokeWidth = 2.0;
+    staffClef = StaffClef.grand;
+    keySignature = 0;
   }
 
   /// Loads persisted settings from device [SharedPreferences].
@@ -237,6 +244,17 @@ class AppPreferences extends ChangeNotifier {
     displayOnLockScreen = prefs.getBool(_kDisplayOnLockScreen) ?? false;
     waveformStrokeWidth = prefs.getDouble(_kWaveformStrokeWidth) ?? 2.0;
 
+    final clefIdx = prefs.getInt(_kStaffClef);
+    if (clefIdx != null && clefIdx >= 0 && clefIdx < StaffClef.values.length) {
+      staffClef = StaffClef.values[clefIdx];
+    } else {
+      staffClef = StaffClef.grand;
+    }
+    keySignature = (prefs.getInt(_kKeySignature) ?? 0).clamp(
+      -maxKeySignature,
+      maxKeySignature,
+    );
+
     notifyListeners();
   }
 
@@ -309,6 +327,8 @@ class AppPreferences extends ChangeNotifier {
     await prefs.setInt(_kWaveWriterDuration, waveWriterDuration);
     await prefs.setBool(_kDisplayOnLockScreen, displayOnLockScreen);
     await prefs.setDouble(_kWaveformStrokeWidth, waveformStrokeWidth);
+    await prefs.setInt(_kStaffClef, staffClef.index);
+    await prefs.setInt(_kKeySignature, keySignature);
   }
 
   /// Resets all settings to their original factory defaults.
@@ -586,6 +606,23 @@ class AppPreferences extends ChangeNotifier {
   void setWaveformStrokeWidth(double value) {
     if (waveformStrokeWidth != value) {
       waveformStrokeWidth = value;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setStaffClef(StaffClef clef) {
+    if (staffClef != clef) {
+      staffClef = clef;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setKeySignature(int signature) {
+    final clamped = signature.clamp(-maxKeySignature, maxKeySignature);
+    if (keySignature != clamped) {
+      keySignature = clamped;
       notifyListeners();
       save();
     }

@@ -29,6 +29,7 @@ class SvgPathParser {
     String lastCommand = '';
 
     while (i < tokens.length) {
+      final prevIndex = i;
       final token = tokens[i];
       final isCommand = RegExp(r'[a-zA-Z]').hasMatch(token);
 
@@ -206,6 +207,7 @@ class SvgPathParser {
           path.close();
           currentX = startX;
           currentY = startY;
+          lastCommand = '';
           break;
 
         default:
@@ -214,6 +216,10 @@ class SvgPathParser {
             i++;
           }
           break;
+      }
+
+      if (i == prevIndex) {
+        i++;
       }
     }
 

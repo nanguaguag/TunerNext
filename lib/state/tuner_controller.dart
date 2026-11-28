@@ -20,6 +20,7 @@ import '../domain/temperaments/predefined_temperament.dart';
 import '../domain/temperaments/temperament.dart';
 import '../domain/tuning/frequency_to_note_converter.dart';
 import '../ui/plot/line_coordinates.dart';
+import '../ui/staff/staff_models.dart';
 import 'tuner_state.dart';
 
 /// Main Riverpod notifier managing active application state, settings persistence,
@@ -333,6 +334,16 @@ class TunerController extends Notifier<TunerAppState> {
 
   void setThemeMode(ThemeMode mode) {
     state.preferences.setThemeMode(mode);
+    state = state.copyWith();
+  }
+
+  void setStaffClef(StaffClef clef) {
+    state.preferences.setStaffClef(clef);
+    state = state.copyWith();
+  }
+
+  void setKeySignature(int keySignature) {
+    state.preferences.setKeySignature(keySignature);
     state = state.copyWith();
   }
 

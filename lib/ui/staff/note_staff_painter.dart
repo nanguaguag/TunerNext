@@ -5,6 +5,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import 'staff_models.dart';
 import 'svg_path_parser.dart';
@@ -42,6 +43,9 @@ class NoteStaffPainter extends CustomPainter {
     this.showTargetNote = true,
     this.showCurrentNote = true,
     this.isChromatic = false,
+    this.preferFlat = false,
+    this.notePrintOptions,
+    this.temperamentSize = 12,
     required this.staffColor,
     required this.inTuneColor,
     required this.outOfTuneColor,
@@ -51,9 +55,13 @@ class NoteStaffPainter extends CustomPainter {
     this.borderRadius = 8.0,
     this.borderWidth = 1.0,
   }) : _effectiveTargetNote = targetNote ?? (currentNote == null ? note : null),
-       _targetNoteColor = targetNoteColor ?? staffColor.withValues(alpha: 0.65),
-       _trebleClefPath = SvgPathParser.parse(trebleClefPathData),
-       _bassClefPath = SvgPathParser.parse(bassClefPathData);
+       _targetNoteColor = targetNoteColor ?? staffColor.withValues(alpha: 0.65);
+
+  /// Parsed Gonville treble and bass clef paths cached statically across paints.
+  static final Path cachedTrebleClefPath = SvgPathParser.parse(
+    trebleClefPathData,
+  );
+  static final Path cachedBassClefPath = SvgPathParser.parse(bassClefPathData);
 
   final MusicalNote? targetNote;
   final MusicalNote? currentNote;
@@ -65,6 +73,9 @@ class NoteStaffPainter extends CustomPainter {
   final bool showTargetNote;
   final bool showCurrentNote;
   final bool isChromatic;
+  final bool preferFlat;
+  final NotePrintOptions? notePrintOptions;
+  final int temperamentSize;
   final Color staffColor;
   final Color inTuneColor;
   final Color outOfTuneColor;
@@ -73,9 +84,6 @@ class NoteStaffPainter extends CustomPainter {
   final Color borderColor;
   final double borderRadius;
   final double borderWidth;
-
-  final Path _trebleClefPath;
-  final Path _bassClefPath;
 
   /// Backwards-compatible accessor for primary note.
   MusicalNote? get note => _effectiveTargetNote ?? currentNote;
@@ -113,16 +121,27 @@ class NoteStaffPainter extends CustomPainter {
     canvas.clipRRect(rrect);
 
     final layout = staffClef.layout();
-    final numKeyAccidentals = keySignature?.abs() ?? 0;
+    final target = _effectiveTargetNote;
+    final current = currentNote;
+    final shouldDrawTarget = showTargetNote && !isChromatic && target != null;
+    final shouldDrawCurrent = showCurrentNote && current != null;
+    final effectiveKeySignature = temperamentSize == 12 ? keySignature : null;
+    final numKeyAccidentals = effectiveKeySignature?.abs() ?? 0;
 
-    final staffSpace = math.min(
-      size.height / layout.staffSpacesVisible,
-      size.width / (9.0 + numKeyAccidentals * keySignatureSpacing),
+    final minUnitsWidth =
+        (shouldDrawTarget && shouldDrawCurrent ? 11.5 : 9.5) +
+        numKeyAccidentals * keySignatureSpacing;
+    final staffSpace = math.max(
+      1.0,
+      math.min(
+        size.height / layout.staffSpacesVisible,
+        size.width / minUnitsWidth,
+      ),
     );
 
     final lineWidth = 0.1 * staffSpace;
     final left = 0.5 * staffSpace;
-    final right = size.width - 0.5 * staffSpace;
+    final right = math.max(left + staffSpace, size.width - 0.5 * staffSpace);
     final centerY = 0.5 * size.height;
 
     double y(int position) =>
@@ -148,7 +167,7 @@ class NoteStaffPainter extends CustomPainter {
       linePaint,
     );
 
-    // 3. Draw Clef glyphs
+    // 3. Draw Clef glyphs (reusing statically cached paths)
     final clefX = left + 0.5 * staffSpace;
     final clefPaint = Paint()
       ..color = staffColor
@@ -156,7 +175,7 @@ class NoteStaffPainter extends CustomPainter {
 
     for (final staff in layout.staves) {
       final isTreble = staff.glyph == ClefGlyph.treble;
-      final clefPath = isTreble ? _trebleClefPath : _bassClefPath;
+      final clefPath = isTreble ? cachedTrebleClefPath : cachedBassClefPath;
       final clefLineY = y(staff.clefLine);
 
       canvas.save();
@@ -166,13 +185,41 @@ class NoteStaffPainter extends CustomPainter {
       canvas.restore();
     }
 
-    // 4. Draw Key Signature accidentals
+    // Draw clef's inherent octave transposition mark (e.g. 8 under Tenor Clef)
+    if (layout.writtenOctaves != 0) {
+      final clefStaff = layout.writtenOctaves > 0
+          ? layout.staves.last
+          : layout.staves.first;
+      final clefEdge = layout.writtenOctaves > 0
+          ? (clefStaff.glyph == ClefGlyph.treble
+                ? trebleClefBottom
+                : bassClefBottom)
+          : (clefStaff.glyph == ClefGlyph.treble ? trebleClefTop : bassClefTop);
+      _drawOctaveClefMark(
+        canvas: canvas,
+        octaves: layout.writtenOctaves.abs(),
+        above: layout.writtenOctaves < 0,
+        centerX:
+            clefX +
+            0.5 *
+                (clefStaff.glyph == ClefGlyph.treble
+                    ? trebleClefWidth
+                    : bassClefWidth) *
+                staffSpace,
+        clefEdgeY: y(clefStaff.clefLine) + clefEdge * staffSpace,
+        staffSpace: staffSpace,
+        color: staffColor,
+        size: size,
+      );
+    }
+
+    // 4. Draw Key Signature accidentals (12-tone temperaments only)
     final keySignatureX = clefX + (bassClefWidth + 0.6) * staffSpace;
-    if (keySignature != null && keySignature != 0) {
-      final isSharp = keySignature! > 0;
+    if (effectiveKeySignature != null && effectiveKeySignature != 0) {
+      final isSharp = effectiveKeySignature > 0;
       final symbol = isSharp ? '\uE10C' : '\uE100'; // Gonville sharp / flat
       final fallbackSymbol = isSharp ? '♯' : '♭';
-      final positions = keySignaturePositions(keySignature!, staffClef);
+      final positions = keySignaturePositions(effectiveKeySignature, staffClef);
 
       for (var i = 0; i < numKeyAccidentals; i++) {
         final rightX =
@@ -191,49 +238,52 @@ class NoteStaffPainter extends CustomPainter {
       }
     }
 
-    // 5. Calculate note placement & dual-note drawing
-    final target = _effectiveTargetNote;
-    final current = currentNote;
-    final shouldDrawTarget = showTargetNote && !isChromatic && target != null;
-    final shouldDrawCurrent = showCurrentNote && current != null;
-
+    // 5. Calculate note placement from RE-SPELLED notes & draw independent columns
     final spelledTarget = shouldDrawTarget
-        ? spellNote(target, keySignature: keySignature)
+        ? spellNote(
+            target,
+            preferFlat: preferFlat,
+            keySignature: effectiveKeySignature,
+          )
         : null;
-    final placementTarget = shouldDrawTarget
-        ? staffPlacement(staffPosition(target), staffClef)
+    final placementTarget = spelledTarget != null
+        ? staffPlacement(staffPosition(spelledTarget.note), staffClef)
         : null;
 
     final spelledCurrent = shouldDrawCurrent
-        ? spellNote(current, keySignature: keySignature)
+        ? spellNote(
+            current,
+            preferFlat: preferFlat,
+            keySignature: effectiveKeySignature,
+          )
         : null;
-    final placementCurrent = shouldDrawCurrent
-        ? staffPlacement(staffPosition(current), staffClef)
+    final placementCurrent = spelledCurrent != null
+        ? staffPlacement(staffPosition(spelledCurrent.note), staffClef)
         : null;
 
-    // Union of dynamic ledger lines for both target note and current note
     final targetLedgers = placementTarget != null
         ? ledgerLinePositions(placementTarget.position, staffClef)
         : const <int>[];
     final currentLedgers = placementCurrent != null
         ? ledgerLinePositions(placementCurrent.position, staffClef)
         : const <int>[];
-    final allLedgerLines = <int>{...targetLedgers, ...currentLedgers}.toList()
-      ..sort();
 
     final keySigEndX =
         keySignatureX + numKeyAccidentals * keySignatureSpacing * staffSpace;
     final availableLeft = math.max(
-      keySigEndX + 3.0 * staffSpace,
+      keySigEndX + 2.5 * staffSpace,
       left + 4.5 * staffSpace,
     );
-    final availableRight = size.width - 2.5 * staffSpace;
+    final availableRight = math.max(
+      availableLeft + 2.0 * staffSpace,
+      size.width - 2.0 * staffSpace,
+    );
 
     final double targetX;
     final double currentX;
 
     if (shouldDrawTarget && shouldDrawCurrent) {
-      targetX = availableLeft + 0.28 * (availableRight - availableLeft);
+      targetX = availableLeft + 0.25 * (availableRight - availableLeft);
       currentX = availableLeft + 0.72 * (availableRight - availableLeft);
     } else if (shouldDrawTarget) {
       targetX = availableLeft + 0.45 * (availableRight - availableLeft);
@@ -243,27 +293,20 @@ class NoteStaffPainter extends CustomPainter {
       targetX = currentX;
     }
 
-    // 5.1 Draw dynamic ledger lines (simultaneously across both left & right columns)
-    for (final p in allLedgerLines) {
-      final lineY = y(p);
-      if (shouldDrawTarget && shouldDrawCurrent) {
+    // 5.1 Draw dynamic ledger lines independently per note column
+    if (shouldDrawTarget) {
+      for (final p in targetLedgers) {
+        final lineY = y(p);
         canvas.drawLine(
           Offset(targetX - 1.1 * staffSpace, lineY),
           Offset(targetX + 1.1 * staffSpace, lineY),
           linePaint,
         );
-        canvas.drawLine(
-          Offset(currentX - 1.1 * staffSpace, lineY),
-          Offset(currentX + 1.1 * staffSpace, lineY),
-          linePaint,
-        );
-      } else if (shouldDrawTarget) {
-        canvas.drawLine(
-          Offset(targetX - 1.1 * staffSpace, lineY),
-          Offset(targetX + 1.1 * staffSpace, lineY),
-          linePaint,
-        );
-      } else if (shouldDrawCurrent) {
+      }
+    }
+    if (shouldDrawCurrent) {
+      for (final p in currentLedgers) {
+        final lineY = y(p);
         canvas.drawLine(
           Offset(currentX - 1.1 * staffSpace, lineY),
           Offset(currentX + 1.1 * staffSpace, lineY),
@@ -300,10 +343,33 @@ class NoteStaffPainter extends CustomPainter {
         );
       }
 
-      // Small target label
+      final targetExtraOctaves =
+          placementTarget.octaveMark - layout.writtenOctaves;
+      if (targetExtraOctaves != 0) {
+        _drawOctaveClefMark(
+          canvas: canvas,
+          octaves: targetExtraOctaves.abs(),
+          above: targetExtraOctaves < 0,
+          centerX: targetX,
+          clefEdgeY: targetExtraOctaves < 0
+              ? noteY - 1.1 * staffSpace
+              : noteY + 1.1 * staffSpace,
+          staffSpace: staffSpace,
+          color: _targetNoteColor,
+          size: size,
+          includeSuffix: true,
+        );
+      }
+
+      final formattedTarget =
+          notePrintOptions?.formatNote(
+            spelledTarget.note,
+            preferFlat: preferFlat,
+          ) ??
+          spelledTarget.note.name;
       final labelText = shouldDrawCurrent
-          ? 'Target: ${spelledTarget.note.name}'
-          : spelledTarget.note.name;
+          ? 'Target: $formattedTarget'
+          : formattedTarget;
       _drawNoteLabel(
         canvas: canvas,
         text: labelText,
@@ -344,12 +410,33 @@ class NoteStaffPainter extends CustomPainter {
         );
       }
 
-      // Current note label with cents deviation
+      final currentExtraOctaves =
+          placementCurrent.octaveMark - layout.writtenOctaves;
+      if (currentExtraOctaves != 0) {
+        _drawOctaveClefMark(
+          canvas: canvas,
+          octaves: currentExtraOctaves.abs(),
+          above: currentExtraOctaves < 0,
+          centerX: currentX,
+          clefEdgeY: currentExtraOctaves < 0
+              ? currentNoteY - 1.1 * staffSpace
+              : currentNoteY + 1.1 * staffSpace,
+          staffSpace: staffSpace,
+          color: currentNoteColor,
+          size: size,
+          includeSuffix: true,
+        );
+      }
+
+      final formattedCurrent =
+          notePrintOptions?.formatNote(
+            spelledCurrent.note,
+            preferFlat: preferFlat,
+          ) ??
+          spelledCurrent.note.name;
       final devSign = centsDeviation > 0 ? '+' : '';
       final devStr = '$devSign${centsDeviation.toStringAsFixed(1)}¢';
-      final labelText = shouldDrawTarget
-          ? '${spelledCurrent.note.name} ($devStr)'
-          : '${spelledCurrent.note.name} ($devStr)';
+      final labelText = '$formattedCurrent ($devStr)';
       _drawNoteLabel(
         canvas: canvas,
         text: labelText,
@@ -357,35 +444,6 @@ class NoteStaffPainter extends CustomPainter {
         x: currentX + 1.2 * staffSpace,
         y: currentNoteY,
         size: size,
-      );
-    }
-
-    // 6. Draw clef octave transposition mark (e.g. 8 for tenor clef or shifted note)
-    final activePlacement = placementCurrent ?? placementTarget;
-    final octaveMark = activePlacement?.octaveMark ?? layout.writtenOctaves;
-    if (octaveMark != 0) {
-      final staff = octaveMark > 0 ? layout.staves.last : layout.staves.first;
-      final clefEdge = octaveMark > 0
-          ? (staff.glyph == ClefGlyph.treble
-                ? trebleClefBottom
-                : bassClefBottom)
-          : (staff.glyph == ClefGlyph.treble ? trebleClefTop : bassClefTop);
-      final isClefOwnMark = octaveMark == layout.writtenOctaves;
-
-      _drawOctaveClefMark(
-        canvas: canvas,
-        octaves: octaveMark.abs(),
-        above: octaveMark < 0,
-        centerX:
-            clefX +
-            0.5 *
-                (staff.glyph == ClefGlyph.treble
-                    ? trebleClefWidth
-                    : bassClefWidth) *
-                staffSpace,
-        clefEdgeY: y(staff.clefLine) + clefEdge * staffSpace,
-        staffSpace: staffSpace,
-        color: isClefOwnMark ? staffColor : currentNoteColor,
       );
     }
 
@@ -441,7 +499,10 @@ class NoteStaffPainter extends CustomPainter {
     final top = (y - 0.5 * textPainter.height)
         .clamp(4.0, math.max(4.0, size.height - textPainter.height - 4.0))
         .toDouble();
-    textPainter.paint(canvas, Offset(x, top));
+    final left = x
+        .clamp(4.0, math.max(4.0, size.width - textPainter.width - 4.0))
+        .toDouble();
+    textPainter.paint(canvas, Offset(left, top));
   }
 
   void _drawAccidental({
@@ -511,14 +572,19 @@ class NoteStaffPainter extends CustomPainter {
     required double clefEdgeY,
     required double staffSpace,
     required Color color,
+    required Size size,
+    bool includeSuffix = false,
   }) {
-    final markText = (7 * octaves + 1).toString();
+    final baseNum = (7 * octaves + 1).toString();
+    final markText = includeSuffix
+        ? (above ? '${baseNum}va' : '${baseNum}vb')
+        : baseNum;
     final textPainter = TextPainter(
       text: TextSpan(
         text: markText,
         style: TextStyle(
           color: color,
-          fontSize: 1.4 * staffSpace,
+          fontSize: math.max(9.0, 1.3 * staffSpace),
           fontStyle: FontStyle.italic,
           fontWeight: FontWeight.bold,
         ),
@@ -526,8 +592,14 @@ class NoteStaffPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
 
-    final top = above ? clefEdgeY - textPainter.height : clefEdgeY;
-    textPainter.paint(canvas, Offset(centerX - 0.5 * textPainter.width, top));
+    final rawTop = above ? clefEdgeY - textPainter.height : clefEdgeY;
+    final top = rawTop
+        .clamp(2.0, math.max(2.0, size.height - textPainter.height - 2.0))
+        .toDouble();
+    final left = (centerX - 0.5 * textPainter.width)
+        .clamp(2.0, math.max(2.0, size.width - textPainter.width - 2.0))
+        .toDouble();
+    textPainter.paint(canvas, Offset(left, top));
   }
 
   String _accidentalSymbol(NoteModifier mod) {
@@ -562,12 +634,16 @@ class NoteStaffPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant NoteStaffPainter oldDelegate) {
-    return oldDelegate.targetNote != targetNote ||
+    return oldDelegate._effectiveTargetNote != _effectiveTargetNote ||
+        oldDelegate.targetNote != targetNote ||
         oldDelegate.currentNote != currentNote ||
         oldDelegate.centsDeviation != centsDeviation ||
         oldDelegate.showTargetNote != showTargetNote ||
         oldDelegate.showCurrentNote != showCurrentNote ||
         oldDelegate.isChromatic != isChromatic ||
+        oldDelegate.preferFlat != preferFlat ||
+        oldDelegate.notePrintOptions != notePrintOptions ||
+        oldDelegate.temperamentSize != temperamentSize ||
         oldDelegate.tuningState != tuningState ||
         oldDelegate.staffClef != staffClef ||
         oldDelegate.keySignature != keySignature ||
@@ -575,6 +651,9 @@ class NoteStaffPainter extends CustomPainter {
         oldDelegate.inTuneColor != inTuneColor ||
         oldDelegate.outOfTuneColor != outOfTuneColor ||
         oldDelegate.unknownTuningColor != unknownTuningColor ||
-        oldDelegate.borderColor != borderColor;
+        oldDelegate._targetNoteColor != _targetNoteColor ||
+        oldDelegate.borderColor != borderColor ||
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.borderWidth != borderWidth;
   }
 }

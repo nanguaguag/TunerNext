@@ -62,6 +62,8 @@ class ScientificTunerScreen extends StatefulWidget {
     this.waveformStrokeWidth = 2.0,
     this.initialStaffClef = StaffClef.grand,
     this.initialKeySignature = 0,
+    this.onStaffClefChanged,
+    this.onKeySignatureChanged,
     this.notePrintOptions,
     this.frameSeq,
     this.sampleRate = 44100,
@@ -115,6 +117,8 @@ class ScientificTunerScreen extends StatefulWidget {
   final bool canNavigateUp;
   final StaffClef initialStaffClef;
   final int initialKeySignature;
+  final ValueChanged<StaffClef>? onStaffClefChanged;
+  final ValueChanged<int>? onKeySignatureChanged;
   final NotePrintOptions? notePrintOptions;
   final int? frameSeq;
   final int sampleRate;
@@ -200,6 +204,12 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         widget.stretchTuning != oldWidget.stretchTuning ||
         widget.toleranceInCents != oldWidget.toleranceInCents) {
       _cachedConverter = _buildConverter();
+    }
+    if (widget.initialStaffClef != oldWidget.initialStaffClef) {
+      _staffClef = widget.initialStaffClef;
+    }
+    if (widget.initialKeySignature != oldWidget.initialKeySignature) {
+      _keySignature = widget.initialKeySignature;
     }
 
     if (widget.pitchHistoryState == null &&
@@ -559,17 +569,22 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               showTargetNote: widget.showStaffTargetNote,
               showCurrentNote: widget.showStaffCurrentNote,
               isChromatic: widget.isChromatic,
+              preferFlat: widget.preferFlat,
+              notePrintOptions: widget.notePrintOptions,
+              temperamentSize: _cachedConverter.temperament.size,
               staffClef: _staffClef,
               onStaffClefChanged: (clef) {
                 setState(() {
                   _staffClef = clef;
                 });
+                widget.onStaffClefChanged?.call(clef);
               },
               keySignature: _keySignature,
               onKeySignatureChanged: (sig) {
                 setState(() {
                   _keySignature = sig;
                 });
+                widget.onKeySignatureChanged?.call(sig);
               },
             ),
           ),
@@ -662,17 +677,22 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
                     showTargetNote: widget.showStaffTargetNote,
                     showCurrentNote: widget.showStaffCurrentNote,
                     isChromatic: widget.isChromatic,
+                    preferFlat: widget.preferFlat,
+                    notePrintOptions: widget.notePrintOptions,
+                    temperamentSize: _cachedConverter.temperament.size,
                     staffClef: _staffClef,
                     onStaffClefChanged: (clef) {
                       setState(() {
                         _staffClef = clef;
                       });
+                      widget.onStaffClefChanged?.call(clef);
                     },
                     keySignature: _keySignature,
                     onKeySignatureChanged: (sig) {
                       setState(() {
                         _keySignature = sig;
                       });
+                      widget.onKeySignatureChanged?.call(sig);
                     },
                   ),
                 ),

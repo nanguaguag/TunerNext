@@ -21,6 +21,8 @@ import '../dialogs/temperament_dialog.dart';
 import '../instruments/string_with_info.dart';
 import '../instruments/strings.dart';
 import '../plot/plot_window_outline.dart';
+import '../staff/note_staff.dart';
+import '../staff/staff_models.dart';
 import '../tuning/pitch_history.dart';
 import '../tuning/pitch_history_state.dart';
 import '../widgets/tuning_indicator_banner.dart';
@@ -44,6 +46,13 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.initialStretchTuningName,
     this.initialStretchTuning,
     this.initialPreferFlat = false,
+    this.chromaticAsStaff = false,
+    this.showStaffTargetNote = true,
+    this.showStaffCurrentNote = true,
+    this.initialStaffClef = StaffClef.grand,
+    this.initialKeySignature = 0,
+    this.onStaffClefChanged,
+    this.onKeySignatureChanged,
     this.toleranceInCents = 5,
     this.waveformStrokeWidth = 2.0,
     this.currentFrequency,
@@ -72,6 +81,13 @@ class InstrumentTunerScreen extends StatefulWidget {
   final String? initialStretchTuningName;
   final StretchTuning? initialStretchTuning;
   final bool initialPreferFlat;
+  final bool chromaticAsStaff;
+  final bool showStaffTargetNote;
+  final bool showStaffCurrentNote;
+  final StaffClef initialStaffClef;
+  final int initialKeySignature;
+  final ValueChanged<StaffClef>? onStaffClefChanged;
+  final ValueChanged<int>? onKeySignatureChanged;
   final int toleranceInCents;
   final double waveformStrokeWidth;
   final double? currentFrequency;
@@ -114,9 +130,12 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   bool _isLocked = false;
   int? _lockedStringKey;
   MusicalNote? _targetNote;
+  MusicalNote? _detectedNote;
   double _targetFrequency = 440.0;
   double _deviationCents = 0.0;
   TuningState _tuningState = TuningState.unknown;
+  late StaffClef _staffClef;
+  late int _keySignature;
 
   int _resolveHistoryCapacity() {
     if (widget.pitchHistoryDuration == null) return 80;
@@ -138,6 +157,8 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     _referenceFrequency = widget.initialReferenceFrequency;
     _stretchTuningName = widget.initialStretchTuningName;
     _preferFlat = widget.initialPreferFlat;
+    _staffClef = widget.initialStaffClef;
+    _keySignature = widget.initialKeySignature;
 
     _pitchHistoryState = PitchHistoryState(capacity: _resolveHistoryCapacity());
     _rebuildPitchConverter();
@@ -182,6 +203,12 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     if (oldWidget.initialPreferFlat != widget.initialPreferFlat) {
       _preferFlat = widget.initialPreferFlat;
       needsConverterRebuild = true;
+    }
+    if (oldWidget.initialStaffClef != widget.initialStaffClef) {
+      _staffClef = widget.initialStaffClef;
+    }
+    if (oldWidget.initialKeySignature != widget.initialKeySignature) {
+      _keySignature = widget.initialKeySignature;
     }
 
     if (oldWidget.pitchHistoryDuration != widget.pitchHistoryDuration ||
@@ -256,6 +283,12 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   void _applyPitchSample(double? frequency) {
     if (frequency != null && frequency > 0.0 && frequency.isFinite) {
       _pitchHistoryState.addFrequency(frequency);
+      final liveAssessment = _pitchConverter.evaluatePitch(
+        frequency,
+        previousTarget: _targetNote,
+        preferSharp: !_preferFlat,
+      );
+      _detectedNote = liveAssessment.target.note;
 
       if (_isLocked) {
         final cents = _pitchConverter.centsDeviation(
@@ -275,20 +308,16 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
           );
           _tuningState = _pitchConverter.determineTuningState(_deviationCents);
         } else {
-          final assessment = _pitchConverter.evaluatePitch(
-            frequency,
-            previousTarget: _targetNote,
-            preferSharp: !_preferFlat,
-          );
-          _targetNote = assessment.target.note;
-          _targetFrequency = assessment.target.frequency;
-          _deviationCents = assessment.centsDeviation;
-          _tuningState = assessment.tuningState;
+          _targetNote = liveAssessment.target.note;
+          _targetFrequency = liveAssessment.target.frequency;
+          _deviationCents = liveAssessment.centsDeviation;
+          _tuningState = liveAssessment.tuningState;
         }
       }
     } else {
       // Unvoiced/silent frame: insert mute gap so history timeline advances and lines break cleanly
       _pitchHistoryState.addFrequency(null);
+      _detectedNote = null;
       _tuningState = TuningState.unknown;
       _deviationCents = 0.0;
     }
@@ -503,6 +532,40 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                     ),
                   );
 
+                  final isChromaticMode =
+                      _currentInstrument.isChromatic ||
+                      _currentInstrument.strings.isEmpty;
+                  final showChromaticStaff =
+                      widget.chromaticAsStaff && isChromaticMode;
+                  final staffPanel = showChromaticStaff
+                      ? NoteStaff(
+                          targetNote: _targetNote ?? _referenceNote,
+                          currentNote: _detectedNote,
+                          centsDeviation: _deviationCents,
+                          tuningState: _tuningState,
+                          showTargetNote: widget.showStaffTargetNote,
+                          showCurrentNote: widget.showStaffCurrentNote,
+                          isChromatic: !_isLocked,
+                          preferFlat: _preferFlat,
+                          notePrintOptions: widget.notePrintOptions,
+                          temperamentSize: _currentTemperament.size,
+                          staffClef: _staffClef,
+                          onStaffClefChanged: (clef) {
+                            setState(() {
+                              _staffClef = clef;
+                            });
+                            widget.onStaffClefChanged?.call(clef);
+                          },
+                          keySignature: _keySignature,
+                          onKeySignatureChanged: (sig) {
+                            setState(() {
+                              _keySignature = sig;
+                            });
+                            widget.onKeySignatureChanged?.call(sig);
+                          },
+                        )
+                      : null;
+
                   if (useSplitLandscape) {
                     final leftWidth = math.min(
                       constraints.maxWidth * 0.44,
@@ -522,6 +585,9 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                                 if (strings.isNotEmpty) ...[
                                   const SizedBox(height: 8.0),
                                   Expanded(child: stringsPanel),
+                                ] else if (staffPanel != null) ...[
+                                  const SizedBox(height: 8.0),
+                                  Expanded(child: staffPanel),
                                 ],
                               ],
                             ),
@@ -544,15 +610,25 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                             16.0,
                             8.0,
                           ),
-                          child: Row(
-                            children: [
-                              if (strings.isNotEmpty) ...[
-                                stringsPanel,
-                                const SizedBox(width: 8.0),
-                              ],
-                              Expanded(child: pitchHistoryPanel),
-                            ],
-                          ),
+                          child: staffPanel != null
+                              ? Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    Expanded(flex: 5, child: staffPanel),
+                                    const SizedBox(height: 8.0),
+                                    Expanded(flex: 5, child: pitchHistoryPanel),
+                                  ],
+                                )
+                              : Row(
+                                  children: [
+                                    if (strings.isNotEmpty) ...[
+                                      stringsPanel,
+                                      const SizedBox(width: 8.0),
+                                    ],
+                                    Expanded(child: pitchHistoryPanel),
+                                  ],
+                                ),
                         ),
                       ),
                     ],

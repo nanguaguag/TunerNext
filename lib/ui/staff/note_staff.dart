@@ -2,9 +2,12 @@
 // Use of this source code is governed by a GNU-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import 'note_staff_painter.dart';
 import 'staff_models.dart';
@@ -22,6 +25,9 @@ class NoteStaff extends StatelessWidget {
     this.showTargetNote = true,
     this.showCurrentNote = true,
     this.isChromatic = false,
+    this.preferFlat = false,
+    this.notePrintOptions,
+    this.temperamentSize = 12,
     this.staffClef,
     StaffClef? clef,
     this.onStaffClefChanged,
@@ -40,6 +46,9 @@ class NoteStaff extends StatelessWidget {
   final bool showTargetNote;
   final bool showCurrentNote;
   final bool isChromatic;
+  final bool preferFlat;
+  final NotePrintOptions? notePrintOptions;
+  final int temperamentSize;
   final StaffClef? staffClef;
   final StaffClef _staffClef;
   final ValueChanged<StaffClef>? onStaffClefChanged;
@@ -70,6 +79,9 @@ class NoteStaff extends StatelessWidget {
               showTargetNote: showTargetNote,
               showCurrentNote: showCurrentNote,
               isChromatic: isChromatic,
+              preferFlat: preferFlat,
+              notePrintOptions: notePrintOptions,
+              temperamentSize: temperamentSize,
               staffClef: _staffClef,
               keySignature: keySignature,
               staffColor: theme.colorScheme.onSurface,
@@ -80,8 +92,8 @@ class NoteStaff extends StatelessWidget {
             ),
           ),
 
-          // Top right: Key signature control buttons
-          if (onKeySignatureChanged != null)
+          // Top right: Key signature control buttons (standard 12-tone temperaments only)
+          if (onKeySignatureChanged != null && temperamentSize == 12)
             Positioned(
               top: 6,
               right: 6,
@@ -195,10 +207,10 @@ class _ClefSelectorButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.music_note,
-              size: 16,
+            _ClefVectorIcon(
+              clef: currentClef,
               color: theme.colorScheme.onSurfaceVariant,
+              size: 18,
             ),
             const SizedBox(width: 4),
             Text(
@@ -216,21 +228,141 @@ class _ClefSelectorButton extends StatelessWidget {
           value: clef,
           child: Row(
             children: [
-              Icon(
-                clef == currentClef
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
-                size: 18,
+              _ClefVectorIcon(
+                clef: clef,
                 color: clef == currentClef
                     ? theme.colorScheme.primary
                     : theme.colorScheme.onSurfaceVariant,
+                size: 20,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Text(clef.displayName),
             ],
           ),
         );
       }).toList(),
     );
+  }
+}
+
+class _ClefVectorIcon extends StatelessWidget {
+  const _ClefVectorIcon({
+    required this.clef,
+    required this.color,
+    this.size = 18.0,
+  });
+
+  final StaffClef clef;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _ClefVectorIconPainter(clef: clef, color: color),
+      ),
+    );
+  }
+}
+
+class _ClefVectorIconPainter extends CustomPainter {
+  const _ClefVectorIconPainter({required this.clef, required this.color});
+
+  final StaffClef clef;
+  final Color color;
+
+  void _drawSingleClef(
+    Canvas canvas,
+    ClefGlyph glyph,
+    Rect targetRect,
+    Paint paint,
+  ) {
+    final isTreble = glyph == ClefGlyph.treble;
+    final path = isTreble
+        ? NoteStaffPainter.cachedTrebleClefPath
+        : NoteStaffPainter.cachedBassClefPath;
+    final srcWidth = isTreble ? trebleClefWidth : bassClefWidth;
+    final srcTop = isTreble ? trebleClefTop : bassClefTop;
+    final srcBottom = isTreble ? trebleClefBottom : bassClefBottom;
+    final srcHeight = srcBottom - srcTop;
+
+    final scale = math.min(
+      targetRect.width / srcWidth,
+      targetRect.height / srcHeight,
+    );
+    final dx = targetRect.left + (targetRect.width - srcWidth * scale) * 0.5;
+    final dy =
+        targetRect.top +
+        (targetRect.height - srcHeight * scale) * 0.5 -
+        srcTop * scale;
+
+    canvas.save();
+    canvas.translate(dx, dy);
+    canvas.scale(scale, scale);
+    canvas.drawPath(path, paint);
+    canvas.restore();
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    switch (clef) {
+      case StaffClef.treble:
+        _drawSingleClef(canvas, ClefGlyph.treble, Offset.zero & size, paint);
+        break;
+      case StaffClef.bass:
+        _drawSingleClef(canvas, ClefGlyph.bass, Offset.zero & size, paint);
+        break;
+      case StaffClef.tenor:
+        _drawSingleClef(
+          canvas,
+          ClefGlyph.treble,
+          Rect.fromLTWH(0, 0, size.width, size.height * 0.78),
+          paint,
+        );
+        final tp = TextPainter(
+          text: TextSpan(
+            text: '8',
+            style: TextStyle(
+              color: color,
+              fontSize: math.max(7.0, size.height * 0.28),
+              fontWeight: FontWeight.bold,
+              fontStyle: FontStyle.italic,
+              height: 1.0,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(
+          canvas,
+          Offset((size.width - tp.width) * 0.5, size.height - tp.height),
+        );
+        break;
+      case StaffClef.grand:
+        _drawSingleClef(
+          canvas,
+          ClefGlyph.treble,
+          Rect.fromLTWH(0, 0, size.width, size.height * 0.54),
+          paint,
+        );
+        _drawSingleClef(
+          canvas,
+          ClefGlyph.bass,
+          Rect.fromLTWH(0, size.height * 0.56, size.width, size.height * 0.42),
+          paint,
+        );
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ClefVectorIconPainter oldDelegate) {
+    return oldDelegate.clef != clef || oldDelegate.color != color;
   }
 }
