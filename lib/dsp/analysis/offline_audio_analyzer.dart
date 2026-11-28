@@ -86,8 +86,11 @@ class OfflineAnalysisResult {
         high = mid - 1;
       }
     }
-    final idx = low.clamp(0, frames.length - 1);
-    return frames[idx];
+    final upper = low.clamp(0, frames.length - 1);
+    final lower = (upper - 1).clamp(0, frames.length - 1);
+    final dUpper = (frames[upper].timeSeconds - clampedTime).abs();
+    final dLower = (frames[lower].timeSeconds - clampedTime).abs();
+    return dLower <= dUpper ? frames[lower] : frames[upper];
   }
 
   /// Extracts ordered frequency samples (null for silence) suitable for pitch history plot.
@@ -110,6 +113,9 @@ class OfflineAudioAnalyzer {
     int stride = 512,
     PitchAlgorithm algorithm = PitchAlgorithm.mpm,
     AcousticWeightingMode weightingMode = AcousticWeightingMode.none,
+    WindowingFunction windowingFunction = WindowingFunction.hanning,
+    int sensitivity = 70,
+    int smootherOrder = 3,
     double mpmCutoffClarity = 0.45,
     double mpmPeakThresholdRatio = 0.85,
     int twmMaxHarmonics = 10,
@@ -125,7 +131,9 @@ class OfflineAudioAnalyzer {
       frameSize: windowSize,
       algorithm: algorithm,
       weightingMode: weightingMode,
-      smootherOrder: 3,
+      windowingFunction: windowingFunction,
+      smootherOrder: smootherOrder,
+      sensitivity: sensitivity,
       useMedianFilter: useMedianFilter,
       useOctaveJumpGate: useOctaveJumpGate,
       mpmCutoffClarity: mpmCutoffClarity,
@@ -135,7 +143,7 @@ class OfflineAudioAnalyzer {
       twmMaxMismatchError: twmMaxMismatchError,
     );
 
-    final correlator = Correlation(windowSize);
+    final correlator = Correlation(windowSize, windowType: windowingFunction);
     final autoCorrData = AutoCorrelationData(
       size: windowSize,
       dt: 1.0 / sampleRate,
@@ -143,18 +151,23 @@ class OfflineAudioAnalyzer {
 
     final fft = FFT(windowSize);
     final fftOut = Float32List(windowSize + 2);
+    final frame = Float32List(windowSize);
+    final dcRemovedFrame = Float32List(windowSize);
     final windowedInput = Float32List(windowSize);
-    final hanningWindow = Windowing.getWindow(
-      WindowingFunction.hanning,
-      windowSize,
-    );
+    final fftWindow = Windowing.getWindow(windowingFunction, windowSize);
 
     final frames = <AnalysisFrame>[];
 
     for (var offset = 0; offset + windowSize <= numSamples; offset += stride) {
-      final frame = Float32List(windowSize);
+      var sum = 0.0;
       for (var i = 0; i < windowSize; i++) {
-        frame[i] = samples[offset + i];
+        final s = samples[offset + i];
+        frame[i] = s;
+        sum += s.isFinite ? s : 0.0;
+      }
+      final mean = sum / windowSize;
+      for (var i = 0; i < windowSize; i++) {
+        dcRemovedFrame[i] = frame[i] - mean;
       }
 
       final timeSec = offset / sampleRate;
@@ -166,16 +179,16 @@ class OfflineAudioAnalyzer {
         hopSize: stride,
       );
 
-      // FFT Spectrum
+      // FFT Spectrum (DC-removed, bin 0 excluded from normalization)
       for (var i = 0; i < windowSize; i++) {
-        windowedInput[i] = frame[i] * hanningWindow[i];
+        windowedInput[i] = dcRemovedFrame[i] * fftWindow[i];
       }
       fft.fftReal(windowedInput, fftOut);
       final numBins = windowSize ~/ 2 + 1;
       final spectrumAmps = Float32List(numBins);
       var minVal = double.infinity;
       var maxVal = double.negativeInfinity;
-      for (var i = 0; i < numBins; i++) {
+      for (var i = 1; i < numBins; i++) {
         final re = fftOut[2 * i];
         final im = fftOut[2 * i + 1];
         final ampSqr = re * re + im * im;
@@ -184,13 +197,18 @@ class OfflineAudioAnalyzer {
         if (ampSqr > maxVal) maxVal = ampSqr;
       }
       final range = maxVal - minVal;
-      final scale = (range > 1e-9) ? (1.0 / range) : 1.0;
-      for (var i = 0; i < numBins; i++) {
+      final scale = (range.isFinite && range > 1e-9) ? (1.0 / range) : 1.0;
+      spectrumAmps[0] = 0.0;
+      for (var i = 1; i < numBins; i++) {
         spectrumAmps[i] = ((spectrumAmps[i] - minVal) * scale).clamp(0.0, 1.0);
       }
 
-      // Autocorrelation
-      correlator.correlateToData(frame, autoCorrData, disableWindow: false);
+      // Autocorrelation on DC-removed signal
+      correlator.correlateToData(
+        dcRemovedFrame,
+        autoCorrData,
+        disableWindow: false,
+      );
       final corrValues = Float32List.fromList(
         autoCorrData.plotValuesNormalized,
       );

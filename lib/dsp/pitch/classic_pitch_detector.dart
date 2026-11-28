@@ -133,15 +133,18 @@ void findCorrelationBasedFrequency(
   for (var division = maximumDivision; division >= 2; division--) {
     var indexBegin = (fittedMaximumIndex / (division + subharmonicsTolerance))
         .ceil();
-    indexBegin = math.max(indexBegin, 1);
+    indexBegin = math.max(indexBegin, globalIndexBegin);
 
     var indexEnd =
         (fittedMaximumIndex / (division - subharmonicsTolerance)).toInt() + 1;
-    indexEnd = math.min(indexEnd, correlation.size - 1);
+    indexEnd = math.min(indexEnd, globalIndexEnd);
 
     if (indexEnd - indexBegin < 1) {
-      indexBegin = (fittedMaximumIndex / division).round();
-      indexEnd = indexBegin + 1;
+      indexBegin = (fittedMaximumIndex / division).round().clamp(
+        globalIndexBegin,
+        math.max(globalIndexBegin, globalIndexEnd - 1),
+      );
+      indexEnd = math.min(indexBegin + 1, globalIndexEnd);
     }
 
     var localMaximum = double.negativeInfinity;
@@ -171,11 +174,14 @@ void findCorrelationBasedFrequency(
     return;
   }
 
-  results.set(
-    1.0 / (fittedMaximumIndex * correlation.dt),
-    fittedMaximumIndex * correlation.dt,
-    fittedPeak,
-  );
+  final freq = 1.0 / (fittedMaximumIndex * correlation.dt);
+  if ((frequencyMin > 0.0 && freq < frequencyMin) ||
+      (frequencyMax > 0.0 && freq > frequencyMax)) {
+    results.set(0.0, 0.0, 0.0);
+    return;
+  }
+
+  results.set(freq, fittedMaximumIndex * correlation.dt, fittedPeak);
 }
 
 /// Simple hill-climbing frequency finder initialized from a prior frequency estimate.
@@ -260,7 +266,8 @@ class ClassicPitchDetector implements PitchDetector {
        _autoCorrData = AutoCorrelationData(
          size: frameSize,
          dt: 1.0, // Updated on each detect call with actual sampleRate
-       );
+       ),
+       _dcRemovedBuffer = Float32List(frameSize);
 
   /// Number of samples per analysis frame. Must be a power of 2.
   final int frameSize;
@@ -276,6 +283,7 @@ class ClassicPitchDetector implements PitchDetector {
 
   final Correlation _correlation;
   AutoCorrelationData _autoCorrData;
+  final Float32List _dcRemovedBuffer;
   final CorrelationBasedFrequency _result = CorrelationBasedFrequency(0, 0, 0);
 
   @override
@@ -290,10 +298,16 @@ class ClassicPitchDetector implements PitchDetector {
       return PitchDetectionResult.silence;
     }
 
-    // Step 1: RMS energy silence gate
+    // Step 1: DC removal + AC RMS energy silence gate
+    var sum = 0.0;
+    for (var i = 0; i < frameSize; i++) {
+      sum += samples[i];
+    }
+    final mean = sum / frameSize;
     var sumSq = 0.0;
     for (var i = 0; i < frameSize; i++) {
-      final s = samples[i];
+      final s = samples[i] - mean;
+      _dcRemovedBuffer[i] = s;
       sumSq += s * s;
     }
     final rms = math.sqrt(sumSq / frameSize);
@@ -307,7 +321,7 @@ class ClassicPitchDetector implements PitchDetector {
       _autoCorrData = AutoCorrelationData(size: frameSize, dt: dt);
     }
     _correlation.correlate(
-      samples,
+      _dcRemovedBuffer,
       _autoCorrData.values,
       weighting: weighting,
       sampleRate: sampleRate,

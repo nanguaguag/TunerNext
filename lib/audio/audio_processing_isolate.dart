@@ -19,6 +19,7 @@ class _IsolateInitParams {
     required this.toMainSendPort,
     required this.sampleRate,
     required this.windowSize,
+    required this.windowingFunction,
     required this.stride,
     required this.algorithm,
     required this.weightingMode,
@@ -31,6 +32,7 @@ class _IsolateInitParams {
   final SendPort toMainSendPort;
   final int sampleRate;
   final int windowSize;
+  final WindowingFunction windowingFunction;
   final int stride;
   final PitchAlgorithm algorithm;
   final AcousticWeightingMode weightingMode;
@@ -48,6 +50,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
 
   var currentSampleRate = initParams.sampleRate;
   var currentWindowSize = initParams.windowSize;
+  var currentWindowingFunction = initParams.windowingFunction;
   var currentStride = initParams.stride;
   var currentAlgorithm = initParams.algorithm;
   var currentWeightingMode = initParams.weightingMode;
@@ -73,11 +76,16 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
     frameSize: currentWindowSize,
     algorithm: initParams.algorithm,
     weightingMode: initParams.weightingMode,
+    windowingFunction: currentWindowingFunction,
     smootherOrder: initParams.smootherOrder,
   );
 
   var analysisBuffer = Float32List(currentWindowSize);
-  var correlationInstance = Correlation(currentWindowSize);
+  var dcRemovedPlotBuffer = Float32List(currentWindowSize);
+  var correlationInstance = Correlation(
+    currentWindowSize,
+    windowType: currentWindowingFunction,
+  );
   var autoCorrData = AutoCorrelationData(
     size: currentWindowSize,
     dt: 1.0 / currentSampleRate,
@@ -86,7 +94,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
   Float32List? fftOutBuffer;
   var windowedFftInput = Float32List(currentWindowSize);
   var fftWindow = Windowing.getWindow(
-    WindowingFunction.hanning,
+    currentWindowingFunction,
     currentWindowSize,
   );
 
@@ -118,20 +126,37 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
             snapshot = ringBuffer.getLatestSnapshot(snapshotSize);
           }
 
+          if (includeSnapshot || includeSpectrum) {
+            var sum = 0.0;
+            for (var i = 0; i < currentWindowSize; i++) {
+              final s = analysisBuffer[i];
+              sum += s.isFinite ? s : 0.0;
+            }
+            final mean = sum / currentWindowSize;
+            for (var i = 0; i < currentWindowSize; i++) {
+              final s = analysisBuffer[i];
+              dcRemovedPlotBuffer[i] = (s.isFinite ? s : 0.0) - mean;
+            }
+          }
+
           Float32List? correlationValues;
           Float32List? correlationTimes;
           var correlationZero = 0.5;
 
           if (includeSnapshot) {
-            if (correlationInstance.size != currentWindowSize) {
-              correlationInstance = Correlation(currentWindowSize);
+            if (correlationInstance.size != currentWindowSize ||
+                correlationInstance.windowType != currentWindowingFunction) {
+              correlationInstance = Correlation(
+                currentWindowSize,
+                windowType: currentWindowingFunction,
+              );
               autoCorrData = AutoCorrelationData(
                 size: currentWindowSize,
                 dt: 1.0 / currentSampleRate,
               );
             }
             correlationInstance.correlateToData(
-              analysisBuffer,
+              dcRemovedPlotBuffer,
               autoCorrData,
               disableWindow: false,
             );
@@ -149,19 +174,19 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
               fftOutBuffer = Float32List(currentWindowSize + 2);
               windowedFftInput = Float32List(currentWindowSize);
               fftWindow = Windowing.getWindow(
-                WindowingFunction.hanning,
+                currentWindowingFunction,
                 currentWindowSize,
               );
             }
             for (var i = 0; i < currentWindowSize; i++) {
-              windowedFftInput[i] = analysisBuffer[i] * fftWindow[i];
+              windowedFftInput[i] = dcRemovedPlotBuffer[i] * fftWindow[i];
             }
             fftInstance.fftReal(windowedFftInput, fftOutBuffer!);
             final numBins = currentWindowSize ~/ 2 + 1;
             spectrumAmplitudes = Float32List(numBins);
             var minVal = double.infinity;
             var maxVal = double.negativeInfinity;
-            for (var i = 0; i < numBins; i++) {
+            for (var i = 1; i < numBins; i++) {
               final re = fftOutBuffer[2 * i];
               final im = fftOutBuffer[2 * i + 1];
               final ampSqr = re * re + im * im;
@@ -170,8 +195,11 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
               if (ampSqr > maxVal) maxVal = ampSqr;
             }
             final range = maxVal - minVal;
-            final scale = (range > 1e-9) ? (1.0 / range) : 1.0;
-            for (var i = 0; i < numBins; i++) {
+            final scale = (range.isFinite && range > 1e-9)
+                ? (1.0 / range)
+                : 1.0;
+            spectrumAmplitudes[0] = 0.0;
+            for (var i = 1; i < numBins; i++) {
               spectrumAmplitudes[i] = ((spectrumAmplitudes[i] - minVal) * scale)
                   .clamp(0.0, 1.0);
             }
@@ -286,6 +314,19 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
           sampleRateChanged = true;
         }
         final ws = message.windowSize;
+        final winFunc = message.windowingFunction;
+        if (winFunc != null && winFunc != currentWindowingFunction) {
+          currentWindowingFunction = winFunc;
+          pipeline.setWindowingFunction(currentWindowingFunction);
+          fftWindow = Windowing.getWindow(
+            currentWindowingFunction,
+            currentWindowSize,
+          );
+          correlationInstance = Correlation(
+            currentWindowSize,
+            windowType: currentWindowingFunction,
+          );
+        }
         if (ws != null && ws > 0 && ws != currentWindowSize) {
           if (ws < 2 || (ws & (ws - 1)) != 0) {
             throw ArgumentError.value(
@@ -297,6 +338,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
           currentWindowSize = ws;
           pipeline.setFrameSize(currentWindowSize);
           analysisBuffer = Float32List(currentWindowSize);
+          dcRemovedPlotBuffer = Float32List(currentWindowSize);
           ringBuffer = AudioRingBuffer(
             capacity: math.max(16384, currentWindowSize * 4),
           );
@@ -304,10 +346,13 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
           fftOutBuffer = null;
           windowedFftInput = Float32List(currentWindowSize);
           fftWindow = Windowing.getWindow(
-            WindowingFunction.hanning,
+            currentWindowingFunction,
             currentWindowSize,
           );
-          correlationInstance = Correlation(currentWindowSize);
+          correlationInstance = Correlation(
+            currentWindowSize,
+            windowType: currentWindowingFunction,
+          );
           autoCorrData = AutoCorrelationData(
             size: currentWindowSize,
             dt: 1.0 / currentSampleRate,
@@ -397,6 +442,7 @@ class AudioProcessingIsolate {
   Future<void> start({
     int sampleRate = AcousticConstants.defaultSampleRate,
     int windowSize = 2048,
+    WindowingFunction windowingFunction = WindowingFunction.hanning,
     int stride = 512,
     PitchAlgorithm algorithm = PitchAlgorithm.mpm,
     AcousticWeightingMode weightingMode = AcousticWeightingMode.none,
@@ -450,6 +496,7 @@ class AudioProcessingIsolate {
         toMainSendPort: fromWorkerPort.sendPort,
         sampleRate: sampleRate,
         windowSize: windowSize,
+        windowingFunction: windowingFunction,
         stride: stride,
         algorithm: algorithm,
         weightingMode: weightingMode,
@@ -553,6 +600,7 @@ class AudioProcessingIsolate {
     PitchAlgorithm? algorithm,
     AcousticWeightingMode? weightingMode,
     int? windowSize,
+    WindowingFunction? windowingFunction,
     int? stride,
     int? sampleRate,
     int? smootherOrder,
@@ -574,6 +622,7 @@ class AudioProcessingIsolate {
         algorithm: algorithm,
         weightingMode: weightingMode,
         windowSize: windowSize,
+        windowingFunction: windowingFunction,
         stride: stride,
         sampleRate: sampleRate,
         smootherOrder: smootherOrder,

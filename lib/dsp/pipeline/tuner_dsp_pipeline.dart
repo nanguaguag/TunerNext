@@ -2,10 +2,13 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../../domain/models/dsp_enums.dart';
+import '../fft/fft.dart';
+import '../fft/frequency_spectrum.dart';
 import '../filters/acoustic_weighting.dart';
 import '../filters/cents_pitch_smoother.dart';
 import '../filters/pitch_temporal_filter.dart';
 import '../filters/pitch_signal_quality.dart';
+import '../pitch/accurate_spectrum_peak.dart';
 import '../pitch/classic_pitch_detector.dart';
 import '../pitch/mcleod_pitch_method.dart';
 import '../pitch/pitch_detector_interface.dart';
@@ -94,6 +97,7 @@ class TunerDspPipeline {
     this.frameSize = 2048,
     this.algorithm = PitchAlgorithm.mpm,
     AcousticWeightingMode weightingMode = AcousticWeightingMode.none,
+    WindowingFunction windowingFunction = WindowingFunction.hanning,
     this.useMedianFilter = true,
     this.useOctaveJumpGate = true,
     this.useSmoother = true,
@@ -114,6 +118,7 @@ class TunerDspPipeline {
     double twmMaxMismatchError = 0.40,
   }) : _weightingMode = weightingMode,
        _weighting = AcousticWeighting.fromMode(weightingMode),
+       _windowingFunction = windowingFunction,
        _smootherOrder = smootherOrder,
        _signalQuality = PitchSignalQuality(frameSize),
        _classicDetector = ClassicPitchDetector(frameSize: frameSize),
@@ -125,6 +130,7 @@ class TunerDspPipeline {
          maxHarmonics: twmMaxHarmonics,
          inharmonicity: twmInharmonicity,
          maxMismatchError: twmMaxMismatchError,
+         windowType: windowingFunction,
        ),
        _medianFilter = PitchMedianFilter(),
        _octaveJumpGate = OctaveJumpGate(),
@@ -139,6 +145,9 @@ class TunerDspPipeline {
   /// Active frequency weighting mode.
   AcousticWeightingMode _weightingMode;
   AcousticWeighting _weighting;
+
+  /// Active spectral windowing function.
+  WindowingFunction _windowingFunction;
 
   /// Whether selective 3-tap median filtering of large impulses is enabled.
   bool useMedianFilter;
@@ -190,12 +199,15 @@ class TunerDspPipeline {
   ClassicPitchDetector _classicDetector;
   McLeodPitchDetector _mpmDetector;
   TwoWayMismatchDetector _twmDetector;
+  FFT? _jacobsenFft;
+  FrequencySpectrum? _jacobsenSpectrum;
   final PitchMedianFilter _medianFilter;
   final OctaveJumpGate _octaveJumpGate;
   CentsPitchSmoother _smoother;
 
   AcousticWeightingMode get weightingMode => _weightingMode;
   AcousticWeighting get acousticWeighting => _weighting;
+  WindowingFunction get windowingFunction => _windowingFunction;
   int get smootherOrder => _smootherOrder;
   McLeodPitchDetector get mpmDetector => _mpmDetector;
   TwoWayMismatchDetector get twmDetector => _twmDetector;
@@ -220,7 +232,22 @@ class TunerDspPipeline {
       subharmonicsTolerance: detector.subharmonicsTolerance,
       subharmonicPeakRatio: detector.subharmonicPeakRatio,
     );
+    _jacobsenFft = null;
+    _jacobsenSpectrum = null;
     reset();
+  }
+
+  /// Updates the spectral windowing function.
+  void setWindowingFunction(WindowingFunction func) {
+    if (_windowingFunction != func) {
+      _windowingFunction = func;
+      _twmDetector = TwoWayMismatchDetector(
+        maxHarmonics: _twmDetector.maxHarmonics,
+        inharmonicity: _twmDetector.inharmonicity,
+        maxMismatchError: _twmDetector.maxMismatchError,
+        windowType: func,
+      );
+    }
   }
 
   /// Updates the acoustic weighting mode.
@@ -231,11 +258,12 @@ class TunerDspPipeline {
     }
   }
 
-  /// Updates the smoothing buffer order.
+  /// Updates the smoothing buffer order atomically.
   void setSmootherOrder(int order) {
     if (_smootherOrder != order) {
+      final next = CentsPitchSmoother(order: order);
       _smootherOrder = order;
-      _smoother = CentsPitchSmoother(order: _smootherOrder);
+      _smoother = next;
     }
   }
 
@@ -267,6 +295,7 @@ class TunerDspPipeline {
       maxHarmonics: newHarmonics,
       inharmonicity: newInharmonicity,
       maxMismatchError: newMismatch,
+      windowType: _windowingFunction,
     );
   }
 
@@ -295,7 +324,7 @@ class TunerDspPipeline {
     );
   }
 
-  /// Selects the underlying [PitchDetector] matching [_algorithm].
+  /// Selects the underlying [PitchDetector] matching [algorithm].
   PitchDetector get _activeDetector {
     switch (algorithm) {
       case PitchAlgorithm.mpm:
@@ -306,9 +335,107 @@ class TunerDspPipeline {
       case PitchAlgorithm.hybridJacobsen:
         return _classicDetector;
       case PitchAlgorithm.pyin:
-        // pYIN falls back to MPM until slice 3.8
+        // pYIN HMM decoding is deferred; uses MPM until implemented.
         return _mpmDetector;
     }
+  }
+
+  double _measurePeriodicity(
+    double periodSamples,
+    int sampleRate, {
+    bool allowLowFrequency = false,
+  }) {
+    final unweighted = allowLowFrequency
+        ? _signalQuality.lowFrequencyPeriodicity(periodSamples)
+        : _signalQuality.periodicity(periodSamples);
+    if (_weightingMode == AcousticWeightingMode.none) {
+      return unweighted;
+    }
+    final weighted = _signalQuality.weightedPeriodicity(
+      periodSamples,
+      _weighting,
+      sampleRate,
+      allowLowFrequency: allowLowFrequency,
+    );
+    return math.max(unweighted, weighted);
+  }
+
+  PitchDetectionResult _refineWithJacobsen(
+    PitchDetectionResult coarse,
+    Float32List samples,
+    int sampleRate,
+  ) {
+    if (coarse.isSilence ||
+        coarse.frequency <= 0 ||
+        !coarse.frequency.isFinite) {
+      return coarse;
+    }
+    final n = samples.length;
+    if (_jacobsenFft == null || _jacobsenFft!.size != n) {
+      _jacobsenFft = FFT(n);
+      _jacobsenSpectrum = FrequencySpectrum(n ~/ 2 + 1, sampleRate / n);
+    }
+    if (_jacobsenSpectrum!.df != sampleRate / n) {
+      _jacobsenSpectrum = FrequencySpectrum(n ~/ 2 + 1, sampleRate / n);
+    }
+
+    // Jacobsen 3-bin estimator requires an unwindowed (rectangular) DFT.
+    final spec = _jacobsenSpectrum!;
+    _jacobsenFft!.fftReal(samples, spec.spectrum);
+    spec.computeAmplitudeSpectrumSquared();
+
+    final df = spec.df;
+    if (df <= 0) return coarse;
+    final power = spec.amplitudeSpectrumSquared;
+    var maxPower = 0.0;
+    for (var b = 1; b <= spec.size - 2; b++) {
+      if (power[b] > maxPower) maxPower = power[b];
+    }
+
+    final targetBin = (coarse.frequency / df).round().clamp(1, spec.size - 2);
+    final searchStart = math.max(1, targetBin - 2);
+    final searchEnd = math.min(spec.size - 2, targetBin + 2);
+    var bestBin = targetBin;
+    var bestPower = power[targetBin];
+    for (var b = searchStart; b <= searchEnd; b++) {
+      final p = power[b];
+      if (p > bestPower) {
+        bestPower = p;
+        bestBin = b;
+      }
+    }
+
+    if (bestPower < maxPower * 0.01 ||
+        bestPower < power[bestBin - 1] ||
+        bestPower < power[bestBin + 1]) {
+      return coarse;
+    }
+
+    final estimator = AccurateSpectrumPeakFrequency(
+      spec1: spec,
+      useJacobsen: true,
+    );
+    final refinedFreq = estimator.getFrequency(bestBin);
+    if (!refinedFreq.isFinite ||
+        (refinedFreq - bestBin * df).abs() > 0.55 * df ||
+        refinedFreq < frequencyMin ||
+        refinedFreq > math.min(frequencyMax, sampleRate / 2)) {
+      return coarse;
+    }
+    final centsDiff =
+        (1200 * math.log(refinedFreq / coarse.frequency) / math.ln2).abs();
+    if (centsDiff > 45.0) {
+      return coarse;
+    }
+    return PitchDetectionResult(
+      frequency: refinedFreq,
+      periodSamples: sampleRate / refinedFreq,
+      confidence: coarse.confidence,
+      noiseRatio: coarse.noiseRatio,
+      harmonicEnergy: coarse.harmonicEnergy,
+      inharmonicity: coarse.inharmonicity,
+      isSilence: false,
+    );
   }
 
   /// Processes an audio frame and returns complete analysis telemetry.
@@ -349,9 +476,46 @@ class TunerDspPipeline {
       weighting: _weighting,
     );
 
-    // High-frequency time-lag interpolation is used as a candidate, while a
-    // Hann spectral harmonic fit supplies frequency precision and identity.
-    // No phase unwrapping or mean of incompatible octave candidates is used.
+    if (algorithm == PitchAlgorithm.twm) {
+      final subRayleighLimit = 2.5 * sampleRate / frameSize;
+      final needsBassRescue =
+          detection.isSilence ||
+          (detection.frequency > 0 &&
+              detection.frequency < subRayleighLimit &&
+              _measurePeriodicity(
+                    sampleRate / detection.frequency,
+                    sampleRate,
+                    allowLowFrequency: true,
+                  ) <
+                  0.72);
+      if (needsBassRescue && frequencyMin < subRayleighLimit) {
+        final fallback = _mpmDetector.detectPitch(
+          samples: _signalQuality.samples,
+          sampleRate: sampleRate,
+          frequencyMin: frequencyMin,
+          frequencyMax: math.min(frequencyMax, subRayleighLimit),
+          weighting: _weighting,
+        );
+        if (!fallback.isSilence &&
+            fallback.frequency > 0 &&
+            fallback.frequency < subRayleighLimit) {
+          detection = fallback;
+        }
+      }
+    }
+
+    if (algorithm == PitchAlgorithm.hybridJacobsen && !detection.isSilence) {
+      detection = _refineWithJacobsen(
+        detection,
+        _signalQuality.samples,
+        sampleRate,
+      );
+    }
+
+    // High-frequency spectral refinement: blend matching harmonics over 200-400 Hz,
+    // prefer spectra >= 400 Hz for high-register signals, stabilize 80-200 Hz jitter,
+    // and resolve genuine octave/harmonic disagreements without letting a TWM
+    // sub-octave error or higher harmonic hijack a clear low fundamental (< 350 Hz).
     if (useSpectralRefinement &&
         algorithm != PitchAlgorithm.twm &&
         !detection.isSilence) {
@@ -360,6 +524,7 @@ class TunerDspPipeline {
         sampleRate: sampleRate,
         frequencyMin: frequencyMin,
         frequencyMax: frequencyMax,
+        weighting: _weighting,
       );
       final lower = math.min(detection.frequency, spectral.frequency);
       final higher = math.max(detection.frequency, spectral.frequency);
@@ -377,32 +542,66 @@ class TunerDspPipeline {
           higher.isFinite &&
           (1200 * math.log(higher / lower) / math.ln2).abs() <=
               TwoWayMismatchDetector.harmonicMatchToleranceCents;
+
       if (!spectral.isSilence &&
-          (spectral.frequency >= 400 ||
-              harmonicDisagreement ||
-              (sameIdentity && spectral.frequency > 200)) &&
           spectral.frequency.isFinite &&
           spectral.confidence >= minConfidence &&
-          spectral.noiseRatio <= maxNoiseRatio &&
-          _signalQuality.periodicity(sampleRate / spectral.frequency) >=
-              minPeriodicity) {
-        var refined = spectral.frequency;
-        if (sameIdentity && spectral.frequency < 400) {
-          final weight = ((spectral.frequency - 200) / 200).clamp(0.0, 1.0);
-          refined = math.exp(
-            (1 - weight) * math.log(detection.frequency) +
-                weight * math.log(spectral.frequency),
+          spectral.noiseRatio <= maxNoiseRatio) {
+        final detPeriodicity = _measurePeriodicity(
+          sampleRate / detection.frequency,
+          sampleRate,
+          allowLowFrequency: true,
+        );
+        final specPeriodicity = _measurePeriodicity(
+          sampleRate / spectral.frequency,
+          sampleRate,
+          allowLowFrequency: true,
+        );
+        final isSpectralLowerHarmonic =
+            harmonicDisagreement && spectral.frequency < detection.frequency;
+
+        final allowOverride =
+            (spectral.frequency >= 400.0 &&
+                specPeriodicity >= minPeriodicity &&
+                (detection.frequency >= 350.0 ||
+                    (detPeriodicity < 0.75 &&
+                        spectral.confidence > detection.confidence))) ||
+            (sameIdentity &&
+                spectral.frequency > 200.0 &&
+                specPeriodicity >= minPeriodicity) ||
+            (isSpectralLowerHarmonic &&
+                spectral.confidence >= 0.70 &&
+                specPeriodicity >= detPeriodicity - 0.05 &&
+                specPeriodicity >= minPeriodicity) ||
+            (!harmonicDisagreement &&
+                spectral.frequency >= 80.0 &&
+                spectral.frequency <= 200.0 &&
+                (higher / lower) <= 1.10 &&
+                specPeriodicity >= minPeriodicity &&
+                (specPeriodicity >= detPeriodicity + 0.05 ||
+                    (spectral.confidence >= 0.70 && detPeriodicity < 0.85)));
+
+        if (allowOverride) {
+          var refined = spectral.frequency;
+          if (sameIdentity &&
+              spectral.frequency > 200.0 &&
+              spectral.frequency < 400.0) {
+            final weight = ((spectral.frequency - 200) / 200).clamp(0.0, 1.0);
+            refined = math.exp(
+              (1 - weight) * math.log(detection.frequency) +
+                  weight * math.log(spectral.frequency),
+            );
+          }
+          detection = PitchDetectionResult(
+            frequency: refined,
+            periodSamples: sampleRate / refined,
+            confidence: math.min(detection.confidence, spectral.confidence),
+            noiseRatio: math.max(detection.noiseRatio, spectral.noiseRatio),
+            harmonicEnergy: spectral.harmonicEnergy,
+            inharmonicity: spectral.inharmonicity,
+            isSilence: false,
           );
         }
-        detection = PitchDetectionResult(
-          frequency: refined,
-          periodSamples: sampleRate / refined,
-          confidence: math.min(detection.confidence, spectral.confidence),
-          noiseRatio: math.max(detection.noiseRatio, spectral.noiseRatio),
-          harmonicEnergy: spectral.harmonicEnergy,
-          inharmonicity: spectral.inharmonicity,
-          isSilence: false,
-        );
       }
     }
 
@@ -422,12 +621,25 @@ class TunerDspPipeline {
     }
 
     // Engine confidence is not independent acoustic evidence (e.g. TWM).
-    // Check the proposed period against the original, unweighted AC waveform.
-    final periodicity = _signalQuality.periodicity(
-      sampleRate / detection.frequency,
-    );
-    if (periodicity < minPeriodicity ||
-        _signalQuality.spectralFlatness() > maxSpectralFlatness) {
+    // Verify periodicity (weighted when weighting is enabled) and spectral flatness.
+    final periodSamples = sampleRate / detection.frequency;
+    final flatness = _signalQuality.spectralFlatness();
+    final bool passesQualityGate;
+    if (periodSamples <= frameSize / 2) {
+      final periodicity = _measurePeriodicity(periodSamples, sampleRate);
+      passesQualityGate =
+          periodicity >= minPeriodicity && flatness <= maxSpectralFlatness;
+    } else if (periodSamples <= frameSize * 0.80) {
+      final lowPeriodicity = _measurePeriodicity(
+        periodSamples,
+        sampleRate,
+        allowLowFrequency: true,
+      );
+      passesQualityGate = lowPeriodicity >= 0.72 && flatness <= 0.25;
+    } else {
+      passesQualityGate = false;
+    }
+    if (!passesQualityGate) {
       return _unpitched(stopwatch, rms: rms);
     }
 

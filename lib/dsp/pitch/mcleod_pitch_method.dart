@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import '../../domain/models/dsp_enums.dart';
 import '../correlation/auto_correlation.dart';
 import '../correlation/correlation.dart';
 import '../filters/acoustic_weighting.dart';
@@ -33,7 +34,8 @@ class McLeodPitchDetector implements PitchDetector {
   final double peakThresholdRatio;
 
   Correlation? _correlator;
-  AutoCorrelationData? _autoCorr;
+  Float32List? _dcRemovedBuffer;
+  Float32List? _autoCorrValues;
   Float32List? _nsdfBuffer;
 
   /// Calculates the Normalized Square Difference Function (NSDF) directly from time-domain samples.
@@ -112,43 +114,74 @@ class McLeodPitchDetector implements PitchDetector {
     AcousticWeighting? weighting,
   }) {
     final size = samples.length;
-    if (size < 64) return PitchDetectionResult.silence;
+    if (size < 64 || sampleRate <= 0) return PitchDetectionResult.silence;
 
-    // 1. RMS silence gate (ACOUSTIC-01 Layer 1)
+    final extendedLimit = (size * 3) ~/ 4;
+    if (_correlator == null ||
+        _correlator!.size != size ||
+        _dcRemovedBuffer?.length != size) {
+      _correlator = Correlation(size);
+      _dcRemovedBuffer = Float32List(size);
+      _autoCorrValues = Float32List(size);
+      _nsdfBuffer = Float32List(extendedLimit);
+    }
+
+    // 1. DC removal & RMS silence gate (ACOUSTIC-01 Layer 1)
+    var sum = 0.0;
+    for (var i = 0; i < size; i++) {
+      sum += samples[i];
+    }
+    final mean = sum / size;
     var sumSq = 0.0;
     for (var i = 0; i < size; i++) {
-      final s = samples[i];
+      final s = samples[i] - mean;
+      _dcRemovedBuffer![i] = s;
       sumSq += s * s;
     }
     final rms = math.sqrt(sumSq / size);
     if (rms < 1e-4) return PitchDetectionResult.silence;
 
-    final dt = 1.0 / sampleRate;
-    if (_correlator == null ||
-        _correlator!.size != size ||
-        _autoCorr?.size != size ||
-        _autoCorr?.dt != dt) {
-      _correlator = Correlation(size);
-      _autoCorr = AutoCorrelationData(size: size, dt: dt);
-      _nsdfBuffer = Float32List(size ~/ 2);
-    }
-
     // 2. Fast autocorrelation via FFT with optional acoustic weighting
-    _correlator!.correlateToData(
-      samples,
-      _autoCorr!,
+    _correlator!.correlate(
+      _dcRemovedBuffer!,
+      _autoCorrValues!,
       weighting: weighting,
       sampleRate: sampleRate,
     );
 
-    final r0 = _autoCorr!.values[0];
+    final r0 = _autoCorrValues![0];
     if (r0 <= 1e-9 || r0.isNaN) return PitchDetectionResult.silence;
 
     // 3. Compute NSDF sequence
-    computeNsdfFromCorrelation(_autoCorr!, _nsdfBuffer!);
+    final isWeighted =
+        weighting != null && weighting.mode != AcousticWeightingMode.none;
+    final limit = isWeighted ? size ~/ 2 : extendedLimit;
+    if (!isWeighted) {
+      // Exact McLeod & Wyvill (2005) overlap-energy recurrence using FFT Rxx[tau].
+      // Correlation Rxx is scaled relative to sumSq by 2 * size (acScale = r0 / sumSq).
+      final acScale = sumSq > 1e-12 ? r0 / sumSq : 1.0;
+      var m = 2.0 * r0;
+      _nsdfBuffer![0] = 1.0;
+      for (var tau = 1; tau < limit; tau++) {
+        final a = _dcRemovedBuffer![tau - 1];
+        final b = _dcRemovedBuffer![size - tau];
+        m = math.max(0.0, m - (a * a + b * b) * acScale);
+        _nsdfBuffer![tau] = m > 1e-9
+            ? (2.0 * _autoCorrValues![tau] / m).clamp(-1.0, 1.0)
+            : 0.0;
+      }
+    } else {
+      _nsdfBuffer![0] = 1.0;
+      for (var tau = 1; tau < limit; tau++) {
+        final taper = (size - tau) / size;
+        final denom = 2.0 * r0 * taper;
+        _nsdfBuffer![tau] = denom > 1e-9
+            ? (2.0 * _autoCorrValues![tau] / denom).clamp(-1.0, 1.0)
+            : 0.0;
+      }
+    }
 
     // 4. Calculate search range for candidate lags
-    final limit = size ~/ 2;
     final minLag = (frequencyMax > 0.0)
         ? (sampleRate / frequencyMax).floor().clamp(1, limit - 2)
         : 1;
@@ -158,32 +191,51 @@ class McLeodPitchDetector implements PitchDetector {
 
     if (minLag >= maxLag) return PitchDetectionResult.silence;
 
-    // 5. Ignore the initial positive lobe containing zero lag, as required by
-    // MPM peak picking. Colored noise can have small local maxima on this
-    // slowly decaying shoulder; those are not completed signal periods.
+    // 5. McLeod & Wyvill per-lobe key-maximum isolation after initial positive lobe.
     final peakIndices = <int>[];
     var maxPeakVal = double.negativeInfinity;
     var crossedZero = false;
+    var lobeMaxIdx = -1;
+    var lobeMaxVal = double.negativeInfinity;
 
     for (var tau = 1; tau < maxLag; tau++) {
       final val = _nsdfBuffer![tau];
-      if (val <= 0) crossedZero = true;
-      if (crossedZero &&
-          tau >= minLag &&
-          val > 0.0 &&
-          val >= _nsdfBuffer![tau - 1] &&
-          val >= _nsdfBuffer![tau + 1]) {
-        peakIndices.add(tau);
-        if (val > maxPeakVal) {
-          maxPeakVal = val;
+      if (!crossedZero) {
+        if (val <= 0.0) {
+          crossedZero = true;
         }
+        continue;
+      }
+
+      if (val > 0.0) {
+        if (val > lobeMaxVal &&
+            val >= _nsdfBuffer![tau - 1] &&
+            val >= _nsdfBuffer![tau + 1]) {
+          lobeMaxVal = val;
+          lobeMaxIdx = tau;
+        }
+      } else if (lobeMaxIdx >= 0) {
+        if (lobeMaxIdx >= minLag) {
+          peakIndices.add(lobeMaxIdx);
+          if (lobeMaxVal > maxPeakVal) {
+            maxPeakVal = lobeMaxVal;
+          }
+        }
+        lobeMaxIdx = -1;
+        lobeMaxVal = double.negativeInfinity;
+      }
+    }
+    if (lobeMaxIdx >= minLag && lobeMaxIdx < maxLag) {
+      peakIndices.add(lobeMaxIdx);
+      if (lobeMaxVal > maxPeakVal) {
+        maxPeakVal = lobeMaxVal;
       }
     }
 
     if (peakIndices.isEmpty || maxPeakVal < cutoffClarity) {
       return PitchDetectionResult(
         frequency: 0.0,
-        confidence: maxPeakVal.clamp(0.0, 1.0),
+        confidence: maxPeakVal.isFinite ? maxPeakVal.clamp(0.0, 1.0) : 0.0,
         periodSamples: 0.0,
         isSilence: true,
         noiseRatio: 1.0,

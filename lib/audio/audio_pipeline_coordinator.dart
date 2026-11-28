@@ -46,6 +46,7 @@ class AudioPipelineCoordinator {
   PitchAlgorithm? _lastAlgorithm;
   AcousticWeightingMode? _lastWeightingMode;
   int? _lastWindowSize;
+  WindowingFunction? _lastWindowingFunction;
   int? _lastStride;
   int? _lastSensitivity;
   int? _lastSmootherOrder;
@@ -84,6 +85,7 @@ class AudioPipelineCoordinator {
     _lastAlgorithm = preferences.pitchAlgorithm;
     _lastWeightingMode = preferences.acousticWeighting;
     _lastWindowSize = preferences.windowSize;
+    _lastWindowingFunction = preferences.windowingFunction;
     _lastStride = stride;
     _lastSensitivity = preferences.sensitivity;
     _lastSmootherOrder = preferences.numMovingAverage;
@@ -100,6 +102,7 @@ class AudioPipelineCoordinator {
     _lastAlgorithm = null;
     _lastWeightingMode = null;
     _lastWindowSize = null;
+    _lastWindowingFunction = null;
     _lastStride = null;
     _lastSensitivity = null;
     _lastSmootherOrder = null;
@@ -137,6 +140,7 @@ class AudioPipelineCoordinator {
       await _isolate!.start(
         sampleRate: sampleRate,
         windowSize: preferences.windowSize,
+        windowingFunction: preferences.windowingFunction,
         stride: stride,
         algorithm: preferences.pitchAlgorithm,
         weightingMode: preferences.acousticWeighting,
@@ -268,6 +272,10 @@ class AudioPipelineCoordinator {
     final windowSize = preferences.windowSize != _lastWindowSize
         ? preferences.windowSize
         : null;
+    final windowingFunction =
+        preferences.windowingFunction != _lastWindowingFunction
+        ? preferences.windowingFunction
+        : null;
     final changedStride = stride != _lastStride ? stride : null;
     final sensitivity = preferences.sensitivity != _lastSensitivity
         ? preferences.sensitivity
@@ -304,6 +312,7 @@ class AudioPipelineCoordinator {
     if (algorithm == null &&
         weighting == null &&
         windowSize == null &&
+        windowingFunction == null &&
         changedStride == null &&
         sensitivity == null &&
         smootherOrder == null &&
@@ -323,6 +332,7 @@ class AudioPipelineCoordinator {
       algorithm: algorithm,
       weightingMode: weighting,
       windowSize: windowSize,
+      windowingFunction: windowingFunction,
       stride: changedStride,
       sensitivity: sensitivity,
       smootherOrder: smootherOrder,

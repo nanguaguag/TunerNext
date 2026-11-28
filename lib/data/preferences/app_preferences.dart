@@ -68,7 +68,7 @@ class AppPreferences extends ChangeNotifier {
   String notationType = 'Standard (C D E)';
   String octaveNotation = 'Scientific';
   bool chromaticAsStaff = false;
-  int sensitivity = 50;
+  int sensitivity = 70;
 
   // DSP
   PitchAlgorithm pitchAlgorithm = PitchAlgorithm.mpm;
@@ -112,7 +112,7 @@ class AppPreferences extends ChangeNotifier {
     notationType = 'Standard (C D E)';
     octaveNotation = 'Scientific';
     chromaticAsStaff = false;
-    sensitivity = 50;
+    sensitivity = 70;
 
     pitchAlgorithm = PitchAlgorithm.mpm;
     acousticWeighting = AcousticWeightingMode.none;
@@ -190,7 +190,7 @@ class AppPreferences extends ChangeNotifier {
     notationType = prefs.getString(_kNotationType) ?? 'Standard (C D E)';
     octaveNotation = prefs.getString(_kOctaveNotation) ?? 'Scientific';
     chromaticAsStaff = prefs.getBool(_kChromaticAsStaff) ?? false;
-    sensitivity = prefs.getInt(_kSensitivity) ?? 50;
+    sensitivity = prefs.getInt(_kSensitivity) ?? 70;
 
     final algoIndex = prefs.getInt(_kPitchAlgorithm);
     if (algoIndex != null &&

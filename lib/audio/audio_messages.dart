@@ -21,6 +21,7 @@ class ConfigureDspMessage extends MainToWorkerMessage {
     this.algorithm,
     this.weightingMode,
     this.windowSize,
+    this.windowingFunction,
     this.stride,
     this.sampleRate,
     this.smootherOrder,
@@ -40,6 +41,7 @@ class ConfigureDspMessage extends MainToWorkerMessage {
   final PitchAlgorithm? algorithm;
   final AcousticWeightingMode? weightingMode;
   final int? windowSize;
+  final WindowingFunction? windowingFunction;
   final int? stride;
   final int? sampleRate;
   final int? smootherOrder;

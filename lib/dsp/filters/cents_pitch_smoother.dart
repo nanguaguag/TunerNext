@@ -102,18 +102,29 @@ class CentsPitchSmoother {
     }
     _clearCandidate();
 
-    final instantaneousVelocity = (cents - _lastCents!) / elapsedSeconds;
+    // If the raw detector observation is already continuous with _lastCents
+    // (e.g. a transient octave spike ended), do not let a lagged upstream
+    // gate hold-value pull _smoothedCents toward the rejected octave.
+    final effectiveCents =
+        observationFrequency != null &&
+            (cents - _lastCents!).abs() > outlierCents
+        ? observedCents
+        : cents;
+
+    final instantaneousVelocity =
+        (effectiveCents - _lastCents!) / elapsedSeconds;
     final velocityAlpha =
         1 - math.exp(-elapsedSeconds / velocityTimeConstantSeconds);
     _velocity += velocityAlpha * (instantaneousVelocity - _velocity);
-    _lastCents = cents;
+    _lastCents = effectiveCents;
     final stationaryTau = math.max(0, order - 1) * 0.01;
     final tau =
         stationaryTau / (1 + _velocity.abs() / motionScaleCentsPerSecond);
     final alpha = !smooth || tau <= 0
         ? 1.0
         : 1 - math.exp(-elapsedSeconds / tau);
-    _smoothedCents = _smoothedCents! + alpha * (cents - _smoothedCents!);
+    _smoothedCents =
+        _smoothedCents! + alpha * (effectiveCents - _smoothedCents!);
     return this.frequency;
   }
 

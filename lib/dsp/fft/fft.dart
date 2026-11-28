@@ -19,13 +19,13 @@ int bitReverse(int value, int numBits) {
 class FFT {
   /// Creates an FFT instance for vectors of [size] elements.
   ///
-  /// [size] must be a positive power of 2 (e.g., 16, 32, ..., 4096, 8192).
+  /// [size] must be a power of 2 >= 2 (e.g., 16, 32, ..., 4096, 8192).
   FFT(this.size) {
-    if (size <= 0 || (size & (size - 1)) != 0) {
+    if (size < 2 || (size & (size - 1)) != 0) {
       throw ArgumentError.value(
         size,
         'size',
-        'FFT size must be a positive power of 2, but $size was given.',
+        'FFT size must be a power of 2 >= 2, but $size was given.',
       );
     }
 

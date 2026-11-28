@@ -38,8 +38,93 @@ class Correlation {
   final Float32List _inputBitReversed;
   final Float32List _window;
 
+  AcousticWeightingMode? _cachedWeightingMode;
+  int? _cachedWeightingSampleRate;
+  Float32List? _cachedWeightSquares;
+
   /// Internal window coefficient table.
   Float32List get window => _window;
+
+  void _fillBitReversedAndTransform(
+    Float32List input,
+    Float32List spectrumStorage, {
+    required bool disableWindow,
+  }) {
+    final applyWin = windowType != WindowingFunction.tophat && !disableWindow;
+
+    if (!applyWin) {
+      for (var i = 0; i < size; i++) {
+        final ir2 = 2 * _fft.bitReverseTable[i];
+        final i2 = 2 * i;
+        if (i2 >= ir2) {
+          spectrumStorage[i2] = ir2 < size ? input[ir2] : 0.0;
+          spectrumStorage[i2 + 1] = (ir2 + 1) < size ? input[ir2 + 1] : 0.0;
+          spectrumStorage[ir2] = i2 < size ? input[i2] : 0.0;
+          spectrumStorage[ir2 + 1] = (i2 + 1) < size ? input[i2 + 1] : 0.0;
+        }
+      }
+    } else {
+      for (var i = 0; i < size; i++) {
+        final ir2 = 2 * _fft.bitReverseTable[i];
+        final i2 = 2 * i;
+        if (i2 >= ir2) {
+          spectrumStorage[i2] = ir2 < size ? _window[ir2] * input[ir2] : 0.0;
+          spectrumStorage[i2 + 1] = (ir2 + 1) < size
+              ? _window[ir2 + 1] * input[ir2 + 1]
+              : 0.0;
+          spectrumStorage[ir2] = i2 < size ? _window[i2] * input[i2] : 0.0;
+          spectrumStorage[ir2 + 1] = (i2 + 1) < size
+              ? _window[i2 + 1] * input[i2 + 1]
+              : 0.0;
+        }
+      }
+    }
+
+    _fft.fftBitReversed(spectrumStorage);
+    _fft.combineFFTResultForRealFFT(spectrumStorage);
+  }
+
+  Float32List _getWeightSquares(AcousticWeighting weighting, int sampleRate) {
+    if (_cachedWeightSquares != null &&
+        _cachedWeightingMode == weighting.mode &&
+        _cachedWeightingSampleRate == sampleRate) {
+      return _cachedWeightSquares!;
+    }
+    final table = Float32List(size + 1);
+    final binFreqStep = sampleRate / (2.0 * size);
+    for (var i = 0; i <= size; i++) {
+      final w = weighting.applyToAmplitude(1.0, i * binFreqStep);
+      table[i] = w * w;
+    }
+    _cachedWeightingMode = weighting.mode;
+    _cachedWeightingSampleRate = sampleRate;
+    _cachedWeightSquares = table;
+    return table;
+  }
+
+  /// Computes only the zero-padded complex real-FFT spectrum of [input] into [spectrumOut]
+  /// (length >= `2 * size + 2`), skipping power spectrum and inverse FFT.
+  void computeSpectrum(
+    Float32List input,
+    Float32List spectrumOut, {
+    bool disableWindow = false,
+  }) {
+    if (input.length < size) {
+      throw ArgumentError(
+        'Input length (${input.length}) must be at least correlation size ($size).',
+      );
+    }
+    if (spectrumOut.length < 2 * size + 2) {
+      throw ArgumentError(
+        'Spectrum buffer length (${spectrumOut.length}) must be at least ${2 * size + 2}.',
+      );
+    }
+    _fillBitReversedAndTransform(
+      input,
+      spectrumOut,
+      disableWindow: disableWindow,
+    );
+  }
 
   /// Computes the autocorrelation of [input] and stores the result into [output].
   ///
@@ -75,57 +160,26 @@ class Correlation {
     }
 
     final spectrumStorage = spectrum ?? _inputBitReversed;
-    final applyWin = windowType != WindowingFunction.tophat && !disableWindow;
+    _fillBitReversedAndTransform(
+      input,
+      spectrumStorage,
+      disableWindow: disableWindow,
+    );
 
-    // 1. Bit-reversed permutation into zero-padded FFT buffer
-    if (!applyWin) {
-      for (var i = 0; i < size; i++) {
-        final ir2 = 2 * _fft.bitReverseTable[i];
-        final i2 = 2 * i;
-        if (i2 >= ir2) {
-          spectrumStorage[i2] = ir2 < size ? input[ir2] : 0.0;
-          spectrumStorage[i2 + 1] = (ir2 + 1) < size ? input[ir2 + 1] : 0.0;
-          spectrumStorage[ir2] = i2 < size ? input[i2] : 0.0;
-          spectrumStorage[ir2 + 1] = (i2 + 1) < size ? input[i2 + 1] : 0.0;
-        }
-      }
-    } else {
-      for (var i = 0; i < size; i++) {
-        final ir2 = 2 * _fft.bitReverseTable[i];
-        final i2 = 2 * i;
-        if (i2 >= ir2) {
-          spectrumStorage[i2] = ir2 < size ? _window[ir2] * input[ir2] : 0.0;
-          spectrumStorage[i2 + 1] = (ir2 + 1) < size
-              ? _window[ir2 + 1] * input[ir2 + 1]
-              : 0.0;
-          spectrumStorage[ir2] = i2 < size ? _window[i2] * input[i2] : 0.0;
-          spectrumStorage[ir2 + 1] = (i2 + 1) < size
-              ? _window[i2 + 1] * input[i2 + 1]
-              : 0.0;
-        }
-      }
-    }
-
-    // 2. Compute forward real FFT
-    _fft.fftBitReversed(spectrumStorage);
-    _fft.combineFFTResultForRealFFT(spectrumStorage);
-
-    // 3. Compute power spectrum |X[k]|^2 with optional frequency weighting
+    // 3. Compute power spectrum |X[k]|^2 with optional cached frequency weighting
     final applyWeighting =
         weighting != null && weighting.mode != AcousticWeightingMode.none;
-    final binFreqStep = sampleRate / (2.0 * size);
+    final weightSquares = applyWeighting
+        ? _getWeightSquares(weighting, sampleRate)
+        : null;
 
     for (var i = 0; i <= size; i++) {
       final re = spectrumStorage[2 * i];
       final im = spectrumStorage[2 * i + 1];
       var pwr = re * re + im * im;
-
-      if (applyWeighting) {
-        final freq = i * binFreqStep;
-        final w = weighting.applyToAmplitude(1.0, freq);
-        pwr *= (w * w);
+      if (weightSquares != null) {
+        pwr *= weightSquares[i];
       }
-
       _inputBitReversed[2 * i] = pwr;
       _inputBitReversed[2 * i + 1] = 0.0;
     }

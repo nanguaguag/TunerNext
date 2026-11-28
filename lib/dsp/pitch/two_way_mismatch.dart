@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
 import '../../domain/models/dsp_enums.dart';
-import '../correlation/auto_correlation.dart';
 import '../correlation/correlation.dart';
 import '../filters/acoustic_weighting.dart';
 import 'pitch_detector_interface.dart';
@@ -84,15 +83,17 @@ class TwoWayMismatchDetector implements PitchDetector {
     this.inharmonicity = 0.0,
     this.rho = 1.0,
     this.maxMismatchError = 0.40,
+    this.windowType = WindowingFunction.hanning,
   });
 
   final int maxHarmonics;
   final double inharmonicity;
   final double rho;
   final double maxMismatchError;
+  final WindowingFunction windowType;
 
   Correlation? _correlator;
-  AutoCorrelationData? _autoCorr;
+  Float32List? _dcRemovedBuffer;
   Float32List? _spectrumBuffer;
 
   /// Cents tolerance for assigning measured peaks to candidate harmonics.
@@ -163,12 +164,13 @@ class TwoWayMismatchDetector implements PitchDetector {
     if (fCand <= 0.0 || peaks.isEmpty) return double.infinity;
 
     var maxAmp = 0.0;
+    var maxObservedFreq = 0.0;
     for (final p in peaks) {
       if (p.amplitude > maxAmp) maxAmp = p.amplitude;
+      if (p.frequency > maxObservedFreq) maxObservedFreq = p.frequency;
     }
     if (maxAmp <= 0.0) return double.infinity;
 
-    final maxObservedFreq = peaks.map((p) => p.frequency).reduce(math.max);
     final matches = _matchedHarmonics(
       fCand,
       peaks,
@@ -176,13 +178,15 @@ class TwoWayMismatchDetector implements PitchDetector {
       inharmonicity,
     );
     final supportedMissing = _supportsMissingFundamental(peaks, matches);
+    final hasFundamentalMatch = matches.any((m) => m.harmonic == 1);
+    final skipMissingFundamental = supportedMissing && !hasFundamentalMatch;
 
     // 1. Predicted-to-Measured Error
     var errPtoM = 0.0;
     var numHarmonicsEvaluated = 0;
 
     for (var n = 1; n <= maxHarmonics; n++) {
-      if (n == 1 && supportedMissing) continue;
+      if (n == 1 && skipMissingFundamental) continue;
       final fPred = n * fCand * math.sqrt(1.0 + inharmonicity * n * n);
       if (fPred > maxObservedFreq * 1.2) break;
 
@@ -267,7 +271,8 @@ class TwoWayMismatchDetector implements PitchDetector {
 
     for (final p in topPeaks) {
       for (var div = 1; div <= 8; div++) {
-        final cand = p.frequency / div;
+        final cand =
+            p.frequency / (div * math.sqrt(1.0 + inharmonicity * div * div));
         if (cand >= frequencyMin && cand <= frequencyMax) {
           candidates.add(cand);
         }
@@ -298,11 +303,23 @@ class TwoWayMismatchDetector implements PitchDetector {
         rho: rho,
       );
 
-      // Penalize subharmonic candidates if the dominant peak is much higher
+      // Penalize subharmonic candidates only if not supported by coprime harmonic evidence
       if (strongestPeakFreq > 0.0 && cand < strongestPeakFreq * 0.9) {
-        final subharmonicFactor =
-            1.0 + 0.15 * (math.log(strongestPeakFreq / cand) / math.ln2);
-        error *= subharmonicFactor;
+        final candMatches = _matchedHarmonics(
+          cand,
+          sortedByFreq,
+          maxHarmonics,
+          inharmonicity,
+        );
+        final supportedFundamental = _supportsMissingFundamental(
+          sortedByFreq,
+          candMatches,
+        );
+        if (!supportedFundamental) {
+          final subharmonicFactor =
+              1.0 + 0.15 * (math.log(strongestPeakFreq / cand) / math.ln2);
+          error *= subharmonicFactor;
+        }
       }
 
       if (error < minError) {
@@ -359,7 +376,7 @@ class TwoWayMismatchDetector implements PitchDetector {
       );
 
       final denom = 2.0 * (e0 - 2.0 * e1 + e2);
-      if (denom.abs() > 1e-9) {
+      if (denom > 1e-9) {
         final delta = ((e0 - e2) / denom).clamp(-1.0, 1.0);
         refinedFreq = (bestCandidate + delta * step).clamp(
           frequencyMin,
@@ -385,16 +402,22 @@ class TwoWayMismatchDetector implements PitchDetector {
     double fMax, {
     int maxPeaks = 16,
     double relativeThreshold = 0.02,
+    AcousticWeighting? weighting,
   }) {
     final numBins = fftSize ~/ 2;
     final df = sampleRate / fftSize;
     final amplitudes = Float32List(numBins);
+    final applyWeighting =
+        weighting != null && weighting.mode != AcousticWeightingMode.none;
     var maxAmp = 0.0;
 
-    for (var i = 0; i < numBins; i++) {
+    for (var i = 1; i < numBins; i++) {
       final re = spectrum[2 * i];
       final im = spectrum[2 * i + 1];
-      final amp = math.sqrt(re * re + im * im);
+      var amp = math.sqrt(re * re + im * im);
+      if (applyWeighting) {
+        amp *= weighting.applyToAmplitude(1.0, i * df);
+      }
       amplitudes[i] = amp;
       if (amp > maxAmp) maxAmp = amp;
     }
@@ -428,9 +451,15 @@ class TwoWayMismatchDetector implements PitchDetector {
     peaks.sort((a, b) => b.amplitude.compareTo(a.amplitude));
     final filteredPeaks = <SpectralPeak>[];
     for (final p in peaks) {
-      final isSideLobe = filteredPeaks.any(
-        (existing) => (existing.frequency - p.frequency).abs() < (df * 1.5),
-      );
+      final isSideLobe = filteredPeaks.any((existing) {
+        final dist = (existing.frequency - p.frequency).abs();
+        if (dist < df * 2.5) return true;
+        // Suppress Hann/Hamming 1st sidelobe (+/- 4.72 * df, <= 2.67% amplitude)
+        if (dist < df * 5.8 && p.amplitude <= existing.amplitude * 0.04) {
+          return true;
+        }
+        return false;
+      });
       if (!isSideLobe) {
         filteredPeaks.add(p);
       }
@@ -450,32 +479,33 @@ class TwoWayMismatchDetector implements PitchDetector {
     AcousticWeighting? weighting,
   }) {
     final size = samples.length;
-    if (size < 64) return PitchDetectionResult.silence;
+    if (size < 64 || sampleRate <= 0) return PitchDetectionResult.silence;
 
-    // RMS silence check
+    if (_correlator == null ||
+        _correlator!.size != size ||
+        _correlator!.windowType != windowType ||
+        _dcRemovedBuffer?.length != size) {
+      _correlator = Correlation(size, windowType: windowType);
+      _dcRemovedBuffer = Float32List(size);
+      _spectrumBuffer = Float32List(2 * size + 2);
+    }
+
+    // DC removal + AC RMS silence check
+    var sum = 0.0;
+    for (var i = 0; i < size; i++) {
+      sum += samples[i];
+    }
+    final mean = sum / size;
     var sumSq = 0.0;
     for (var i = 0; i < size; i++) {
-      final s = samples[i];
+      final s = samples[i] - mean;
+      _dcRemovedBuffer![i] = s;
       sumSq += s * s;
     }
     final rms = math.sqrt(sumSq / size);
     if (rms < 1e-4) return PitchDetectionResult.silence;
 
-    final dt = 1.0 / sampleRate;
-    if (_correlator == null ||
-        _correlator!.size != size ||
-        _autoCorr?.size != size ||
-        _autoCorr?.dt != dt) {
-      _correlator = Correlation(size, windowType: WindowingFunction.hanning);
-      _autoCorr = AutoCorrelationData(size: size, dt: dt);
-      _spectrumBuffer = Float32List(2 * size + 2);
-    }
-
-    _correlator!.correlate(
-      samples,
-      _autoCorr!.values,
-      spectrum: _spectrumBuffer,
-    );
+    _correlator!.computeSpectrum(_dcRemovedBuffer!, _spectrumBuffer!);
 
     final peaks = extractPeaks(
       _spectrumBuffer!,
@@ -483,6 +513,7 @@ class TwoWayMismatchDetector implements PitchDetector {
       2 * size,
       frequencyMin,
       sampleRate / 2,
+      weighting: weighting,
     );
 
     if (peaks.isEmpty) return PitchDetectionResult.silence;
