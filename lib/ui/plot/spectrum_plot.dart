@@ -1,12 +1,15 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/theme/tuner_colors.dart';
+import 'gesture_based_viewport.dart';
 
 /// Real-time FFT power spectrum magnitude oscilloscope plot.
-/// Displays a high-density continuous peak spectrum with grid ticks,
-/// harmonic markers, and semi-transparent area fill.
-class SpectrumPlot extends StatelessWidget {
+/// Displays a high-density continuous peak spectrum with dynamic grid ticks,
+/// harmonic markers, interactive zoom/pan, and semi-transparent area fill.
+class SpectrumPlot extends StatefulWidget {
   const SpectrumPlot({
     super.key,
     required this.spectrum,
@@ -15,6 +18,8 @@ class SpectrumPlot extends StatelessWidget {
     this.currentFrequency,
     this.targetFrequency,
     this.title = 'Frequency Spectrum (FFT)',
+    this.lineWidth = 1.8,
+    this.gestureBasedViewPort,
   });
 
   final Float32List? spectrum;
@@ -23,11 +28,73 @@ class SpectrumPlot extends StatelessWidget {
   final double? currentFrequency;
   final double? targetFrequency;
   final String title;
+  final double lineWidth;
+  final GestureBasedViewPort? gestureBasedViewPort;
+
+  @override
+  State<SpectrumPlot> createState() => _SpectrumPlotState();
+}
+
+class _SpectrumPlotState extends State<SpectrumPlot> {
+  late GestureBasedViewPort _viewPort;
+  bool _ownsViewPort = false;
+  double _prevScale = 1.0;
+  double _prevPanZoomScale = 1.0;
+  Offset _prevFocal = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsViewPort = widget.gestureBasedViewPort == null;
+    _viewPort = widget.gestureBasedViewPort ?? GestureBasedViewPort();
+    _viewPort.addListener(_onViewPortChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant SpectrumPlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.gestureBasedViewPort != oldWidget.gestureBasedViewPort) {
+      _viewPort.removeListener(_onViewPortChanged);
+      if (_ownsViewPort) {
+        _viewPort.dispose();
+      }
+      _ownsViewPort = widget.gestureBasedViewPort == null;
+      _viewPort = widget.gestureBasedViewPort ?? GestureBasedViewPort();
+      _viewPort.addListener(_onViewPortChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _viewPort.removeListener(_onViewPortChanged);
+    if (_ownsViewPort) {
+      _viewPort.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onViewPortChanged() {
+    if (mounted) setState(() {});
+  }
+
+  double get _nyquist => math.max(100.0, widget.sampleRate / 2.0);
+
+  Rect get _baseViewPort =>
+      Rect.fromLTRB(0.0, 1.0, math.min(widget.maxFrequency, _nyquist), 0.0);
+
+  Rect get _limits => Rect.fromLTRB(0.0, 1.0, _nyquist, 0.0);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
+    final baseVp = _baseViewPort;
+    final activeVp = _viewPort.viewPort ?? baseVp;
+    final minFreq = math.max(0.0, activeVp.left);
+    final maxFreq = math.max(
+      minFreq + 50.0,
+      math.min(_nyquist, activeVp.right),
+    );
 
     return Container(
       decoration: BoxDecoration(
@@ -45,7 +112,7 @@ class SpectrumPlot extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    title,
+                    widget.title,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -53,10 +120,11 @@ class SpectrumPlot extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (currentFrequency != null && currentFrequency! > 0) ...[
+                if (widget.currentFrequency != null &&
+                    widget.currentFrequency! > 0) ...[
                   const SizedBox(width: 8),
                   Text(
-                    '${currentFrequency!.toStringAsFixed(1)} Hz',
+                    '${widget.currentFrequency!.toStringAsFixed(1)} Hz',
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: tunerColors.inTune,
                       fontWeight: FontWeight.bold,
@@ -68,22 +136,116 @@ class SpectrumPlot extends StatelessWidget {
           ),
           const Divider(height: 1),
           Expanded(
-            child: CustomPaint(
-              size: Size.infinite,
-              painter: _SpectrumPainter(
-                spectrum: spectrum,
-                sampleRate: sampleRate,
-                maxFrequency: maxFrequency,
-                currentFrequency: currentFrequency,
-                targetFrequency: targetFrequency,
-                lineColor: theme.colorScheme.primary,
-                gridColor: theme.colorScheme.outlineVariant.withValues(
-                  alpha: 0.5,
+            child: Listener(
+              onPointerSignal: (signal) {
+                if (signal is PointerScrollEvent) {
+                  final box = context.findRenderObject() as RenderBox?;
+                  if (box == null || box.size.width <= 0) return;
+                  final current = _viewPort.viewPort ?? baseVp;
+                  final isCmdOrCtrl =
+                      HardwareKeyboard.instance.isMetaPressed ||
+                      HardwareKeyboard.instance.isControlPressed;
+                  if (isCmdOrCtrl) {
+                    final scaleX = signal.scrollDelta.dy > 0 ? 0.85 : 1.18;
+                    final focalX = (signal.localPosition.dx / box.size.width)
+                        .clamp(0.0, 1.0);
+                    _viewPort.zoom(
+                      scaleX,
+                      1.0,
+                      focalX,
+                      0.5,
+                      baseVp,
+                      limits: _limits,
+                    );
+                  } else {
+                    final dx =
+                        (-signal.scrollDelta.dy / box.size.width) *
+                        current.width;
+                    _viewPort.pan(dx, 0.0, baseVp, limits: _limits);
+                  }
+                }
+              },
+              onPointerPanZoomStart: (_) => _prevPanZoomScale = 1.0,
+              onPointerPanZoomUpdate: (event) {
+                final box = context.findRenderObject() as RenderBox?;
+                if (box == null || box.size.width <= 0) return;
+                final current = _viewPort.viewPort ?? baseVp;
+                final dx = (event.panDelta.dx / box.size.width) * current.width;
+                final scaleDelta = _prevPanZoomScale > 0
+                    ? event.scale / _prevPanZoomScale
+                    : 1.0;
+                _prevPanZoomScale = event.scale > 0 ? event.scale : 1.0;
+                if ((scaleDelta - 1.0).abs() > 0.005) {
+                  final focalX = (event.localPosition.dx / box.size.width)
+                      .clamp(0.0, 1.0);
+                  _viewPort.zoom(
+                    scaleDelta,
+                    1.0,
+                    focalX,
+                    0.5,
+                    baseVp,
+                    limits: _limits,
+                  );
+                } else if (event.panDelta.dx.abs() > 0.5) {
+                  _viewPort.pan(dx, 0.0, baseVp, limits: _limits);
+                }
+              },
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _viewPort.finish(),
+                onScaleStart: (details) {
+                  _prevScale = 1.0;
+                  _prevFocal = details.localFocalPoint;
+                },
+                onScaleUpdate: (details) {
+                  final box = context.findRenderObject() as RenderBox?;
+                  if (box == null || box.size.width <= 0) return;
+                  final current = _viewPort.viewPort ?? baseVp;
+                  final dxPixels = details.localFocalPoint.dx - _prevFocal.dx;
+                  final scaleDelta = _prevScale > 0
+                      ? details.scale / _prevScale
+                      : 1.0;
+                  _prevScale = details.scale > 0 ? details.scale : 1.0;
+                  _prevFocal = details.localFocalPoint;
+
+                  if ((scaleDelta - 1.0).abs() > 0.01) {
+                    final focalX = (details.localFocalPoint.dx / box.size.width)
+                        .clamp(0.0, 1.0);
+                    _viewPort.zoom(
+                      scaleDelta,
+                      1.0,
+                      focalX,
+                      0.5,
+                      baseVp,
+                      limits: _limits,
+                    );
+                  } else if (dxPixels.abs() > 0.5) {
+                    final dx = (dxPixels / box.size.width) * current.width;
+                    _viewPort.pan(dx, 0.0, baseVp, limits: _limits);
+                  }
+                },
+                child: CustomPaint(
+                  size: Size.infinite,
+                  painter: _SpectrumPainter(
+                    spectrum: widget.spectrum,
+                    sampleRate: widget.sampleRate,
+                    minFrequency: minFreq,
+                    maxFrequency: maxFreq,
+                    currentFrequency: widget.currentFrequency,
+                    targetFrequency: widget.targetFrequency,
+                    lineWidth: widget.lineWidth,
+                    lineColor: theme.colorScheme.primary,
+                    gridColor: theme.colorScheme.outlineVariant.withValues(
+                      alpha: 0.5,
+                    ),
+                    textColor: theme.colorScheme.onSurfaceVariant,
+                    currentFreqColor: tunerColors.inTune,
+                    targetFreqColor: theme.colorScheme.tertiary,
+                    harmonicColor: theme.colorScheme.outline.withValues(
+                      alpha: 0.6,
+                    ),
+                  ),
                 ),
-                textColor: theme.colorScheme.onSurfaceVariant,
-                currentFreqColor: tunerColors.inTune,
-                targetFreqColor: theme.colorScheme.tertiary,
-                harmonicColor: theme.colorScheme.outline.withValues(alpha: 0.6),
               ),
             ),
           ),
@@ -97,9 +259,11 @@ class _SpectrumPainter extends CustomPainter {
   _SpectrumPainter({
     required this.spectrum,
     required this.sampleRate,
+    required this.minFrequency,
     required this.maxFrequency,
     required this.currentFrequency,
     required this.targetFrequency,
+    required this.lineWidth,
     required this.lineColor,
     required this.gridColor,
     required this.textColor,
@@ -110,9 +274,11 @@ class _SpectrumPainter extends CustomPainter {
 
   final Float32List? spectrum;
   final int sampleRate;
+  final double minFrequency;
   final double maxFrequency;
   final double? currentFrequency;
   final double? targetFrequency;
+  final double lineWidth;
   final Color lineColor;
   final Color gridColor;
   final Color textColor;
@@ -125,15 +291,30 @@ class _SpectrumPainter extends CustomPainter {
   static const double rightPadding = 8.0;
   static const double topPadding = 6.0;
 
+  static double _computeNiceStep(double span) {
+    if (span <= 0) return 500.0;
+    final raw = span / 5.0;
+    final mag = math.pow(10.0, (math.log(raw) / math.ln10).floor()).toDouble();
+    final norm = raw / mag;
+    if (norm < 1.5) return 1.0 * mag;
+    if (norm < 3.5) return 2.0 * mag;
+    if (norm < 7.5) return 5.0 * mag;
+    return 10.0 * mag;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.width <= 0 || size.height <= bottomPadding) return;
+    if (size.width <= leftPadding + rightPadding ||
+        size.height <= topPadding + bottomPadding) {
+      return;
+    }
 
     final plotWidth = size.width - leftPadding - rightPadding;
     final plotHeight = size.height - topPadding - bottomPadding;
+    final span = math.max(1.0, maxFrequency - minFrequency);
 
     double freqToX(double f) =>
-        leftPadding + (f / maxFrequency).clamp(0.0, 1.0) * plotWidth;
+        leftPadding + ((f - minFrequency) / span).clamp(0.0, 1.0) * plotWidth;
     double valToY(double val) =>
         topPadding + (1.0 - val.clamp(0.0, 1.0)) * plotHeight;
 
@@ -150,16 +331,18 @@ class _SpectrumPainter extends CustomPainter {
       gridPaint,
     );
 
-    // Draw frequency grid ticks at 0, 500, 1000, 2000, 3000, 4000
-    final ticks = [0.0, 500.0, 1000.0, 2000.0, 3000.0, 4000.0];
-    for (final tick in ticks) {
-      if (tick > maxFrequency) continue;
+    // Draw dynamic frequency grid ticks across [minFrequency, maxFrequency]
+    final step = _computeNiceStep(span);
+    final firstTick = (minFrequency / step).ceil() * step;
+    for (var tick = firstTick; tick <= maxFrequency + 1e-6; tick += step) {
       final x = freqToX(tick);
       canvas.drawLine(Offset(x, topPadding), Offset(x, baselineY), gridPaint);
 
       final label = tick >= 1000
-          ? '${(tick / 1000).toInt()}k'
-          : '${tick.toInt()}';
+          ? (tick % 1000 == 0
+                ? '${(tick / 1000).toInt()}k'
+                : '${(tick / 1000).toStringAsFixed(1)}k')
+          : '${tick.round()}';
       final textPainter = TextPainter(
         text: TextSpan(
           text: label,
@@ -167,11 +350,23 @@ class _SpectrumPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      textPainter.paint(
-        canvas,
-        Offset(x - textPainter.width * 0.5, baselineY + 3),
-      );
+      final labelX = (x - textPainter.width * 0.5)
+          .clamp(
+            leftPadding,
+            math.max(leftPadding, leftPadding + plotWidth - textPainter.width),
+          )
+          .toDouble();
+      textPainter.paint(canvas, Offset(labelX, baselineY + 3));
     }
+
+    final plotClip = Rect.fromLTWH(
+      leftPadding,
+      topPadding,
+      plotWidth,
+      plotHeight,
+    );
+    canvas.save();
+    canvas.clipRect(plotClip);
 
     // Draw harmonics for detected base frequency
     if (currentFrequency != null && currentFrequency! > 0) {
@@ -181,29 +376,38 @@ class _SpectrumPainter extends CustomPainter {
         ..strokeWidth = 1.0
         ..style = PaintingStyle.stroke;
 
-      for (var h = 2; h <= 8; h++) {
+      for (var h = 2; h <= 16; h++) {
         final fh = f0 * h;
         if (fh > maxFrequency) break;
-        final hX = freqToX(fh);
-        _drawDashedLine(
-          canvas,
-          Offset(hX, topPadding),
-          Offset(hX, baselineY),
-          harmonicPaint,
-        );
+        if (fh >= minFrequency) {
+          final hX = freqToX(fh);
+          _drawDashedLine(
+            canvas,
+            Offset(hX, topPadding),
+            Offset(hX, baselineY),
+            harmonicPaint,
+          );
+        }
       }
 
-      // Draw current frequency vertical line
-      final f0X = freqToX(f0);
-      final f0Paint = Paint()
-        ..color = currentFreqColor
-        ..strokeWidth = 2.0
-        ..style = PaintingStyle.stroke;
-      canvas.drawLine(Offset(f0X, topPadding), Offset(f0X, baselineY), f0Paint);
+      if (f0 >= minFrequency && f0 <= maxFrequency) {
+        final f0X = freqToX(f0);
+        final f0Paint = Paint()
+          ..color = currentFreqColor
+          ..strokeWidth = 2.0
+          ..style = PaintingStyle.stroke;
+        canvas.drawLine(
+          Offset(f0X, topPadding),
+          Offset(f0X, baselineY),
+          f0Paint,
+        );
+      }
     }
 
     // Draw target frequency vertical line
-    if (targetFrequency != null && targetFrequency! > 0) {
+    if (targetFrequency != null &&
+        targetFrequency! >= minFrequency &&
+        targetFrequency! <= maxFrequency) {
       final targetX = freqToX(targetFrequency!);
       final targetPaint = Paint()
         ..color = targetFreqColor
@@ -218,58 +422,62 @@ class _SpectrumPainter extends CustomPainter {
     }
 
     // Draw dense spectrum waveform
-    if (spectrum != null && spectrum!.isNotEmpty) {
+    if (spectrum != null && spectrum!.length > 1) {
       final path = Path();
       final n = spectrum!.length;
       final df = (sampleRate / 2.0) / (n - 1);
-      final maxIndex = math.min(n, (maxFrequency / df).ceil() + 1);
+      final minIndex = math.max(0, (minFrequency / df).floor());
+      final maxIndex = math.min(n - 1, (maxFrequency / df).ceil());
 
       var started = false;
-      for (var i = 0; i < maxIndex; i++) {
+      var firstX = leftPadding;
+      var lastX = leftPadding;
+      for (var i = minIndex; i <= maxIndex; i++) {
         final f = i * df;
-        if (f > maxFrequency) break;
         final x = freqToX(f);
         final y = valToY(spectrum![i].toDouble());
 
         if (!started) {
           path.moveTo(x, y);
+          firstX = x;
           started = true;
         } else {
           path.lineTo(x, y);
         }
+        lastX = x;
       }
 
-      final curvePaint = Paint()
-        ..color = lineColor
-        ..strokeWidth = 1.8
-        ..style = PaintingStyle.stroke;
-      canvas.drawPath(path, curvePaint);
+      if (started) {
+        final curvePaint = Paint()
+          ..color = lineColor
+          ..strokeWidth = lineWidth
+          ..style = PaintingStyle.stroke;
+        canvas.drawPath(path, curvePaint);
 
-      // Area gradient under curve
-      final fillPath = Path.from(path)
-        ..lineTo(
-          freqToX(math.min(maxFrequency, (maxIndex - 1) * df)),
-          baselineY,
-        )
-        ..lineTo(freqToX(0.0), baselineY)
-        ..close();
+        final fillPath = Path.from(path)
+          ..lineTo(lastX, baselineY)
+          ..lineTo(firstX, baselineY)
+          ..close();
 
-      final fillPaint = Paint()
-        ..shader =
-            LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                lineColor.withValues(alpha: 0.25),
-                lineColor.withValues(alpha: 0.0),
-              ],
-            ).createShader(
-              Rect.fromLTWH(leftPadding, topPadding, plotWidth, plotHeight),
-            )
-        ..style = PaintingStyle.fill;
+        final fillPaint = Paint()
+          ..shader =
+              LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  lineColor.withValues(alpha: 0.25),
+                  lineColor.withValues(alpha: 0.0),
+                ],
+              ).createShader(
+                Rect.fromLTWH(leftPadding, topPadding, plotWidth, plotHeight),
+              )
+          ..style = PaintingStyle.fill;
 
-      canvas.drawPath(fillPath, fillPaint);
+        canvas.drawPath(fillPath, fillPaint);
+      }
     }
+
+    canvas.restore();
   }
 
   void _drawDashedLine(
@@ -292,8 +500,12 @@ class _SpectrumPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SpectrumPainter oldDelegate) {
     return oldDelegate.spectrum != spectrum ||
+        oldDelegate.sampleRate != sampleRate ||
+        oldDelegate.minFrequency != minFrequency ||
+        oldDelegate.maxFrequency != maxFrequency ||
         oldDelegate.currentFrequency != currentFrequency ||
         oldDelegate.targetFrequency != targetFrequency ||
-        oldDelegate.maxFrequency != maxFrequency;
+        oldDelegate.lineWidth != lineWidth ||
+        oldDelegate.lineColor != lineColor;
   }
 }

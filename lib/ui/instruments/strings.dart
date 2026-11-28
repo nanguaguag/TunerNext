@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tuner_colors.dart';
@@ -125,10 +127,8 @@ class _StringsState extends State<Strings> {
     final viewportHeight = _scrollController.position.viewportDimension;
     final targetOffset =
         (targetIdx * itemHeight) - (viewportHeight / 2.0) + (itemHeight / 2.0);
-    final clampedOffset = targetOffset.clamp(
-      0.0,
-      _scrollController.position.maxScrollExtent,
-    );
+    final maxExtent = math.max(0.0, _scrollController.position.maxScrollExtent);
+    final clampedOffset = targetOffset.clamp(0.0, maxExtent);
 
     _scrollController.animateTo(
       clampedOffset,
@@ -138,7 +138,11 @@ class _StringsState extends State<Strings> {
   }
 
   void _scrollToNextMatching() {
-    if (widget.strings.isEmpty || widget.highlightedNote == null) return;
+    if (!_scrollController.hasClients ||
+        widget.strings.isEmpty ||
+        widget.highlightedNote == null) {
+      return;
+    }
     final currentIdx = _findTargetIndex();
     final matchingIndices = <int>[];
     for (var i = 0; i < widget.strings.length; i++) {
@@ -156,10 +160,8 @@ class _StringsState extends State<Strings> {
     final viewportHeight = _scrollController.position.viewportDimension;
     final targetOffset =
         (nextIdx * itemHeight) - (viewportHeight / 2.0) + (itemHeight / 2.0);
-    final clampedOffset = targetOffset.clamp(
-      0.0,
-      _scrollController.position.maxScrollExtent,
-    );
+    final maxExtent = math.max(0.0, _scrollController.position.maxScrollExtent);
+    final clampedOffset = targetOffset.clamp(0.0, maxExtent);
 
     _scrollController.animateTo(
       clampedOffset,
@@ -214,6 +216,13 @@ class _StringsState extends State<Strings> {
       ),
     );
 
+    final minMidi = widget.strings.isEmpty
+        ? 0
+        : widget.strings.map((s) => s.note.midiNumber).reduce(math.min);
+    final maxMidi = widget.strings.isEmpty
+        ? 0
+        : widget.strings.map((s) => s.note.midiNumber).reduce(math.max);
+
     final stringList = NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification is UserScrollNotification) {
@@ -232,11 +241,11 @@ class _StringsState extends State<Strings> {
               (widget.highlightedNoteKey == null &&
                   item.note == widget.highlightedNote);
 
-          // Compute gauge thickness (lowest string at index 0 has maximum width)
+          // Compute gauge thickness by musical pitch (lower MIDI pitch is thicker)
           final lineWidth = computeStringLineWidth(
-            index: index,
-            minIndex: 0,
-            maxIndex: widget.strings.length - 1,
+            index: item.note.midiNumber,
+            minIndex: minMidi,
+            maxIndex: maxMidi,
             minLineWidth: 1.0,
             maxLineWidth: 4.0,
           );

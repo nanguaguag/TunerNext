@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/foundation.dart';
 
@@ -80,16 +81,50 @@ class GestureBasedViewPort extends ChangeNotifier {
     var top = rect.top;
     var bottom = rect.bottom;
 
-    if (limits.left.isFinite && left < limits.left) {
-      final w = rect.width;
-      left = limits.left;
-      right = left + w;
+    if (limits.left.isFinite && limits.right.isFinite) {
+      final minX = math.min(limits.left, limits.right);
+      final maxX = math.max(limits.left, limits.right);
+      final maxW = maxX - minX;
+      final w = (right - left).abs().clamp(0.0, maxW);
+      if (w >= maxW) {
+        left = minX;
+        right = maxX;
+      } else {
+        if (left < minX) {
+          left = minX;
+          right = left + w;
+        } else if (right > maxX) {
+          right = maxX;
+          left = right - w;
+        }
+      }
     }
-    if (limits.right.isFinite && right > limits.right) {
-      final w = rect.width;
-      right = limits.right;
-      left = right - w;
+
+    if (limits.top.isFinite && limits.bottom.isFinite) {
+      final minY = math.min(limits.top, limits.bottom);
+      final maxY = math.max(limits.top, limits.bottom);
+      final maxH = maxY - minY;
+      final curH = (bottom - top).abs().clamp(0.0, maxH);
+      final inverted = top > bottom;
+
+      if (curH >= maxH) {
+        top = inverted ? maxY : minY;
+        bottom = inverted ? minY : maxY;
+      } else {
+        var lowY = inverted ? bottom : top;
+        var highY = inverted ? top : bottom;
+        if (lowY < minY) {
+          lowY = minY;
+          highY = lowY + curH;
+        } else if (highY > maxY) {
+          highY = maxY;
+          lowY = highY - curH;
+        }
+        top = inverted ? highY : lowY;
+        bottom = inverted ? lowY : highY;
+      }
     }
+
     return Rect.fromLTRB(left, top, right, bottom);
   }
 }

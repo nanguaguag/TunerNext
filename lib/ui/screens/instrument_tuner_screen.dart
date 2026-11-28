@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../audio/audio_source_interface.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/predefined_instruments.dart';
+import '../../domain/instruments/target_note_auto_detection.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
@@ -41,9 +44,15 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.initialStretchTuningName,
     this.initialStretchTuning,
     this.initialPreferFlat = false,
+    this.toleranceInCents = 5,
     this.waveformStrokeWidth = 2.0,
     this.currentFrequency,
     this.notePrintOptions,
+    this.frameSeq,
+    this.sampleRate = 44100,
+    this.pitchHistoryDuration,
+    this.windowSize = 2048,
+    this.overlap = 0.75,
     this.audioError,
     this.onRetryAudio,
     this.onOpenPreferences,
@@ -63,9 +72,15 @@ class InstrumentTunerScreen extends StatefulWidget {
   final String? initialStretchTuningName;
   final StretchTuning? initialStretchTuning;
   final bool initialPreferFlat;
+  final int toleranceInCents;
   final double waveformStrokeWidth;
   final double? currentFrequency;
   final NotePrintOptions? notePrintOptions;
+  final int? frameSeq;
+  final int sampleRate;
+  final double? pitchHistoryDuration;
+  final int windowSize;
+  final double overlap;
   final AudioSourceError? audioError;
   final VoidCallback? onRetryAudio;
 
@@ -93,13 +108,25 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
 
   late final PitchHistoryState _pitchHistoryState;
   late FrequencyToNoteConverter _pitchConverter;
+  late TargetNoteAutoDetection _targetDetector;
 
   // Selected or detected target note
+  bool _isLocked = false;
   int? _lockedStringKey;
   MusicalNote? _targetNote;
   double _targetFrequency = 440.0;
   double _deviationCents = 0.0;
   TuningState _tuningState = TuningState.unknown;
+
+  int _resolveHistoryCapacity() {
+    if (widget.pitchHistoryDuration == null) return 80;
+    return PitchHistoryState.computePitchHistorySize(
+      durationSeconds: widget.pitchHistoryDuration!,
+      sampleRate: widget.sampleRate,
+      windowSize: widget.windowSize,
+      overlap: widget.overlap,
+    ).clamp(2, 1000);
+  }
 
   @override
   void initState() {
@@ -112,49 +139,76 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     _stretchTuningName = widget.initialStretchTuningName;
     _preferFlat = widget.initialPreferFlat;
 
-    _pitchHistoryState = PitchHistoryState(capacity: 80);
+    _pitchHistoryState = PitchHistoryState(capacity: _resolveHistoryCapacity());
     _rebuildPitchConverter();
     _initTargetNote();
+    if (widget.currentFrequency != null) {
+      _applyPitchSample(widget.currentFrequency);
+    }
   }
 
   @override
   void didUpdateWidget(InstrumentTunerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
+    var needsConverterRebuild = false;
+
     if (oldWidget.initialInstrument != widget.initialInstrument) {
       _currentInstrument = widget.initialInstrument;
-      _initTargetNote();
+      _isLocked = false;
+      _lockedStringKey = null;
+      needsConverterRebuild = true;
     }
     if (oldWidget.initialTemperament != widget.initialTemperament &&
         widget.initialTemperament != null) {
       _currentTemperament = widget.initialTemperament!;
-      _rebuildPitchConverter();
-      if (_targetNote != null) {
-        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-      }
+      needsConverterRebuild = true;
     }
     if (oldWidget.initialReferenceFrequency !=
             widget.initialReferenceFrequency ||
         oldWidget.initialReferenceNote != widget.initialReferenceNote) {
       _referenceFrequency = widget.initialReferenceFrequency;
       _referenceNote = widget.initialReferenceNote;
-      _rebuildPitchConverter();
-      if (_targetNote != null) {
-        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-      }
+      needsConverterRebuild = true;
     }
     if (oldWidget.initialStretchTuning != widget.initialStretchTuning) {
-      _rebuildPitchConverter();
-      if (_targetNote != null) {
-        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-      }
+      needsConverterRebuild = true;
+    }
+    if (oldWidget.toleranceInCents != widget.toleranceInCents) {
+      needsConverterRebuild = true;
     }
     if (oldWidget.initialStretchTuningName != widget.initialStretchTuningName) {
       _stretchTuningName = widget.initialStretchTuningName;
     }
     if (oldWidget.initialPreferFlat != widget.initialPreferFlat) {
       _preferFlat = widget.initialPreferFlat;
+      needsConverterRebuild = true;
     }
-    feedPitch(widget.currentFrequency);
+
+    if (oldWidget.pitchHistoryDuration != widget.pitchHistoryDuration ||
+        oldWidget.sampleRate != widget.sampleRate ||
+        oldWidget.windowSize != widget.windowSize ||
+        oldWidget.overlap != widget.overlap) {
+      final newCap = _resolveHistoryCapacity();
+      if (_pitchHistoryState.capacity != newCap) {
+        _pitchHistoryState.resize(newCap);
+      }
+    }
+
+    if (needsConverterRebuild) {
+      _rebuildPitchConverter();
+      if (oldWidget.initialInstrument != widget.initialInstrument) {
+        _initTargetNote();
+      } else if (_targetNote != null) {
+        _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+      }
+    }
+
+    final hasNewAudioFrame = widget.frameSeq != null
+        ? widget.frameSeq != oldWidget.frameSeq
+        : widget.currentFrequency != oldWidget.currentFrequency;
+    if (hasNewAudioFrame) {
+      _applyPitchSample(widget.currentFrequency);
+    }
   }
 
   void _rebuildPitchConverter() {
@@ -164,7 +218,20 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       referenceNote: _referenceNote,
       temperament: _currentTemperament,
       stretchTuning: widget.initialStretchTuning,
-      toleranceInCents: 5.0,
+      toleranceInCents: widget.toleranceInCents.toDouble(),
+    );
+    final detectorInstrument =
+        (_currentInstrument.isChromatic || _currentInstrument.strings.isEmpty)
+        ? null
+        : _currentInstrument;
+    _targetDetector = TargetNoteAutoDetection(
+      scaleFrequencies: _pitchConverter.scaleFrequencies,
+      instrument: detectorInstrument,
+      toleranceInCents: widget.toleranceInCents.toDouble(),
+      referenceMidi: _referenceNote.midiNumber,
+      noteResolver: (idx) =>
+          _pitchConverter.getNoteOfIndex(idx, preferSharp: !_preferFlat),
+      indexResolver: (n) => _pitchConverter.getNoteIndex(n),
     );
   }
 
@@ -186,57 +253,64 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     return list;
   }
 
-  /// Feeds a new acoustic frequency sample into the tuner engine.
-  void feedPitch(double? frequency) {
-    if (!mounted) return;
-
-    if (frequency != null && frequency > 0.0 && !frequency.isNaN) {
+  void _applyPitchSample(double? frequency) {
+    if (frequency != null && frequency > 0.0 && frequency.isFinite) {
       _pitchHistoryState.addFrequency(frequency);
 
-      if (_lockedStringKey != null) {
-        // Manual lock mode
+      if (_isLocked) {
         final cents = _pitchConverter.centsDeviation(
           frequency,
           _targetFrequency,
         );
-        final state = _pitchConverter.determineTuningState(cents);
-        setState(() {
-          _deviationCents = cents;
-          _tuningState = state;
-        });
+        _deviationCents = cents;
+        _tuningState = _pitchConverter.determineTuningState(cents);
       } else {
-        // Automatic tracking mode with hysteresis
-        final assessment = _pitchConverter.evaluatePitch(
-          frequency,
-          previousTarget: _targetNote,
-          preferSharp: !_preferFlat,
-        );
-        setState(() {
+        final detected = _targetDetector.detect(frequency, _targetNote);
+        if (detected != null) {
+          _targetNote = detected;
+          _targetFrequency = _pitchConverter.noteToFrequency(detected);
+          _deviationCents = _pitchConverter.centsDeviation(
+            frequency,
+            _targetFrequency,
+          );
+          _tuningState = _pitchConverter.determineTuningState(_deviationCents);
+        } else {
+          final assessment = _pitchConverter.evaluatePitch(
+            frequency,
+            previousTarget: _targetNote,
+            preferSharp: !_preferFlat,
+          );
           _targetNote = assessment.target.note;
           _targetFrequency = assessment.target.frequency;
           _deviationCents = assessment.centsDeviation;
           _tuningState = assessment.tuningState;
-        });
+        }
       }
     } else {
       // Unvoiced/silent frame: insert mute gap so history timeline advances and lines break cleanly
       _pitchHistoryState.addFrequency(null);
-      if (_tuningState != TuningState.unknown) {
-        setState(() {
-          _tuningState = TuningState.unknown;
-          _deviationCents = 0.0;
-        });
-      }
+      _tuningState = TuningState.unknown;
+      _deviationCents = 0.0;
     }
+  }
+
+  /// Feeds a new acoustic frequency sample into the tuner engine.
+  void feedPitch(double? frequency) {
+    if (!mounted) return;
+    setState(() {
+      _applyPitchSample(frequency);
+    });
   }
 
   void _onStringClicked(int key, MusicalNote note) {
     setState(() {
-      if (_lockedStringKey == key) {
+      if (_isLocked && _lockedStringKey == key) {
         // Unlock
+        _isLocked = false;
         _lockedStringKey = null;
       } else {
         // Lock to clicked string
+        _isLocked = true;
         _lockedStringKey = key;
         _targetNote = note;
         _targetFrequency = _pitchConverter.noteToFrequency(note);
@@ -254,15 +328,25 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
 
   void _toggleLock() {
     setState(() {
-      if (_lockedStringKey != null) {
+      if (_isLocked) {
+        _isLocked = false;
         _lockedStringKey = null;
-      } else if (_targetNote != null) {
-        final idx = _currentInstrument.strings.indexOf(_targetNote!);
-        if (idx != -1) {
-          _lockedStringKey = idx;
-        } else if (_currentInstrument.strings.isNotEmpty) {
-          _lockedStringKey = 0;
-          _targetNote = _currentInstrument.strings.first;
+      } else {
+        _isLocked = true;
+        if (_currentInstrument.strings.isNotEmpty) {
+          final idx = _targetNote != null
+              ? _currentInstrument.strings.indexOf(_targetNote!)
+              : -1;
+          if (idx != -1) {
+            _lockedStringKey = idx;
+          } else {
+            _lockedStringKey = 0;
+            _targetNote = _currentInstrument.strings.first;
+            _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+          }
+        } else {
+          _lockedStringKey = null;
+          _targetNote ??= _referenceNote;
           _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
         }
       }
@@ -281,7 +365,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
             _referenceNote = note;
             _referenceFrequency = frequency;
             _rebuildPitchConverter();
-            if (_lockedStringKey == null) {
+            if (!_isLocked) {
               _initTargetNote();
             } else {
               _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
@@ -350,71 +434,130 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                 error: widget.audioError!,
                 onRetry: widget.onRetryAudio,
               ),
-
-            // 1. Top Status & Cent Deviation Banner
-            TuningIndicatorBanner(
-              targetNote: _targetNote ?? _referenceNote,
-              targetFrequency: _targetFrequency,
-              measuredFrequency: _pitchHistoryState.latestFrequency,
-              tuningState: _tuningState,
-              deviationCents: _deviationCents,
-              isLocked: _lockedStringKey != null,
-              onToggleLock: _toggleLock,
-              onSelectInstrument: widget.onOpenInstrumentList,
-              currentInstrumentName: _currentInstrument.name,
-              currentInstrumentIcon: _currentInstrument.icon,
-              notePrintOptions: widget.notePrintOptions,
-              preferFlat: _preferFlat,
-            ),
-
-            // 2. Main Tuner Viewport: Strings Sidebar + Pitch History Canvas
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
-                child: Row(
-                  children: [
-                    // Physical Strings Sidebar (if instrument has strings)
-                    if (strings.isNotEmpty) ...[
-                      SizedBox(
-                        width: 76.0,
-                        child: Strings(
-                          strings: strings,
-                          highlightedNoteKey: _lockedStringKey,
-                          highlightedNote: _targetNote,
-                          tuningState: _tuningState,
-                          onStringClicked: _onStringClicked,
-                          sidebarPosition: StringsSidebarPosition.none,
-                          notePrintOptions: widget.notePrintOptions,
-                          preferFlat: _preferFlat,
-                          outline: PlotWindowOutline(
-                            color: theme.colorScheme.outlineVariant,
-                            cornerRadius: 12.0,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final orientation = MediaQuery.orientationOf(context);
+                  final useSplitLandscape =
+                      orientation == Orientation.landscape &&
+                      constraints.maxWidth >= 600 &&
+                      constraints.maxHeight >= 420;
+
+                  final bannerWidget = TuningIndicatorBanner(
+                    targetNote: _targetNote ?? _referenceNote,
+                    targetFrequency: _targetFrequency,
+                    measuredFrequency: _pitchHistoryState.latestFrequency,
+                    tuningState: _tuningState,
+                    deviationCents: _deviationCents,
+                    toleranceInCents: widget.toleranceInCents,
+                    isLocked: _isLocked,
+                    onToggleLock: _toggleLock,
+                    onSelectInstrument: widget.onOpenInstrumentList,
+                    currentInstrumentName: _currentInstrument.name,
+                    currentInstrumentIcon: _currentInstrument.icon,
+                    notePrintOptions: widget.notePrintOptions,
+                    preferFlat: _preferFlat,
+                  );
+
+                  final uniqueNoteCount = strings
+                      .map((s) => s.note)
+                      .toSet()
+                      .length;
+                  final showSidebarIcons =
+                      strings.length > 6 || uniqueNoteCount < strings.length;
+
+                  final stringsPanel = SizedBox(
+                    width: showSidebarIcons ? 98.0 : 76.0,
+                    child: Strings(
+                      strings: strings,
+                      highlightedNoteKey: _lockedStringKey,
+                      highlightedNote: _targetNote,
+                      tuningState: _tuningState,
+                      onStringClicked: _onStringClicked,
+                      sidebarPosition: showSidebarIcons
+                          ? StringsSidebarPosition.end
+                          : StringsSidebarPosition.none,
+                      sidebarWidth: 26.0,
+                      notePrintOptions: widget.notePrintOptions,
+                      preferFlat: _preferFlat,
+                      outline: PlotWindowOutline(
+                        color: theme.colorScheme.outlineVariant,
+                        cornerRadius: 12.0,
+                      ),
+                    ),
+                  );
+
+                  final pitchHistoryPanel = PitchHistory(
+                    state: _pitchHistoryState,
+                    targetNote: _targetNote ?? _referenceNote,
+                    targetFrequency: _targetFrequency,
+                    tuningState: _tuningState,
+                    toleranceInCents: widget.toleranceInCents,
+                    preferSharp: !_preferFlat,
+                    notePrintOptions: widget.notePrintOptions,
+                    converter: _pitchConverter,
+                    lineWidth: widget.waveformStrokeWidth,
+                    plotWindowOutline: PlotWindowOutline(
+                      color: theme.colorScheme.outlineVariant,
+                      cornerRadius: 12.0,
+                    ),
+                  );
+
+                  if (useSplitLandscape) {
+                    final leftWidth = math.min(
+                      constraints.maxWidth * 0.44,
+                      380.0,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 8.0),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          SizedBox(
+                            width: leftWidth,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                bannerWidget,
+                                if (strings.isNotEmpty) ...[
+                                  const SizedBox(height: 8.0),
+                                  Expanded(child: stringsPanel),
+                                ],
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 12.0),
+                          Expanded(child: pitchHistoryPanel),
+                        ],
+                      ),
+                    );
+                  }
+
+                  return Column(
+                    children: [
+                      bannerWidget,
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            16.0,
+                            8.0,
+                            16.0,
+                            8.0,
+                          ),
+                          child: Row(
+                            children: [
+                              if (strings.isNotEmpty) ...[
+                                stringsPanel,
+                                const SizedBox(width: 8.0),
+                              ],
+                              Expanded(child: pitchHistoryPanel),
+                            ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 8.0),
                     ],
-
-                    // Real-time Pitch History Custom Canvas
-                    Expanded(
-                      child: PitchHistory(
-                        state: _pitchHistoryState,
-                        targetNote: _targetNote ?? _referenceNote,
-                        targetFrequency: _targetFrequency,
-                        tuningState: _tuningState,
-                        toleranceInCents: 5,
-                        preferSharp: !_preferFlat,
-                        notePrintOptions: widget.notePrintOptions,
-                        converter: _pitchConverter,
-                        lineWidth: widget.waveformStrokeWidth,
-                        plotWindowOutline: PlotWindowOutline(
-                          color: theme.colorScheme.outlineVariant,
-                          cornerRadius: 12.0,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ],

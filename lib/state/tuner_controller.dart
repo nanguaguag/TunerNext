@@ -12,6 +12,7 @@ import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/instrument_io.dart';
 import '../domain/instruments/predefined_instruments.dart';
+import '../domain/instruments/target_note_auto_detection.dart';
 import '../domain/models/musical_note.dart';
 import '../domain/models/tuning_state.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
@@ -29,6 +30,7 @@ class TunerController extends Notifier<TunerAppState> {
 
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
+  late TargetNoteAutoDetection _targetDetector;
   StreamSubscription<AudioAnalysisResult>? _analysisSubscription;
   StreamSubscription<AudioSourceError?>? _errorSubscription;
   AppPreferences? _preferences;
@@ -43,6 +45,8 @@ class TunerController extends Notifier<TunerAppState> {
       10,
       initial.currentTemperament,
       initial.currentStretchTuning,
+      initial.currentInstrument,
+      initial.preferFlat,
     );
     ref.onDispose(() {
       _syncKeepScreenOn(false);
@@ -61,16 +65,39 @@ class TunerController extends Notifier<TunerAppState> {
     int tolerance, [
     Temperament? temperament,
     StretchTuning? stretchTuning,
+    Instrument? instrument,
+    bool? preferFlat,
   ]) {
+    final resolvedTemperament = temperament ?? state.currentTemperament;
+    final resolvedStretch = stretchTuning ?? state.currentStretchTuning;
+    final resolvedInstrument = instrument ?? state.currentInstrument;
+    final resolvedPreferFlat = preferFlat ?? state.preferFlat;
+
     _pitchConverter = FrequencyToNoteConverter(
       referenceFrequency: freq,
       referenceMidi: note.midiNumber,
       referenceNote: note,
-      temperament: temperament ?? state.currentTemperament,
-      stretchTuning: stretchTuning ?? state.currentStretchTuning,
+      temperament: resolvedTemperament,
+      stretchTuning: resolvedStretch,
       toleranceInCents: tolerance.toDouble(),
     );
+    final detectorInstrument =
+        (resolvedInstrument.isChromatic || resolvedInstrument.strings.isEmpty)
+        ? null
+        : resolvedInstrument;
+    _targetDetector = TargetNoteAutoDetection(
+      scaleFrequencies: _pitchConverter.scaleFrequencies,
+      instrument: detectorInstrument,
+      toleranceInCents: tolerance.toDouble(),
+      referenceMidi: note.midiNumber,
+      noteResolver: (idx) =>
+          _pitchConverter.getNoteOfIndex(idx, preferSharp: !resolvedPreferFlat),
+      indexResolver: (n) => _pitchConverter.getNoteIndex(n),
+    );
   }
+
+  MusicalNote _defaultTargetFor(Instrument inst, MusicalNote refNote) =>
+      inst.strings.isNotEmpty ? inst.strings.first : refNote;
 
   void initializeWithPreferences(
     AppPreferences preferences, {
@@ -174,6 +201,10 @@ class TunerController extends Notifier<TunerAppState> {
   void _onAudioAnalysisResult(AudioAnalysisResult result) {
     double? detectedFreq;
     MusicalNote? detectedNote;
+    var resolvedTarget =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
+    var resolvedTargetFreq = _pitchConverter.noteToFrequency(resolvedTarget);
     double centsDev = 0.0;
     TuningState stateParam = TuningState.unknown;
 
@@ -185,33 +216,40 @@ class TunerController extends Notifier<TunerAppState> {
         detectedFreq,
         preferSharp: !state.preferFlat,
       );
-      stateParam = assessment.tuningState;
       detectedNote = assessment.target.note;
-      centsDev = assessment.centsDeviation;
+      resolvedTarget =
+          _targetDetector.detect(detectedFreq, resolvedTarget) ?? detectedNote;
+      resolvedTargetFreq = _pitchConverter.noteToFrequency(resolvedTarget);
+      centsDev = _pitchConverter.centsDeviation(
+        detectedFreq,
+        resolvedTargetFreq,
+      );
+      stateParam = _pitchConverter.determineTuningState(centsDev);
     }
 
     LineCoordinates? freqData;
-    if (result.spectrumAmplitudes != null) {
-      freqData = AudioPipelineCoordinator.convertSpectrumToLineCoordinates(
-        result.spectrumAmplitudes,
-        sampleRate: _audioCoordinator.sampleRate,
-        windowSize: state.preferences.windowSize,
-      );
-    }
-
     LineCoordinates? corrData;
     var corrZero = 0.5;
-    if (result.correlationValues != null && result.correlationTimes != null) {
-      corrData = AudioPipelineCoordinator.convertCorrelationToLineCoordinates(
-        result.correlationValues,
-        result.correlationTimes,
-      );
-      corrZero = result.correlationZeroPosition;
-    } else if (result.waveformSnapshot != null) {
-      corrData = AudioPipelineCoordinator.convertWaveformToLineCoordinates(
-        result.waveformSnapshot,
-        sampleRate: _audioCoordinator.sampleRate,
-      );
+    if (state.preferences.scientificMode) {
+      if (result.spectrumAmplitudes != null) {
+        freqData = AudioPipelineCoordinator.convertSpectrumToLineCoordinates(
+          result.spectrumAmplitudes,
+          sampleRate: _audioCoordinator.sampleRate,
+          windowSize: state.preferences.windowSize,
+        );
+      }
+      if (result.correlationValues != null && result.correlationTimes != null) {
+        corrData = AudioPipelineCoordinator.convertCorrelationToLineCoordinates(
+          result.correlationValues,
+          result.correlationTimes,
+        );
+        corrZero = result.correlationZeroPosition;
+      } else if (result.waveformSnapshot != null) {
+        corrData = AudioPipelineCoordinator.convertWaveformToLineCoordinates(
+          result.waveformSnapshot,
+          sampleRate: _audioCoordinator.sampleRate,
+        );
+      }
     }
 
     state = state.copyWith(
@@ -219,6 +257,8 @@ class TunerController extends Notifier<TunerAppState> {
       clearCurrentFrequency: detectedFreq == null,
       detectedNote: detectedNote,
       clearDetectedNote: detectedNote == null,
+      targetNote: resolvedTarget,
+      targetFrequency: resolvedTargetFreq,
       centsDeviation: centsDev,
       tuningState: stateParam,
       spectrumAmplitudes: result.spectrumAmplitudes,
@@ -227,6 +267,8 @@ class TunerController extends Notifier<TunerAppState> {
       frequencyPlotData: freqData,
       correlationPlotData: corrData,
       correlationPlotDataYZeroPosition: corrZero,
+      sampleRate: _audioCoordinator.sampleRate,
+      frameSeq: state.frameSeq + 1,
       isAudioRunning: _audioCoordinator.isRunning,
     );
   }
@@ -295,37 +337,92 @@ class TunerController extends Notifier<TunerAppState> {
   }
 
   void togglePreferFlat() {
-    final next = !state.preferFlat;
-    state.preferences.setPreferFlat(next);
-    state = state.copyWith(preferFlat: next);
+    setPreferFlat(!state.preferFlat);
   }
 
   void setPreferFlat(bool preferFlat) {
     state.preferences.setPreferFlat(preferFlat);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      state.currentTemperament,
+      state.currentStretchTuning,
+      state.currentInstrument,
+      preferFlat,
+    );
     state = state.copyWith(preferFlat: preferFlat);
   }
 
   void setReferenceFrequency(double freq) {
     state.preferences.setReferenceFrequency(freq);
-    state = state.copyWith(referenceFrequency: freq);
+    _rebuildPitchConverter(
+      freq,
+      state.referenceNote,
+      state.preferences.toleranceInCents,
+    );
+    final tNote =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
+    state = state.copyWith(
+      referenceFrequency: freq,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
   }
 
   void setReferenceNote(MusicalNote note) {
     state.preferences.setReferenceNote(note);
-    state = state.copyWith(referenceNote: note);
+    _rebuildPitchConverter(
+      state.referenceFrequency,
+      note,
+      state.preferences.toleranceInCents,
+    );
+    final tNote =
+        state.targetNote ?? _defaultTargetFor(state.currentInstrument, note);
+    state = state.copyWith(
+      referenceNote: note,
+      targetNote: tNote,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
   }
 
   void setCurrentInstrument(Instrument instrument) {
-    state = state.copyWith(currentInstrument: instrument);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      state.currentTemperament,
+      state.currentStretchTuning,
+      instrument,
+      state.preferFlat,
+    );
+    final tNote = _defaultTargetFor(instrument, state.referenceNote);
+    state = state.copyWith(
+      currentInstrument: instrument,
+      targetNote: tNote,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
     _saveCurrentInstrumentId(instrument.stableId);
   }
 
   void addCustomInstrument(Instrument instrument) {
     final list = List<Instrument>.from(state.customInstruments)
       ..add(instrument);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      state.currentTemperament,
+      state.currentStretchTuning,
+      instrument,
+      state.preferFlat,
+    );
+    final tNote = _defaultTargetFor(instrument, state.referenceNote);
     state = state.copyWith(
       customInstruments: list,
       currentInstrument: instrument,
+      targetNote: tNote,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
     );
     _saveCustomInstruments();
     _saveCurrentInstrumentId(instrument.stableId);
@@ -338,6 +435,17 @@ class TunerController extends Notifier<TunerAppState> {
       list[idx] = instrument;
     }
     final isCurrent = state.currentInstrument.stableId == instrument.stableId;
+    if (isCurrent) {
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        state.currentTemperament,
+        state.currentStretchTuning,
+        instrument,
+        state.preferFlat,
+      );
+    }
     state = state.copyWith(
       customInstruments: list,
       currentInstrument: isCurrent ? instrument : null,
@@ -352,9 +460,27 @@ class TunerController extends Notifier<TunerAppState> {
     final fallback = isCurrent
         ? PredefinedInstruments.guitarStandard
         : state.currentInstrument;
+    if (isCurrent) {
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        state.currentTemperament,
+        state.currentStretchTuning,
+        fallback,
+        state.preferFlat,
+      );
+    }
+    final tNote = isCurrent
+        ? _defaultTargetFor(fallback, state.referenceNote)
+        : state.targetNote;
     state = state.copyWith(
       customInstruments: list,
       currentInstrument: fallback,
+      targetNote: tNote,
+      targetFrequency: tNote != null
+          ? _pitchConverter.noteToFrequency(tNote)
+          : null,
     );
     _saveCustomInstruments();
     if (isCurrent) {

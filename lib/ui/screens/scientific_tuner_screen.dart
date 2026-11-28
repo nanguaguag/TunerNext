@@ -63,6 +63,11 @@ class ScientificTunerScreen extends StatefulWidget {
     this.initialStaffClef = StaffClef.grand,
     this.initialKeySignature = 0,
     this.notePrintOptions,
+    this.frameSeq,
+    this.sampleRate = 44100,
+    this.pitchHistoryDuration,
+    this.windowSize = 2048,
+    this.overlap = 0.75,
     this.audioError,
     this.onRetryAudio,
     this.onNavigateUp,
@@ -111,6 +116,11 @@ class ScientificTunerScreen extends StatefulWidget {
   final StaffClef initialStaffClef;
   final int initialKeySignature;
   final NotePrintOptions? notePrintOptions;
+  final int? frameSeq;
+  final int sampleRate;
+  final double? pitchHistoryDuration;
+  final int windowSize;
+  final double overlap;
   final AudioSourceError? audioError;
   final VoidCallback? onRetryAudio;
   final VoidCallback? onNavigateUp;
@@ -132,44 +142,95 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   late final GestureBasedViewPort _freqViewPort;
   late final GestureBasedViewPort _corrViewPort;
   late final PitchHistoryState _historyState;
+  late FrequencyToNoteConverter _cachedConverter;
   late StaffClef _staffClef;
   late int _keySignature;
 
-  FrequencyToNoteConverter get _effectiveConverter =>
-      widget.pitchConverter ??
-      FrequencyToNoteConverter(
-        referenceFrequency: widget.referenceFrequency,
-        referenceNote: widget.referenceNote,
-        referenceMidi: widget.referenceNote.midiNumber,
-        temperament:
-            widget.temperament ??
-            PredefinedTemperaments.findByName(
-              widget.temperamentName,
-              rootNote: widget.referenceNote,
-            ),
-        stretchTuning: widget.stretchTuning,
-        toleranceInCents: widget.toleranceInCents.toDouble(),
-      );
+  FrequencyToNoteConverter _buildConverter() {
+    return widget.pitchConverter ??
+        FrequencyToNoteConverter(
+          referenceFrequency: widget.referenceFrequency,
+          referenceNote: widget.referenceNote,
+          referenceMidi: widget.referenceNote.midiNumber,
+          temperament:
+              widget.temperament ??
+              PredefinedTemperaments.findByName(
+                widget.temperamentName,
+                rootNote: widget.referenceNote,
+              ),
+          stretchTuning: widget.stretchTuning,
+          toleranceInCents: widget.toleranceInCents.toDouble(),
+        );
+  }
+
+  int _resolveHistoryCapacity() {
+    if (widget.pitchHistoryDuration == null) return 120;
+    return PitchHistoryState.computePitchHistorySize(
+      durationSeconds: widget.pitchHistoryDuration!,
+      sampleRate: widget.sampleRate,
+      windowSize: widget.windowSize,
+      overlap: widget.overlap,
+    ).clamp(2, 1000);
+  }
 
   @override
   void initState() {
     super.initState();
     _freqViewPort = GestureBasedViewPort();
     _corrViewPort = GestureBasedViewPort();
+    _cachedConverter = _buildConverter();
     _historyState =
-        widget.pitchHistoryState ?? PitchHistoryState(capacity: 120);
+        widget.pitchHistoryState ??
+        PitchHistoryState(capacity: _resolveHistoryCapacity());
     _staffClef = widget.initialStaffClef;
     _keySignature = widget.initialKeySignature;
+    if (widget.pitchHistoryState == null && widget.currentFrequency != null) {
+      _historyState.addFrequency(widget.currentFrequency);
+    }
   }
 
   @override
   void didUpdateWidget(ScientificTunerScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.currentFrequency != null && widget.currentFrequency! > 0) {
-      _historyState.addFrequency(widget.currentFrequency);
-    } else {
-      _historyState.addFrequency(null);
+    if (widget.pitchConverter != oldWidget.pitchConverter ||
+        widget.referenceFrequency != oldWidget.referenceFrequency ||
+        widget.referenceNote != oldWidget.referenceNote ||
+        widget.temperament != oldWidget.temperament ||
+        widget.temperamentName != oldWidget.temperamentName ||
+        widget.stretchTuning != oldWidget.stretchTuning ||
+        widget.toleranceInCents != oldWidget.toleranceInCents) {
+      _cachedConverter = _buildConverter();
     }
+
+    if (widget.pitchHistoryState == null &&
+        (oldWidget.pitchHistoryDuration != widget.pitchHistoryDuration ||
+            oldWidget.sampleRate != widget.sampleRate ||
+            oldWidget.windowSize != widget.windowSize ||
+            oldWidget.overlap != widget.overlap)) {
+      final newCap = _resolveHistoryCapacity();
+      if (_historyState.capacity != newCap) {
+        _historyState.resize(newCap);
+      }
+    }
+
+    if (widget.pitchHistoryState == null) {
+      final hasNewAudioFrame = widget.frameSeq != null
+          ? widget.frameSeq != oldWidget.frameSeq
+          : widget.currentFrequency != oldWidget.currentFrequency;
+      if (hasNewAudioFrame) {
+        _historyState.addFrequency(widget.currentFrequency);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _freqViewPort.dispose();
+    _corrViewPort.dispose();
+    if (widget.pitchHistoryState == null) {
+      _historyState.dispose();
+    }
+    super.dispose();
   }
 
   Widget _buildSectionCard({
@@ -350,10 +411,12 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     if (widget.spectrumAmplitudes != null) {
       return SpectrumPlot(
         spectrum: widget.spectrumAmplitudes,
-        sampleRate: 44100,
+        sampleRate: widget.sampleRate,
         maxFrequency: 4000.0,
         currentFrequency: hasFreq ? currentFreq : null,
         targetFrequency: widget.targetFrequency,
+        lineWidth: widget.waveformStrokeWidth,
+        gestureBasedViewPort: _freqViewPort,
         title: l10n?.spectrum ?? 'Frequency Spectrum (FFT)',
       );
     }
@@ -385,10 +448,12 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       return AutocorrelationPlot(
         correlation: widget.correlationValues,
         zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
-        sampleRate: 44100,
+        sampleRate: widget.sampleRate,
         maxLagMs: 25.0,
         currentFrequency: widget.currentFrequency,
         targetFrequency: widget.targetFrequency,
+        lineWidth: widget.waveformStrokeWidth,
+        gestureBasedViewPort: _corrViewPort,
         title: l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)',
       );
     }
@@ -467,7 +532,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               lineWidth: widget.waveformStrokeWidth,
               preferSharp: !widget.preferFlat,
               notePrintOptions: widget.notePrintOptions,
-              converter: _effectiveConverter,
+              converter: _cachedConverter,
             ),
           ),
         ),
@@ -573,7 +638,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
                     lineWidth: widget.waveformStrokeWidth,
                     preferSharp: !widget.preferFlat,
                     notePrintOptions: widget.notePrintOptions,
-                    converter: _effectiveConverter,
+                    converter: _cachedConverter,
                   ),
                 ),
               ),

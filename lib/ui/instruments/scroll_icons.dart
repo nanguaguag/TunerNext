@@ -16,10 +16,26 @@ class ScrollIcons {
 </svg>
 ''';
 
+  static const String scrollCenterStringSvg = '''
+<svg viewBox="0 0 29 65" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8.1044,26.5749h13.4268v11.7066h-13.4268z" fill="currentColor"/>
+  <path d="m1.241,32.2902h26.9904" stroke="currentColor" stroke-width="3.19442" fill="none" stroke-linecap="butt"/>
+</svg>
+''';
+
   static const String scrollNextSvg = '''
 <svg viewBox="0 0 29 65" xmlns="http://www.w3.org/2000/svg">
   <path d="m25.9126,29.6322 l-11.1682,11.3647 -11.1682,-11.3647" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="butt"/>
   <path d="m14.7444,20.9921v20.0048" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="butt"/>
+</svg>
+''';
+
+  static const String scrollNextStringsSvg = '''
+<svg viewBox="0 0 29 65" xmlns="http://www.w3.org/2000/svg">
+  <path d="M8.1044,5.5749h13.4268v11.7066h-13.4268z" fill="currentColor"/>
+  <path d="m1.241,11.2902h26.9904" stroke="currentColor" stroke-width="3.19442" fill="none" stroke-linecap="butt"/>
+  <path d="M8.1044,47.5749h13.4268v11.7066h-13.4268z" fill="currentColor"/>
+  <path d="m1.241,53.2902h26.9904" stroke="currentColor" stroke-width="3.19442" fill="none" stroke-linecap="butt"/>
 </svg>
 ''';
 }
@@ -29,17 +45,22 @@ class ScrollCenterIcon extends StatelessWidget {
   const ScrollCenterIcon({
     super.key,
     this.color,
+    this.stringColor,
     this.size = const Size(22, 48),
     this.onTap,
   });
 
   final Color? color;
+  final Color? stringColor;
   final Size size;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Theme.of(context).colorScheme.primary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final effectiveColor = color ?? colorScheme.primary;
+    final effectiveStringColor =
+        stringColor ?? colorScheme.onSurfaceVariant.withValues(alpha: 0.75);
 
     return Semantics(
       button: true,
@@ -50,10 +71,23 @@ class ScrollCenterIcon extends StatelessWidget {
         child: SizedBox(
           width: size.width,
           height: size.height,
-          child: SvgPicture.string(
-            ScrollIcons.scrollCenterSvg,
-            colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
-            fit: BoxFit.contain,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SvgPicture.string(
+                ScrollIcons.scrollCenterStringSvg,
+                colorFilter: ColorFilter.mode(
+                  effectiveStringColor,
+                  BlendMode.srcIn,
+                ),
+                fit: BoxFit.contain,
+              ),
+              SvgPicture.string(
+                ScrollIcons.scrollCenterSvg,
+                colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
+                fit: BoxFit.contain,
+              ),
+            ],
           ),
         ),
       ),
@@ -66,17 +100,22 @@ class ScrollNextIcon extends StatelessWidget {
   const ScrollNextIcon({
     super.key,
     this.color,
+    this.stringColor,
     this.size = const Size(22, 48),
     this.onTap,
   });
 
   final Color? color;
+  final Color? stringColor;
   final Size size;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? Theme.of(context).colorScheme.primary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final effectiveColor = color ?? colorScheme.primary;
+    final effectiveStringColor =
+        stringColor ?? colorScheme.onSurfaceVariant.withValues(alpha: 0.75);
 
     return Semantics(
       button: true,
@@ -87,10 +126,23 @@ class ScrollNextIcon extends StatelessWidget {
         child: SizedBox(
           width: size.width,
           height: size.height,
-          child: SvgPicture.string(
-            ScrollIcons.scrollNextSvg,
-            colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
-            fit: BoxFit.contain,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SvgPicture.string(
+                ScrollIcons.scrollNextStringsSvg,
+                colorFilter: ColorFilter.mode(
+                  effectiveStringColor,
+                  BlendMode.srcIn,
+                ),
+                fit: BoxFit.contain,
+              ),
+              SvgPicture.string(
+                ScrollIcons.scrollNextSvg,
+                colorFilter: ColorFilter.mode(effectiveColor, BlendMode.srcIn),
+                fit: BoxFit.contain,
+              ),
+            ],
           ),
         ),
       ),

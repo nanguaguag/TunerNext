@@ -88,12 +88,22 @@ class WaveWriter {
     return encodeWavBytes(data: snap, sampleRate: sampleRate);
   }
 
-  /// Serializes [data] float samples into a compliant IEEE 754 32-bit float mono WAV binary.
+  /// Serializes [data] float samples into a compliant IEEE 754 32-bit float WAV binary.
   static Uint8List encodeWavBytes({
     required Float32List data,
     required int sampleRate,
     int numChannels = 1,
   }) {
+    if (sampleRate <= 0) {
+      throw ArgumentError.value(sampleRate, 'sampleRate', 'Must be positive.');
+    }
+    if (numChannels < 1) {
+      throw ArgumentError.value(
+        numChannels,
+        'numChannels',
+        'Must be at least 1.',
+      );
+    }
     const bitsPerSample = 32;
     final byteRate = sampleRate * numChannels * (bitsPerSample ~/ 8);
     final blockAlign = numChannels * (bitsPerSample ~/ 8);
@@ -131,13 +141,17 @@ class WaveWriter {
     byteData.setUint16(34, bitsPerSample, Endian.little);
     byteData.setUint16(36, 0, Endian.little); // cbSize = 0
 
-    // fact subchunk (required for non-PCM formats)
+    // fact subchunk (required for non-PCM formats): sample frames per channel
     bytes[38] = 0x66; // 'f'
     bytes[39] = 0x61; // 'a'
     bytes[40] = 0x63; // 'c'
     bytes[41] = 0x74; // 't'
     byteData.setUint32(42, 4, Endian.little);
-    byteData.setUint32(46, data.length, Endian.little); // sample count
+    byteData.setUint32(
+      46,
+      data.length ~/ numChannels,
+      Endian.little,
+    ); // frame count
 
     // data subchunk
     bytes[50] = 0x64; // 'd'

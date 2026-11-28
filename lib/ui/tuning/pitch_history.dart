@@ -137,11 +137,18 @@ class _PitchHistoryState extends State<PitchHistory>
   static const _visibleHalfSpan = 1.5;
   static const _followPadding = 0.38;
 
+  double get _stepsScale =>
+      (_effectiveConverter.temperament.size / 12.0).clamp(0.5, 8.0);
+
+  double get _scaledHalfSpan => _visibleHalfSpan * _stepsScale;
+  double get _scaledFollowPadding => _followPadding * _stepsScale;
+
   // Gesture state tracking
   double _panDeltaIndex = 0.0;
   double _zoomFactor = 1.0;
   bool _isUserInteracting = false;
   double _prevScale = 1.0;
+  double _prevPanZoomScale = 1.0;
   Offset _prevFocal = Offset.zero;
 
   @override
@@ -277,27 +284,25 @@ class _PitchHistoryState extends State<PitchHistory>
         ? converter.scaleFrequencies.getFrequencyIndex(latestFreq)
         : null;
 
+    final stepsScale = (converter.temperament.size / 12.0).clamp(0.5, 8.0);
+    final halfSpan = _visibleHalfSpan * stepsScale;
+    final followPad = _followPadding * stepsScale;
+
     if (widget.state.size == 0) _trackedPitchIndex = null;
     if (currentIndex != null &&
         (_trackedPitchIndex == null ||
             (currentIndex - _trackedPitchIndex!).abs() >
-                _visibleHalfSpan - _followPadding)) {
+                halfSpan - followPad)) {
       _trackedPitchIndex = currentIndex.roundToDouble();
     }
     // Keep the last voiced range through silence, while null points continue
     // advancing the history. Clearing the history explicitly resets the range.
     final trackedIndex = _trackedPitchIndex;
     if (trackedIndex == null) {
-      return (targetIndex - _visibleHalfSpan, targetIndex + _visibleHalfSpan);
+      return (targetIndex - halfSpan, targetIndex + halfSpan);
     } else {
-      final lower = math.min(
-        targetIndex - _visibleHalfSpan,
-        trackedIndex - _visibleHalfSpan,
-      );
-      final upper = math.max(
-        targetIndex + _visibleHalfSpan,
-        trackedIndex + _visibleHalfSpan,
-      );
+      final lower = math.min(targetIndex - halfSpan, trackedIndex - halfSpan);
+      final upper = math.max(targetIndex + halfSpan, trackedIndex + halfSpan);
       return (lower, upper);
     }
   }
@@ -379,8 +384,8 @@ class _PitchHistoryState extends State<PitchHistory>
           final indices = [
             (effectiveConv.getNoteIndex(widget.targetNote) ?? 0).toDouble(),
             if (_trackedPitchIndex != null) ...[
-              _trackedPitchIndex! - (_visibleHalfSpan - _followPadding),
-              _trackedPitchIndex! + (_visibleHalfSpan - _followPadding),
+              _trackedPitchIndex! - (_scaledHalfSpan - _scaledFollowPadding),
+              _trackedPitchIndex! + (_scaledHalfSpan - _scaledFollowPadding),
             ],
           ];
           // Protect the whole hysteresis band so pixel padding itself does not
@@ -406,7 +411,9 @@ class _PitchHistoryState extends State<PitchHistory>
               final height = renderBox.size.height;
               if (height <= 0) return;
 
-              final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+              final span =
+                  math.max(0.1, _currentIndexMax - _currentIndexMin) *
+                  _zoomFactor;
               final isCmdOrCtrl =
                   HardwareKeyboard.instance.isMetaPressed ||
                   HardwareKeyboard.instance.isControlPressed;
@@ -435,15 +442,23 @@ class _PitchHistoryState extends State<PitchHistory>
               }
             }
           },
+          onPointerPanZoomStart: (event) {
+            _prevPanZoomScale = 1.0;
+          },
           onPointerPanZoomUpdate: (event) {
             final renderBox = context.findRenderObject() as RenderBox?;
             if (renderBox == null) return;
             final height = renderBox.size.height;
             if (height <= 0) return;
 
-            final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+            final span =
+                math.max(0.1, _currentIndexMax - _currentIndexMin) *
+                _zoomFactor;
             final deltaIdx = (event.panDelta.dy / height) * span;
-            final scaleDelta = event.scale;
+            final scaleDelta = _prevPanZoomScale > 0
+                ? (event.scale / _prevPanZoomScale)
+                : 1.0;
+            _prevPanZoomScale = event.scale > 0 ? event.scale : 1.0;
 
             setState(() {
               _beginManualInteraction();
@@ -479,7 +494,9 @@ class _PitchHistoryState extends State<PitchHistory>
               if (height <= 0) return;
 
               final dy = details.localFocalPoint.dy - _prevFocal.dy;
-              final span = math.max(0.1, _currentIndexMax - _currentIndexMin);
+              final span =
+                  math.max(0.1, _currentIndexMax - _currentIndexMin) *
+                  _zoomFactor;
               // Drag down reveals higher notes above; drag up reveals lower notes
               final deltaIdx = (dy / height) * span;
 
@@ -748,7 +765,7 @@ class _PitchHistoryPainter extends CustomPainter {
       }
     }
 
-    // 4. Draw tolerance lines (±toleranceInCents) and cent labels
+    // 4. Draw tolerance lines (±toleranceInCents), labels, and target horizontal line clipped inside plotRect
     final upperFreq =
         targetFrequency * TuningMath.centsToRatio(toleranceInCents.toDouble());
     final lowerFreq =
@@ -757,6 +774,10 @@ class _PitchHistoryPainter extends CustomPainter {
     final lowerIdx = converter.scaleFrequencies.getFrequencyIndex(lowerFreq);
     final yLowTol = indexToY(lowerIdx);
     final yHighTol = indexToY(upperIdx);
+    final yTarget = indexToY(targetIndex);
+
+    canvas.save();
+    canvas.clipRect(plotRect);
 
     final tolPaint = Paint()
       ..color = toleranceLineColor.withValues(alpha: 0.7)
@@ -798,8 +819,7 @@ class _PitchHistoryPainter extends CustomPainter {
       Offset(plotLeft + 4.0, yHighTol - tolHighTp.height - 2.0),
     );
 
-    // 5. Draw Target Note horizontal line and target pill badge
-    final yTarget = indexToY(targetIndex);
+    // 5. Draw Target Note horizontal line
     final targetLinePaint = Paint()
       ..color = tuningColor
       ..strokeWidth = targetNoteLineWidth
@@ -810,41 +830,44 @@ class _PitchHistoryPainter extends CustomPainter {
       Offset(plotRight, yTarget),
       targetLinePaint,
     );
+    canvas.restore();
 
-    // Pill badge for target note at right margin
-    final targetNoteText =
-        notePrintOptions?.formatNote(targetNote, preferFlat: !preferSharp) ??
-        targetNote.name;
-    final targetBadgeTp = TextPainter(
-      text: TextSpan(
-        text: targetNoteText,
-        style: tickLabelStyle.copyWith(
-          color: onTuningColor,
-          fontWeight: FontWeight.bold,
+    // Target note pill badge at right margin (only when inside visible vertical range)
+    if (yTarget >= plotTop && yTarget <= plotBottom) {
+      final targetNoteText =
+          notePrintOptions?.formatNote(targetNote, preferFlat: !preferSharp) ??
+          targetNote.name;
+      final targetBadgeTp = TextPainter(
+        text: TextSpan(
+          text: targetNoteText,
+          style: tickLabelStyle.copyWith(
+            color: onTuningColor,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
+        textDirection: TextDirection.ltr,
+      )..layout();
 
-    const pillPaddingH = 6.0;
-    const pillPaddingV = 2.0;
-    final pillWidth = targetBadgeTp.width + (pillPaddingH * 2.0);
-    final pillHeight = targetBadgeTp.height + (pillPaddingV * 2.0);
-    final pillLeft = plotRight + 4.0;
-    final pillTop = yTarget - (pillHeight / 2.0);
-    final pillRect = Rect.fromLTWH(pillLeft, pillTop, pillWidth, pillHeight);
+      const pillPaddingH = 6.0;
+      const pillPaddingV = 2.0;
+      final pillWidth = targetBadgeTp.width + (pillPaddingH * 2.0);
+      final pillHeight = targetBadgeTp.height + (pillPaddingV * 2.0);
+      final pillLeft = plotRight + 4.0;
+      final pillTop = yTarget - (pillHeight / 2.0);
+      final pillRect = Rect.fromLTWH(pillLeft, pillTop, pillWidth, pillHeight);
 
-    final pillBgPaint = Paint()
-      ..color = tuningColor
-      ..style = PaintingStyle.fill;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(pillRect, const Radius.circular(8.0)),
-      pillBgPaint,
-    );
-    targetBadgeTp.paint(
-      canvas,
-      Offset(pillLeft + pillPaddingH, pillTop + pillPaddingV),
-    );
+      final pillBgPaint = Paint()
+        ..color = tuningColor
+        ..style = PaintingStyle.fill;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(pillRect, const Radius.circular(8.0)),
+        pillBgPaint,
+      );
+      targetBadgeTp.paint(
+        canvas,
+        Offset(pillLeft + pillPaddingH, pillTop + pillPaddingV),
+      );
+    }
 
     // 6. Draw pitch history polyline (clipped to plot window via Liang-Barsky)
     final cap = math.max(2, state.capacity);
@@ -857,6 +880,9 @@ class _PitchHistoryPainter extends CustomPainter {
     Offset? lastPoint;
     final frequencies = state.frequencies;
 
+    final stepsScale = (converter.temperament.size / 12.0).clamp(0.5, 8.0);
+    final jumpThresholdSteps = 3.5 * stepsScale;
+
     for (int i = 0; i < state.size - 1; i++) {
       final f0 = frequencies[i];
       final f1 = frequencies[i + 1];
@@ -866,8 +892,8 @@ class _PitchHistoryPainter extends CustomPainter {
         final m0 = converter.scaleFrequencies.getFrequencyIndex(f0);
         final m1 = converter.scaleFrequencies.getFrequencyIndex(f1);
 
-        // Break polyline across large pitch jumps (> 3.5 scale steps between adjacent frames)
-        if ((m1 - m0).abs() > 3.5) {
+        // Break polyline across large pitch jumps (scaled by EDO steps per octave)
+        if ((m1 - m0).abs() > jumpThresholdSteps) {
           lastPoint = null;
           continue;
         }
@@ -1035,6 +1061,23 @@ class _PitchHistoryPainter extends CustomPainter {
         oldDelegate.targetNote != targetNote ||
         oldDelegate.toleranceInCents != toleranceInCents ||
         oldDelegate.preferSharp != preferSharp ||
+        oldDelegate.notePrintOptions != notePrintOptions ||
+        oldDelegate.lineWidth != lineWidth ||
+        oldDelegate.lineWidthInactive != lineWidthInactive ||
+        oldDelegate.lineColor != lineColor ||
+        oldDelegate.lineColorInactive != lineColorInactive ||
+        oldDelegate.pointSize != pointSize ||
+        oldDelegate.pointSizeInactive != pointSizeInactive ||
+        oldDelegate.colorInTune != colorInTune ||
+        oldDelegate.colorOutOfTune != colorOutOfTune ||
+        oldDelegate.colorInactive != colorInactive ||
+        oldDelegate.colorOnInTune != colorOnInTune ||
+        oldDelegate.colorOnOutOfTune != colorOnOutOfTune ||
+        oldDelegate.colorOnInactive != colorOnInactive ||
+        oldDelegate.targetNoteLineWidth != targetNoteLineWidth ||
+        oldDelegate.toleranceLineColor != toleranceLineColor ||
+        oldDelegate.tickLineWidth != tickLineWidth ||
+        oldDelegate.tickLineColor != tickLineColor ||
         oldDelegate.outline != outline ||
         oldDelegate.padding != padding ||
         oldDelegate.indexMin != indexMin ||

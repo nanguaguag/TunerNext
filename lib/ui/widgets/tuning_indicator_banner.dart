@@ -2,6 +2,8 @@
 // Use of this source code is governed by a GNU-style license that can be
 // found in the LICENSE file.
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/tuner_colors.dart';
@@ -22,6 +24,7 @@ class TuningIndicatorBanner extends StatelessWidget {
     this.measuredFrequency,
     required this.tuningState,
     this.deviationCents = 0.0,
+    this.toleranceInCents = 5,
     this.isLocked = false,
     this.onToggleLock,
     this.onSelectInstrument,
@@ -36,6 +39,7 @@ class TuningIndicatorBanner extends StatelessWidget {
   final double? measuredFrequency;
   final TuningState tuningState;
   final double deviationCents;
+  final int toleranceInCents;
   final bool isLocked;
   final VoidCallback? onToggleLock;
   final VoidCallback? onSelectInstrument;
@@ -209,6 +213,7 @@ class TuningIndicatorBanner extends StatelessWidget {
                     // Cent Deviation Meter Bar
                     _CentMeterBar(
                       deviationCents: deviationCents,
+                      toleranceInCents: toleranceInCents,
                       state: tuningState,
                       statusColor: statusColor,
                     ),
@@ -310,11 +315,13 @@ class TuningIndicatorBanner extends StatelessWidget {
 class _CentMeterBar extends StatelessWidget {
   const _CentMeterBar({
     required this.deviationCents,
+    required this.toleranceInCents,
     required this.state,
     required this.statusColor,
   });
 
   final double deviationCents;
+  final int toleranceInCents;
   final TuningState state;
   final Color statusColor;
 
@@ -327,6 +334,7 @@ class _CentMeterBar extends StatelessWidget {
     final clampedCents = deviationCents.clamp(-50.0, 50.0);
     // Normalized position in [0.0, 1.0]
     final progress = (clampedCents + 50.0) / 100.0;
+    final halfToleranceFraction = toleranceInCents.clamp(1, 50) / 100.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -348,10 +356,10 @@ class _CentMeterBar extends StatelessWidget {
                 ),
               ),
 
-              // 2. Tolerance Zone (-5 cents to +5 cents)
+              // 2. Tolerance Zone (-toleranceInCents to +toleranceInCents)
               Positioned(
-                left: centerX - (width * 0.05),
-                width: width * 0.10,
+                left: centerX - (width * halfToleranceFraction),
+                width: width * (halfToleranceFraction * 2.0),
                 child: Container(
                   height: 8.0,
                   decoration: BoxDecoration(
@@ -374,7 +382,7 @@ class _CentMeterBar extends StatelessWidget {
               // 4. Moving Deviation Needle Indicator
               if (state != TuningState.unknown)
                 Positioned(
-                  left: (needleX - 4.0).clamp(0.0, width - 8.0),
+                  left: (needleX - 4.0).clamp(0.0, math.max(0.0, width - 8.0)),
                   child: Container(
                     width: 8.0,
                     height: 16.0,

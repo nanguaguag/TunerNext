@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'audio/audio_file_loader.dart';
+import 'audio/wav_export_helper.dart';
 import 'core/theme/tuner_theme.dart';
 import 'data/preferences/app_preferences.dart';
 import 'domain/instruments/instrument.dart';
@@ -62,15 +63,20 @@ class _TunerAppState extends ConsumerState<TunerApp> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(tunerControllerProvider);
+    final themeMode = ref.watch(
+      tunerControllerProvider.select((s) => s.preferences.themeMode),
+    );
+    final language = ref.watch(
+      tunerControllerProvider.select((s) => s.preferences.language),
+    );
 
     return MaterialApp(
       title: 'Tuner',
       debugShowCheckedModeBanner: false,
       theme: TunerTheme.light(),
       darkTheme: TunerTheme.dark(),
-      themeMode: state.preferences.themeMode,
-      locale: _resolveLocale(state.preferences.language),
+      themeMode: themeMode,
+      locale: _resolveLocale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: const TunerHomeScreen(),
@@ -346,16 +352,25 @@ class TunerHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(tunerControllerProvider);
     final notifier = ref.read(tunerControllerProvider.notifier);
+    final resolvedTargetNote =
+        state.targetNote ??
+        (state.currentInstrument.strings.isNotEmpty
+            ? state.currentInstrument.strings.first
+            : state.referenceNote);
+    final resolvedTargetFreq =
+        state.targetFrequency ?? state.referenceFrequency;
 
     if (state.preferences.scientificMode) {
       return ScientificTunerScreen(
-        targetNote: state.referenceNote,
+        targetNote: resolvedTargetNote,
         currentNote: state.detectedNote,
         centsDeviation: state.centsDeviation,
-        isChromatic: state.currentInstrument.strings.isEmpty,
+        isChromatic:
+            state.currentInstrument.isChromatic ||
+            state.currentInstrument.strings.isEmpty,
         showStaffTargetNote: state.preferences.showStaffTargetNote,
         showStaffCurrentNote: state.preferences.showStaffCurrentNote,
-        targetFrequency: state.referenceFrequency,
+        targetFrequency: resolvedTargetFreq,
         referenceFrequency: state.referenceFrequency,
         referenceNote: state.referenceNote,
         temperamentName: state.currentTemperament.abbreviation.isNotEmpty
@@ -379,20 +394,54 @@ class TunerHomeScreen extends ConsumerWidget {
         currentInstrument: state.currentInstrument,
         waveformStrokeWidth: state.preferences.waveformStrokeWidth,
         notePrintOptions: state.notePrintOptions,
+        frameSeq: state.frameSeq,
+        sampleRate: state.sampleRate,
+        pitchHistoryDuration: state.preferences.pitchHistoryDuration,
+        windowSize: state.preferences.windowSize,
+        overlap: state.preferences.overlapPercent / 100.0,
         audioError: state.audioError,
         onRetryAudio: notifier.retryAudioPipeline,
         onOpenInstrumentList: () => _openInstruments(context, ref, state),
-        onExportWav: () {
-          final wav = notifier.exportWavSnapshot();
-          if (wav != null && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'WAV snapshot exported (${wav.lengthInBytes} bytes)',
+        onExportWav: () async {
+          final exportResult = await WavExportHelper.exportWav(
+            notifier.exportWavSnapshot(),
+          );
+          if (!context.mounted) return;
+          switch (exportResult.status) {
+            case WavExportStatus.saved:
+              final target =
+                  exportResult.uri?.pathSegments.lastOrNull ??
+                  exportResult.fileName ??
+                  'tuner.wav';
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Saved WAV snapshot: $target (${exportResult.byteCount} bytes)',
+                  ),
+                  behavior: SnackBarBehavior.floating,
                 ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+              );
+              break;
+            case WavExportStatus.cancelled:
+              break;
+            case WavExportStatus.empty:
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('No captured audio available to export yet'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              break;
+            case WavExportStatus.failed:
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    'Failed to save WAV snapshot: ${exportResult.errorMessage ?? 'unknown error'}',
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+              break;
           }
         },
         onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
@@ -414,9 +463,15 @@ class TunerHomeScreen extends ConsumerWidget {
       initialStretchTuningName: state.currentStretchTuning.name,
       initialStretchTuning: state.currentStretchTuning,
       initialPreferFlat: state.preferFlat,
+      toleranceInCents: state.preferences.toleranceInCents,
       waveformStrokeWidth: state.preferences.waveformStrokeWidth,
       currentFrequency: state.currentFrequency,
       notePrintOptions: state.notePrintOptions,
+      frameSeq: state.frameSeq,
+      sampleRate: state.sampleRate,
+      pitchHistoryDuration: state.preferences.pitchHistoryDuration,
+      windowSize: state.preferences.windowSize,
+      overlap: state.preferences.overlapPercent / 100.0,
       audioError: state.audioError,
       onRetryAudio: notifier.retryAudioPipeline,
       onOpenScientificMode: () => notifier.setScientificMode(true),

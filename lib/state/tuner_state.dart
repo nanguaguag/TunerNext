@@ -29,6 +29,8 @@ class TunerAppState {
     this.referenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
     this.currentFrequency,
     this.detectedNote,
+    this.targetNote,
+    this.targetFrequency,
     this.centsDeviation = 0.0,
     this.tuningState = TuningState.unknown,
     this.spectrumAmplitudes,
@@ -38,6 +40,8 @@ class TunerAppState {
     this.correlationPlotData,
     this.correlationPlotDataYZeroPosition = 0.5,
     this.harmonicFrequencies,
+    this.sampleRate = 44100,
+    this.frameSeq = 0,
     this.isAudioRunning = false,
     this.audioError,
   });
@@ -48,14 +52,20 @@ class TunerAppState {
       prefs.temperamentName,
       rootNote: prefs.referenceNote,
     );
+    const defaultInstrument = PredefinedInstruments.guitarStandard;
+    final initialTargetNote = defaultInstrument.strings.isNotEmpty
+        ? defaultInstrument.strings.first
+        : prefs.referenceNote;
     return TunerAppState(
       preferences: prefs,
-      currentInstrument: PredefinedInstruments.guitarStandard,
+      currentInstrument: defaultInstrument,
       currentTemperament: initialTemp,
       currentStretchTuning: PredefinedStretchTunings.noStretch(),
       preferFlat: prefs.preferFlat,
       referenceFrequency: prefs.referenceFrequency,
       referenceNote: prefs.referenceNote,
+      targetNote: initialTargetNote,
+      targetFrequency: prefs.referenceFrequency,
     );
   }
 
@@ -71,6 +81,8 @@ class TunerAppState {
   final MusicalNote referenceNote;
   final double? currentFrequency;
   final MusicalNote? detectedNote;
+  final MusicalNote? targetNote;
+  final double? targetFrequency;
   final double centsDeviation;
   final TuningState tuningState;
   final Float32List? spectrumAmplitudes;
@@ -80,6 +92,8 @@ class TunerAppState {
   final LineCoordinates? correlationPlotData;
   final double correlationPlotDataYZeroPosition;
   final List<double>? harmonicFrequencies;
+  final int sampleRate;
+  final int frameSeq;
   final bool isAudioRunning;
   final AudioSourceError? audioError;
 
@@ -102,6 +116,10 @@ class TunerAppState {
     bool clearCurrentFrequency = false,
     MusicalNote? detectedNote,
     bool clearDetectedNote = false,
+    MusicalNote? targetNote,
+    bool clearTargetNote = false,
+    double? targetFrequency,
+    bool clearTargetFrequency = false,
     double? centsDeviation,
     TuningState? tuningState,
     Float32List? spectrumAmplitudes,
@@ -111,6 +129,8 @@ class TunerAppState {
     LineCoordinates? correlationPlotData,
     double? correlationPlotDataYZeroPosition,
     List<double>? harmonicFrequencies,
+    int? sampleRate,
+    int? frameSeq,
     bool? isAudioRunning,
     AudioSourceError? audioError,
     bool clearAudioError = false,
@@ -132,6 +152,10 @@ class TunerAppState {
       detectedNote: clearDetectedNote
           ? null
           : (detectedNote ?? this.detectedNote),
+      targetNote: clearTargetNote ? null : (targetNote ?? this.targetNote),
+      targetFrequency: clearTargetFrequency
+          ? null
+          : (targetFrequency ?? this.targetFrequency),
       centsDeviation: centsDeviation ?? this.centsDeviation,
       tuningState: tuningState ?? this.tuningState,
       spectrumAmplitudes: spectrumAmplitudes ?? this.spectrumAmplitudes,
@@ -143,6 +167,8 @@ class TunerAppState {
           correlationPlotDataYZeroPosition ??
           this.correlationPlotDataYZeroPosition,
       harmonicFrequencies: harmonicFrequencies ?? this.harmonicFrequencies,
+      sampleRate: sampleRate ?? this.sampleRate,
+      frameSeq: frameSeq ?? this.frameSeq,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,
       audioError: clearAudioError ? null : (audioError ?? this.audioError),
     );
