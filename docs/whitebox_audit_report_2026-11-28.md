@@ -1,0 +1,128 @@
+# Tuner Flutter 全代码白盒审计报告
+
+> **审计对象**: `/Users/huzongyao/flutterProjects/tuner_flutter`（分支 `feature/rollback`，HEAD `c10d361`）  
+> **对照基线（严格只读）**: `/Users/huzongyao/flutterProjects/Tuner`（分支 `feature/advanced-pitch-algorithms`，HEAD `d570fa9`）  
+> **审计范围**: `lib/` 全部 **117 个非生成 Dart 源文件（27,050 行）** 100% 逐行阅读 + 16 份 ARB 本地化文件 + Android/iOS/macOS 平台配置 + `docs/feature_matrix.md` / `docs/migration_status.md` 声称核验。
+
+---
+
+## 一、审计基线与总体结论
+
+### 1.1 初始基线三道门禁现状（审计起点 `c10d361`）
+- **`dart format --output=none --set-exit-if-changed .`**: 通过（234 文件，0 变更）
+- **`flutter analyze`**: 通过（`No issues found!`）
+- **`flutter test -r compact`**: 通过（**589/589** 全部通过）
+
+### 1.2 核心定性结论
+尽管静态检查与 589 项自动化测试全部绿灯，但全行白盒审计暴露出一个严重的系统性问题：**大量模块仅在单元测试层面孤立存在，未接入生产调用链，或以硬编码/占位符/降级兜底的方式绕过了真实逻辑**。
+
+| 审计维度 | P0 致命 | P1 严重 | P2 中等 | P3 轻微 | 核心症状 |
+|---|---:|---:|---:|---:|---|
+| 虚假完成度 / 死代码 / 假国际化 | 7 | 4 | 2 | — | 17 文件不可达、29 个文档虚构路径、6 项空壳设置、14 语种大面积未译 |
+| 底层 DSP 与音高检测引擎 | 5 | 6 | 4 | 3 | 滤波链反相造尖峰、低音 E1/B0 盲区、Hann 旁瓣污染 TWM、强制未计权 TWM 覆盖 MPM |
+| 音频管道 / Isolate / 硬件 IO | 4 | 7 | 6 | 4 | 权限错误订阅前被丢弃、后台未释放原生麦克风、任意设置改动清空环形缓冲、每帧 8 次 FFT |
+| 乐理 / 律制 / Scala / 延展调音 | 4 | 7 | 7 | 4 | 基准音非第 4 八度全音域错八度、缺 44 个微分音修饰符、`.scl` 音名错位 1 阶、无德语 `H/B` |
+| 五线谱引擎 (`lib/ui/staff/`) | 2 | 5 | 6 | 4 | 异名同音重拼后符头画错线位、附加线并集乱画到两列、主页 `chromaticAsStaff` 完全未接 |
+| 主屏 / 示波器 / 状态 / 设置 / 编辑器 | 8 | 14 | 13 | 6 | 科学模式目标音写死 A4、主屏容差写死 5¢、WAV 导出直接丢弃字节、律制/延展编辑丢失或不可达 |
+
+---
+
+## 二、“声称已完成，实际缺失/空壳/不可达”专项清单
+
+### 2.1 从 `lib/main.dart` 出发 100% 不可达的 17 个死文件
+- 琴弦自动检测与去重: `lib/domain/instruments/target_note_auto_detection.dart`, `lib/domain/instruments/sorted_and_distinct_instrument_strings.dart`
+- Scala (`.scl`/`.kbm`) 与自定义律制: `lib/domain/scala/scala_parser.dart`, `lib/domain/scala/scala_serializer.dart`, `lib/domain/scala/scala_scale.dart`, `lib/domain/scala/scala_note_helper.dart`, `lib/domain/scala/keyboard_mapping.dart`, `lib/domain/temperaments/custom_temperament.dart`
+- 律制编辑器 UI: `lib/ui/screens/temperament_editor_screen.dart`, `lib/ui/temperaments/number_of_notes_dialog.dart`, `lib/ui/temperaments/temperament_table_line.dart`
+- Jacobsen / Phase Vocoder / 离群平滑器 / 频谱类: `lib/dsp/pitch/accurate_spectrum_peak.dart`, `lib/dsp/fft/frequency_spectrum.dart`, `lib/dsp/filters/outlier_removing_smoother.dart`
+- 其他孤立文件: `lib/ui/common/tuner_scaffold.dart`, `lib/ui/staff/staff_clef.dart`, `lib/audio/ring_buffer.dart`
+- 事实屏蔽文件: `lib/ui/tuning/frequency_plot.dart` (514行) 与 `lib/ui/tuning/correlation_plot.dart` (475行) 在实时科学模式下被 `SpectrumPlot`/`AutocorrelationPlot` 完全屏蔽。
+
+### 2.2 声称 `VERIFIED` 但实际缺失或空壳的功能项
+- **UI-07 时域示波器**: `lib/ui/plot/oscilloscope_plot.dart` 与对应测试根本不存在；科学页无时域波形图。
+- **UI-12 / PLAT-03 WAV 导出与分享**: `lib/main.dart:380-392` 仅弹 SnackBar 后丢弃 `Uint8List`，`share_helper.dart` 不存在。
+- **PREF-04 调式主音 Root Note**: `root_note_dialog.dart` 不存在；误将 `referenceNote` (A4) 当 `rootNote` 传递。
+- **PREF-06 / DSP-08,09,12**: `hybridJacobsen` 回退 `classic`、`pyin` 回退 `mpm`、`pYIN` 与 `Inharmonicity` 均未实现。
+- **PREF-07/11/14/17/20 等 6 项空壳设置**: `windowingFunction`, `pitchHistoryDuration`, `pitchHistoryNumFaultyValues`, `chromaticAsStaff`, `displayOnLockScreen` 无效；主屏 `toleranceInCents` 写死 5；Pure Black OLED 未接线。
+- **I18N-01 / I18N-02**: 477 个词条中 `it/ja/pt/ru/vi` 各 325 条未译（英文原文），其余 9 语种 149–222 条未译；`NotationType.standard` 等同 `international`，缺德语/北欧 `H/B`。
+- **AUDIO-05/06 & PLAT-02**: 无外设热插拔监听；`pcm16BytesToFloat32` 无去直流；无静音麦克风检测且 `permission_handler` 零使用。
+- **文档虚构路径**: `docs/feature_matrix.md` 引用了 29 个不存在的 `.dart` 文件路径。
+
+---
+
+## 三、分切片修复追踪清单 (Checklist)
+
+> **修复原则**: 每次推进一个边界清晰的功能切片，修复并补充严格测试，三道门禁 100% 通过后勾选 `[x]` 并记录验证证据。
+
+### 切片 A：音频采集生命周期、错误传播、环形缓冲与 Isolate 稳定性（已完成并通过全量门禁）
+- [x] **[AUD-P0-1]** `MicrophoneAudioSource` 权限拒绝/硬件错误在 `AudioPipelineCoordinator` 订阅广播流前被丢弃、生产异常静默降级为假 440Hz `MockAudioSource`、错误未传至 State/UI —— 已在 `AudioPipelineCoordinator.start()` 提前挂接 `sampleStream`/`stateStream` 监听、移除生产假 Mock 回退并新增 `errorStream`/`lastError`，经 `TunerController.startAudioPipeline` 接入 `TunerAppState.audioError` 并在主屏/科学屏通过 `AudioErrorBanner` 展示及提供 `retryAudioPipeline` 重试 (`lib/audio/audio_pipeline_coordinator.dart`, `lib/state/tuner_state.dart`, `lib/state/tuner_controller.dart`, `lib/ui/common/audio_error_banner.dart`, `lib/ui/screens/instrument_tuner_screen.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/main.dart`)
+- [x] **[AUD-P0-2]** `MicrophoneAudioSource.resume()` 预先将状态置为 `recording` 导致 `catch -> start()` 成为死代码，中断恢复后永久假死 —— 已修正为 `_driver.resume()` 成功后才切换 `recording`，失败先清理订阅并置回 `idle` 再调用 `start()` (`lib/audio/microphone_audio_source.dart`)
+- [x] **[AUD-P0-3]** 退至后台仅调用 `record.pause()` 未释放 Android `AudioRecord` / iOS `AVAudioSession`（BUG-07 回归），且 macOS `inactive` 失焦即误暂停 —— `RecordPluginMicrophoneDriver.pause()` 已改为停止底层录音硬件释放独占与指示灯，桌面端（macOS/Windows/Linux）`AppLifecycleState.inactive` 不再暂停采集 (`lib/audio/microphone_audio_source.dart`)
+- [x] **[AUD-P0-4]** `AudioProcessingIsolate.start()` 缺少 `onError`/`onExit`、并发启动防重入锁及启动期 `dispose()` 唤醒导致永久挂起 —— 已补齐 `_isStarting` 重入复用、`onError`/`onExit` 端口监听及 `dispose()` 安全完成 `_readyCompleter` (`lib/audio/audio_processing_isolate.dart`)
+- [x] **[AUD-P1-1]** 任意非窗口偏好变更（如切换 `#/♭`、主题）均发送 `windowSize` 导致 Worker 清空环形缓冲并重建全部 FFT/相关/MPM/TWM 实例 —— Coordinator 改为增量对比仅传变更参数，Worker 仅在 `windowSize != currentWindowSize` 且合法 2 次幂时才重建缓冲与管线 (`lib/audio/audio_pipeline_coordinator.dart`, `lib/audio/audio_processing_isolate.dart`)
+- [x] **[AUD-P1-4]** `AudioRingBuffer.clear()` 未重置快照有效样本计数，导致 `getLatestSnapshot()` 返回清除前旧音频 —— 已引入独立 `_validSnapshotSamples` 并在 `clear()` 归零 (`lib/audio/audio_ring_buffer.dart`)
+- [x] **[AUD-P1-5]** `ConfigureDspMessage` 缺少异常捕获与幂等校验，异常输入直接杀死后台 Isolate —— 已包裹 `try/catch` 并将非法 `windowSize` 转为 `WorkerErrorMessage` 维持 Worker 存活 (`lib/audio/audio_processing_isolate.dart`)
+- [x] **[AUD-P1-6]** 原生音频流 `onDone` 意外结束时 `AudioPipelineCoordinator` 未感知，维持假 `isRunning == true` —— Coordinator 已监听 `stateStream`，流意外退回 `idle` 时立即停机并报告 `MicrophoneUnavailableError` (`lib/audio/audio_pipeline_coordinator.dart`)
+- [x] **[AUD-P2-1-part]** `waveWriterDuration <= 0` 时仍持续写入 10s WAV 环形缓冲 —— Coordinator 依据 `_waveWriterDuration > 0` 门控写入并在禁用时清空缓冲 (`lib/audio/audio_pipeline_coordinator.dart`)
+- [x] **[AUD-P2-2]** `AudioProcessingIsolate._dispatchResult` 节流使用墙钟 `DateTime.now()` 且吞掉静音切换尾帧 —— 已改用单调 `Stopwatch` 且首帧及 `isSilence` 状态跳变直通放行 (`lib/audio/audio_processing_isolate.dart`)
+- [x] **[AUD-P2-3]** `stride` 下限写死 `128` 破坏 `windowSize = 128/256/512` 重叠率 —— 已改为 `.clamp(1, preferences.windowSize)` (`lib/audio/audio_pipeline_coordinator.dart`)
+- [x] **[AUD-P2-4]** `MicrophoneAudioSource.start()` 缺少并发防重入及 `await` 后 `_isDisposed` 复检（死后复活） —— 已补齐 `_isStarting` 防重入及全异步等待点 `_isDisposed` 复检 (`lib/audio/microphone_audio_source.dart`)
+- [x] **[AUD-P3-1]** `AudioRingBuffer.write` / `writeInt16` 当 `toWrite > capacity` 时绕过 `allowOverwriteOnOverflow == false` 且 `peek()` 缺参数校验 —— 已调整溢出策略判断顺序并补齐 `windowSize`/`offset` 防御 (`lib/audio/audio_ring_buffer.dart`)
+
+---
+
+### 切片 B：底层 DSP 引擎与音高算法数学修复
+- [ ] **[DSP-P0-1]** `OctaveJumpGate`、`PitchMedianFilter` 与 `CentsPitchSmoother` 观测/滤波源不同步，将 2 帧瞬态八度毛刺反相放大为 3 帧假八度跳峰 (`lib/dsp/pipeline/tuner_dsp_pipeline.dart:435-454`, `lib/dsp/filters/cents_pitch_smoother.dart:70-117`)
+- [ ] **[DSP-P0-2]** 默认 `frameSize = 2048` 存在 43.07 Hz 低频硬盲区且 `_signalQuality.periodicity()` 误杀 TWM 识别出的贝斯 E1 (41.2 Hz)、五弦贝斯 B0 (30.9 Hz) 与钢琴 A0 (27.5 Hz) (`lib/dsp/filters/pitch_signal_quality.dart:80-85`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart:426-432`)
+- [ ] **[DSP-P0-3]** Hann 窗第一旁瓣 (`0.0267 > 0.02`) 穿透 `TwoWayMismatchDetector.extractPeaks` 阈值与 `1.5*df` 抑制半径，每个谐波额外分裂 2 个假峰 (`lib/dsp/pitch/two_way_mismatch.dart:380-442,469`)
+- [ ] **[DSP-P0-4]** `useSpectralRefinement = true` 在 `>=400 Hz` 强制用未计权 TWM 覆盖 MPM/Classic，且 `periodicity(2T) == 1.0` 允许 TWM 次八度错误反向篡改正确的 MPM 基频 (`lib/dsp/pipeline/tuner_dsp_pipeline.dart:100,355-407`)
+- [ ] **[DSP-P0-5]** `PitchAlgorithm.hybridJacobsen` 与 `PitchAlgorithm.pyin` 为未实现空壳，`AccurateSpectrumPeakFrequency` 与 `FrequencySpectrum` 死代码 (`lib/dsp/pipeline/tuner_dsp_pipeline.dart:299-312`, `lib/dsp/pitch/accurate_spectrum_peak.dart`)
+- [ ] **[DSP-P1-1]** A/C 声学计权被 TWM 忽略、被未计权 `periodicity()` 推翻、且 `Correlation` 频域加权产生零填充振铃及 `-69 dB` 低音衰减 (`lib/dsp/pitch/two_way_mismatch.dart:445-486`, `lib/dsp/correlation/correlation.dart:114-131`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart:426`)
+- [ ] **[DSP-P1-2]** `TwoWayMismatchDetector` 抛物线 `denom.abs()` 反向爬山、候选未计非谐性 `B`、`_supportsMissingFundamental` 误跳过 `n=1`、次谐波惩罚压制真基频、DC bin 0 污染 `maxAmp` (`lib/dsp/pitch/two_way_mismatch.dart:129-400`)
+- [ ] **[DSP-P1-3]** 默认 `sensitivity = 50` (`-45 dBFS` 过严门限) 与 `AcousticConstants` 漂移 (`lib/dsp/pipeline/tuner_dsp_pipeline.dart:334-341`, `lib/data/preferences/app_preferences.dart:71`)
+- [ ] **[DSP-P1-4]** `WindowingFunction` 用户设置未接入 DSP 管线与 Worker Isolate (`lib/dsp/pipeline/tuner_dsp_pipeline.dart`, `lib/audio/audio_processing_isolate.dart`)
+- [ ] **[DSP-P1-5]** `McLeodPitchDetector` 未按正瓣重置 `crossedZero` 隔离 Key-Maximum、近似 NSDF 分母、独立调用 DC 偏置失灵 (`lib/dsp/pitch/mcleod_pitch_method.dart:83-181`)
+- [ ] **[DSP-P1-6 / P2-1..4 / P3]** 补齐/清理冗余 8 次 FFT/IFFT、DC 污染频谱/自相关显示图、`ClassicPitchDetector` 衰减与次谐波越界、`OfflineAudioAnalyzer` 异步 Isolate 化与内存暴涨、补齐或诚实标注 `Harmonics`/`Inharmonicity`/`pYIN`
+
+---
+
+### 切片 C：主屏、科学示波屏、WAV 真实导出与绘图组件接线纠偏
+- [ ] **[UI-P0-1 / DOM-P0-4]** 将 `TargetNoteAutoDetection` 与 `SortedAndDistinctInstrumentStrings` 真正接入 `InstrumentTunerScreen` 自动定弦逻辑 (`lib/ui/screens/instrument_tuner_screen.dart:202-214`)
+- [ ] **[UI-P0-2]** 修复科学模式 `targetNote`/`targetFrequency` 写死为 `referenceNote` (A4=440 Hz) 的问题 (`lib/main.dart:349,355`, `lib/ui/screens/scientific_tuner_screen.dart`)
+- [ ] **[UI-P0-3]** 修复 `InstrumentTunerScreen` 与 `TuningIndicatorBanner` 容差写死 `5 ¢` 忽略 `preferences.toleranceInCents` (`lib/ui/screens/instrument_tuner_screen.dart:161,393`, `lib/ui/widgets/tuning_indicator_banner.dart:351-362`)
+- [ ] **[UI-P0-4]** 消除 `didUpdateWidget` 无条件向 `PitchHistoryState` 重复灌入样本与同步 `setState`，消除 `TunerApp` 根部无 `.select()` 全树每帧重建 (`lib/ui/screens/instrument_tuner_screen.dart:151`, `lib/ui/screens/scientific_tuner_screen.dart:160-167`, `lib/main.dart:65`)
+- [ ] **[UI-P0-5]** 实现真实 WAV 文件导出/保存/分享（不再丢弃 `Uint8List`），修复 `WaveWriter` 多声道 `fact` 块样本数 (`lib/main.dart:380-392`, `lib/audio/wave_writer.dart:140`)
+- [ ] **[UI-P0-6]** 修复 UI-07 时域示波器缺失或更新真实实现，解决 `ScientificTunerScreen` 中 `FrequencyPlot`/`CorrelationPlot` 与 `SpectrumPlot`/`AutocorrelationPlot` 重复屏蔽、手势缩放、动态坐标轴、`waveformStrokeWidth` 与 `waveformSnapshot` 浪费 (`lib/ui/screens/scientific_tuner_screen.dart:330-394`)
+- [ ] **[UI-P1-2..3]** 缓存 `ScientificTunerScreen._effectiveConverter` 防止每帧摧毁 `PitchHistory` 迟滞；接入 `pitchHistoryDuration` 计算真实环形历史容量 (`lib/ui/tuning/pitch_history_state.dart:73-86`)
+- [ ] **[UI-P1-6]** 修复 `PitchHistory` 裁剪溢出 (`clipRect` 前绘制)、macOS 触控板指数缩放爆炸、缩放后拖拽速度比例、`shouldRepaint` 漏检、微音程 EDO 跨度与断线阈值 (`lib/ui/tuning/pitch_history.dart`)
+- [ ] **[UI-P1-7]** 修复 `InstrumentTunerScreen` 切乐器不重置 `_lockedStringKey`、半音模式可锁音与横屏分栏布局 (`lib/ui/screens/instrument_tuner_screen.dart`)
+- [ ] **[UI-P1-9 / P2-3]** 修复 `Strings` 弦粗细按列表下标而非音高、补 `ScrollCenterIcon`/`ScrollNextIcon` 琴弦前景层、修复窄屏 `.clamp()` 崩溃与 `GestureBasedViewPort` Y 限位及负 X 问题 (`lib/ui/instruments/strings.dart`, `lib/ui/instruments/scroll_icons.dart`, `lib/ui/plot/gesture_based_viewport.dart`)
+
+---
+
+### 切片 D：五线谱引擎 (`lib/ui/staff/`) 专项修复
+- [ ] **[STAFF-P0-1]** `NoteStaffPainter` 使用重拼后的 `spelledTarget.note`/`spelledCurrent.note` 计算 `staffPosition` (`lib/ui/staff/note_staff_painter.dart:200-212`)
+- [ ] **[STAFF-P0-2]** 修复 `SvgPathParser` 在 `Z`/`z` 后遇数字陷入死循环 (`lib/ui/staff/svg_path_parser.dart:31-53,204-216`)
+- [ ] **[STAFF-P1-1]** `InstrumentTunerScreen` 接入 `chromaticAsStaff` 开关展示五线谱 (`lib/ui/screens/instrument_tuner_screen.dart:358-407`)
+- [ ] **[STAFF-P1-2]** 分列独立绘制目标音与实测音附加线，消除跨列幽灵线 (`lib/ui/staff/note_staff_painter.dart:215-273`)
+- [ ] **[STAFF-P1-3..5 / P2]** 接入 `preferFlat` 与 `NotePrintOptions`；补齐 `shouldRepaint`；持久化 `staffClef` 与 `keySignature`；分音处理 `octaveMark`、裁切防重叠、非 12 音隐藏调号、谱号按钮改用真实矢量图标、修复 `_switchEnharmonic` 跨 C/B 八度偏移并缓存谱号 `Path`
+
+---
+
+### 切片 E：乐理、86 种律制、基准音、延展调音与编辑器全闭环
+- [ ] **[DOM-P0-1]** 修复 `FrequencyToNoteConverter` 当 `referenceNote.octave != template.octave` 时的全音域八度与频率错位 (`lib/domain/tuning/frequency_to_note_converter.dart:148-163,243-246`)
+- [ ] **[PREF-P0-7]** 彻底分离 `rootNote` 与 `referenceNote`，新增 `RootNoteDialog` 与持久化 (`lib/data/preferences/app_preferences.dart`, `lib/state/tuner_controller.dart`)
+- [ ] **[DOM-P0-2]** 移植 `NoteNamesEDOGenerator`、`NoteNamesForChainOfFifths` 及完整微分音 `NoteModifier`，修复 15 音扩展中庸律碰撞与 67 种非 12-EDO 音名显示 (`lib/domain/models/musical_note.dart`, `lib/domain/temperaments/`)
+- [ ] **[DOM-P0-3 / P1-3..4]** 修复 `CustomTemperament`/`ScalaScale` `.scl` 音名错位 1 阶、`ScalaNoteHelper` UTF-16 代理对截断与 `+1` 八度偏移、补齐 `ScalaParser` 空描述行与非法比率拦截，并将 `TemperamentEditorScreen` + `.scl` 导入导出持久化接入 `TemperamentDialog` 与 `TunerController`
+- [ ] **[DOM-P1-7]** 暴露 `ChainOfFifthsTemperament.circleOfFifths` 数据并在 `TemperamentInfoDialog` 渲染真实五度圈表与音程比表
+- [ ] **[UI-P1-1]** 修复 `ReferenceNoteDialog` 确认按钮误标为“解锁”、动态实时测频、八度 3–5 崩溃与等音丢失 (`lib/ui/dialogs/reference_note_dialog.dart`)
+- [ ] **[PREF-P0-6 / ST-P0..P1]** 持久化 `currentStretchTuning` 与 `customStretchTunings`（含 `StretchTuningIO`），打通设置页延展调音入口，修复 `StretchTuningGraph` 无界缩放 `Infinity.round()` 崩溃与 10 万 `TextPainter` 冻屏，修复 `ModifyStretchTuningLineDialog` 的 `NaN`/`Infinity`/重复频率校验，补全删除激活曲线回退、`didUpdateWidget` 与 FAB 遮挡问题
+- [ ] **[INST-P1]** 修复 `InstrumentEditorScreen` 移动端溢出与升降号选弦高亮、`InstrumentIO` 的 `isChromatic` 与 Kotlin 导入 `enharmonicModifier` 兼容问题、以及 `InstrumentsScreen` 缺失操作与重复高亮
+
+---
+
+### 切片 F：空壳设置清理、离线分析、平台完善与 16 语种真本地化
+- [ ] **[PREF-P0-5 / P1-4,6,8]** 接入 `windowingFunction`、`pitchHistoryDuration`、`pitchHistoryNumFaultyValues`、`displayOnLockScreen`、`twmInharmonicity` UI 滑块、Pure Black OLED 与动态取色、完整重置默认设置、以及实时频谱/自相关图响应 `waveformStrokeWidth`
+- [ ] **[AUD-P1-3 / UI-P0-6]** 将 `OfflineAudioAnalyzer` 移入 `Isolate.run` 消除主线程阻塞与 1MB/s 内存浪费，修复 `AudioAnalysisScreen` 双时钟打架、`assets/` 路径劫持、固定 12-EDO 440Hz 与自定义乐器缺失，修复 `AudioFileLoader` 非 WAV 提示、字节偏移与文件体积上限
+- [ ] **[AUD-P1-7]** 补齐外设热插拔检测与采样率协商/回退（或清晰降级处理）
+- [ ] **[I18N-P1 / P2]** 实现德语/捷克/匈牙利/波兰 `NotationType.standard` 地域 `H/B` 记谱；消除 UI 硬编码英文/中文（顶栏、离线分析页、编辑器、弹窗、设置副标题原始枚举键）；逐语种核对补齐 14 语种 ARB 真实翻译
+- [ ] **[DOC]** 根据最终代码实况更新 `docs/feature_matrix.md` 与 `docs/migration_status.md`，剔除全部虚构文件路径并保证文档与代码 100% 一致

@@ -376,6 +376,8 @@ class TunerHomeScreen extends ConsumerWidget {
         currentInstrument: state.currentInstrument,
         waveformStrokeWidth: state.preferences.waveformStrokeWidth,
         notePrintOptions: state.notePrintOptions,
+        audioError: state.audioError,
+        onRetryAudio: notifier.retryAudioPipeline,
         onOpenInstrumentList: () => _openInstruments(context, ref, state),
         onExportWav: () {
           final wav = notifier.exportWavSnapshot();
@@ -412,6 +414,8 @@ class TunerHomeScreen extends ConsumerWidget {
       waveformStrokeWidth: state.preferences.waveformStrokeWidth,
       currentFrequency: state.currentFrequency,
       notePrintOptions: state.notePrintOptions,
+      audioError: state.audioError,
+      onRetryAudio: notifier.retryAudioPipeline,
       onOpenScientificMode: () => notifier.setScientificMode(true),
       onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
       onOpenPreferences: () => _openPreferences(context, state),

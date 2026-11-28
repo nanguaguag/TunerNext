@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/widgets.dart';
 import 'package:record/record.dart';
 
@@ -63,12 +65,14 @@ class RecordPluginMicrophoneDriver implements MicrophoneDriver {
     : _recorder = recorder ?? AudioRecorder();
 
   final AudioRecorder _recorder;
+  bool _stoppedOnPause = false;
 
   @override
   Future<bool> hasPermission() => _recorder.hasPermission();
 
   @override
   Future<Stream<Uint8List>> startStream(int sampleRate) async {
+    _stoppedOnPause = false;
     return _recorder.startStream(
       RecordConfig(
         encoder: AudioEncoder.pcm16bits,
@@ -84,13 +88,28 @@ class RecordPluginMicrophoneDriver implements MicrophoneDriver {
   }
 
   @override
-  Future<void> pause() => _recorder.pause();
+  Future<void> pause() async {
+    // Stopping releases native Android AudioRecord / iOS AVAudioSession so hardware
+    // privacy indicators turn off and battery is conserved in background.
+    _stoppedOnPause = true;
+    await _recorder.stop();
+  }
 
   @override
-  Future<void> resume() => _recorder.resume();
+  Future<void> resume() {
+    if (_stoppedOnPause) {
+      return Future<void>.error(
+        StateError(
+          'Recorder hardware was stopped on pause; stream restart required',
+        ),
+      );
+    }
+    return _recorder.resume();
+  }
 
   @override
   Future<void> stop() async {
+    _stoppedOnPause = false;
     try {
       await _recorder.stop();
     } catch (_) {}
@@ -98,6 +117,7 @@ class RecordPluginMicrophoneDriver implements MicrophoneDriver {
 
   @override
   Future<void> dispose() async {
+    _stoppedOnPause = false;
     try {
       await _recorder.dispose();
     } catch (_) {}
@@ -118,6 +138,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
     this.sampleRate = AcousticConstants.defaultSampleRate,
     this.channelCount = 1,
     this.handleLifecycleEvents = true,
+    this.platformOverride,
   }) : _driver = driver ?? RecordPluginMicrophoneDriver(),
        assert(sampleRate > 0, 'Sample rate must be positive'),
        assert(channelCount == 1, 'Only mono audio is currently supported') {
@@ -137,6 +158,9 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   /// Whether this source automatically attaches to [WidgetsBinding] lifecycle changes.
   final bool handleLifecycleEvents;
 
+  /// Optional platform override used in unit tests to verify desktop vs mobile lifecycle rules.
+  final TargetPlatform? platformOverride;
+
   final StreamController<Float32List> _sampleController =
       StreamController<Float32List>.broadcast();
   final StreamController<AudioSourceState> _stateController =
@@ -147,6 +171,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   StreamSubscription<Uint8List>? _streamSubscription;
   bool _wasRecordingBeforeSleep = false;
   bool _isDisposed = false;
+  bool _isStarting = false;
   int? _leftoverByte;
 
   @override
@@ -181,10 +206,13 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   @override
   Future<void> start() async {
     _checkNotDisposed();
-    if (_state == AudioSourceState.recording) return;
+    if (_state == AudioSourceState.recording || _isStarting) return;
 
+    _isStarting = true;
     try {
       final hasPermission = await _driver.hasPermission();
+      if (_isDisposed) return;
+
       if (!hasPermission) {
         const error = PermissionDeniedError(isPermanentlyDenied: false);
         _lastError = error;
@@ -196,7 +224,16 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
       }
 
       await _streamSubscription?.cancel();
+      _streamSubscription = null;
+      if (_isDisposed) return;
+
       final byteStream = await _driver.startStream(sampleRate);
+      if (_isDisposed) {
+        try {
+          await _driver.stop();
+        } catch (_) {}
+        return;
+      }
 
       _lastError = null;
       _leftoverByte = null;
@@ -229,6 +266,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
           }
         },
         onError: (Object error) {
+          if (_isDisposed) return;
           final sourceError = MicrophoneUnavailableError(error.toString());
           _lastError = sourceError;
           _changeState(AudioSourceState.error);
@@ -237,19 +275,22 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
           }
         },
         onDone: () {
-          if (_state == AudioSourceState.recording) {
+          if (!_isDisposed && _state == AudioSourceState.recording) {
             _changeState(AudioSourceState.idle);
           }
         },
         cancelOnError: false,
       );
     } catch (e) {
+      if (_isDisposed) return;
       final sourceError = MicrophoneUnavailableError(e.toString());
       _lastError = sourceError;
       _changeState(AudioSourceState.error);
       if (!_sampleController.isClosed) {
         _sampleController.addError(sourceError);
       }
+    } finally {
+      _isStarting = false;
     }
   }
 
@@ -258,6 +299,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
     _checkNotDisposed();
     if (_state != AudioSourceState.recording) return;
 
+    _leftoverByte = null;
     _changeState(AudioSourceState.paused);
     try {
       await _driver.pause();
@@ -270,11 +312,17 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
     if (_state == AudioSourceState.recording) return;
 
     if (_state == AudioSourceState.paused) {
-      _changeState(AudioSourceState.recording);
       try {
         await _driver.resume();
-      } catch (e) {
-        // If resume fails on some platform drivers, fall back to clean start
+        if (_isDisposed) return;
+        _leftoverByte = null;
+        _changeState(AudioSourceState.recording);
+      } catch (_) {
+        if (_isDisposed) return;
+        await _streamSubscription?.cancel();
+        _streamSubscription = null;
+        _leftoverByte = null;
+        _changeState(AudioSourceState.idle);
         await start();
       }
     } else {
@@ -287,6 +335,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
     _checkNotDisposed();
     if (_state == AudioSourceState.idle) return;
 
+    _leftoverByte = null;
     _changeState(AudioSourceState.idle);
 
     await _streamSubscription?.cancel();
@@ -301,6 +350,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   Future<void> dispose() async {
     if (_isDisposed) return;
     _isDisposed = true;
+    _leftoverByte = null;
     _changeState(AudioSourceState.disposed);
 
     if (handleLifecycleEvents) {
@@ -333,9 +383,21 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   ) async {
     if (_isDisposed) return;
 
+    final platform = platformOverride ?? defaultTargetPlatform;
+    final isDesktop =
+        platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.windows ||
+        platform == TargetPlatform.linux;
+
     switch (lifecycleState) {
-      case AppLifecycleState.paused:
       case AppLifecycleState.inactive:
+        // On desktop platforms, `inactive` fires on window focus loss (e.g. reading sheet music).
+        if (!isDesktop && _state == AudioSourceState.recording) {
+          _wasRecordingBeforeSleep = true;
+          await pause();
+        }
+        break;
+      case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
         if (_state == AudioSourceState.recording) {
           _wasRecordingBeforeSleep = true;

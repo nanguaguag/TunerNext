@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_source_interface.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/predefined_instruments.dart';
 import '../../domain/models/musical_note.dart';
@@ -10,6 +11,7 @@ import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/audio_error_banner.dart';
 import '../common/quick_settings_bar.dart';
 import '../dialogs/reference_note_dialog.dart';
 import '../dialogs/temperament_dialog.dart';
@@ -42,6 +44,8 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.waveformStrokeWidth = 2.0,
     this.currentFrequency,
     this.notePrintOptions,
+    this.audioError,
+    this.onRetryAudio,
     this.onOpenPreferences,
     this.onOpenInstrumentList,
     this.onOpenScientificMode,
@@ -62,6 +66,8 @@ class InstrumentTunerScreen extends StatefulWidget {
   final double waveformStrokeWidth;
   final double? currentFrequency;
   final NotePrintOptions? notePrintOptions;
+  final AudioSourceError? audioError;
+  final VoidCallback? onRetryAudio;
 
   final VoidCallback? onOpenPreferences;
   final VoidCallback? onOpenInstrumentList;
@@ -339,6 +345,12 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.audioError != null)
+              AudioErrorBanner(
+                error: widget.audioError!,
+                onRetry: widget.onRetryAudio,
+              ),
+
             // 1. Top Status & Cent Deviation Banner
             TuningIndicatorBanner(
               targetNote: _targetNote ?? _referenceNote,

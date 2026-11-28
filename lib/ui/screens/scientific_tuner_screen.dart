@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
+import '../../audio/audio_source_interface.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/models/musical_note.dart';
@@ -11,6 +12,7 @@ import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/audio_error_banner.dart';
 import '../common/quick_settings_bar.dart';
 import '../plot/autocorrelation_plot.dart';
 import '../plot/gesture_based_viewport.dart';
@@ -61,6 +63,8 @@ class ScientificTunerScreen extends StatefulWidget {
     this.initialStaffClef = StaffClef.grand,
     this.initialKeySignature = 0,
     this.notePrintOptions,
+    this.audioError,
+    this.onRetryAudio,
     this.onNavigateUp,
     this.onOpenPreferences,
     this.onOpenInstrumentTunerMode,
@@ -107,6 +111,8 @@ class ScientificTunerScreen extends StatefulWidget {
   final StaffClef initialStaffClef;
   final int initialKeySignature;
   final NotePrintOptions? notePrintOptions;
+  final AudioSourceError? audioError;
+  final VoidCallback? onRetryAudio;
   final VoidCallback? onNavigateUp;
   final VoidCallback? onOpenPreferences;
   final VoidCallback? onOpenInstrumentTunerMode;
@@ -310,11 +316,25 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         onStretchTuningClicked: widget.onOpenStretchTuning,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
-          child: orientation == Orientation.landscape
-              ? _buildLandscapeLayout(freqData, corrData, outline)
-              : _buildPortraitLayout(freqData, corrData, outline),
+        child: Column(
+          children: [
+            if (widget.audioError != null)
+              AudioErrorBanner(
+                error: widget.audioError!,
+                onRetry: widget.onRetryAudio,
+              ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12.0,
+                  vertical: 8.0,
+                ),
+                child: orientation == Orientation.landscape
+                    ? _buildLandscapeLayout(freqData, corrData, outline)
+                    : _buildPortraitLayout(freqData, corrData, outline),
+              ),
+            ),
+          ],
         ),
       ),
     );

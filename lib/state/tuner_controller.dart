@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../audio/audio_messages.dart';
 import '../audio/audio_pipeline_coordinator.dart';
+import '../audio/audio_source_interface.dart';
 import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/instrument_io.dart';
@@ -29,6 +30,7 @@ class TunerController extends Notifier<TunerAppState> {
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
   StreamSubscription<AudioAnalysisResult>? _analysisSubscription;
+  StreamSubscription<AudioSourceError?>? _errorSubscription;
   AppPreferences? _preferences;
 
   @override
@@ -45,6 +47,7 @@ class TunerController extends Notifier<TunerAppState> {
     ref.onDispose(() {
       _syncKeepScreenOn(false);
       _analysisSubscription?.cancel();
+      _errorSubscription?.cancel();
       _audioCoordinator.dispose();
       _preferences?.removeListener(_onPreferencesChanged);
       _preferences = null;
@@ -128,6 +131,17 @@ class TunerController extends Notifier<TunerAppState> {
 
   /// Starts the platform microphone or mock audio source and connects the Isolate pipeline.
   Future<void> startAudioPipeline({bool forceMock = false}) async {
+    await _errorSubscription?.cancel();
+    _errorSubscription = _audioCoordinator.errorStream.listen((
+      AudioSourceError? error,
+    ) {
+      state = state.copyWith(
+        isAudioRunning: _audioCoordinator.isRunning,
+        audioError: error,
+        clearAudioError: error == null,
+      );
+    });
+
     await _audioCoordinator.start(
       preferences: state.preferences,
       forceMock: forceMock,
@@ -143,7 +157,18 @@ class TunerController extends Notifier<TunerAppState> {
       },
     );
 
-    state = state.copyWith(isAudioRunning: _audioCoordinator.isRunning);
+    final err = _audioCoordinator.lastError;
+    state = state.copyWith(
+      isAudioRunning: _audioCoordinator.isRunning,
+      audioError: err,
+      clearAudioError: err == null,
+    );
+  }
+
+  /// Stops and retries starting the audio capture pipeline (e.g. after permission grant).
+  Future<void> retryAudioPipeline() async {
+    await _audioCoordinator.stop();
+    await startAudioPipeline();
   }
 
   void _onAudioAnalysisResult(AudioAnalysisResult result) {

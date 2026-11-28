@@ -36,6 +36,7 @@ class AudioRingBuffer {
   int _writeIndex = 0;
   int _readIndex = 0;
   int _availableSamples = 0;
+  int _validSnapshotSamples = 0;
 
   int _totalSamplesWritten = 0;
   int _totalSamplesRead = 0;
@@ -78,8 +79,14 @@ class AudioRingBuffer {
   /// - [count]: Optional number of samples to write from [samples] (defaults to `samples.length`).
   /// - Returns the actual number of samples written.
   int write(Float32List samples, [int? count]) {
-    final toWrite = count ?? samples.length;
+    final toWrite = math.min(count ?? samples.length, samples.length);
     if (toWrite <= 0) return 0;
+
+    if (!allowOverwriteOnOverflow && _availableSamples + toWrite > capacity) {
+      final space = capacity - _availableSamples;
+      if (space <= 0) return 0;
+      return write(samples, space);
+    }
 
     if (toWrite > capacity) {
       // If the incoming chunk is larger than total buffer capacity, only the latest
@@ -96,18 +103,13 @@ class AudioRingBuffer {
       _writeIndex = 0;
       _readIndex = 0;
       _availableSamples = capacity;
+      _validSnapshotSamples = capacity;
       _totalSamplesWritten += toWrite;
       return actualChunk;
     }
 
     // Check for overflow
     if (_availableSamples + toWrite > capacity) {
-      if (!allowOverwriteOnOverflow) {
-        final space = capacity - _availableSamples;
-        if (space <= 0) return 0;
-        return write(samples, space);
-      }
-
       final overflow = (_availableSamples + toWrite) - capacity;
       _droppedSamples += overflow;
       _overflowOccurrences++;
@@ -126,6 +128,7 @@ class AudioRingBuffer {
 
     _writeIndex = (_writeIndex + toWrite) % capacity;
     _availableSamples += toWrite;
+    _validSnapshotSamples = math.min(capacity, _validSnapshotSamples + toWrite);
     _totalSamplesWritten += toWrite;
 
     return toWrite;
@@ -135,8 +138,14 @@ class AudioRingBuffer {
   ///
   /// Avoids intermediate memory allocations when reading directly from platform audio streams.
   int writeInt16(Int16List samples, [int? count]) {
-    final toWrite = count ?? samples.length;
+    final toWrite = math.min(count ?? samples.length, samples.length);
     if (toWrite <= 0) return 0;
+
+    if (!allowOverwriteOnOverflow && _availableSamples + toWrite > capacity) {
+      final space = capacity - _availableSamples;
+      if (space <= 0) return 0;
+      return writeInt16(samples, space);
+    }
 
     const norm = 1.0 / 32768.0;
 
@@ -152,17 +161,12 @@ class AudioRingBuffer {
       _writeIndex = 0;
       _readIndex = 0;
       _availableSamples = capacity;
+      _validSnapshotSamples = capacity;
       _totalSamplesWritten += toWrite;
       return capacity;
     }
 
     if (_availableSamples + toWrite > capacity) {
-      if (!allowOverwriteOnOverflow) {
-        final space = capacity - _availableSamples;
-        if (space <= 0) return 0;
-        return writeInt16(samples, space);
-      }
-
       final overflow = (_availableSamples + toWrite) - capacity;
       _droppedSamples += overflow;
       _overflowOccurrences++;
@@ -182,6 +186,7 @@ class AudioRingBuffer {
 
     _writeIndex = (_writeIndex + toWrite) % capacity;
     _availableSamples += toWrite;
+    _validSnapshotSamples = math.min(capacity, _validSnapshotSamples + toWrite);
     _totalSamplesWritten += toWrite;
 
     return toWrite;
@@ -240,6 +245,12 @@ class AudioRingBuffer {
   /// Peeks at [windowSize] samples starting at [offset] from the current read pointer
   /// without advancing the read position.
   int peek(Float32List destination, {required int windowSize, int offset = 0}) {
+    if (windowSize <= 0) {
+      throw ArgumentError.value(windowSize, 'windowSize', 'Must be positive');
+    }
+    if (offset < 0) {
+      throw ArgumentError.value(offset, 'offset', 'Must be non-negative');
+    }
     if (destination.length < windowSize) {
       throw ArgumentError(
         'destination buffer length (${destination.length}) must be >= windowSize ($windowSize)',
@@ -284,7 +295,7 @@ class AudioRingBuffer {
     }
 
     final effectiveCount = math.min(count, capacity);
-    final validSamples = math.min(effectiveCount, _totalSamplesWritten);
+    final validSamples = math.min(effectiveCount, _validSnapshotSamples);
     final padCount = count - validSamples;
 
     // Pad beginning with silence if not enough samples written yet
@@ -326,6 +337,7 @@ class AudioRingBuffer {
     _writeIndex = 0;
     _readIndex = 0;
     _availableSamples = 0;
+    _validSnapshotSamples = 0;
   }
 
   /// Resets cumulative diagnostic counters ([totalSamplesWritten], [totalSamplesRead],

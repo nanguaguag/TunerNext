@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../core/constants/acoustic_constants.dart';
 import '../data/preferences/app_preferences.dart';
+import '../domain/models/dsp_enums.dart';
 import '../ui/plot/line_coordinates.dart';
 import 'audio_messages.dart';
 import 'audio_processing_isolate.dart';
@@ -19,50 +20,127 @@ import 'wave_writer.dart';
 class AudioPipelineCoordinator {
   AudioPipelineCoordinator({
     this.sampleRate = AcousticConstants.defaultSampleRate,
+    this.audioSourceFactory,
   }) : _waveRingBuffer = AudioRingBuffer(
          capacity: sampleRate * 10,
        ); // 10s ring buffer
 
   final int sampleRate;
+  final AudioSource Function(int sampleRate)? audioSourceFactory;
   final AudioRingBuffer _waveRingBuffer;
 
   AudioProcessingIsolate? _isolate;
   AudioSource? _audioSource;
   StreamSubscription<Float32List>? _sampleSubscription;
+  StreamSubscription<AudioSourceState>? _sourceStateSubscription;
   StreamSubscription<AudioAnalysisResult>? _resultSubscription;
+  StreamSubscription<WorkerErrorMessage>? _workerErrorSubscription;
 
   bool _isRunning = false;
+  bool _isStarting = false;
   bool get isRunning => _isRunning;
+  AudioSourceError? _lastError;
+  AudioSourceError? get lastError => _lastError;
+
+  int _waveWriterDuration = 1;
+  PitchAlgorithm? _lastAlgorithm;
+  AcousticWeightingMode? _lastWeightingMode;
+  int? _lastWindowSize;
+  int? _lastStride;
+  int? _lastSensitivity;
+  int? _lastSmootherOrder;
+  bool? _lastUseMedianFilter;
+  bool? _lastUseOctaveJumpGate;
+  double? _lastMpmCutoffClarity;
+  double? _lastMpmPeakThresholdRatio;
+  int? _lastTwmMaxHarmonics;
+  double? _lastTwmInharmonicity;
+  double? _lastTwmMaxMismatchError;
 
   final StreamController<AudioAnalysisResult> _analysisStreamController =
       StreamController<AudioAnalysisResult>.broadcast();
   Stream<AudioAnalysisResult> get analysisStream =>
       _analysisStreamController.stream;
 
+  final StreamController<AudioSourceError?> _errorStreamController =
+      StreamController<AudioSourceError?>.broadcast();
+  Stream<AudioSourceError?> get errorStream => _errorStreamController.stream;
+
+  void _setError(AudioSourceError? error) {
+    _lastError = error;
+    if (!_errorStreamController.isClosed) {
+      _errorStreamController.add(error);
+    }
+  }
+
+  int _computeStride(AppPreferences preferences) {
+    return (preferences.windowSize * (1.0 - preferences.overlapPercent / 100.0))
+        .round()
+        .clamp(1, preferences.windowSize);
+  }
+
+  void _cachePreferences(AppPreferences preferences, int stride) {
+    _waveWriterDuration = preferences.waveWriterDuration;
+    _lastAlgorithm = preferences.pitchAlgorithm;
+    _lastWeightingMode = preferences.acousticWeighting;
+    _lastWindowSize = preferences.windowSize;
+    _lastStride = stride;
+    _lastSensitivity = preferences.sensitivity;
+    _lastSmootherOrder = preferences.numMovingAverage;
+    _lastUseMedianFilter = preferences.medianFilter;
+    _lastUseOctaveJumpGate = preferences.octaveJumpGate;
+    _lastMpmCutoffClarity = preferences.mpmCutoffClarity;
+    _lastMpmPeakThresholdRatio = preferences.mpmPeakThresholdRatio;
+    _lastTwmMaxHarmonics = preferences.twmMaxHarmonics;
+    _lastTwmInharmonicity = preferences.twmInharmonicity;
+    _lastTwmMaxMismatchError = preferences.twmMaxMismatchError;
+  }
+
+  void _clearCachedPreferences() {
+    _lastAlgorithm = null;
+    _lastWeightingMode = null;
+    _lastWindowSize = null;
+    _lastStride = null;
+    _lastSensitivity = null;
+    _lastSmootherOrder = null;
+    _lastUseMedianFilter = null;
+    _lastUseOctaveJumpGate = null;
+    _lastMpmCutoffClarity = null;
+    _lastMpmPeakThresholdRatio = null;
+    _lastTwmMaxHarmonics = null;
+    _lastTwmInharmonicity = null;
+    _lastTwmMaxMismatchError = null;
+  }
+
   /// Starts the end-to-end audio pipeline.
   ///
-  /// Spawns the background Isolate, attempts to start platform microphone capture,
-  /// and automatically falls back to [MockAudioSource] if hardware is unavailable.
+  /// Spawns the background Isolate and starts audio capture (or [MockAudioSource]
+  /// when [forceMock] is true). Hardware/permission failures are surfaced via
+  /// [errorStream] and [lastError] instead of silently falling back to mock audio.
   Future<void> start({
     required AppPreferences preferences,
     bool forceMock = false,
   }) async {
-    if (_isRunning) return;
+    if (_isRunning || _isStarting) return;
+    _isStarting = true;
 
     try {
-      final stride =
-          (preferences.windowSize * (1.0 - preferences.overlapPercent / 100.0))
-              .round()
-              .clamp(128, preferences.windowSize);
+      _setError(null);
+      final stride = _computeStride(preferences);
+      _cachePreferences(preferences, stride);
 
       // 1. Spawn and initialize background DSP worker isolate
       _isolate = AudioProcessingIsolate();
+      _workerErrorSubscription = _isolate!.errorStream.listen((msg) {
+        debugPrint('Audio worker error: $msg');
+      });
       await _isolate!.start(
         sampleRate: sampleRate,
         windowSize: preferences.windowSize,
         stride: stride,
         algorithm: preferences.pitchAlgorithm,
         weightingMode: preferences.acousticWeighting,
+        smootherOrder: preferences.numMovingAverage,
         includeSpectrum: true,
         includeWaveformSnapshot: true,
         maxFps:
@@ -82,7 +160,17 @@ class AudioPipelineCoordinator {
         includeWaveformSnapshot: true,
       );
 
-      // 2. Initialize Audio Source (Microphone with Mock fallback)
+      // 2. Connect isolate results -> telemetry broadcast (unthrottled for 100% audio window coverage)
+      _resultSubscription = _isolate!.unthrottledResultStream.listen((
+        AudioAnalysisResult result,
+      ) {
+        if (!_analysisStreamController.isClosed) {
+          _analysisStreamController.add(result);
+        }
+      });
+
+      // 3. Create Audio Source and attach listeners BEFORE calling start()
+      // so initial permission/hardware errors emitted on the broadcast stream are never lost.
       if (forceMock) {
         _audioSource = MockAudioSource(
           sampleRate: sampleRate,
@@ -93,79 +181,158 @@ class AudioPipelineCoordinator {
           ),
           isRealtime: true,
         );
-        await _audioSource!.start();
       } else {
-        try {
-          final micSource = MicrophoneAudioSource(sampleRate: sampleRate);
-          await micSource.start();
-          _audioSource = micSource;
-        } catch (_) {
-          // Fallback to Mock source if microphone is unavailable or running in tests
-          _audioSource = MockAudioSource(
-            sampleRate: sampleRate,
-            initialSignal: MockHarmonicSignal(
-              fundamentalFrequency: 440.0,
-              harmonicAmplitudes: const [1.0, 0.5, 0.25],
-              overallAmplitude: 0.8,
-            ),
-            isRealtime: true,
-          );
-          await _audioSource!.start();
-        }
+        _audioSource =
+            audioSourceFactory?.call(sampleRate) ??
+            MicrophoneAudioSource(sampleRate: sampleRate);
       }
 
-      // 3. Connect audio stream -> isolate & wave buffer
       _sampleSubscription = _audioSource!.sampleStream.listen(
         (Float32List chunk) {
-          _waveRingBuffer.write(chunk);
+          if (_waveWriterDuration > 0) {
+            _waveRingBuffer.write(chunk);
+          }
           _isolate?.postSamples(chunk);
         },
         onError: (Object error) {
-          debugPrint('Audio pipeline sample stream error: $error');
+          final sourceError = error is AudioSourceError
+              ? error
+              : MicrophoneUnavailableError(error.toString());
+          _isRunning = false;
+          _setError(sourceError);
         },
       );
 
-      // 4. Connect isolate results -> telemetry broadcast (unthrottled for 100% audio window coverage)
-      _resultSubscription = _isolate!.unthrottledResultStream.listen((
-        AudioAnalysisResult result,
+      _sourceStateSubscription = _audioSource!.stateStream.listen((
+        sourceState,
       ) {
-        if (!_analysisStreamController.isClosed) {
-          _analysisStreamController.add(result);
+        if (sourceState == AudioSourceState.error) {
+          _isRunning = false;
+          _setError(
+            _audioSource?.lastError ??
+                const MicrophoneUnavailableError('Microphone hardware error'),
+          );
+        } else if (sourceState == AudioSourceState.idle && _isRunning) {
+          _isRunning = false;
+          _setError(
+            const MicrophoneUnavailableError(
+              'Microphone stream ended unexpectedly',
+            ),
+          );
+        } else if (sourceState == AudioSourceState.recording) {
+          _isRunning = true;
+          _setError(null);
         }
       });
 
-      _isRunning = true;
+      await _audioSource!.start();
+
+      if (_audioSource?.state == AudioSourceState.recording) {
+        _isRunning = true;
+      } else {
+        final startupError =
+            _lastError ??
+            _audioSource?.lastError ??
+            const MicrophoneUnavailableError('Failed to start audio source');
+        await stop();
+        _setError(startupError);
+      }
     } catch (e, st) {
       debugPrint('Failed to start audio pipeline coordinator: $e\n$st');
+      final startupError = e is AudioSourceError
+          ? e
+          : MicrophoneUnavailableError(e.toString());
       await stop();
+      _setError(startupError);
+    } finally {
+      _isStarting = false;
     }
   }
 
-  /// Hot-reconfigures the DSP pipeline with updated preferences.
+  /// Hot-reconfigures the DSP pipeline with only changed preferences.
   void reconfigure(AppPreferences preferences) {
+    _waveWriterDuration = preferences.waveWriterDuration;
+    if (_waveWriterDuration <= 0) {
+      _waveRingBuffer.clear();
+    }
+
     if (_isolate == null || !_isRunning) return;
 
-    final stride =
-        (preferences.windowSize * (1.0 - preferences.overlapPercent / 100.0))
-            .round()
-            .clamp(128, preferences.windowSize);
+    final stride = _computeStride(preferences);
+    final algorithm = preferences.pitchAlgorithm != _lastAlgorithm
+        ? preferences.pitchAlgorithm
+        : null;
+    final weighting = preferences.acousticWeighting != _lastWeightingMode
+        ? preferences.acousticWeighting
+        : null;
+    final windowSize = preferences.windowSize != _lastWindowSize
+        ? preferences.windowSize
+        : null;
+    final changedStride = stride != _lastStride ? stride : null;
+    final sensitivity = preferences.sensitivity != _lastSensitivity
+        ? preferences.sensitivity
+        : null;
+    final smootherOrder = preferences.numMovingAverage != _lastSmootherOrder
+        ? preferences.numMovingAverage
+        : null;
+    final useMedianFilter = preferences.medianFilter != _lastUseMedianFilter
+        ? preferences.medianFilter
+        : null;
+    final useOctaveJumpGate =
+        preferences.octaveJumpGate != _lastUseOctaveJumpGate
+        ? preferences.octaveJumpGate
+        : null;
+    final mpmCutoff = preferences.mpmCutoffClarity != _lastMpmCutoffClarity
+        ? preferences.mpmCutoffClarity
+        : null;
+    final mpmPeakRatio =
+        preferences.mpmPeakThresholdRatio != _lastMpmPeakThresholdRatio
+        ? preferences.mpmPeakThresholdRatio
+        : null;
+    final twmMaxHarmonics = preferences.twmMaxHarmonics != _lastTwmMaxHarmonics
+        ? preferences.twmMaxHarmonics
+        : null;
+    final twmInharmonicity =
+        preferences.twmInharmonicity != _lastTwmInharmonicity
+        ? preferences.twmInharmonicity
+        : null;
+    final twmMaxMismatch =
+        preferences.twmMaxMismatchError != _lastTwmMaxMismatchError
+        ? preferences.twmMaxMismatchError
+        : null;
+
+    if (algorithm == null &&
+        weighting == null &&
+        windowSize == null &&
+        changedStride == null &&
+        sensitivity == null &&
+        smootherOrder == null &&
+        useMedianFilter == null &&
+        useOctaveJumpGate == null &&
+        mpmCutoff == null &&
+        mpmPeakRatio == null &&
+        twmMaxHarmonics == null &&
+        twmInharmonicity == null &&
+        twmMaxMismatch == null) {
+      return;
+    }
+
+    _cachePreferences(preferences, stride);
 
     _isolate!.configure(
-      algorithm: preferences.pitchAlgorithm,
-      weightingMode: preferences.acousticWeighting,
-      windowSize: preferences.windowSize,
-      stride: stride,
-      sensitivity: preferences.sensitivity,
-      smootherOrder: preferences.numMovingAverage,
-      useMedianFilter: preferences.medianFilter,
-      useOctaveJumpGate: preferences.octaveJumpGate,
-      mpmCutoffClarity: preferences.mpmCutoffClarity,
-      mpmPeakThresholdRatio: preferences.mpmPeakThresholdRatio,
-      twmMaxHarmonics: preferences.twmMaxHarmonics,
-      twmInharmonicity: preferences.twmInharmonicity,
-      twmMaxMismatchError: preferences.twmMaxMismatchError,
-      includeSpectrum: true,
-      includeWaveformSnapshot: true,
+      algorithm: algorithm,
+      weightingMode: weighting,
+      windowSize: windowSize,
+      stride: changedStride,
+      sensitivity: sensitivity,
+      smootherOrder: smootherOrder,
+      useMedianFilter: useMedianFilter,
+      useOctaveJumpGate: useOctaveJumpGate,
+      mpmCutoffClarity: mpmCutoff,
+      mpmPeakThresholdRatio: mpmPeakRatio,
+      twmMaxHarmonics: twmMaxHarmonics,
+      twmInharmonicity: twmInharmonicity,
+      twmMaxMismatchError: twmMaxMismatch,
     );
   }
 
@@ -272,12 +439,19 @@ class AudioPipelineCoordinator {
   /// Gracefully stops audio capture and processing.
   Future<void> stop() async {
     _isRunning = false;
+    _clearCachedPreferences();
 
     await _sampleSubscription?.cancel();
     _sampleSubscription = null;
 
+    await _sourceStateSubscription?.cancel();
+    _sourceStateSubscription = null;
+
     await _resultSubscription?.cancel();
     _resultSubscription = null;
+
+    await _workerErrorSubscription?.cancel();
+    _workerErrorSubscription = null;
 
     try {
       await _audioSource?.stop();
@@ -295,5 +469,6 @@ class AudioPipelineCoordinator {
   Future<void> dispose() async {
     await stop();
     await _analysisStreamController.close();
+    await _errorStreamController.close();
   }
 }

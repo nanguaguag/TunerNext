@@ -433,6 +433,51 @@ void main() {
           throwsA(isA<ArgumentError>()),
         );
         expect(() => rb.getLatestSnapshot(0), throwsA(isA<ArgumentError>()));
+        expect(
+          () => rb.peek(dest, windowSize: 0),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(
+          () => rb.peek(dest, windowSize: 4, offset: -1),
+          throwsA(isA<ArgumentError>()),
+        );
+      },
+    );
+  });
+
+  group('Slice A Regression Tests', () {
+    test(
+      'clear() prevents getLatestSnapshot() from returning stale pre-clear audio',
+      () {
+        final rb = AudioRingBuffer(capacity: 8);
+        rb.write(Float32List.fromList([1.0, 2.0, 3.0, 4.0, 5.0]));
+
+        rb.clear();
+
+        final snapshot = rb.getLatestSnapshot(4);
+        expect(snapshot, [0.0, 0.0, 0.0, 0.0]);
+        expect(rb.totalSamplesWritten, 5);
+      },
+    );
+
+    test(
+      'allowOverwriteOnOverflow: false respects capacity when incoming chunk exceeds capacity',
+      () {
+        final rb = AudioRingBuffer(
+          capacity: 4,
+          allowOverwriteOnOverflow: false,
+        );
+        rb.write(Float32List.fromList([10.0, 20.0]));
+
+        final written = rb.write(
+          Float32List.fromList([30.0, 40.0, 50.0, 60.0, 70.0]),
+        );
+        expect(written, 2);
+        expect(rb.availableSamples, 4);
+
+        final out = Float32List(4);
+        rb.read(out, windowSize: 4);
+        expect(out, [10.0, 20.0, 30.0, 40.0]);
       },
     );
   });

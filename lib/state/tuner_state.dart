@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../audio/audio_source_interface.dart';
 import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/predefined_instruments.dart';
@@ -38,6 +39,7 @@ class TunerAppState {
     this.correlationPlotDataYZeroPosition = 0.5,
     this.harmonicFrequencies,
     this.isAudioRunning = false,
+    this.audioError,
   });
 
   factory TunerAppState.initial({AppPreferences? preferences}) {
@@ -79,6 +81,7 @@ class TunerAppState {
   final double correlationPlotDataYZeroPosition;
   final List<double>? harmonicFrequencies;
   final bool isAudioRunning;
+  final AudioSourceError? audioError;
 
   /// Active musical note notation and octave representation settings.
   NotePrintOptions get notePrintOptions =>
@@ -109,6 +112,8 @@ class TunerAppState {
     double? correlationPlotDataYZeroPosition,
     List<double>? harmonicFrequencies,
     bool? isAudioRunning,
+    AudioSourceError? audioError,
+    bool clearAudioError = false,
   }) {
     return TunerAppState(
       preferences: preferences ?? this.preferences,
@@ -139,6 +144,7 @@ class TunerAppState {
           this.correlationPlotDataYZeroPosition,
       harmonicFrequencies: harmonicFrequencies ?? this.harmonicFrequencies,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,
+      audioError: clearAudioError ? null : (audioError ?? this.audioError),
     );
   }
 }

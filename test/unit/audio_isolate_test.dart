@@ -429,4 +429,151 @@ void main() {
       },
     );
   });
+
+  group('Slice A Stability & Lifecycle Regression Tests', () {
+    test(
+      'dispose() called concurrently with start() does not hang and leaves uninitialized',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        final startFuture = isolate.start(
+          sampleRate: 44100,
+          windowSize: 1024,
+          stride: 256,
+        );
+        await isolate.dispose();
+        await startFuture.timeout(const Duration(seconds: 3));
+
+        expect(isolate.isDisposed, isTrue);
+        expect(isolate.isInitialized, isFalse);
+      },
+    );
+
+    test(
+      'invalid non-power-of-two windowSize emits WorkerErrorMessage and keeps worker alive',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 1024,
+          stride: 256,
+          maxFps: null,
+        );
+
+        final errors = <WorkerErrorMessage>[];
+        final errorCompleter = Completer<void>();
+        final errSub = isolate.errorStream.listen((err) {
+          errors.add(err);
+          if (!errorCompleter.isCompleted) errorCompleter.complete();
+        });
+
+        isolate.configure(windowSize: 1000);
+        await errorCompleter.future.timeout(const Duration(seconds: 3));
+        expect(errors, isNotEmpty);
+
+        final resultCompleter = Completer<AudioAnalysisResult>();
+        final resSub = isolate.unthrottledResultStream.listen((res) {
+          if (!res.isSilence && !resultCompleter.isCompleted) {
+            resultCompleter.complete(res);
+          }
+        });
+
+        final source = MockAudioSource(
+          sampleRate: 44100,
+          initialSignal: const MockSineWaveSignal(frequency: 440.0),
+        );
+        for (var i = 0; i < 4; i++) {
+          isolate.postSamples(source.generateBuffer(512));
+        }
+
+        final result = await resultCompleter.future.timeout(
+          const Duration(seconds: 3),
+        );
+        expect(result.smoothedFrequency, closeTo(440.0, 2.0));
+
+        await resSub.cancel();
+        await errSub.cancel();
+        await isolate.dispose();
+      },
+    );
+
+    test(
+      'configure() with unchanged windowSize preserves buffered audio in worker ring buffer',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 1024,
+          stride: 256,
+          maxFps: null,
+        );
+
+        final source = MockAudioSource(
+          sampleRate: 44100,
+          initialSignal: const MockSineWaveSignal(frequency: 440.0),
+        );
+
+        // Buffer 768 samples (less than 1024 window).
+        isolate.postSamples(source.generateBuffer(768));
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+
+        // Reconfigure non-window parameter while passing same windowSize.
+        isolate.configure(windowSize: 1024, sensitivity: 65);
+
+        final resultCompleter = Completer<AudioAnalysisResult>();
+        final sub = isolate.unthrottledResultStream.listen((res) {
+          if (!resultCompleter.isCompleted) resultCompleter.complete(res);
+        });
+
+        // Adding 256 more samples completes 1024 only if the 768 samples were NOT wiped!
+        isolate.postSamples(source.generateBuffer(256));
+        final result = await resultCompleter.future.timeout(
+          const Duration(seconds: 3),
+        );
+        expect(result.isSilence, isFalse);
+
+        await sub.cancel();
+        await isolate.dispose();
+      },
+    );
+
+    test(
+      'throttledResultStream delivers silence transition immediately within throttle window',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 512,
+          stride: 512,
+          maxFps: 1, // 1000ms throttle interval
+        );
+
+        final throttled = <AudioAnalysisResult>[];
+        final silenceAfterTone = Completer<void>();
+        final sub = isolate.throttledResultStream.listen((res) {
+          throttled.add(res);
+          if (throttled.length >= 2 &&
+              res.isSilence &&
+              !silenceAfterTone.isCompleted) {
+            silenceAfterTone.complete();
+          }
+        });
+
+        final source = MockAudioSource(
+          sampleRate: 44100,
+          initialSignal: const MockSineWaveSignal(frequency: 440.0),
+        );
+        isolate.postSamples(source.generateBuffer(512));
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        // Push silent window well inside the 1000ms throttle interval
+        isolate.postSamples(Float32List(512));
+
+        await silenceAfterTone.future.timeout(const Duration(seconds: 3));
+        expect(throttled.first.isSilence, isFalse);
+        expect(throttled.last.isSilence, isTrue);
+
+        await sub.cancel();
+        await isolate.dispose();
+      },
+    );
+  });
 }

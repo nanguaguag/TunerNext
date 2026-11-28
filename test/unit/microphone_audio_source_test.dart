@@ -8,9 +8,17 @@ import 'package:tuner_flutter/audio/microphone_audio_source.dart';
 
 /// Fake in-memory [MicrophoneDriver] for deterministic testing.
 class FakeMicrophoneDriver implements MicrophoneDriver {
-  FakeMicrophoneDriver({this.initialHasPermission = true});
+  FakeMicrophoneDriver({
+    this.initialHasPermission = true,
+    this.throwOnResume = false,
+    this.permissionCompleter,
+    this.startStreamCompleter,
+  });
 
   bool initialHasPermission;
+  bool throwOnResume;
+  Completer<bool>? permissionCompleter;
+  Completer<Stream<Uint8List>>? startStreamCompleter;
   final StreamController<Uint8List> streamController =
       StreamController<Uint8List>.broadcast();
 
@@ -18,15 +26,25 @@ class FakeMicrophoneDriver implements MicrophoneDriver {
   bool isPaused = false;
   bool isStopped = false;
   bool isDisposed = false;
+  int startCount = 0;
 
   @override
-  Future<bool> hasPermission() async => initialHasPermission;
+  Future<bool> hasPermission() async {
+    if (permissionCompleter != null) {
+      return permissionCompleter!.future;
+    }
+    return initialHasPermission;
+  }
 
   @override
   Future<Stream<Uint8List>> startStream(int sampleRate) async {
+    startCount++;
     isStarted = true;
     isStopped = false;
     isPaused = false;
+    if (startStreamCompleter != null) {
+      return startStreamCompleter!.future;
+    }
     return streamController.stream;
   }
 
@@ -37,6 +55,9 @@ class FakeMicrophoneDriver implements MicrophoneDriver {
 
   @override
   Future<void> resume() async {
+    if (throwOnResume) {
+      throw StateError('Hardware stopped on pause');
+    }
     isPaused = false;
   }
 
@@ -325,5 +346,97 @@ void main() {
       await source.handleAppLifecycleChange(AppLifecycleState.detached);
       expect(source.state, AudioSourceState.disposed);
     });
+  });
+
+  group('Slice A Lifecycle, Resume Fallback & Race Regression Tests', () {
+    test(
+      'resume() throwing falls back to start() cleanly and streams new PCM samples',
+      () async {
+        final driver = FakeMicrophoneDriver(throwOnResume: true);
+        final source = MicrophoneAudioSource(
+          driver: driver,
+          handleLifecycleEvents: false,
+        );
+
+        final received = <Float32List>[];
+        final sub = source.sampleStream.listen(received.add);
+
+        await source.start();
+        expect(driver.startCount, 1);
+        await source.pause();
+        expect(source.state, AudioSourceState.paused);
+
+        await source.resume();
+        expect(source.state, AudioSourceState.recording);
+        expect(driver.startCount, 2);
+
+        driver.streamController.add(Uint8List.fromList([0x00, 0x40]));
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        expect(received.length, 1);
+        expect(received.first[0], closeTo(0.5, 1e-6));
+
+        await sub.cancel();
+        await source.dispose();
+      },
+    );
+
+    test(
+      'dispose() during pending start() does not resurrect state to recording',
+      () async {
+        final permissionCompleter = Completer<bool>();
+        final driver = FakeMicrophoneDriver(
+          permissionCompleter: permissionCompleter,
+        );
+        final source = MicrophoneAudioSource(
+          driver: driver,
+          handleLifecycleEvents: false,
+        );
+
+        final startFuture = source.start();
+        await source.dispose();
+        permissionCompleter.complete(true);
+        await startFuture;
+
+        expect(source.state, AudioSourceState.disposed);
+        expect(driver.startCount, 0);
+      },
+    );
+
+    test(
+      'desktop inactive does not pause while mobile inactive pauses recording',
+      () async {
+        final desktopDriver = FakeMicrophoneDriver();
+        final desktopSource = MicrophoneAudioSource(
+          driver: desktopDriver,
+          handleLifecycleEvents: false,
+          platformOverride: TargetPlatform.macOS,
+        );
+
+        await desktopSource.start();
+        await desktopSource.handleAppLifecycleChange(
+          AppLifecycleState.inactive,
+        );
+        expect(desktopSource.state, AudioSourceState.recording);
+        expect(desktopDriver.isPaused, isFalse);
+
+        await desktopSource.handleAppLifecycleChange(AppLifecycleState.paused);
+        expect(desktopSource.state, AudioSourceState.paused);
+        expect(desktopDriver.isPaused, isTrue);
+        await desktopSource.dispose();
+
+        final mobileDriver = FakeMicrophoneDriver();
+        final mobileSource = MicrophoneAudioSource(
+          driver: mobileDriver,
+          handleLifecycleEvents: false,
+          platformOverride: TargetPlatform.android,
+        );
+
+        await mobileSource.start();
+        await mobileSource.handleAppLifecycleChange(AppLifecycleState.inactive);
+        expect(mobileSource.state, AudioSourceState.paused);
+        expect(mobileDriver.isPaused, isTrue);
+        await mobileSource.dispose();
+      },
+    );
   });
 }

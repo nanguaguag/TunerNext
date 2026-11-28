@@ -49,6 +49,17 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
   var currentSampleRate = initParams.sampleRate;
   var currentWindowSize = initParams.windowSize;
   var currentStride = initParams.stride;
+  var currentAlgorithm = initParams.algorithm;
+  var currentWeightingMode = initParams.weightingMode;
+  var currentSmootherOrder = initParams.smootherOrder;
+  int? currentSensitivity;
+  bool? currentUseMedianFilter;
+  bool? currentUseOctaveJumpGate;
+  double? currentMpmCutoffClarity;
+  double? currentMpmPeakThresholdRatio;
+  int? currentTwmMaxHarmonics;
+  double? currentTwmInharmonicity;
+  double? currentTwmMaxMismatchError;
   var includeSnapshot = initParams.includeWaveformSnapshot;
   var snapshotSize = initParams.snapshotSize;
   var includeSpectrum = initParams.includeSpectrum;
@@ -184,79 +195,145 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
         );
       }
     } else if (message is ConfigureDspMessage) {
-      if (message.algorithm != null) {
-        pipeline.setAlgorithm(message.algorithm!);
-      }
-      if (message.weightingMode != null) {
-        pipeline.setWeightingMode(message.weightingMode!);
-      }
-      if (message.smootherOrder != null) {
-        pipeline.setSmootherOrder(message.smootherOrder!);
-      }
-      if (message.sensitivity != null) {
-        pipeline.setSensitivity(message.sensitivity!);
-      }
-      if (message.useMedianFilter != null ||
-          message.useOctaveJumpGate != null) {
-        pipeline.setFilterSwitches(
-          useMedianFilter: message.useMedianFilter,
-          useOctaveJumpGate: message.useOctaveJumpGate,
+      try {
+        if (message.algorithm != null &&
+            message.algorithm != currentAlgorithm) {
+          currentAlgorithm = message.algorithm!;
+          pipeline.setAlgorithm(currentAlgorithm);
+        }
+        if (message.weightingMode != null &&
+            message.weightingMode != currentWeightingMode) {
+          currentWeightingMode = message.weightingMode!;
+          pipeline.setWeightingMode(currentWeightingMode);
+        }
+        if (message.smootherOrder != null &&
+            message.smootherOrder != currentSmootherOrder) {
+          currentSmootherOrder = message.smootherOrder!;
+          pipeline.setSmootherOrder(currentSmootherOrder);
+        }
+        if (message.sensitivity != null &&
+            message.sensitivity != currentSensitivity) {
+          final nextSensitivity = message.sensitivity!;
+          currentSensitivity = nextSensitivity;
+          pipeline.setSensitivity(nextSensitivity);
+        }
+        final medianChanged =
+            message.useMedianFilter != null &&
+            message.useMedianFilter != currentUseMedianFilter;
+        final jumpChanged =
+            message.useOctaveJumpGate != null &&
+            message.useOctaveJumpGate != currentUseOctaveJumpGate;
+        if (medianChanged || jumpChanged) {
+          if (message.useMedianFilter != null) {
+            currentUseMedianFilter = message.useMedianFilter;
+          }
+          if (message.useOctaveJumpGate != null) {
+            currentUseOctaveJumpGate = message.useOctaveJumpGate;
+          }
+          pipeline.setFilterSwitches(
+            useMedianFilter: message.useMedianFilter,
+            useOctaveJumpGate: message.useOctaveJumpGate,
+          );
+        }
+        final cutoffChanged =
+            message.mpmCutoffClarity != null &&
+            message.mpmCutoffClarity != currentMpmCutoffClarity;
+        final ratioChanged =
+            message.mpmPeakThresholdRatio != null &&
+            message.mpmPeakThresholdRatio != currentMpmPeakThresholdRatio;
+        if (cutoffChanged || ratioChanged) {
+          if (message.mpmCutoffClarity != null) {
+            currentMpmCutoffClarity = message.mpmCutoffClarity;
+          }
+          if (message.mpmPeakThresholdRatio != null) {
+            currentMpmPeakThresholdRatio = message.mpmPeakThresholdRatio;
+          }
+          pipeline.setMpmParameters(
+            cutoffClarity: message.mpmCutoffClarity,
+            peakThresholdRatio: message.mpmPeakThresholdRatio,
+          );
+        }
+        final maxHChanged =
+            message.twmMaxHarmonics != null &&
+            message.twmMaxHarmonics != currentTwmMaxHarmonics;
+        final inhomChanged =
+            message.twmInharmonicity != null &&
+            message.twmInharmonicity != currentTwmInharmonicity;
+        final mismatchChanged =
+            message.twmMaxMismatchError != null &&
+            message.twmMaxMismatchError != currentTwmMaxMismatchError;
+        if (maxHChanged || inhomChanged || mismatchChanged) {
+          if (message.twmMaxHarmonics != null) {
+            currentTwmMaxHarmonics = message.twmMaxHarmonics;
+          }
+          if (message.twmInharmonicity != null) {
+            currentTwmInharmonicity = message.twmInharmonicity;
+          }
+          if (message.twmMaxMismatchError != null) {
+            currentTwmMaxMismatchError = message.twmMaxMismatchError;
+          }
+          pipeline.setTwmParameters(
+            maxHarmonics: message.twmMaxHarmonics,
+            inharmonicity: message.twmInharmonicity,
+            maxMismatchError: message.twmMaxMismatchError,
+          );
+        }
+        var sampleRateChanged = false;
+        if (message.sampleRate != null &&
+            message.sampleRate! > 0 &&
+            message.sampleRate != currentSampleRate) {
+          currentSampleRate = message.sampleRate!;
+          sampleRateChanged = true;
+        }
+        final ws = message.windowSize;
+        if (ws != null && ws > 0 && ws != currentWindowSize) {
+          if (ws < 2 || (ws & (ws - 1)) != 0) {
+            throw ArgumentError.value(
+              ws,
+              'windowSize',
+              'Window size must be a power of two >= 2',
+            );
+          }
+          currentWindowSize = ws;
+          pipeline.setFrameSize(currentWindowSize);
+          analysisBuffer = Float32List(currentWindowSize);
+          ringBuffer = AudioRingBuffer(
+            capacity: math.max(16384, currentWindowSize * 4),
+          );
+          fftInstance = null;
+          fftOutBuffer = null;
+          windowedFftInput = Float32List(currentWindowSize);
+          fftWindow = Windowing.getWindow(
+            WindowingFunction.hanning,
+            currentWindowSize,
+          );
+          correlationInstance = Correlation(currentWindowSize);
+          autoCorrData = AutoCorrelationData(
+            size: currentWindowSize,
+            dt: 1.0 / currentSampleRate,
+          );
+        } else if (sampleRateChanged) {
+          autoCorrData = AutoCorrelationData(
+            size: currentWindowSize,
+            dt: 1.0 / currentSampleRate,
+          );
+        }
+        if (message.stride != null && message.stride! > 0) {
+          currentStride = message.stride!;
+        }
+        if (message.includeWaveformSnapshot != null) {
+          includeSnapshot = message.includeWaveformSnapshot!;
+        }
+        if (message.snapshotSize != null && message.snapshotSize! > 0) {
+          snapshotSize = message.snapshotSize!;
+        }
+        if (message.includeSpectrum != null) {
+          includeSpectrum = message.includeSpectrum!;
+        }
+      } catch (e, st) {
+        initParams.toMainSendPort.send(
+          WorkerErrorMessage(e.toString(), st.toString()),
         );
-      }
-      if (message.mpmCutoffClarity != null ||
-          message.mpmPeakThresholdRatio != null) {
-        pipeline.setMpmParameters(
-          cutoffClarity: message.mpmCutoffClarity,
-          peakThresholdRatio: message.mpmPeakThresholdRatio,
-        );
-      }
-      if (message.twmMaxHarmonics != null ||
-          message.twmInharmonicity != null ||
-          message.twmMaxMismatchError != null) {
-        pipeline.setTwmParameters(
-          maxHarmonics: message.twmMaxHarmonics,
-          inharmonicity: message.twmInharmonicity,
-          maxMismatchError: message.twmMaxMismatchError,
-        );
-      }
-      if (message.sampleRate != null && message.sampleRate! > 0) {
-        currentSampleRate = message.sampleRate!;
-        autoCorrData = AutoCorrelationData(
-          size: currentWindowSize,
-          dt: 1.0 / currentSampleRate,
-        );
-      }
-      if (message.windowSize != null && message.windowSize! > 0) {
-        currentWindowSize = message.windowSize!;
-        pipeline.setFrameSize(currentWindowSize);
-        analysisBuffer = Float32List(currentWindowSize);
-        ringBuffer = AudioRingBuffer(
-          capacity: math.max(16384, currentWindowSize * 4),
-        );
-        fftInstance = null;
-        fftOutBuffer = null;
-        windowedFftInput = Float32List(currentWindowSize);
-        fftWindow = Windowing.getWindow(
-          WindowingFunction.hanning,
-          currentWindowSize,
-        );
-        correlationInstance = Correlation(currentWindowSize);
-        autoCorrData = AutoCorrelationData(
-          size: currentWindowSize,
-          dt: 1.0 / currentSampleRate,
-        );
-      }
-      if (message.stride != null && message.stride! > 0) {
-        currentStride = message.stride!;
-      }
-      if (message.includeWaveformSnapshot != null) {
-        includeSnapshot = message.includeWaveformSnapshot!;
-      }
-      if (message.snapshotSize != null && message.snapshotSize! > 0) {
-        snapshotSize = message.snapshotSize!;
-      }
-      if (message.includeSpectrum != null) {
-        includeSpectrum = message.includeSpectrum!;
       }
     } else if (message is ResetDspMessage) {
       ringBuffer.clear();
@@ -275,8 +352,13 @@ class AudioProcessingIsolate {
 
   Isolate? _isolate;
   ReceivePort? _fromWorkerPort;
+  ReceivePort? _errorPort;
+  ReceivePort? _exitPort;
   SendPort? _toWorkerPort;
   StreamSubscription? _workerSubscription;
+  StreamSubscription? _errorSubscription;
+  StreamSubscription? _exitSubscription;
+  Completer<void>? _readyCompleter;
 
   final StreamController<AudioAnalysisResult> _unthrottledController =
       StreamController<AudioAnalysisResult>.broadcast();
@@ -286,10 +368,13 @@ class AudioProcessingIsolate {
       StreamController<WorkerErrorMessage>.broadcast();
 
   bool _isInitialized = false;
+  bool _isStarting = false;
   bool _isDisposed = false;
 
   int _throttleIntervalMicros = 0;
   int _lastEmitTimestampMicros = 0;
+  bool? _lastThrottledIsSilence;
+  final Stopwatch _throttleStopwatch = Stopwatch()..start();
 
   /// Whether the background worker isolate is successfully initialized and active.
   bool get isInitialized => _isInitialized;
@@ -325,57 +410,98 @@ class AudioProcessingIsolate {
       throw StateError('Cannot start a disposed AudioProcessingIsolate');
     }
     if (_isInitialized) return;
+    if (_isStarting && _readyCompleter != null) {
+      return _readyCompleter!.future;
+    }
 
+    _isStarting = true;
+    _lastEmitTimestampMicros = 0;
+    _lastThrottledIsSilence = null;
     setThrottleFps(maxFps);
 
     final fromWorkerPort = ReceivePort();
+    final errorPort = ReceivePort();
+    final exitPort = ReceivePort();
     _fromWorkerPort = fromWorkerPort;
+    _errorPort = errorPort;
+    _exitPort = exitPort;
     final workerReadyCompleter = Completer<void>();
+    _readyCompleter = workerReadyCompleter;
 
-    final initParams = _IsolateInitParams(
-      toMainSendPort: fromWorkerPort.sendPort,
-      sampleRate: sampleRate,
-      windowSize: windowSize,
-      stride: stride,
-      algorithm: algorithm,
-      weightingMode: weightingMode,
-      smootherOrder: smootherOrder,
-      includeWaveformSnapshot: includeWaveformSnapshot,
-      snapshotSize: snapshotSize,
-      includeSpectrum: includeSpectrum,
-    );
-
-    final workerIsolate = await Isolate.spawn<_IsolateInitParams>(
-      _audioWorkerEntry,
-      initParams,
-      debugName: 'AudioProcessingWorkerIsolate',
-    );
-
-    if (_isDisposed) {
-      fromWorkerPort.close();
-      workerIsolate.kill(priority: Isolate.immediate);
-      return;
-    }
-    _isolate = workerIsolate;
-
-    _workerSubscription = fromWorkerPort.listen((message) {
-      if (message is SendPort) {
-        _toWorkerPort = message;
-      } else if (message is WorkerReadyMessage) {
-        if (!workerReadyCompleter.isCompleted) {
-          workerReadyCompleter.complete();
-        }
-      } else if (message is AudioAnalysisResult) {
-        _dispatchResult(message);
-      } else if (message is WorkerErrorMessage) {
-        if (!_errorController.isClosed) {
-          _errorController.add(message);
-        }
+    _errorSubscription = errorPort.listen((dynamic errData) {
+      final msg = WorkerErrorMessage(errData.toString());
+      if (!_errorController.isClosed) {
+        _errorController.add(msg);
+      }
+      if (!workerReadyCompleter.isCompleted) {
+        workerReadyCompleter.completeError(StateError(msg.error));
+      }
+    });
+    _exitSubscription = exitPort.listen((_) {
+      if (!workerReadyCompleter.isCompleted && !_isDisposed) {
+        workerReadyCompleter.completeError(
+          StateError('Audio worker isolate exited before completing handshake'),
+        );
       }
     });
 
-    await workerReadyCompleter.future;
-    _isInitialized = true;
+    try {
+      final initParams = _IsolateInitParams(
+        toMainSendPort: fromWorkerPort.sendPort,
+        sampleRate: sampleRate,
+        windowSize: windowSize,
+        stride: stride,
+        algorithm: algorithm,
+        weightingMode: weightingMode,
+        smootherOrder: smootherOrder,
+        includeWaveformSnapshot: includeWaveformSnapshot,
+        snapshotSize: snapshotSize,
+        includeSpectrum: includeSpectrum,
+      );
+
+      final workerIsolate = await Isolate.spawn<_IsolateInitParams>(
+        _audioWorkerEntry,
+        initParams,
+        onError: errorPort.sendPort,
+        onExit: exitPort.sendPort,
+        debugName: 'AudioProcessingWorkerIsolate',
+      );
+
+      if (_isDisposed) {
+        workerIsolate.kill(priority: Isolate.immediate);
+        if (!workerReadyCompleter.isCompleted) {
+          workerReadyCompleter.complete();
+        }
+        return;
+      }
+      _isolate = workerIsolate;
+
+      _workerSubscription = fromWorkerPort.listen((message) {
+        if (message is SendPort) {
+          _toWorkerPort = message;
+        } else if (message is WorkerReadyMessage) {
+          if (!workerReadyCompleter.isCompleted) {
+            workerReadyCompleter.complete();
+          }
+        } else if (message is AudioAnalysisResult) {
+          _dispatchResult(message);
+        } else if (message is WorkerErrorMessage) {
+          if (!_errorController.isClosed) {
+            _errorController.add(message);
+          }
+        }
+      });
+
+      await workerReadyCompleter.future;
+      if (!_isDisposed) {
+        _isInitialized = true;
+      }
+    } finally {
+      _isStarting = false;
+      if (_readyCompleter == workerReadyCompleter) {
+        _readyCompleter = null;
+      }
+    }
   }
 
   /// Sets the maximum UI frame rate cap in frames per second.
@@ -402,9 +528,14 @@ class AudioProcessingIsolate {
       return;
     }
 
-    final nowMicros = DateTime.now().microsecondsSinceEpoch;
-    if (nowMicros - _lastEmitTimestampMicros >= _throttleIntervalMicros) {
+    final nowMicros = _throttleStopwatch.elapsedMicroseconds;
+    final transitionChanged =
+        _lastThrottledIsSilence == null ||
+        _lastThrottledIsSilence != result.isSilence;
+    if (transitionChanged ||
+        nowMicros - _lastEmitTimestampMicros >= _throttleIntervalMicros) {
       _lastEmitTimestampMicros = nowMicros;
+      _lastThrottledIsSilence = result.isSilence;
       if (!_throttledController.isClosed) {
         _throttledController.add(result);
       }
@@ -473,15 +604,27 @@ class AudioProcessingIsolate {
     _isDisposed = true;
     _isInitialized = false;
 
+    if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
+      _readyCompleter!.complete();
+    }
+
     try {
       _toWorkerPort?.send(const DisposeWorkerMessage());
     } catch (_) {}
 
     await _workerSubscription?.cancel();
     _workerSubscription = null;
+    await _errorSubscription?.cancel();
+    _errorSubscription = null;
+    await _exitSubscription?.cancel();
+    _exitSubscription = null;
 
     _fromWorkerPort?.close();
     _fromWorkerPort = null;
+    _errorPort?.close();
+    _errorPort = null;
+    _exitPort?.close();
+    _exitPort = null;
 
     _isolate?.kill(priority: Isolate.immediate);
     _isolate = null;
