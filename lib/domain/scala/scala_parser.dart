@@ -86,7 +86,8 @@ class ScalaParser {
 
     var lineNum = 0;
 
-    for (final rawLine in lines) {
+    for (var i = 0; i < lines.length; i++) {
+      final rawLine = lines[i];
       lineNum++;
       final line = rawLine.trim();
 
@@ -109,8 +110,24 @@ class ScalaParser {
         continue;
       }
 
-      // Skip blank lines
+      // Per Huygens-Fokker .scl spec, the description (1st non-comment line) may
+      // legitimately be empty when immediately followed by the scale size integer.
       if (line.isEmpty) {
+        if (scaleName == null) {
+          String? nextNonComment;
+          for (var j = i + 1; j < lines.length; j++) {
+            final candidate = lines[j].trim();
+            if (candidate.startsWith('!')) continue;
+            nextNonComment = candidate;
+            break;
+          }
+          final nextCount = nextNonComment != null
+              ? int.tryParse(nextNonComment)
+              : null;
+          if (nextCount != null && nextCount >= 0) {
+            scaleName = '';
+          }
+        }
         continue;
       }
 
@@ -225,8 +242,10 @@ class ScalaParser {
     // If it contains a decimal point, it's a cent value (e.g. 100.0 or 1200.)
     if (pitchToken.contains('.')) {
       final cents = double.tryParse(pitchToken);
-      if (cents == null || cents.isNaN || cents.isInfinite) {
-        errors.add('Line $lineNum: Malformed cents value "$pitchToken".');
+      if (cents == null || !cents.isFinite || cents < 0.0) {
+        errors.add(
+          'Line $lineNum: Malformed or negative cents value "$pitchToken".',
+        );
         return null;
       }
       return ScalaPitchInterval.fromCents(cents, note: note, rawText: line);
@@ -243,9 +262,9 @@ class ScalaParser {
       }
       final num = int.tryParse(parts[0]);
       final den = int.tryParse(parts[1]);
-      if (num == null || den == null || den == 0) {
+      if (num == null || den == null || num <= 0 || den <= 0) {
         errors.add(
-          'Line $lineNum: Invalid ratio "$pitchToken" (zero denominator or non-integer).',
+          'Line $lineNum: Invalid ratio "$pitchToken" (zero denominator or non-positive integer).',
         );
         return null;
       }
@@ -255,6 +274,10 @@ class ScalaParser {
     // An integer with neither dot nor slash is an integer ratio with denominator 1 (e.g. 2 -> 2/1)
     final pureInt = int.tryParse(pitchToken);
     if (pureInt != null) {
+      if (pureInt <= 0) {
+        errors.add('Line $lineNum: Non-positive integer ratio "$pitchToken".');
+        return null;
+      }
       return ScalaPitchInterval.fromRatio(
         pureInt,
         1,

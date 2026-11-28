@@ -1,11 +1,24 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
+import '../../domain/scala/scala_parser.dart';
+import '../../domain/scala/scala_serializer.dart';
+import '../../domain/temperaments/custom_temperament.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../l10n/app_localizations.dart';
+import '../screens/temperament_editor_screen.dart';
+import 'root_note_dialog.dart';
 import 'temperament_info_dialog.dart';
 
-/// Interactive modal dialog for selecting from all predefined (EDO 5-72 and 18 historical) and custom temperaments.
+/// Interactive modal dialog for selecting from predefined (EDO 5-72 and 18 historical)
+/// and custom temperaments, with Root Note selection, editor launch, and `.scl` import/export.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.ui.temperaments.TemperamentDialog2`.
 class TemperamentDialog extends StatefulWidget {
@@ -13,7 +26,14 @@ class TemperamentDialog extends StatefulWidget {
     super.key,
     required this.selectedTemperament,
     this.customTemperaments = const [],
+    this.rootNote,
+    this.notePrintOptions = const NotePrintOptions(),
+    this.preferFlat = false,
     required this.onSelectTemperament,
+    this.onRootNoteChanged,
+    this.onAddCustomTemperament,
+    this.onUpdateCustomTemperament,
+    this.onDeleteCustomTemperament,
   });
 
   /// Currently active musical temperament.
@@ -22,18 +42,40 @@ class TemperamentDialog extends StatefulWidget {
   /// Optional list of user-created or imported custom temperaments.
   final List<Temperament> customTemperaments;
 
+  /// Active temperament root note (defaults to `selectedTemperament.rootNote`).
+  final MusicalNote? rootNote;
+
+  /// Formatting options for displaying root/scale note names.
+  final NotePrintOptions notePrintOptions;
+
+  /// Sharp/flat preference for note formatting.
+  final bool preferFlat;
+
   /// Callback when a temperament is selected.
   final ValueChanged<Temperament> onSelectTemperament;
+
+  /// Callback when the tonal root note is changed.
+  final ValueChanged<MusicalNote>? onRootNoteChanged;
+
+  /// Callback when a new custom temperament is created or imported.
+  final ValueChanged<CustomTemperament>? onAddCustomTemperament;
+
+  /// Callback when an existing custom temperament is edited.
+  final ValueChanged<CustomTemperament>? onUpdateCustomTemperament;
+
+  /// Callback when a custom temperament is deleted.
+  final ValueChanged<Temperament>? onDeleteCustomTemperament;
 
   @override
   State<TemperamentDialog> createState() => _TemperamentDialogState();
 }
 
 class _TemperamentDialogState extends State<TemperamentDialog> {
-  late final Temperament _edo12;
-  late final List<Temperament> _edoTemperaments;
-  late final List<Temperament> _historicalTemperaments;
-  late final List<Temperament> _customTemperaments;
+  late Temperament _edo12;
+  late List<Temperament> _edoTemperaments;
+  late List<Temperament> _historicalTemperaments;
+  late List<Temperament> _customTemperaments;
+  late MusicalNote _currentRoot;
   String _searchQuery = '';
   bool _edoExpanded = false;
   bool _historicalExpanded = true;
@@ -42,15 +84,32 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
   @override
   void initState() {
     super.initState();
-    final root = widget.selectedTemperament.rootNote;
-    _edo12 = PredefinedTemperaments.edo12(rootNote: root);
+    _currentRoot = widget.rootNote ?? widget.selectedTemperament.rootNote;
+    _rebuildPredefinedLists();
+    _customTemperaments = List<Temperament>.from(widget.customTemperaments);
+  }
+
+  @override
+  void didUpdateWidget(TemperamentDialog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final nextRoot = widget.rootNote ?? widget.selectedTemperament.rootNote;
+    if (nextRoot != _currentRoot) {
+      _currentRoot = nextRoot;
+      _rebuildPredefinedLists();
+    }
+    if (widget.customTemperaments != oldWidget.customTemperaments) {
+      _customTemperaments = List<Temperament>.from(widget.customTemperaments);
+    }
+  }
+
+  void _rebuildPredefinedLists() {
+    _edo12 = PredefinedTemperaments.edo12(rootNote: _currentRoot);
     _edoTemperaments = PredefinedTemperaments.getEdoTemperaments(
-      rootNote: root,
+      rootNote: _currentRoot,
     ).where((t) => t.equalOctaveDivision != 12).toList();
     _historicalTemperaments = PredefinedTemperaments.getHistoricalTemperaments(
-      rootNote: root,
+      rootNote: _currentRoot,
     );
-    _customTemperaments = widget.customTemperaments;
   }
 
   bool _matches(Temperament t, String query) {
@@ -65,6 +124,161 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
     return list.where((t) => _matches(t, query)).toList();
   }
 
+  void _openRootNoteDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (_) => RootNoteDialog(
+        initialRootNote: _currentRoot,
+        temperament: widget.selectedTemperament,
+        notePrintOptions: widget.notePrintOptions,
+        preferFlat: widget.preferFlat,
+        onDone: (newRoot) {
+          setState(() {
+            _currentRoot = newRoot;
+            _rebuildPredefinedLists();
+          });
+          widget.onRootNoteChanged?.call(newRoot);
+          if (widget.onRootNoteChanged == null) {
+            widget.onSelectTemperament(
+              widget.selectedTemperament.withRootNote(newRoot),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  void _openEditor({Temperament? existing}) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TemperamentEditorScreen(
+          initialTemperament: existing,
+          onSave: (custom) {
+            setState(() {
+              if (existing != null) {
+                final idx = _customTemperaments.indexWhere(
+                  (t) =>
+                      t.stableId == existing.stableId &&
+                      t.name == existing.name,
+                );
+                if (idx >= 0) {
+                  _customTemperaments[idx] = custom;
+                } else {
+                  _customTemperaments.add(custom);
+                }
+              } else {
+                _customTemperaments.add(custom);
+              }
+            });
+            if (existing != null) {
+              widget.onUpdateCustomTemperament?.call(custom);
+            } else {
+              widget.onAddCustomTemperament?.call(custom);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<void> _importScl() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['scl', 'txt'],
+      );
+      if (files.isEmpty || files.first.path == null) return;
+      final content = await File(files.first.path!).readAsString();
+      if (content.trim().isEmpty) return;
+
+      final parsed = const ScalaParser().parseScl(content);
+      if (!parsed.isOk || parsed.scales.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              parsed.errors.isNotEmpty
+                  ? parsed.errors.first
+                  : 'Invalid Scala (.scl) file.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final baseId = DateTime.now().millisecondsSinceEpoch;
+      final imported = <CustomTemperament>[];
+      for (var i = 0; i < parsed.scales.length; i++) {
+        imported.add(
+          CustomTemperament.fromScalaScale(
+            parsed.scales[i],
+            stableId: -(baseId + i + 1),
+          ),
+        );
+      }
+
+      setState(() {
+        _customTemperaments.addAll(imported);
+      });
+      for (final item in imported) {
+        widget.onAddCustomTemperament?.call(item);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to import .scl: $e')));
+    }
+  }
+
+  Future<void> _exportScl(CustomTemperament item) async {
+    try {
+      final sclText = const ScalaSerializer().serializeScl(item.toScalaScale());
+      final bytes = Uint8List.fromList(utf8.encode(sclText));
+      final safeName = item.name.replaceAll(RegExp(r'[^\w\-]+'), '_');
+      await FilePicker.saveFile(
+        fileName: '${safeName.isEmpty ? 'temperament' : safeName}.scl',
+        bytes: bytes,
+        mimeType: 'text/plain',
+        dialogTitle: 'Export Scala (.scl)',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to export .scl: $e')));
+    }
+  }
+
+  void _confirmDeleteCustom(Temperament item) {
+    final l10n = AppLocalizations.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n?.delete ?? 'Delete'),
+        content: Text('Delete custom temperament "${item.name}"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n?.cancel ?? 'Cancel'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              setState(() {
+                _customTemperaments.removeWhere(
+                  (t) => t.stableId == item.stableId && t.name == item.name,
+                );
+              });
+              widget.onDeleteCustomTemperament?.call(item);
+            },
+            child: Text(l10n?.delete ?? 'Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -76,6 +290,11 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
     final filteredCustom = _filter(_customTemperaments, q);
 
     final isSearching = q.isNotEmpty;
+    final rootLabel = widget.notePrintOptions.formatNote(
+      _currentRoot,
+      withOctave: false,
+      preferFlat: widget.preferFlat,
+    );
 
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -86,16 +305,28 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
           children: [
             // Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 8, 6),
               child: Row(
                 children: [
                   const Icon(Icons.music_note),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n?.temperaments ?? 'Temperaments',
-                    style: theme.textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      l10n?.temperaments ?? 'Temperaments',
+                      style: theme.textTheme.titleLarge,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.file_open_outlined, size: 20),
+                    tooltip: 'Import .scl',
+                    onPressed: _importScl,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: 'New custom temperament',
+                    onPressed: () => _openEditor(),
+                  ),
                   IconButton(
                     icon: const Icon(Icons.close),
                     onPressed: () =>
@@ -105,28 +336,44 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
               ),
             ),
 
-            // Search Bar
+            // Root Note bar + Search Bar
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText:
-                      l10n?.searchTemperamentsHint ??
-                      'Search temperaments (e.g. 19-EDO, Pure)...',
-                  prefixIcon: const Icon(Icons.search, size: 20),
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 0,
-                    horizontal: 12,
+              child: Row(
+                children: [
+                  ActionChip(
+                    avatar: const Icon(Icons.key, size: 16),
+                    label: Text(
+                      '${l10n?.rootNote ?? 'Root'}: $rootLabel',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    onPressed: _openRootNoteDialog,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        hintText:
+                            l10n?.searchTemperamentsHint ??
+                            'Search temperaments...',
+                        prefixIcon: const Icon(Icons.search, size: 20),
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onChanged: (val) {
+                        setState(() {
+                          _searchQuery = val;
+                        });
+                      },
+                    ),
                   ),
-                ),
-                onChanged: (val) {
-                  setState(() {
-                    _searchQuery = val;
-                  });
-                },
+                ],
               ),
             ),
             const Divider(height: 16),
@@ -136,7 +383,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
               child: ListView(
                 children: [
                   if (_matches(_edo12, q)) ...[
-                    _buildItem(context, _edo12),
+                    _buildItem(context, _edo12, isCustom: false),
                     const Divider(height: 1),
                   ],
                   if (_customTemperaments.isNotEmpty)
@@ -144,6 +391,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
                       context,
                       title: l10n?.customTemperaments ?? 'Custom Temperaments',
                       items: filteredCustom,
+                      isCustom: true,
                       isExpanded: _customExpanded,
                       isSearching: isSearching,
                       onToggle: () =>
@@ -155,6 +403,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
                         l10n?.edoTemperaments ??
                         'Equal Temperaments (5 - 72 EDO)',
                     items: filteredEdo,
+                    isCustom: false,
                     isExpanded: _edoExpanded,
                     isSearching: isSearching,
                     onToggle: () =>
@@ -164,6 +413,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
                     context,
                     title: l10n?.otherTemperaments ?? 'Historical Temperaments',
                     items: filteredHistorical,
+                    isCustom: false,
                     isExpanded: _historicalExpanded,
                     isSearching: isSearching,
                     onToggle: () => setState(
@@ -183,6 +433,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
     BuildContext context, {
     required String title,
     required List<Temperament> items,
+    required bool isCustom,
     required bool isExpanded,
     required bool isSearching,
     required VoidCallback onToggle,
@@ -226,15 +477,22 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: items.length,
             separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) => _buildItem(context, items[index]),
+            itemBuilder: (context, index) =>
+                _buildItem(context, items[index], isCustom: isCustom),
           ),
       ],
     );
   }
 
-  Widget _buildItem(BuildContext context, Temperament item) {
+  Widget _buildItem(
+    BuildContext context,
+    Temperament item, {
+    required bool isCustom,
+  }) {
     final theme = Theme.of(context);
-    final isSelected = item.name == widget.selectedTemperament.name;
+    final selected = widget.selectedTemperament;
+    final isSelected =
+        item.stableId == selected.stableId && item.name == selected.name;
 
     return ListTile(
       leading: isSelected
@@ -253,14 +511,41 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: IconButton(
-        icon: const Icon(Icons.info_outline, size: 20),
-        onPressed: () {
-          showDialog<void>(
-            context: context,
-            builder: (_) => TemperamentInfoDialog(temperament: item),
-          );
-        },
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (isCustom) ...[
+            IconButton(
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              tooltip: 'Edit',
+              onPressed: () => _openEditor(existing: item),
+            ),
+            if (item is CustomTemperament)
+              IconButton(
+                icon: const Icon(Icons.save_alt, size: 18),
+                tooltip: 'Export .scl',
+                onPressed: () => _exportScl(item),
+              ),
+            IconButton(
+              icon: const Icon(Icons.delete_outline, size: 18),
+              tooltip: 'Delete',
+              onPressed: () => _confirmDeleteCustom(item),
+            ),
+          ],
+          IconButton(
+            icon: const Icon(Icons.info_outline, size: 20),
+            onPressed: () {
+              showDialog<void>(
+                context: context,
+                builder: (_) => TemperamentInfoDialog(
+                  temperament: item,
+                  notePrintOptions: widget.notePrintOptions,
+                  preferFlat: widget.preferFlat,
+                ),
+              );
+            },
+          ),
+        ],
       ),
       onTap: () {
         widget.onSelectTemperament(item);

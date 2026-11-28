@@ -85,6 +85,33 @@ class _StretchTuningGraphState extends State<StretchTuningGraph> {
     setState(() {});
   }
 
+  static Rect _clampViewPort(Rect vp) {
+    const minXSpan = 50.0;
+    const maxXSpan = 20000.0;
+    const minYSpan = 1.0;
+    const maxYSpan = 2000.0;
+
+    final left = vp.left.isFinite ? vp.left : -1200.0;
+    final right = vp.right.isFinite ? vp.right : 1200.0;
+    final bottom = vp.bottom.isFinite ? vp.bottom : -50.0;
+    final top = vp.top.isFinite ? vp.top : 50.0;
+
+    final xCenter = 0.5 * (left + right);
+    final rawXSpan = (right - left).abs().clamp(minXSpan, maxXSpan);
+    final clampedXCenter = xCenter.clamp(-24000.0, 24000.0);
+
+    final yCenter = 0.5 * (bottom + top);
+    final rawYSpan = (top - bottom).abs().clamp(minYSpan, maxYSpan);
+    final clampedYCenter = yCenter.clamp(-5000.0, 5000.0);
+
+    return Rect.fromLTRB(
+      clampedXCenter - rawXSpan * 0.5,
+      clampedYCenter + rawYSpan * 0.5,
+      clampedXCenter + rawXSpan * 0.5,
+      clampedYCenter - rawYSpan * 0.5,
+    );
+  }
+
   Rect _computeBaseViewPort() {
     final st = widget.stretchTuning;
     final fRef = widget.referenceFrequency;
@@ -144,7 +171,9 @@ class _StretchTuningGraphState extends State<StretchTuningGraph> {
         widget.zeroLineColor ?? theme.colorScheme.outline;
 
     final baseViewPort = _computeBaseViewPort();
-    final effectiveViewPort = _viewPort.viewPort ?? baseViewPort;
+    final effectiveViewPort = _clampViewPort(
+      _viewPort.viewPort ?? baseViewPort,
+    );
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -421,8 +450,10 @@ class _StretchTuningGraphPainter extends CustomPainter {
     double xMax,
     double Function(double) xToPlot,
   ) {
-    const candidateDeltas = [300.0, 600.0, 1200.0, 2400.0];
     final span = xMax - xMin;
+    if (!span.isFinite || span <= 0) return;
+
+    const candidateDeltas = [300.0, 600.0, 1200.0, 2400.0];
     var delta = candidateDeltas.last;
     for (final d in candidateDeltas) {
       if (span / d <= 6) {
@@ -430,15 +461,22 @@ class _StretchTuningGraphPainter extends CustomPainter {
         break;
       }
     }
+    while (span / delta > 12) {
+      delta *= 2;
+    }
 
     final tickPaint = Paint()
       ..color = tickLineColor
       ..strokeWidth = tickLineWidth;
 
     final firstTick = (xMin / delta).ceil() * delta;
-    for (var c = firstTick; c <= xMax; c += delta) {
+    var count = 0;
+    for (var c = firstTick; c <= xMax && count < 20; c += delta, count++) {
       final tx = xToPlot(c);
-      if (tx < plotArea.left || tx > plotArea.right) continue;
+      if (!tx.isFinite || tx < plotArea.left || tx > plotArea.right) continue;
+
+      final freq = TuningMath.centsToFrequency(c, referenceFrequency);
+      if (!freq.isFinite || freq <= 0 || freq > 1e9) continue;
 
       canvas.drawLine(
         Offset(tx, plotArea.bottom),
@@ -446,7 +484,6 @@ class _StretchTuningGraphPainter extends CustomPainter {
         tickPaint,
       );
 
-      final freq = TuningMath.centsToFrequency(c, referenceFrequency);
       final label = freq >= 100
           ? '${freq.round()} Hz'
           : '${freq.toStringAsFixed(1)} Hz';
@@ -458,7 +495,8 @@ class _StretchTuningGraphPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
 
-      final lx = (tx - tp.width / 2).clamp(0.0, plotArea.right - tp.width / 2);
+      final maxLx = math.max(0.0, plotArea.right - tp.width / 2);
+      final lx = (tx - tp.width / 2).clamp(0.0, maxLx);
       tp.paint(canvas, Offset(lx, plotArea.bottom + 4.0));
     }
   }
@@ -471,8 +509,10 @@ class _StretchTuningGraphPainter extends CustomPainter {
     double yMax,
     double Function(double) yToPlot,
   ) {
-    const candidateDeltas = [2.0, 5.0, 10.0, 20.0, 50.0, 100.0];
     final span = yMax - yMin;
+    if (!span.isFinite || span <= 0) return;
+
+    const candidateDeltas = [2.0, 5.0, 10.0, 20.0, 50.0, 100.0];
     var delta = candidateDeltas.last;
     for (final d in candidateDeltas) {
       if (span / d <= 7) {
@@ -480,15 +520,20 @@ class _StretchTuningGraphPainter extends CustomPainter {
         break;
       }
     }
+    while (span / delta > 12) {
+      delta *= 2;
+    }
 
     final tickPaint = Paint()
       ..color = tickLineColor
       ..strokeWidth = tickLineWidth;
 
     final firstTick = (yMin / delta).ceil() * delta;
-    for (var s = firstTick; s <= yMax; s += delta) {
+    var count = 0;
+    for (var s = firstTick; s <= yMax && count < 20; s += delta, count++) {
+      if (!s.isFinite) continue;
       final ty = yToPlot(s);
-      if (ty < plotArea.top || ty > plotArea.bottom) continue;
+      if (!ty.isFinite || ty < plotArea.top || ty > plotArea.bottom) continue;
 
       canvas.drawLine(
         Offset(plotArea.right, ty),

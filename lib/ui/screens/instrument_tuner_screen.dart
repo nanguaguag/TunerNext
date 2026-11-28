@@ -10,6 +10,7 @@ import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
 import '../../domain/stretch_tuning/stretch_tuning.dart';
+import '../../domain/temperaments/custom_temperament.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
@@ -41,6 +42,8 @@ class InstrumentTunerScreen extends StatefulWidget {
     super.key,
     this.initialInstrument = PredefinedInstruments.guitarStandard,
     this.initialTemperament,
+    this.customTemperaments = const [],
+    this.initialRootNote,
     this.initialReferenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
     this.initialReferenceFrequency = 440.0,
     this.initialStretchTuningName,
@@ -71,11 +74,17 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.onOpenStretchTuning,
     this.onTogglePreferFlat,
     this.onTemperamentChanged,
+    this.onRootNoteChanged,
+    this.onAddCustomTemperament,
+    this.onUpdateCustomTemperament,
+    this.onDeleteCustomTemperament,
     this.onReferenceNoteChanged,
   });
 
   final Instrument initialInstrument;
   final Temperament? initialTemperament;
+  final List<Temperament> customTemperaments;
+  final MusicalNote? initialRootNote;
   final MusicalNote initialReferenceNote;
   final double initialReferenceFrequency;
   final String? initialStretchTuningName;
@@ -107,6 +116,10 @@ class InstrumentTunerScreen extends StatefulWidget {
   final VoidCallback? onOpenStretchTuning;
   final VoidCallback? onTogglePreferFlat;
   final ValueChanged<Temperament>? onTemperamentChanged;
+  final ValueChanged<MusicalNote>? onRootNoteChanged;
+  final ValueChanged<CustomTemperament>? onAddCustomTemperament;
+  final ValueChanged<CustomTemperament>? onUpdateCustomTemperament;
+  final ValueChanged<Temperament>? onDeleteCustomTemperament;
   final void Function(MusicalNote note, double frequency)?
   onReferenceNoteChanged;
 
@@ -125,6 +138,9 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   late final PitchHistoryState _pitchHistoryState;
   late FrequencyToNoteConverter _pitchConverter;
   late TargetNoteAutoDetection _targetDetector;
+  final ValueNotifier<double?> _liveFrequencyNotifier = ValueNotifier<double?>(
+    null,
+  );
 
   // Selected or detected target note
   bool _isLocked = false;
@@ -234,8 +250,15 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         ? widget.frameSeq != oldWidget.frameSeq
         : widget.currentFrequency != oldWidget.currentFrequency;
     if (hasNewAudioFrame) {
+      _liveFrequencyNotifier.value = widget.currentFrequency;
       _applyPitchSample(widget.currentFrequency);
     }
+  }
+
+  @override
+  void dispose() {
+    _liveFrequencyNotifier.dispose();
+    super.dispose();
   }
 
   void _rebuildPitchConverter() {
@@ -383,12 +406,16 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   }
 
   void _showReferenceNoteDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => ReferenceNoteDialog(
         initialNote: _referenceNote,
         initialFrequency: _referenceFrequency,
-        detectedFrequency: _pitchHistoryState.latestFrequency,
+        detectedFrequency:
+            widget.currentFrequency ?? _pitchHistoryState.latestFrequency,
+        detectedFrequencyListenable: _liveFrequencyNotifier,
+        preferFlat: _preferFlat,
+        notePrintOptions: widget.notePrintOptions ?? const NotePrintOptions(),
         onConfirm: (note, frequency) {
           setState(() {
             _referenceNote = note;
@@ -407,10 +434,14 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   }
 
   void _showTemperamentDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (_) => TemperamentDialog(
         selectedTemperament: _currentTemperament,
+        customTemperaments: widget.customTemperaments,
+        rootNote: widget.initialRootNote ?? _currentTemperament.rootNote,
+        notePrintOptions: widget.notePrintOptions ?? const NotePrintOptions(),
+        preferFlat: _preferFlat,
         onSelectTemperament: (temp) {
           setState(() {
             _currentTemperament = temp;
@@ -421,6 +452,19 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
           });
           widget.onTemperamentChanged?.call(temp);
         },
+        onRootNoteChanged: (root) {
+          setState(() {
+            _currentTemperament = _currentTemperament.withRootNote(root);
+            _rebuildPitchConverter();
+            if (_targetNote != null) {
+              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
+            }
+          });
+          widget.onRootNoteChanged?.call(root);
+        },
+        onAddCustomTemperament: widget.onAddCustomTemperament,
+        onUpdateCustomTemperament: widget.onUpdateCustomTemperament,
+        onDeleteCustomTemperament: widget.onDeleteCustomTemperament,
       ),
     );
   }

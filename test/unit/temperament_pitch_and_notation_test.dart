@@ -135,7 +135,10 @@ void main() {
       );
 
       expect(labels.toSet(), hasLength(24));
-      expect(labels.any((label) => label.endsWith(' -50¢')), isTrue);
+      expect(
+        labels.any((label) => label.contains('↑') || label.contains('↓')),
+        isTrue,
+      );
       expect(
         List<String>.generate(
           24,

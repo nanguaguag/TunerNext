@@ -1,6 +1,7 @@
 import '../models/musical_note.dart';
 import '../scala/scala_scale.dart';
 import '../tuning/tuning_math.dart';
+import 'note_names_edo_generator.dart';
 import 'rational_number.dart';
 import 'temperament.dart';
 import 'temperament_circle_of_fifths.dart';
@@ -32,22 +33,29 @@ class CustomTemperament extends Temperament {
     int stableId = -1,
     MusicalNote? rootNote,
   }) {
-    final effectiveRoot = rootNote ?? scale.rootNote;
-    final scaleNotes = scale.noteNames;
+    final degreeNotes = scale.scaleDegreeNotes;
+    final effectiveRoot =
+        rootNote ??
+        (degreeNotes != null && degreeNotes.isNotEmpty
+            ? degreeNotes.first
+            : scale.rootNote);
+    final effectiveName = scale.name.trim().isNotEmpty
+        ? scale.name.trim()
+        : 'Custom Temperament';
 
     return CustomTemperament(
-      name: scale.name,
+      name: effectiveName,
       abbreviation: scale.abbreviation.isNotEmpty
           ? scale.abbreviation
-          : scale.name.takeChars(6),
+          : effectiveName.takeChars(6),
       description: scale.description.isNotEmpty
           ? scale.description
-          : scale.name,
+          : effectiveName,
       stableId: stableId,
       rootNote: effectiveRoot,
       cents: scale.fullCents,
       rationalNumbers: scale.fullRationalNumbers,
-      notes: scaleNotes,
+      notes: degreeNotes,
     );
   }
 
@@ -85,64 +93,54 @@ class CustomTemperament extends Temperament {
     return size;
   }
 
+  late final GeneratedNoteNames? _generatedNames =
+      (_notes != null && _notes.length == size)
+      ? null
+      : NoteNamesEDOGenerator.getNoteNames(size, rootNote: rootNote);
+
   @override
   List<MusicalNote> get notes {
-    final notes = _notes;
-    if (notes != null && notes.length == size) {
-      return notes;
+    final customNotes = _notes;
+    if (customNotes != null && customNotes.length == size) {
+      return customNotes;
     }
-
-    // Default note sequence generator based on size
-    return _generateDefaultNotes();
+    return _generatedNames?.notes ?? _generateFallbackNotes();
   }
 
-  List<MusicalNote> _generateDefaultNotes() {
-    if (size == 12) {
-      // Standard chromatic scale starting on rootNote
-      final standardPitchClasses = [
-        BaseNote.c,
-        BaseNote.c,
-        BaseNote.d,
-        BaseNote.d,
-        BaseNote.e,
-        BaseNote.f,
-        BaseNote.f,
-        BaseNote.g,
-        BaseNote.g,
-        BaseNote.a,
-        BaseNote.a,
-        BaseNote.b,
-      ];
-      final modifiers = [
-        NoteModifier.none,
-        NoteModifier.sharp,
-        NoteModifier.none,
-        NoteModifier.sharp,
-        NoteModifier.none,
-        NoteModifier.none,
-        NoteModifier.sharp,
-        NoteModifier.none,
-        NoteModifier.sharp,
-        NoteModifier.none,
-        NoteModifier.sharp,
-        NoteModifier.none,
-      ];
-
-      return List.generate(12, (i) {
-        return MusicalNote(
-          base: standardPitchClasses[i],
-          modifier: modifiers[i],
-          octave: rootNote.octave,
-        );
-      });
+  @override
+  int get octaveSwitchIndex {
+    final customNotes = _notes;
+    if (customNotes != null && customNotes.length == size) {
+      final cIdx = customNotes.indexWhere(
+        (n) => n.base == BaseNote.c && n.modifier == NoteModifier.none,
+      );
+      if (cIdx >= 0) return cIdx;
+      final anyCIdx = customNotes.indexWhere((n) => n.base == BaseNote.c);
+      return anyCIdx >= 0 ? anyCIdx : 0;
     }
+    return _generatedNames?.octaveSwitchIndex ?? 0;
+  }
 
-    // Fallback for N-tone scales: produce generic degree notes
+  @override
+  List<MusicalNote> get possibleRootNotes {
+    final customNotes = _notes;
+    if (customNotes != null && customNotes.length == size) {
+      return customNotes;
+    }
+    return NoteNamesEDOGenerator.possibleRootNotes(size);
+  }
+
+  @override
+  Temperament withRootNote(MusicalNote newRootNote) =>
+      copyWithRootNote(newRootNote);
+
+  List<MusicalNote> _generateFallbackNotes() {
     return List.generate(size, (i) {
       return MusicalNote(
         base: BaseNote.c,
         modifier: NoteModifier.none,
         octave: rootNote.octave + (i ~/ 7),
+        customName: 'Note $i',
       );
     });
   }
@@ -150,12 +148,12 @@ class CustomTemperament extends Temperament {
   /// Converts this [CustomTemperament] back into an exportable [ScalaScale].
   ScalaScale toScalaScale() {
     final intervals = <ScalaPitchInterval>[];
-    final notes = _notes;
+    final resolvedNotes = notes;
     final rationals = _rationalNumbers;
 
     for (int i = 1; i <= size; i++) {
-      final noteForDeg = (notes != null && i - 1 < notes.length)
-          ? notes[i - 1]
+      final noteForDeg = resolvedNotes.isNotEmpty
+          ? resolvedNotes[i % resolvedNotes.length]
           : null;
 
       if (rationals != null && i < rationals.length) {
@@ -182,6 +180,20 @@ class CustomTemperament extends Temperament {
 
   /// Returns a new [CustomTemperament] rotated to begin on [newRootNote].
   CustomTemperament copyWithRootNote(MusicalNote newRootNote) {
+    final currentNotes = _notes;
+    List<MusicalNote>? rotatedNotes = currentNotes;
+    if (currentNotes != null && currentNotes.length == size) {
+      final shift = currentNotes.indexWhere(
+        (n) =>
+            n.matches(newRootNote, matchEnharmonic: true, ignoreOctave: true),
+      );
+      if (shift > 0) {
+        rotatedNotes = [
+          ...currentNotes.sublist(shift),
+          ...currentNotes.sublist(0, shift),
+        ];
+      }
+    }
     return CustomTemperament(
       name: name,
       abbreviation: abbreviation,
@@ -190,7 +202,7 @@ class CustomTemperament extends Temperament {
       rootNote: newRootNote,
       cents: _cents,
       rationalNumbers: _rationalNumbers,
-      notes: _notes,
+      notes: rotatedNotes,
     );
   }
 }

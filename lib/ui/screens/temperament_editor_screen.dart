@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/models/musical_note.dart';
+import '../../domain/scala/scala_note_helper.dart';
 import '../../domain/temperaments/custom_temperament.dart';
+import '../../domain/temperaments/note_names_edo_generator.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../temperaments/number_of_notes_dialog.dart';
 import '../temperaments/temperament_table_line.dart';
@@ -53,10 +55,14 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
 
     if (init != null && init.cents.isNotEmpty) {
       _cents = List<double>.from(init.cents);
-      _noteNames = List<String>.generate(
-        _cents.length,
-        (i) => _getNoteNameForIndex(i, _cents.length - 1),
-      );
+      final initNotes = init.notes;
+      _noteNames = List<String>.generate(_cents.length, (i) {
+        if (initNotes.isNotEmpty) {
+          final note = initNotes[i % initNotes.length];
+          return ScalaNoteHelper.formatNoteForScala(note);
+        }
+        return _getNoteNameForIndex(i, _cents.length - 1);
+      });
     } else {
       _generateEdoCents(_numberOfNotes);
     }
@@ -77,11 +83,16 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
       (i) => (1200.0 / n) * i,
       growable: true,
     );
-    _noteNames = List<String>.generate(
-      n + 1,
-      (i) => _getNoteNameForIndex(i, n),
-      growable: true,
+    final gen = NoteNamesEDOGenerator.getNoteNames(
+      n,
+      rootNote: widget.initialTemperament?.rootNote,
     );
+    _noteNames = List<String>.generate(n + 1, (i) {
+      if (gen != null && gen.notes.isNotEmpty) {
+        return ScalaNoteHelper.formatNoteForScala(gen.notes[i % n]);
+      }
+      return _getNoteNameForIndex(i, n);
+    }, growable: true);
   }
 
   static String _getNoteNameForIndex(int i, int total) {
@@ -108,8 +119,9 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
 
   bool _hasErrors() {
     if (_nameController.text.trim().isEmpty) return true;
+    if (_cents.isEmpty || !_cents[0].isFinite || _cents[0] != 0.0) return true;
     for (var i = 1; i < _cents.length; i++) {
-      if (_cents[i] <= _cents[i - 1]) return true;
+      if (!_cents[i].isFinite || _cents[i] <= _cents[i - 1]) return true;
     }
     return false;
   }
@@ -129,17 +141,30 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
   }
 
   CustomTemperament _buildCustomTemperament() {
+    final parsedNotes = List<MusicalNote>.generate(_numberOfNotes, (i) {
+      final raw = i < _noteNames.length ? _noteNames[i].trim() : '';
+      final parsed = ScalaNoteHelper.parseNoteString(raw);
+      if (parsed != null) return parsed;
+      return MusicalNote(
+        base: BaseNote.c,
+        octave: 4,
+        customName: raw.isNotEmpty ? raw : 'Note $i',
+      );
+    });
+
+    final initialId = widget.initialTemperament?.stableId;
+    final persistentId = (initialId != null && initialId < -1)
+        ? initialId
+        : -DateTime.now().millisecondsSinceEpoch;
+
     return CustomTemperament(
       name: _nameController.text.trim(),
       abbreviation: _abbrController.text.trim(),
       description: _descController.text.trim(),
-      stableId:
-          widget.initialTemperament?.stableId ??
-          DateTime.now().millisecondsSinceEpoch,
-      rootNote:
-          widget.initialTemperament?.rootNote ??
-          const MusicalNote(base: BaseNote.c, octave: 4),
+      stableId: persistentId,
+      rootNote: parsedNotes.first,
       cents: _cents,
+      notes: parsedNotes,
     );
   }
 

@@ -120,6 +120,28 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
     );
   }
 
+  MusicalNote _withEnharmonic(
+    BaseNote base,
+    NoteModifier modifier,
+    int octave,
+  ) {
+    final baseNote = MusicalNote(
+      base: base,
+      modifier: modifier,
+      octave: octave,
+    );
+    if (modifier == NoteModifier.sharp || modifier == NoteModifier.flat) {
+      final candidate = MusicalNote.fromMidiNumber(
+        baseNote.midiNumber,
+        preferSharp: modifier == NoteModifier.sharp,
+      );
+      if (candidate.base == base && candidate.modifier == modifier) {
+        return candidate;
+      }
+    }
+    return baseNote;
+  }
+
   void _save() {
     final l10n = AppLocalizations.of(context);
     final name = _nameController.text.trim();
@@ -262,21 +284,25 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
             const SizedBox(height: 12),
 
             // 3. String Add / Remove buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.remove, size: 18),
-                  label: Text(l10n?.deleteString ?? 'Delete String'),
-                  onPressed: _strings.isNotEmpty ? _deleteString : null,
-                ),
-                const SizedBox(width: 8),
-                FilledButton.icon(
-                  icon: const Icon(Icons.add, size: 18),
-                  label: Text(l10n?.addString ?? 'Add String'),
-                  onPressed: _addString,
-                ),
-              ],
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.remove, size: 18),
+                    label: Text(l10n?.deleteString ?? 'Delete String'),
+                    onPressed: _strings.isNotEmpty ? _deleteString : null,
+                  ),
+                  FilledButton.icon(
+                    icon: const Icon(Icons.add, size: 18),
+                    label: Text(l10n?.addString ?? 'Add String'),
+                    onPressed: _addString,
+                  ),
+                ],
+              ),
             ),
             const Divider(height: 24),
 
@@ -298,16 +324,14 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                   for (final base in BaseNote.values)
                     ChoiceChip(
                       label: Text(base.name.toUpperCase()),
-                      selected:
-                          currentNote.base == base &&
-                          currentNote.modifier == NoteModifier.none,
+                      selected: currentNote.base == base,
                       onSelected: (sel) {
                         if (sel) {
                           _updateSelectedNote(
-                            MusicalNote(
-                              base: base,
-                              modifier: NoteModifier.none,
-                              octave: currentNote.octave,
+                            _withEnharmonic(
+                              base,
+                              currentNote.modifier,
+                              currentNote.octave,
                             ),
                           );
                         }
@@ -318,10 +342,12 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
               const SizedBox(height: 12),
 
               // Accidentals chips (Sharp / Flat / Natural)
-              Row(
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   const Text('Accidental: '),
-                  const SizedBox(width: 8),
                   ChoiceChip(
                     label: const Text('Natural (♮)'),
                     selected: currentNote.modifier == NoteModifier.none,
@@ -337,33 +363,31 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                       }
                     },
                   ),
-                  const SizedBox(width: 8),
                   ChoiceChip(
                     label: const Text('Sharp (♯)'),
                     selected: currentNote.modifier == NoteModifier.sharp,
                     onSelected: (sel) {
                       if (sel) {
                         _updateSelectedNote(
-                          MusicalNote(
-                            base: currentNote.base,
-                            modifier: NoteModifier.sharp,
-                            octave: currentNote.octave,
+                          _withEnharmonic(
+                            currentNote.base,
+                            NoteModifier.sharp,
+                            currentNote.octave,
                           ),
                         );
                       }
                     },
                   ),
-                  const SizedBox(width: 8),
                   ChoiceChip(
                     label: const Text('Flat (♭)'),
                     selected: currentNote.modifier == NoteModifier.flat,
                     onSelected: (sel) {
                       if (sel) {
                         _updateSelectedNote(
-                          MusicalNote(
-                            base: currentNote.base,
-                            modifier: NoteModifier.flat,
-                            octave: currentNote.octave,
+                          _withEnharmonic(
+                            currentNote.base,
+                            NoteModifier.flat,
+                            currentNote.octave,
                           ),
                         );
                       }

@@ -1,10 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/preferences/app_preferences.dart';
-import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/models/dsp_enums.dart';
+import '../../domain/models/note_print_options.dart';
+import '../../domain/stretch_tuning/predefined_stretch_tunings.dart';
+import '../../domain/stretch_tuning/stretch_tuning.dart';
+import '../../domain/temperaments/custom_temperament.dart';
+import '../../domain/temperaments/predefined_temperament.dart';
+import '../../domain/temperaments/temperament.dart';
 import '../../l10n/app_localizations.dart';
 import '../dialogs/reference_note_dialog.dart';
+import '../dialogs/root_note_dialog.dart';
 import '../dialogs/temperament_dialog.dart';
 import '../preferences/notation_screen.dart';
 import '../preferences/preference_dialogs.dart';
@@ -23,12 +30,28 @@ class PreferencesScreen extends StatefulWidget {
     super.key,
     required this.preferences,
     this.currentFrequency,
+    this.detectedFrequencyListenable,
     this.onPreferencesChanged,
+    this.customTemperaments = const [],
+    this.customStretchTunings = const [],
+    this.onAddCustomTemperament,
+    this.onUpdateCustomTemperament,
+    this.onDeleteCustomTemperament,
+    this.onSelectStretchTuning,
+    this.onCustomStretchTuningsChanged,
   });
 
   final AppPreferences preferences;
   final double? currentFrequency;
+  final ValueListenable<double?>? detectedFrequencyListenable;
   final VoidCallback? onPreferencesChanged;
+  final List<Temperament> customTemperaments;
+  final List<StretchTuning> customStretchTunings;
+  final ValueChanged<CustomTemperament>? onAddCustomTemperament;
+  final ValueChanged<CustomTemperament>? onUpdateCustomTemperament;
+  final ValueChanged<Temperament>? onDeleteCustomTemperament;
+  final ValueChanged<StretchTuning>? onSelectStretchTuning;
+  final ValueChanged<List<StretchTuning>>? onCustomStretchTuningsChanged;
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
@@ -86,7 +109,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           SimplePreference(
             title: l10n?.referenceFrequency ?? 'Reference Pitch',
             subtitle:
-                '${_pref.referenceNote.name} = ${_pref.referenceFrequency.toStringAsFixed(1)} Hz',
+                '${NotePrintOptions.fromPreferences(_pref).formatNote(_pref.referenceNote, preferFlat: _pref.preferFlat)} = ${_pref.referenceFrequency.toStringAsFixed(1)} Hz',
             icon: Icons.music_note,
             onTap: () {
               showDialog<void>(
@@ -95,6 +118,10 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   initialNote: _pref.referenceNote,
                   initialFrequency: _pref.referenceFrequency,
                   detectedFrequency: widget.currentFrequency,
+                  detectedFrequencyListenable:
+                      widget.detectedFrequencyListenable,
+                  preferFlat: _pref.preferFlat,
+                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
                   onConfirm: (n, f) {
                     _pref.setReferenceNote(n);
                     _pref.setReferenceFrequency(f);
@@ -108,17 +135,54 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: _pref.temperamentName,
             icon: Icons.tune,
             onTap: () {
+              final activeTemp = PredefinedTemperaments.findByNameOrCustom(
+                _pref.temperamentName,
+                widget.customTemperaments,
+                rootNote: _pref.rootNote,
+              );
               showDialog<void>(
                 context: context,
                 builder: (ctx) => TemperamentDialog(
-                  selectedTemperament: PredefinedTemperaments.getAll()
-                      .firstWhere(
-                        (t) => t.name == _pref.temperamentName,
-                        orElse: () => PredefinedTemperaments.edo12(),
-                      ),
+                  selectedTemperament: activeTemp,
+                  customTemperaments: widget.customTemperaments,
+                  rootNote: _pref.rootNote,
+                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
+                  preferFlat: _pref.preferFlat,
                   onSelectTemperament: (t) {
                     _pref.setTemperamentName(t.name);
                   },
+                  onRootNoteChanged: (n) {
+                    _pref.setRootNote(n);
+                  },
+                  onAddCustomTemperament: widget.onAddCustomTemperament,
+                  onUpdateCustomTemperament: widget.onUpdateCustomTemperament,
+                  onDeleteCustomTemperament: widget.onDeleteCustomTemperament,
+                ),
+              );
+            },
+          ),
+          SimplePreference(
+            title: l10n?.rootNote ?? 'Root Note',
+            subtitle: NotePrintOptions.fromPreferences(_pref).formatNote(
+              _pref.rootNote,
+              withOctave: false,
+              preferFlat: _pref.preferFlat,
+            ),
+            icon: Icons.key,
+            onTap: () {
+              final activeTemp = PredefinedTemperaments.findByNameOrCustom(
+                _pref.temperamentName,
+                widget.customTemperaments,
+                rootNote: _pref.rootNote,
+              );
+              showDialog<void>(
+                context: context,
+                builder: (ctx) => RootNoteDialog(
+                  initialRootNote: _pref.rootNote,
+                  temperament: activeTemp,
+                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
+                  preferFlat: _pref.preferFlat,
+                  onDone: (n) => _pref.setRootNote(n),
                 ),
               );
             },
@@ -397,12 +461,24 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: _pref.stretchTuningName,
             icon: Icons.stacked_line_chart,
             onTap: () {
+              final activeStretch = PredefinedStretchTunings.findByName(
+                _pref.stretchTuningName,
+                customStretchTunings: widget.customStretchTunings,
+              );
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => StretchTuningOverviewScreen(
+                    selectedStretchTuningId: activeStretch.stableId,
+                    customStretchTunings: widget.customStretchTunings,
                     onSelectStretchTuning: (st) {
-                      _pref.setStretchTuningName(st.name);
+                      if (widget.onSelectStretchTuning != null) {
+                        widget.onSelectStretchTuning!(st);
+                      } else {
+                        _pref.setStretchTuningName(st.name);
+                      }
                     },
+                    onCustomStretchTuningsChanged:
+                        widget.onCustomStretchTuningsChanged,
                   ),
                 ),
               );

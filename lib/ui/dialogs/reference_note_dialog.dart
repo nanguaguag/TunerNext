@@ -1,23 +1,22 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Modal dialog for configuring the reference musical note and reference frequency standard.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.ui.preferences.ReferenceNoteDialog`.
-/// Features:
-/// - Full 12-semitone note selector (C to B with sharp/flat) across octaves.
-/// - Frequency input in Hertz with positive numerical validation.
-/// - Live acoustic pitch quick lock (auto-fills currently detected frequency).
-/// - Instant standard presets (440 Hz, 442 Hz, 415 Hz, 432 Hz).
-/// - One-tap 'Set to Default' (A4 = 440.0 Hz) reset.
 class ReferenceNoteDialog extends StatefulWidget {
   const ReferenceNoteDialog({
     super.key,
     required this.initialNote,
     required this.initialFrequency,
     this.detectedFrequency,
+    this.detectedFrequencyListenable,
+    this.preferFlat = false,
+    this.notePrintOptions = const NotePrintOptions(),
     required this.onConfirm,
     this.onDismiss,
   });
@@ -28,8 +27,17 @@ class ReferenceNoteDialog extends StatefulWidget {
   /// Currently configured reference frequency in Hz.
   final double initialFrequency;
 
-  /// Real-time live frequency detected by the acoustic isolate (optional).
+  /// Snapshot of live frequency detected by the acoustic isolate (optional).
   final double? detectedFrequency;
+
+  /// Optional reactive live frequency notifier updating while dialog stays open.
+  final ValueListenable<double?>? detectedFrequencyListenable;
+
+  /// Active sharp/flat display preference.
+  final bool preferFlat;
+
+  /// Active notation display preferences.
+  final NotePrintOptions notePrintOptions;
 
   /// Callback when confirmed with the modified reference note and frequency.
   final void Function(MusicalNote note, double frequency) onConfirm;
@@ -47,21 +55,6 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   late int _selectedOctave;
   String? _errorMessage;
 
-  static const List<MusicalNote> _chromaticScaleC4 = [
-    MusicalNote(base: BaseNote.c, octave: 4),
-    MusicalNote(base: BaseNote.c, modifier: NoteModifier.sharp, octave: 4),
-    MusicalNote(base: BaseNote.d, octave: 4),
-    MusicalNote(base: BaseNote.d, modifier: NoteModifier.sharp, octave: 4),
-    MusicalNote(base: BaseNote.e, octave: 4),
-    MusicalNote(base: BaseNote.f, octave: 4),
-    MusicalNote(base: BaseNote.f, modifier: NoteModifier.sharp, octave: 4),
-    MusicalNote(base: BaseNote.g, octave: 4),
-    MusicalNote(base: BaseNote.g, modifier: NoteModifier.sharp, octave: 4),
-    MusicalNote(base: BaseNote.a, octave: 4),
-    MusicalNote(base: BaseNote.a, modifier: NoteModifier.sharp, octave: 4),
-    MusicalNote(base: BaseNote.b, octave: 4),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -78,6 +71,23 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     super.dispose();
   }
 
+  List<MusicalNote> _chromaticNotesForOctave(int octave) {
+    final cMidi = (octave + 1) * 12;
+    return List<MusicalNote>.generate(
+      12,
+      (i) => MusicalNote.fromMidiNumber(
+        cMidi + i,
+        preferSharp: !widget.preferFlat,
+      ),
+    );
+  }
+
+  List<int> _octaveItems() {
+    final octaves = <int>{0, 1, 2, 3, 4, 5, 6, 7, 8, _selectedOctave};
+    final list = octaves.toList()..sort();
+    return list;
+  }
+
   void _validateAndSubmit() {
     final text = _frequencyController.text.trim();
     final freq = double.tryParse(text);
@@ -89,7 +99,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
       return;
     }
 
-    if (freq <= 0.0 || freq.isNaN || freq.isInfinite) {
+    if (freq <= 0.0 || !freq.isFinite) {
       setState(() {
         _errorMessage = 'Frequency must be greater than zero';
       });
@@ -113,9 +123,11 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-
-    final liveFreq = widget.detectedFrequency;
-    final hasLiveFreq = liveFreq != null && liveFreq > 20.0;
+    final chromaticNotes = _chromaticNotesForOctave(_selectedOctave);
+    final selectedNoteLabel = widget.notePrintOptions.formatNote(
+      _selectedNote,
+      preferFlat: widget.preferFlat,
+    );
 
     return AlertDialog(
       title: Row(
@@ -135,21 +147,24 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Reference Note Selection (12 Semitones)
+            // 1. Reference Note Selection (12 Semitones across octaves 0..8)
             Row(
               children: [
-                Text(
-                  '${l10n?.referenceNote ?? 'Reference Note'}: ${_selectedNote.name}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    '${l10n?.referenceNote ?? 'Reference Note'}: $selectedNoteLabel',
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 DropdownButton<int>(
                   value: _selectedOctave,
                   isDense: true,
                   underline: const SizedBox.shrink(),
-                  items: [3, 4, 5].map((oct) {
+                  items: _octaveItems().map((oct) {
                     return DropdownMenuItem<int>(
                       value: oct,
                       child: Text('Octave $oct'),
@@ -159,9 +174,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                     if (newOctave != null) {
                       setState(() {
                         _selectedOctave = newOctave;
-                        _selectedNote = MusicalNote(
-                          base: _selectedNote.base,
-                          modifier: _selectedNote.modifier,
+                        _selectedNote = _selectedNote.copyWith(
                           octave: newOctave,
                         );
                       });
@@ -174,15 +187,15 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
             Wrap(
               spacing: 4,
               runSpacing: 4,
-              children: _chromaticScaleC4.map((baseSample) {
-                final note = MusicalNote(
-                  base: baseSample.base,
-                  modifier: baseSample.modifier,
-                  octave: _selectedOctave,
-                );
+              children: chromaticNotes.map((note) {
                 final isSelected = _selectedNote.matches(note);
+                final chipLabel = widget.notePrintOptions.formatNote(
+                  note,
+                  withOctave: false,
+                  preferFlat: widget.preferFlat,
+                );
                 return ChoiceChip(
-                  label: Text(note.pitchClassName),
+                  label: Text(chipLabel),
                   selected: isSelected,
                   visualDensity: VisualDensity.compact,
                   onSelected: (selected) {
@@ -219,25 +232,8 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
             ),
             const SizedBox(height: 12),
 
-            // 3. Live Microphone Frequency Quick Fill (Parity with Kotlin detect_frequency)
-            if (hasLiveFreq) ...[
-              OutlinedButton.icon(
-                icon: const Icon(Icons.mic, size: 18),
-                label: Text(
-                  '${l10n?.detectFrequency ?? 'Use Detected Pitch'}: ${liveFreq.toStringAsFixed(2)} Hz',
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: theme.colorScheme.primary,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _frequencyController.text = liveFreq.toStringAsFixed(2);
-                    _errorMessage = null;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
+            // 3. Live Microphone Frequency Quick Fill
+            _buildLiveFrequencyButton(context, theme, l10n),
 
             // 4. Historical and Standard Presets
             Text(
@@ -278,10 +274,49 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
         ),
         FilledButton(
           onPressed: _validateAndSubmit,
-          child: Text(l10n?.unlock ?? 'Done'),
+          child: Text(l10n?.done ?? 'Done'),
         ),
       ],
     );
+  }
+
+  Widget _buildLiveFrequencyButton(
+    BuildContext context,
+    ThemeData theme,
+    AppLocalizations? l10n,
+  ) {
+    Widget buildFor(double? liveFreq) {
+      if (liveFreq == null || !liveFreq.isFinite || liveFreq <= 20.0) {
+        return const SizedBox.shrink();
+      }
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.mic, size: 18),
+          label: Text(
+            '${l10n?.detectFrequency ?? 'Use Detected Pitch'}: ${liveFreq.toStringAsFixed(2)} Hz',
+          ),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: theme.colorScheme.primary,
+          ),
+          onPressed: () {
+            setState(() {
+              _frequencyController.text = liveFreq.toStringAsFixed(2);
+              _errorMessage = null;
+            });
+          },
+        ),
+      );
+    }
+
+    final listenable = widget.detectedFrequencyListenable;
+    if (listenable != null) {
+      return ValueListenableBuilder<double?>(
+        valueListenable: listenable,
+        builder: (_, value, _) => buildFor(value ?? widget.detectedFrequency),
+      );
+    }
+    return buildFor(widget.detectedFrequency);
   }
 
   Widget _buildPresetButton(double freq, String label) {

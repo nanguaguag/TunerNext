@@ -102,6 +102,7 @@ class PredefinedTemperaments {
       ),
       rootIndex: 4,
       uniqueIdentifier: 'extended quarter comma mean tone',
+      useChainOfFifthsNoteNames: true,
     );
   }
 
@@ -575,6 +576,22 @@ class PredefinedTemperaments {
               clean.replaceAll('-', ' '),
       orElse: () => edo12(rootNote: rootNote),
     );
+  }
+
+  /// Looks up a temperament across [customTemperaments] and predefined scales.
+  static Temperament findByNameOrCustom(
+    String name,
+    List<Temperament> customTemperaments, {
+    MusicalNote? rootNote,
+  }) {
+    final clean = name.trim().toLowerCase();
+    for (final custom in customTemperaments) {
+      if (custom.name.toLowerCase() == clean ||
+          custom.abbreviation.toLowerCase() == clean) {
+        return rootNote == null ? custom : custom.withRootNote(rootNote);
+      }
+    }
+    return findByName(name, rootNote: rootNote);
   }
 
   /// Looks up a predefined temperament by its unique stable ID.

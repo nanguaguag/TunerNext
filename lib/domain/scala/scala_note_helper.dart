@@ -55,8 +55,10 @@ class ScalaNoteHelper {
         base: primary.base,
         modifier: primary.modifier,
         octave: primary.octave,
+        octaveOffset: primary.octaveOffset,
         enharmonicBase: enharmonic?.base,
         enharmonicModifier: enharmonic?.modifier,
+        enharmonicOctaveOffset: enharmonic?.octaveOffset ?? 0,
       );
     } else {
       // Only enharmonic was specified (e.g. "-/C")
@@ -64,6 +66,7 @@ class ScalaNoteHelper {
         base: enharmonic!.base,
         modifier: enharmonic.modifier,
         octave: enharmonic.octave,
+        octaveOffset: enharmonic.octaveOffset,
       );
     }
   }
@@ -71,40 +74,96 @@ class ScalaNoteHelper {
   static MusicalNote? _parseSingleNote(String string) {
     if (string.isEmpty) return null;
 
+    // Optional leading microtonal arrows (e.g. ↑, ↓, ^, v)
+    var working = string.trim();
+    var arrowOffset = 0;
+    while (working.isNotEmpty) {
+      final ch = working[0];
+      if (ch == '↑' || ch == '^') {
+        arrowOffset++;
+        working = working.substring(1);
+      } else if (ch == '↓' || ch == 'v') {
+        arrowOffset--;
+        working = working.substring(1);
+      } else {
+        break;
+      }
+    }
+    working = working.trim();
+    if (working.isEmpty) return null;
+
     // Match base note
-    final firstChar = string[0].toUpperCase();
+    final firstChar = working[0].toUpperCase();
     final base = _charToBaseNote(firstChar);
     if (base == null) return null;
 
-    var rest = string.substring(1).trim();
+    var rest = working.substring(1).trim();
 
-    // Match modifier
-    NoteModifier modifier = NoteModifier.none;
-    if (rest.startsWith('##') || rest.startsWith('𝄪')) {
-      modifier = NoteModifier.doubleSharp;
-      rest = rest.startsWith('##') ? rest.substring(2) : rest.substring(1);
-    } else if (rest.startsWith('bb') || rest.startsWith('𝄫')) {
-      modifier = NoteModifier.doubleFlat;
-      rest = rest.startsWith('bb') ? rest.substring(2) : rest.substring(1);
-    } else if (rest.startsWith('#') || rest.startsWith('♯')) {
-      modifier = NoteModifier.sharp;
-      rest = rest.substring(1);
-    } else if (rest.startsWith('b') || rest.startsWith('♭')) {
-      modifier = NoteModifier.flat;
-      rest = rest.substring(1);
+    // Support arrows appearing between base note and accidental as well
+    while (rest.isNotEmpty) {
+      final ch = rest[0];
+      if (ch == '↑' || ch == '^') {
+        arrowOffset++;
+        rest = rest.substring(1);
+      } else if (ch == '↓' || ch == 'v') {
+        arrowOffset--;
+        rest = rest.substring(1);
+      } else {
+        break;
+      }
     }
+    rest = rest.trim();
 
-    // Match octave or octave offset (e.g., "4", "+1", "-1")
-    int octave = 4;
-    final octaveMatch = RegExp(r'^([+-]?\d+)').firstMatch(rest);
-    if (octaveMatch != null) {
-      final parsed = int.tryParse(octaveMatch.group(1)!);
-      if (parsed != null) {
-        octave = parsed;
+    // Match accidental sharpness modifier (always slice by exact token.length for surrogate pairs)
+    var sharpness = 0;
+    const sharpTokens = <(String token, int sharpness)>[
+      ('###', 3),
+      ('♯♯♯', 3),
+      ('bbb', -3),
+      ('♭♭♭', -3),
+      ('##', 2),
+      ('𝄪', 2),
+      ('bb', -2),
+      ('𝄫', -2),
+      ('#', 1),
+      ('♯', 1),
+      ('b', -1),
+      ('♭', -1),
+    ];
+    for (final entry in sharpTokens) {
+      if (rest.startsWith(entry.$1)) {
+        sharpness = entry.$2;
+        rest = rest.substring(entry.$1.length).trim();
+        break;
       }
     }
 
-    return MusicalNote(base: base, modifier: modifier, octave: octave);
+    final modifier =
+        NoteModifier.fromSharpnessAndUps(
+          sharpness.clamp(-3, 3),
+          arrowOffset.clamp(-3, 3),
+        ) ??
+        NoteModifier.none;
+
+    // Match signed relative octave offset (e.g., "+1", "-1") or unsigned absolute octave (e.g., "4")
+    int octave = 4;
+    int octaveOffset = 0;
+    final signedMatch = RegExp(r'^([+-]\d+)').firstMatch(rest);
+    if (signedMatch != null) {
+      octaveOffset = int.tryParse(signedMatch.group(1)!) ?? 0;
+    } else {
+      final unsignedMatch = RegExp(r'^(\d+)').firstMatch(rest);
+      if (unsignedMatch != null) {
+        octave = int.tryParse(unsignedMatch.group(1)!) ?? 4;
+      }
+    }
+
+    return MusicalNote(
+      base: base,
+      modifier: modifier,
+      octave: octave,
+      octaveOffset: octaveOffset,
+    );
   }
 
   static BaseNote? _charToBaseNote(String char) {
@@ -133,12 +192,17 @@ class ScalaNoteHelper {
     MusicalNote note, {
     bool includeOctave = false,
   }) {
+    String formatOffsetOrOctave(int octave, int offset) {
+      if (offset != 0) {
+        return offset > 0 ? '+$offset' : '$offset';
+      }
+      return includeOctave ? '$octave' : '';
+    }
+
     final buffer = StringBuffer();
     buffer.write(note.base.name.toUpperCase());
     buffer.write(_modifierToString(note.modifier));
-    if (includeOctave) {
-      buffer.write(note.octave);
-    }
+    buffer.write(formatOffsetOrOctave(note.octave, note.octaveOffset));
 
     if (note.enharmonicBase != null) {
       buffer.write('/');
@@ -146,26 +210,27 @@ class ScalaNoteHelper {
       buffer.write(
         _modifierToString(note.enharmonicModifier ?? NoteModifier.none),
       );
-      if (includeOctave) {
-        buffer.write(note.octave);
-      }
+      buffer.write(
+        formatOffsetOrOctave(note.octave, note.enharmonicOctaveOffset),
+      );
     }
 
     return buffer.toString();
   }
 
   static String _modifierToString(NoteModifier modifier) {
-    switch (modifier) {
-      case NoteModifier.sharp:
-        return '#';
-      case NoteModifier.flat:
-        return 'b';
-      case NoteModifier.doubleSharp:
-        return '##';
-      case NoteModifier.doubleFlat:
-        return 'bb';
-      case NoteModifier.none:
-        return '';
-    }
+    final arrows = modifier.arrowOffset > 0
+        ? ('↑' * modifier.arrowOffset)
+        : (modifier.arrowOffset < 0 ? ('↓' * (-modifier.arrowOffset)) : '');
+    final sharpPart = switch (modifier.semitoneOffset) {
+      -3 => 'bbb',
+      -2 => 'bb',
+      -1 => 'b',
+      1 => '#',
+      2 => '##',
+      3 => '###',
+      _ => '',
+    };
+    return '$arrows$sharpPart';
   }
 }

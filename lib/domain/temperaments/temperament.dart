@@ -1,5 +1,7 @@
 import '../models/musical_note.dart';
 import '../tuning/musical_scale_frequencies.dart';
+import 'chain_of_fifths.dart';
+import 'note_names_edo_generator.dart';
 import 'rational_number.dart';
 import 'temperament_circle_of_fifths.dart';
 
@@ -52,11 +54,24 @@ abstract class Temperament {
   /// Circle of fifths configuration if this temperament is defined via fifth modifications.
   TemperamentCircleOfFifths? get circleOfFifths;
 
+  /// Chain of fifths configuration if defined via fifth modifications (including non-12 sizes).
+  ChainOfFifths? get chainOfFifths => null;
+
   /// Number of equal divisions of the octave (EDO) if applicable; null otherwise.
   int? get equalOctaveDivision;
 
   /// Ordered musical notes representing each scale degree within the octave.
   List<MusicalNote> get notes;
+
+  /// Index within [notes] where the octave number increments (default 0, i.e., C).
+  int get octaveSwitchIndex => 0;
+
+  /// Candidate root notes allowed for transposing this temperament.
+  List<MusicalNote> get possibleRootNotes =>
+      NoteNamesEDOGenerator.possibleRootNotes(size);
+
+  /// Returns a version of this temperament anchored to [rootNote].
+  Temperament withRootNote(MusicalNote rootNote);
 
   /// Constructs a full-octave [MusicalScaleFrequencies] lookup table based on this temperament.
   MusicalScaleFrequencies toScaleFrequencies({

@@ -250,7 +250,9 @@ Scale Two
 
         final octaveOffset = ScalaNoteHelper.parseNoteAssignment('note=D+1')!;
         expect(octaveOffset.base, BaseNote.d);
-        expect(octaveOffset.octave, 1);
+        expect(octaveOffset.octave, 4);
+        expect(octaveOffset.octaveOffset, 1);
+        expect(octaveOffset.effectiveOctave, 5);
 
         final formatted = ScalaNoteHelper.formatNoteForScala(enharmonic);
         expect(formatted, 'F#/Gb');

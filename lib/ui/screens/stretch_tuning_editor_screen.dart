@@ -100,6 +100,7 @@ class _StretchTuningEditorScreenState extends State<StretchTuningEditorScreen> {
         initialUnstretchedFrequency: proposedFreq,
         initialStretchInCents: 0.0,
         pointKey: _nextKey++,
+        existingFrequencies: _frequencies,
         onConfirmed: (f, s, k) {
           setState(() {
             _frequencies.add(f);
@@ -123,6 +124,10 @@ class _StretchTuningEditorScreenState extends State<StretchTuningEditorScreen> {
         initialUnstretchedFrequency: _frequencies[idx],
         initialStretchInCents: _stretchInCents[idx],
         pointKey: key,
+        existingFrequencies: [
+          for (var i = 0; i < _frequencies.length; i++)
+            if (i != idx) _frequencies[i],
+        ],
         onConfirmed: (f, s, k) {
           setState(() {
             _frequencies[idx] = f;
@@ -171,7 +176,7 @@ class _StretchTuningEditorScreenState extends State<StretchTuningEditorScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: isMonotonic
+            onPressed: isMonotonic && _nameController.text.trim().isNotEmpty
                 ? () {
                     widget.onSave(currentTuning);
                     Navigator.of(context).pop();

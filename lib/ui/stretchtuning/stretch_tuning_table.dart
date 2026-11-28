@@ -91,6 +91,7 @@ class StretchTuningTable extends StatelessWidget {
                   ),
                 )
               : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 80.0),
                   itemCount: stretchTuning.size,
                   itemBuilder: (context, index) {
                     final key = stretchTuning.keys[index];

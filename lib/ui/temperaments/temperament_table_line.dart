@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// Single row in the temperament editor table representing a pitch step.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.ui.temperaments.TemperamentTableLine`.
-class TemperamentTableLine extends StatelessWidget {
+class TemperamentTableLine extends StatefulWidget {
   const TemperamentTableLine({
     super.key,
     required this.index,
@@ -24,9 +24,43 @@ class TemperamentTableLine extends StatelessWidget {
   final ValueChanged<String>? onNoteNameChanged;
 
   @override
+  State<TemperamentTableLine> createState() => _TemperamentTableLineState();
+}
+
+class _TemperamentTableLineState extends State<TemperamentTableLine> {
+  late final TextEditingController _centsController;
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _centsController = TextEditingController(
+      text: widget.cents.toStringAsFixed(2),
+    );
+  }
+
+  @override
+  void didUpdateWidget(TemperamentTableLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.cents - widget.cents).abs() > 1e-6 && !_focusNode.hasFocus) {
+      final parsed = double.tryParse(_centsController.text.trim());
+      if (parsed == null || (parsed - widget.cents).abs() > 1e-4) {
+        _centsController.text = widget.cents.toStringAsFixed(2);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _centsController.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasError = errorMessage != null;
+    final hasError = widget.errorMessage != null;
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 2.0),
@@ -34,7 +68,7 @@ class TemperamentTableLine extends StatelessWidget {
       decoration: BoxDecoration(
         color: hasError
             ? theme.colorScheme.errorContainer.withValues(alpha: 0.25)
-            : (isOctaveLine
+            : (widget.isOctaveLine
                   ? theme.colorScheme.surfaceContainerHighest.withValues(
                       alpha: 0.4,
                     )
@@ -47,7 +81,7 @@ class TemperamentTableLine extends StatelessWidget {
           SizedBox(
             width: 32.0,
             child: Text(
-              '$index',
+              '${widget.index}',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.outline,
                 fontWeight: FontWeight.bold,
@@ -59,7 +93,7 @@ class TemperamentTableLine extends StatelessWidget {
             flex: 3,
             child: InkWell(
               borderRadius: BorderRadius.circular(4.0),
-              onTap: onNoteNameChanged != null
+              onTap: widget.onNoteNameChanged != null
                   ? () => _editNoteName(context)
                   : null,
               child: Padding(
@@ -69,13 +103,16 @@ class TemperamentTableLine extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      noteName,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    Flexible(
+                      child: Text(
+                        widget.noteName,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    if (onNoteNameChanged != null) ...[
+                    if (widget.onNoteNameChanged != null) ...[
                       const SizedBox(width: 4.0),
                       Icon(
                         Icons.edit_outlined,
@@ -94,7 +131,7 @@ class TemperamentTableLine extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (index == 0)
+                if (widget.index == 0)
                   Text(
                     '0.00 ¢',
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -103,7 +140,8 @@ class TemperamentTableLine extends StatelessWidget {
                   )
                 else
                   TextFormField(
-                    initialValue: cents.toStringAsFixed(2),
+                    controller: _centsController,
+                    focusNode: _focusNode,
                     textAlign: TextAlign.end,
                     decoration: const InputDecoration(
                       suffixText: ' ¢',
@@ -119,8 +157,8 @@ class TemperamentTableLine extends StatelessWidget {
                     ),
                     onChanged: (val) {
                       final parsed = double.tryParse(val.trim());
-                      if (parsed != null) {
-                        onCentsChanged(parsed);
+                      if (parsed != null && parsed.isFinite) {
+                        widget.onCentsChanged(parsed);
                       }
                     },
                   ),
@@ -128,7 +166,7 @@ class TemperamentTableLine extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 2.0),
                     child: Text(
-                      errorMessage!,
+                      widget.errorMessage!,
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.error,
                         fontSize: 10,
@@ -144,36 +182,75 @@ class TemperamentTableLine extends StatelessWidget {
   }
 
   void _editNoteName(BuildContext context) {
-    final controller = TextEditingController(text: noteName);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Edit Note #$index Name'),
-        content: TextField(
-          controller: controller,
-          decoration: const InputDecoration(
-            labelText: 'Note name',
-            border: OutlineInputBorder(),
-          ),
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final text = controller.text.trim();
-              if (text.isNotEmpty) {
-                onNoteNameChanged?.call(text);
-              }
-              Navigator.of(ctx).pop();
-            },
-            child: const Text('Save'),
-          ),
-        ],
+      builder: (ctx) => _EditNoteNameDialog(
+        index: widget.index,
+        initialName: widget.noteName,
+        onSave: (text) => widget.onNoteNameChanged?.call(text),
       ),
+    );
+  }
+}
+
+class _EditNoteNameDialog extends StatefulWidget {
+  const _EditNoteNameDialog({
+    required this.index,
+    required this.initialName,
+    required this.onSave,
+  });
+
+  final int index;
+  final String initialName;
+  final ValueChanged<String> onSave;
+
+  @override
+  State<_EditNoteNameDialog> createState() => _EditNoteNameDialogState();
+}
+
+class _EditNoteNameDialogState extends State<_EditNoteNameDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Edit Note #${widget.index} Name'),
+      content: TextField(
+        controller: _controller,
+        decoration: const InputDecoration(
+          labelText: 'Note name',
+          border: OutlineInputBorder(),
+        ),
+        autofocus: true,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final text = _controller.text.trim();
+            if (text.isNotEmpty) {
+              widget.onSave(text);
+            }
+            Navigator.of(context).pop();
+          },
+          child: const Text('Save'),
+        ),
+      ],
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../models/musical_note.dart';
+import 'note_names_edo_generator.dart';
 import 'rational_number.dart';
 import 'temperament.dart';
 import 'temperament_circle_of_fifths.dart';
@@ -82,18 +83,26 @@ class EqualTemperament extends Temperament {
     (i) => math.pow(2.0, i / notesPerOctave).toDouble(),
   );
 
+  late final GeneratedNoteNames? _generatedNames =
+      NoteNamesEDOGenerator.getNoteNames(notesPerOctave, rootNote: rootNote);
+
   @override
-  late final List<MusicalNote> notes = _generateNotes();
+  List<MusicalNote> get notes =>
+      _generatedNames?.notes ?? _generateFallbackNotes();
 
-  List<MusicalNote> _generateNotes() {
-    if (notesPerOctave == 12) {
-      final rootMidi = rootNote.midiNumber;
-      return List<MusicalNote>.generate(12, (i) {
-        return MusicalNote.fromMidiNumber(rootMidi + i);
-      });
-    }
+  @override
+  int get octaveSwitchIndex => _generatedNames?.octaveSwitchIndex ?? 0;
 
-    // Generic EDO fallback: produce unique microtonal note names with cent offsets
+  @override
+  Temperament withRootNote(MusicalNote newRootNote) {
+    return EqualTemperament.edo(
+      notesPerOctave,
+      rootNote: newRootNote,
+      stableId: stableId,
+    );
+  }
+
+  List<MusicalNote> _generateFallbackNotes() {
     final rootMidi = rootNote.midiNumber;
     return List<MusicalNote>.generate(notesPerOctave, (i) {
       final stepCents = i * (1200.0 / notesPerOctave);

@@ -27,6 +27,7 @@ class TunerAppState {
     this.preferFlat = false,
     this.referenceFrequency = 440.0,
     this.referenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
+    this.rootNote = const MusicalNote(base: BaseNote.c, octave: 4),
     this.currentFrequency,
     this.detectedNote,
     this.targetNote,
@@ -50,7 +51,10 @@ class TunerAppState {
     final prefs = preferences ?? AppPreferences();
     final initialTemp = PredefinedTemperaments.findByName(
       prefs.temperamentName,
-      rootNote: prefs.referenceNote,
+      rootNote: prefs.rootNote,
+    );
+    final initialStretch = PredefinedStretchTunings.findByName(
+      prefs.stretchTuningName,
     );
     const defaultInstrument = PredefinedInstruments.guitarStandard;
     final initialTargetNote = defaultInstrument.strings.isNotEmpty
@@ -60,10 +64,11 @@ class TunerAppState {
       preferences: prefs,
       currentInstrument: defaultInstrument,
       currentTemperament: initialTemp,
-      currentStretchTuning: PredefinedStretchTunings.noStretch(),
+      currentStretchTuning: initialStretch,
       preferFlat: prefs.preferFlat,
       referenceFrequency: prefs.referenceFrequency,
       referenceNote: prefs.referenceNote,
+      rootNote: prefs.rootNote,
       targetNote: initialTargetNote,
       targetFrequency: prefs.referenceFrequency,
     );
@@ -79,6 +84,7 @@ class TunerAppState {
   final bool preferFlat;
   final double referenceFrequency;
   final MusicalNote referenceNote;
+  final MusicalNote rootNote;
   final double? currentFrequency;
   final MusicalNote? detectedNote;
   final MusicalNote? targetNote;
@@ -112,6 +118,7 @@ class TunerAppState {
     bool? preferFlat,
     double? referenceFrequency,
     MusicalNote? referenceNote,
+    MusicalNote? rootNote,
     double? currentFrequency,
     bool clearCurrentFrequency = false,
     MusicalNote? detectedNote,
@@ -146,6 +153,7 @@ class TunerAppState {
       preferFlat: preferFlat ?? this.preferFlat,
       referenceFrequency: referenceFrequency ?? this.referenceFrequency,
       referenceNote: referenceNote ?? this.referenceNote,
+      rootNote: rootNote ?? this.rootNote,
       currentFrequency: clearCurrentFrequency
           ? null
           : (currentFrequency ?? this.currentFrequency),

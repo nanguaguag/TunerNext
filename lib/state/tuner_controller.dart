@@ -15,7 +15,12 @@ import '../domain/instruments/predefined_instruments.dart';
 import '../domain/instruments/target_note_auto_detection.dart';
 import '../domain/models/musical_note.dart';
 import '../domain/models/tuning_state.dart';
+import '../domain/scala/scala_parser.dart';
+import '../domain/scala/scala_serializer.dart';
+import '../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
+import '../domain/stretch_tuning/stretch_tuning_io.dart';
+import '../domain/temperaments/custom_temperament.dart';
 import '../domain/temperaments/predefined_temperament.dart';
 import '../domain/temperaments/temperament.dart';
 import '../domain/tuning/frequency_to_note_converter.dart';
@@ -28,6 +33,8 @@ import 'tuner_state.dart';
 class TunerController extends Notifier<TunerAppState> {
   static const _kCustomInstrumentsKey = 'pref_custom_instruments_data';
   static const _kCurrentInstrumentIdKey = 'pref_current_instrument_id';
+  static const _kCustomTemperamentsKey = 'pref_custom_temperaments_scl';
+  static const _kCustomStretchTuningsKey = 'pref_custom_stretch_tunings_data';
 
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
@@ -122,6 +129,8 @@ class TunerController extends Notifier<TunerAppState> {
     _syncKeepScreenOn(preferences.keepScreenOn);
 
     loadCustomInstruments();
+    loadCustomTemperaments();
+    loadCustomStretchTunings();
 
     if (startAudio) {
       startAudioPipeline(forceMock: forceMock);
@@ -130,22 +139,37 @@ class TunerController extends Notifier<TunerAppState> {
 
   void _onPreferencesChanged() {
     _syncKeepScreenOn(state.preferences.keepScreenOn);
-    final temp = PredefinedTemperaments.findByName(
+    final temp = PredefinedTemperaments.findByNameOrCustom(
       state.preferences.temperamentName,
-      rootNote: state.preferences.referenceNote,
+      state.customTemperaments,
+      rootNote: state.preferences.rootNote,
+    );
+    final stretch = PredefinedStretchTunings.findByName(
+      state.preferences.stretchTuningName,
+      customStretchTunings: state.customStretchTunings,
     );
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
       state.preferences.toleranceInCents,
       temp,
+      stretch,
     );
     _audioCoordinator.reconfigure(state.preferences);
+    final tNote =
+        state.targetNote ??
+        _defaultTargetFor(
+          state.currentInstrument,
+          state.preferences.referenceNote,
+        );
     state = state.copyWith(
       currentTemperament: temp,
+      currentStretchTuning: stretch,
       preferFlat: state.preferences.preferFlat,
       referenceFrequency: state.preferences.referenceFrequency,
       referenceNote: state.preferences.referenceNote,
+      rootNote: state.preferences.rootNote,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
     );
   }
 
@@ -324,6 +348,140 @@ class TunerController extends Notifier<TunerAppState> {
       await sp.setInt(_kCurrentInstrumentIdKey, stableId);
     } catch (e) {
       debugPrint('Error saving current instrument id: $e');
+    }
+  }
+
+  // --- Persistence for Custom Temperaments (.scl) & Stretch Tunings ---
+  Future<void> loadCustomTemperaments() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      final raw = sp.getString(_kCustomTemperamentsKey);
+      if (raw == null || raw.trim().isEmpty) return;
+
+      final parsed = const ScalaParser().parseScl(raw);
+      if (!parsed.isOk || parsed.scales.isEmpty) return;
+
+      final baseId = DateTime.now().millisecondsSinceEpoch;
+      final loaded = <CustomTemperament>[];
+      for (var i = 0; i < parsed.scales.length; i++) {
+        loaded.add(
+          CustomTemperament.fromScalaScale(
+            parsed.scales[i],
+            stableId: -(baseId + i + 100),
+          ),
+        );
+      }
+
+      final active = PredefinedTemperaments.findByNameOrCustom(
+        state.preferences.temperamentName,
+        loaded,
+        rootNote: state.preferences.rootNote,
+      );
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        active,
+        state.currentStretchTuning,
+      );
+      final tNote =
+          state.targetNote ??
+          _defaultTargetFor(state.currentInstrument, state.referenceNote);
+      state = state.copyWith(
+        customTemperaments: loaded,
+        currentTemperament: active,
+        targetFrequency: _pitchConverter.noteToFrequency(tNote),
+      );
+    } catch (e) {
+      debugPrint('Error loading custom temperaments: $e');
+    }
+  }
+
+  Future<void> _saveCustomTemperaments(List<Temperament> customList) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      if (customList.isEmpty) {
+        await sp.remove(_kCustomTemperamentsKey);
+        return;
+      }
+      const serializer = ScalaSerializer();
+      final buffer = StringBuffer();
+      for (var i = 0; i < customList.length; i++) {
+        final t = customList[i];
+        if (t is CustomTemperament) {
+          if (i > 0) buffer.writeln('!');
+          buffer.write(serializer.serializeScl(t.toScalaScale()));
+        }
+      }
+      await sp.setString(_kCustomTemperamentsKey, buffer.toString());
+    } catch (e) {
+      debugPrint('Error saving custom temperaments: $e');
+    }
+  }
+
+  Future<void> loadCustomStretchTunings() async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      final raw = sp.getString(_kCustomStretchTuningsKey);
+      if (raw == null || raw.trim().isEmpty) return;
+
+      final parsed = StretchTuningIO.parseStretchTunings(raw);
+      if (!parsed.isOk || parsed.stretchTunings.isEmpty) return;
+
+      final loaded = List<StretchTuning>.generate(
+        parsed.stretchTunings.length,
+        (i) {
+          final st = parsed.stretchTunings[i];
+          if (st.stableId != StretchTuning.noStableId) return st;
+          return StretchTuning(
+            name: st.name,
+            description: st.description,
+            unstretchedFrequencies: st.unstretchedFrequencies,
+            stretchInCents: st.stretchInCents,
+            keys: st.keys,
+            stableId: DateTime.now().millisecondsSinceEpoch + i,
+          );
+        },
+      );
+
+      final active = PredefinedStretchTunings.findByName(
+        state.preferences.stretchTuningName,
+        customStretchTunings: loaded,
+      );
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        state.currentTemperament,
+        active,
+      );
+      final tNote =
+          state.targetNote ??
+          _defaultTargetFor(state.currentInstrument, state.referenceNote);
+      state = state.copyWith(
+        customStretchTunings: loaded,
+        currentStretchTuning: active,
+        targetFrequency: _pitchConverter.noteToFrequency(tNote),
+      );
+    } catch (e) {
+      debugPrint('Error loading custom stretch tunings: $e');
+    }
+  }
+
+  Future<void> _saveCustomStretchTunings(List<StretchTuning> customList) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      if (customList.isEmpty) {
+        await sp.remove(_kCustomStretchTuningsKey);
+        return;
+      }
+      final str = StretchTuningIO.stretchTuningsToString(
+        customList,
+        includeStableId: true,
+      );
+      await sp.setString(_kCustomStretchTuningsKey, str);
+    } catch (e) {
+      debugPrint('Error saving custom stretch tunings: $e');
     }
   }
 
@@ -507,21 +665,167 @@ class TunerController extends Notifier<TunerAppState> {
       state.preferences.toleranceInCents,
       temperament,
     );
-    state = state.copyWith(currentTemperament: temperament);
+    final tNote =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
+    state = state.copyWith(
+      currentTemperament: temperament,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
   }
 
-  void setCurrentStretchTuning(StretchTuning stretchTuning) {
-    state.preferences.setStretchTuningName(stretchTuning.name);
-    state = state.copyWith(currentStretchTuning: stretchTuning);
+  void setRootNote(MusicalNote rootNote) {
+    state.preferences.setRootNote(rootNote);
+    final updatedTemp = state.currentTemperament.withRootNote(rootNote);
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
       state.preferences.toleranceInCents,
+      updatedTemp,
+    );
+    final tNote =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
+    state = state.copyWith(
+      rootNote: rootNote,
+      currentTemperament: updatedTemp,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
+  }
+
+  void addCustomTemperament(CustomTemperament temperament) {
+    final list = List<Temperament>.from(state.customTemperaments)
+      ..add(temperament);
+    state.preferences.setTemperamentName(temperament.name);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      temperament,
+    );
+    state = state.copyWith(
+      customTemperaments: list,
+      currentTemperament: temperament,
+    );
+    _saveCustomTemperaments(list);
+  }
+
+  void updateCustomTemperament(CustomTemperament temperament) {
+    final list = List<Temperament>.from(state.customTemperaments);
+    final idx = list.indexWhere((t) => t.stableId == temperament.stableId);
+    if (idx >= 0) {
+      list[idx] = temperament;
+    } else {
+      list.add(temperament);
+    }
+    final isCurrent = state.currentTemperament.stableId == temperament.stableId;
+    if (isCurrent) {
+      state.preferences.setTemperamentName(temperament.name);
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        temperament,
+      );
+    }
+    state = state.copyWith(
+      customTemperaments: list,
+      currentTemperament: isCurrent ? temperament : null,
+    );
+    _saveCustomTemperaments(list);
+  }
+
+  void deleteCustomTemperament(Temperament temperament) {
+    final list = List<Temperament>.from(state.customTemperaments)
+      ..removeWhere(
+        (t) => t.stableId == temperament.stableId && t.name == temperament.name,
+      );
+    final isCurrent =
+        state.currentTemperament.stableId == temperament.stableId &&
+        state.currentTemperament.name == temperament.name;
+    final fallback = isCurrent
+        ? PredefinedTemperaments.edo12(rootNote: state.rootNote)
+        : state.currentTemperament;
+    if (isCurrent) {
+      state.preferences.setTemperamentName(fallback.name);
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        fallback,
+      );
+    }
+    state = state.copyWith(
+      customTemperaments: list,
+      currentTemperament: fallback,
+    );
+    _saveCustomTemperaments(list);
+  }
+
+  List<CustomTemperament> importCustomTemperamentsFromScl(String content) {
+    final parsed = const ScalaParser().parseScl(content);
+    if (!parsed.isOk || parsed.scales.isEmpty) {
+      return const [];
+    }
+    final baseId = DateTime.now().millisecondsSinceEpoch;
+    final imported = <CustomTemperament>[];
+    for (var i = 0; i < parsed.scales.length; i++) {
+      imported.add(
+        CustomTemperament.fromScalaScale(
+          parsed.scales[i],
+          stableId: -(baseId + i + 1),
+        ),
+      );
+    }
+    final list = List<Temperament>.from(state.customTemperaments)
+      ..addAll(imported);
+    state = state.copyWith(customTemperaments: list);
+    _saveCustomTemperaments(list);
+    return imported;
+  }
+
+  void setCurrentStretchTuning(StretchTuning stretchTuning) {
+    state.preferences.setStretchTuningName(stretchTuning.name);
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      state.currentTemperament,
+      stretchTuning,
+    );
+    final tNote =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
+    state = state.copyWith(
+      currentStretchTuning: stretchTuning,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
     );
   }
 
   void setCustomStretchTunings(List<StretchTuning> tunings) {
-    state = state.copyWith(customStretchTunings: tunings);
+    final current = state.currentStretchTuning;
+    final isPredefined =
+        current.stableId == PredefinedStretchTunings.idNoStretch ||
+        current.stableId == PredefinedStretchTunings.idRailsback;
+    final stillExists = tunings.any((t) => t.stableId == current.stableId);
+
+    StretchTuning nextActive = current;
+    if (!isPredefined && !stillExists) {
+      nextActive = PredefinedStretchTunings.noStretch();
+      state.preferences.setStretchTuningName(nextActive.name);
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        state.currentTemperament,
+        nextActive,
+      );
+    }
+    state = state.copyWith(
+      customStretchTunings: List<StretchTuning>.unmodifiable(tunings),
+      currentStretchTuning: nextActive,
+    );
+    _saveCustomStretchTunings(tunings);
   }
 
   void feedPitch(double? frequency, [TuningState? tuningState]) {

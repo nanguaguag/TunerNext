@@ -102,4 +102,31 @@ class PredefinedStretchTunings {
 
   /// All predefined stretch tuning curves.
   static List<StretchTuning> get all => [noStretch(), railsback()];
+
+  /// Looks up a predefined or custom stretch tuning by [name].
+  static StretchTuning findByName(
+    String name, {
+    List<StretchTuning> customStretchTunings = const [],
+  }) {
+    final clean = name.trim().toLowerCase();
+    for (final st in [...customStretchTunings, ...all]) {
+      if (st.name.toLowerCase() == clean) {
+        return st;
+      }
+    }
+    return noStretch();
+  }
+
+  /// Looks up a predefined or custom stretch tuning by [stableId].
+  static StretchTuning findByStableId(
+    int stableId, {
+    List<StretchTuning> customStretchTunings = const [],
+  }) {
+    for (final st in [...customStretchTunings, ...all]) {
+      if (st.stableId == stableId) {
+        return st;
+      }
+    }
+    return noStretch();
+  }
 }

@@ -603,33 +603,31 @@ class NoteStaffPainter extends CustomPainter {
   }
 
   String _accidentalSymbol(NoteModifier mod) {
-    switch (mod) {
-      case NoteModifier.none:
-        return '\uE107'; // Gonville natural
-      case NoteModifier.sharp:
-        return '\uE10C'; // Gonville sharp
-      case NoteModifier.flat:
-        return '\uE100'; // Gonville flat
-      case NoteModifier.doubleSharp:
-        return '\uE111'; // Gonville double sharp
-      case NoteModifier.doubleFlat:
-        return '\uE105'; // Gonville double flat
-    }
+    final prefix = switch (mod.arrowOffset) {
+      -3 => '\uE115',
+      -2 => '\uE114',
+      -1 => '\uE113',
+      1 => '\uE116',
+      2 => '\uE117',
+      3 => '\uE118',
+      _ => '',
+    };
+    final baseGlyph = switch (mod.semitoneOffset) {
+      -3 => '\uE106',
+      -2 => '\uE105',
+      -1 => '\uE100',
+      0 => mod.arrowOffset == 0 ? '\uE107' : '',
+      1 => '\uE10C',
+      2 => '\uE111',
+      3 => '\uE112',
+      _ => '\uE107',
+    };
+    return '$prefix$baseGlyph';
   }
 
   String _accidentalFallbackSymbol(NoteModifier mod) {
-    switch (mod) {
-      case NoteModifier.none:
-        return '♮';
-      case NoteModifier.sharp:
-        return '♯';
-      case NoteModifier.flat:
-        return '♭';
-      case NoteModifier.doubleSharp:
-        return '𝄪';
-      case NoteModifier.doubleFlat:
-        return '𝄫';
-    }
+    if (mod == NoteModifier.none) return '♮';
+    return mod.symbol;
   }
 
   @override

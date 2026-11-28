@@ -91,9 +91,25 @@ class TunerHomeScreen extends ConsumerWidget {
   void _openPreferences(BuildContext context, TunerAppState state) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PreferencesScreen(
-          preferences: state.preferences,
-          currentFrequency: state.currentFrequency,
+        builder: (_) => Consumer(
+          builder: (ctx, consumerRef, _) {
+            final liveState = consumerRef.watch(tunerControllerProvider);
+            final liveNotifier = consumerRef.read(
+              tunerControllerProvider.notifier,
+            );
+            return PreferencesScreen(
+              preferences: liveState.preferences,
+              currentFrequency: liveState.currentFrequency,
+              customTemperaments: liveState.customTemperaments,
+              customStretchTunings: liveState.customStretchTunings,
+              onAddCustomTemperament: liveNotifier.addCustomTemperament,
+              onUpdateCustomTemperament: liveNotifier.updateCustomTemperament,
+              onDeleteCustomTemperament: liveNotifier.deleteCustomTemperament,
+              onSelectStretchTuning: liveNotifier.setCurrentStretchTuning,
+              onCustomStretchTuningsChanged:
+                  liveNotifier.setCustomStretchTunings,
+            );
+          },
         ),
       ),
     );
@@ -166,15 +182,38 @@ class TunerHomeScreen extends ConsumerWidget {
   ) {
     showDialog<void>(
       context: context,
-      builder: (_) => ReferenceNoteDialog(
-        initialNote: state.referenceNote,
-        initialFrequency: state.referenceFrequency,
-        detectedFrequency: state.currentFrequency,
-        onConfirm: (MusicalNote note, double freq) {
-          ref.read(tunerControllerProvider.notifier).setReferenceNote(note);
-          ref
-              .read(tunerControllerProvider.notifier)
-              .setReferenceFrequency(freq);
+      builder: (_) => Consumer(
+        builder: (_, consumerRef, _) {
+          final liveFreq = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.currentFrequency),
+          );
+          final liveNote = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.referenceNote),
+          );
+          final liveRefFreq = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.referenceFrequency),
+          );
+          final livePreferFlat = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.preferFlat),
+          );
+          final livePrintOpts = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.notePrintOptions),
+          );
+          return ReferenceNoteDialog(
+            initialNote: liveNote,
+            initialFrequency: liveRefFreq,
+            detectedFrequency: liveFreq,
+            preferFlat: livePreferFlat,
+            notePrintOptions: livePrintOpts,
+            onConfirm: (MusicalNote note, double freq) {
+              consumerRef
+                  .read(tunerControllerProvider.notifier)
+                  .setReferenceNote(note);
+              consumerRef
+                  .read(tunerControllerProvider.notifier)
+                  .setReferenceFrequency(freq);
+            },
+          );
         },
       ),
     );
@@ -189,11 +228,27 @@ class TunerHomeScreen extends ConsumerWidget {
       context: context,
       builder: (_) => TemperamentDialog(
         selectedTemperament: state.currentTemperament,
+        customTemperaments: state.customTemperaments,
+        rootNote: state.rootNote,
+        notePrintOptions: state.notePrintOptions,
+        preferFlat: state.preferFlat,
         onSelectTemperament: (Temperament temp) {
           ref
               .read(tunerControllerProvider.notifier)
               .setCurrentTemperament(temp);
         },
+        onRootNoteChanged: (MusicalNote root) {
+          ref.read(tunerControllerProvider.notifier).setRootNote(root);
+        },
+        onAddCustomTemperament: ref
+            .read(tunerControllerProvider.notifier)
+            .addCustomTemperament,
+        onUpdateCustomTemperament: ref
+            .read(tunerControllerProvider.notifier)
+            .updateCustomTemperament,
+        onDeleteCustomTemperament: ref
+            .read(tunerControllerProvider.notifier)
+            .deleteCustomTemperament,
       ),
     );
   }
@@ -462,6 +517,8 @@ class TunerHomeScreen extends ConsumerWidget {
     return InstrumentTunerScreen(
       initialInstrument: state.currentInstrument,
       initialTemperament: state.currentTemperament,
+      customTemperaments: state.customTemperaments,
+      initialRootNote: state.rootNote,
       initialReferenceNote: state.referenceNote,
       initialReferenceFrequency: state.referenceFrequency,
       initialStretchTuningName: state.currentStretchTuning.name,
@@ -492,6 +549,10 @@ class TunerHomeScreen extends ConsumerWidget {
       onOpenStretchTuning: () => _openStretchTuning(context, ref, state),
       onTogglePreferFlat: notifier.togglePreferFlat,
       onTemperamentChanged: notifier.setCurrentTemperament,
+      onRootNoteChanged: notifier.setRootNote,
+      onAddCustomTemperament: notifier.addCustomTemperament,
+      onUpdateCustomTemperament: notifier.updateCustomTemperament,
+      onDeleteCustomTemperament: notifier.deleteCustomTemperament,
       onReferenceNoteChanged: (note, freq) {
         notifier.setReferenceNote(note);
         notifier.setReferenceFrequency(freq);

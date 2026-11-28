@@ -35,6 +35,7 @@ class InstrumentIO {
   static const String _lengthPrefix = 'Length of name=';
   static const String _namePrefix = 'Name=';
   static const String _iconPrefix = 'Icon=';
+  static const String _isChromaticPrefix = 'IsChromatic=';
   static const String _stringsPrefix = 'Strings=';
 
   /// Serializes a list of instruments to string.
@@ -60,6 +61,9 @@ class InstrumentIO {
     buffer.writeln('$_lengthPrefix${name.length}');
     buffer.writeln('$_namePrefix$name');
     buffer.writeln('$_iconPrefix${instrument.icon.serializedName}');
+    if (instrument.isChromatic) {
+      buffer.writeln('${_isChromaticPrefix}true');
+    }
 
     buffer.write('$_stringsPrefix[');
     for (int i = 0; i < instrument.strings.length; i++) {
@@ -74,36 +78,27 @@ class InstrumentIO {
   static String _noteToString(MusicalNote note) {
     final buffer = StringBuffer();
     buffer.write('MusicalNote(base=${note.base.name.toUpperCase()}');
-    buffer.write(',modifier=${_modifierToKotlinName(note.modifier)}');
+    buffer.write(',modifier=${note.modifier.kotlinName}');
     buffer.write(',octave=${note.octave}');
+    if (note.octaveOffset != 0) {
+      buffer.write(',octaveOffset=${note.octaveOffset}');
+    }
 
     if (note.enharmonicBase != null) {
       buffer.write(
         ',enharmonicBase=${note.enharmonicBase!.name.toUpperCase()}',
       );
       buffer.write(
-        ',enharmonicModifier=${_modifierToKotlinName(note.enharmonicModifier ?? NoteModifier.none)}',
+        ',enharmonicModifier=${(note.enharmonicModifier ?? NoteModifier.none).kotlinName}',
       );
       buffer.write(',enharmonicOctave=${note.octave}');
+      if (note.enharmonicOctaveOffset != 0) {
+        buffer.write(',enharmonicOctaveOffset=${note.enharmonicOctaveOffset}');
+      }
     }
 
     buffer.write(')');
     return buffer.toString();
-  }
-
-  static String _modifierToKotlinName(NoteModifier modifier) {
-    switch (modifier) {
-      case NoteModifier.sharp:
-        return 'Sharp';
-      case NoteModifier.flat:
-        return 'Flat';
-      case NoteModifier.doubleSharp:
-        return 'SharpSharp';
-      case NoteModifier.doubleFlat:
-        return 'FlatFlat';
-      case NoteModifier.none:
-        return 'None';
-    }
   }
 
   /// Parses an instruments export string.
@@ -128,6 +123,7 @@ class InstrumentIO {
     String instrumentName = '';
     List<MusicalNote>? strings;
     InstrumentIcon icon = InstrumentIcon.guitar;
+    bool? isChromaticFlag;
     int stableId = Instrument.noStableId;
     bool hasMalformedStrings = false;
     int instrumentsRead = 0;
@@ -150,6 +146,7 @@ class InstrumentIO {
               strings: strings,
               icon: icon,
               stableId: stableId,
+              isChromatic: isChromaticFlag ?? strings.isEmpty,
             ),
           );
           instrumentsRead++;
@@ -162,6 +159,7 @@ class InstrumentIO {
         instrumentName = '';
         strings = null;
         icon = InstrumentIcon.guitar;
+        isChromaticFlag = null;
       } else if (lineRemaining.startsWith(_lengthPrefix)) {
         stream.advance(_lengthPrefix.length);
         nameLength = int.tryParse(stream.readLine().trim()) ?? -1;
@@ -178,6 +176,10 @@ class InstrumentIO {
         stream.advance(_iconPrefix.length);
         final iconStr = stream.readLine().trim();
         icon = InstrumentIcon.fromString(iconStr);
+      } else if (lineRemaining.startsWith(_isChromaticPrefix)) {
+        stream.advance(_isChromaticPrefix.length);
+        final boolStr = stream.readLine().trim().toLowerCase();
+        isChromaticFlag = boolStr == 'true';
       } else if (lineRemaining.startsWith(_stringsPrefix)) {
         stream.advance(_stringsPrefix.length);
         final rawArray = stream.readLine().trim();
@@ -202,6 +204,7 @@ class InstrumentIO {
           strings: strings,
           icon: icon,
           stableId: stableId,
+          isChromatic: isChromaticFlag ?? strings.isEmpty,
         ),
       );
       instrumentsRead++;
@@ -268,17 +271,26 @@ class InstrumentIO {
     if (base == null) return null;
 
     final modifierStr = map['modifier'] ?? 'None';
-    final modifier = _stringToModifier(modifierStr);
+    final modifier =
+        NoteModifier.fromKotlinName(modifierStr) ?? NoteModifier.none;
 
     final octave = int.tryParse(map['octave'] ?? '4') ?? 4;
+    final octaveOffset = int.tryParse(map['octaveOffset'] ?? '0') ?? 0;
 
     BaseNote? enharmonicBase;
     NoteModifier? enharmonicModifier;
+    int enharmonicOctaveOffset = 0;
 
     if (map.containsKey('enharmonicBase')) {
       enharmonicBase = _stringToBaseNote(map['enharmonicBase']!);
-      if (map.containsKey('enharmonicModifier')) {
-        enharmonicModifier = _stringToModifier(map['enharmonicModifier']!);
+      if (enharmonicBase != null) {
+        if (map.containsKey('enharmonicModifier')) {
+          enharmonicModifier =
+              NoteModifier.fromKotlinName(map['enharmonicModifier']!) ??
+              NoteModifier.none;
+        }
+        enharmonicOctaveOffset =
+            int.tryParse(map['enharmonicOctaveOffset'] ?? '0') ?? 0;
       }
     }
 
@@ -286,8 +298,10 @@ class InstrumentIO {
       base: base,
       modifier: modifier,
       octave: octave,
+      octaveOffset: octaveOffset,
       enharmonicBase: enharmonicBase,
       enharmonicModifier: enharmonicModifier,
+      enharmonicOctaveOffset: enharmonicOctaveOffset,
     );
   }
 
@@ -309,27 +323,6 @@ class InstrumentIO {
         return BaseNote.b;
       default:
         return null;
-    }
-  }
-
-  static NoteModifier _stringToModifier(String str) {
-    switch (str.toLowerCase()) {
-      case 'sharp':
-      case '#':
-        return NoteModifier.sharp;
-      case 'flat':
-      case 'b':
-        return NoteModifier.flat;
-      case 'sharpsharp':
-      case 'doublesharp':
-      case '##':
-        return NoteModifier.doubleSharp;
-      case 'flatflat':
-      case 'doubleflat':
-      case 'bb':
-        return NoteModifier.doubleFlat;
-      default:
-        return NoteModifier.none;
     }
   }
 }

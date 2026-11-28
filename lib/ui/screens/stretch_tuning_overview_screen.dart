@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../../domain/stretch_tuning/stretch_tuning.dart';
+import '../../domain/stretch_tuning/stretch_tuning_io.dart';
 import '../../l10n/app_localizations.dart';
 import 'stretch_tuning_editor_screen.dart';
 
@@ -39,6 +45,18 @@ class _StretchTuningOverviewScreenState
     _customTunings = List<StretchTuning>.from(widget.customStretchTunings);
     _selectedId =
         widget.selectedStretchTuningId ?? PredefinedStretchTunings.idNoStretch;
+  }
+
+  @override
+  void didUpdateWidget(StretchTuningOverviewScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.customStretchTunings != oldWidget.customStretchTunings) {
+      _customTunings = List<StretchTuning>.from(widget.customStretchTunings);
+    }
+    if (widget.selectedStretchTuningId != oldWidget.selectedStretchTuningId &&
+        widget.selectedStretchTuningId != null) {
+      _selectedId = widget.selectedStretchTuningId;
+    }
   }
 
   List<StretchTuning> get _predefinedTunings => [
@@ -115,21 +133,103 @@ class _StretchTuningOverviewScreenState
           FilledButton(
             onPressed: () {
               Navigator.of(ctx).pop();
+              final wasSelected = _selectedId == tuning.stableId;
               setState(() {
                 _customTunings.removeWhere(
                   (t) => t.stableId == tuning.stableId,
                 );
-                if (_selectedId == tuning.stableId) {
+                if (wasSelected) {
                   _selectedId = PredefinedStretchTunings.idNoStretch;
                 }
               });
               widget.onCustomStretchTuningsChanged?.call(_customTunings);
+              if (wasSelected) {
+                widget.onSelectStretchTuning?.call(
+                  PredefinedStretchTunings.noStretch(),
+                );
+              }
             },
             child: Text(l10n?.delete ?? 'Delete'),
           ),
         ],
       ),
     );
+  }
+
+  Future<void> _importStretchTunings() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['st', 'txt'],
+      );
+      if (files.isEmpty || files.first.path == null) return;
+      final content = await File(files.first.path!).readAsString();
+      if (content.trim().isEmpty) return;
+
+      final parsed = StretchTuningIO.parseStretchTunings(content);
+      if (!parsed.isOk || parsed.stretchTunings.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              parsed.errors.isNotEmpty
+                  ? parsed.errors.first
+                  : 'Invalid stretch tuning file.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final baseId = DateTime.now().millisecondsSinceEpoch;
+      final imported = List<StretchTuning>.generate(
+        parsed.stretchTunings.length,
+        (i) {
+          final st = parsed.stretchTunings[i];
+          return StretchTuning(
+            name: st.name.isNotEmpty ? st.name : 'Imported Stretch ${i + 1}',
+            description: st.description,
+            unstretchedFrequencies: st.unstretchedFrequencies,
+            stretchInCents: st.stretchInCents,
+            keys: st.keys,
+            stableId: st.stableId != StretchTuning.noStableId
+                ? st.stableId
+                : baseId + i,
+          );
+        },
+      );
+
+      setState(() {
+        _customTunings.addAll(imported);
+      });
+      widget.onCustomStretchTuningsChanged?.call(_customTunings);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to import stretch tunings: $e')),
+      );
+    }
+  }
+
+  Future<void> _exportStretchTunings() async {
+    if (_customTunings.isEmpty) return;
+    try {
+      final serialized = StretchTuningIO.stretchTuningsToString(
+        _customTunings,
+        includeStableId: true,
+      );
+      await FilePicker.saveFile(
+        fileName: 'stretch_tunings.st',
+        bytes: Uint8List.fromList(utf8.encode(serialized)),
+        mimeType: 'text/plain',
+        dialogTitle: 'Export Custom Stretch Tunings',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to export stretch tunings: $e')),
+      );
+    }
   }
 
   @override
@@ -149,7 +249,22 @@ class _StretchTuningOverviewScreenState
     }).toList();
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n?.stretchTuning ?? 'Stretch Tuning')),
+      appBar: AppBar(
+        title: Text(l10n?.stretchTuning ?? 'Stretch Tuning'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.file_open_outlined),
+            tooltip: 'Import stretch tunings',
+            onPressed: _importStretchTunings,
+          ),
+          if (_customTunings.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.save_alt),
+              tooltip: 'Export custom stretch tunings',
+              onPressed: _exportStretchTunings,
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n?.createNewStretchTuning ?? 'Create new stretch tuning',
         onPressed: _onAddNew,
@@ -178,6 +293,7 @@ class _StretchTuningOverviewScreenState
           ),
           Expanded(
             child: ListView(
+              padding: const EdgeInsets.only(bottom: 80.0),
               children: [
                 if (filteredPredefined.isNotEmpty) ...[
                   Padding(

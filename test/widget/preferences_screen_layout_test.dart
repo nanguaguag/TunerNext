@@ -42,7 +42,11 @@ void main() {
 
         // 2. Default algorithm is MPM -> Cutoff Clarity should be visible
         expect(preferences.pitchAlgorithm, equals(PitchAlgorithm.mpm));
-        await tester.drag(find.byType(ListView), const Offset(0, -600));
+        await tester.scrollUntilVisible(
+          find.text('Cutoff Clarity'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         expect(find.text('Cutoff Clarity'), findsOneWidget);
         expect(find.text('Max Evaluated Harmonics'), findsNothing);
@@ -60,7 +64,11 @@ void main() {
         expect(find.text('Cutoff Clarity'), findsNothing);
 
         // 5. Scroll back up and navigate to NotationScreen
-        await tester.drag(find.byType(ListView), const Offset(0, 1000));
+        await tester.scrollUntilVisible(
+          find.text('Notation'),
+          -300,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Notation'));
         await tester.pumpAndSettle();
@@ -72,9 +80,11 @@ void main() {
         expect(find.byType(PreferencesScreen), findsOneWidget);
 
         // 6. Navigate to AboutScreen
-        await tester.drag(find.byType(ListView), const Offset(0, -1200));
-        await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView), const Offset(0, -1200));
+        await tester.scrollUntilVisible(
+          find.text('About'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('About'));
         await tester.pumpAndSettle();

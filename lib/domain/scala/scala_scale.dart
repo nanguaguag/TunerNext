@@ -163,7 +163,8 @@ class ScalaScale extends Equatable {
     return list;
   }
 
-  /// Returns all assigned musical notes across the scale degrees, or null if note names are incomplete.
+  /// Returns all assigned musical notes in `.scl` interval order (degrees 1..count),
+  /// or null if note names are incomplete.
   List<MusicalNote>? get noteNames {
     final notes = <MusicalNote>[];
     for (final interval in intervals) {
@@ -173,6 +174,19 @@ class ScalaScale extends Equatable {
     }
     if (notes.length == count) return notes;
     return null;
+  }
+
+  /// Returns notes aligned to scale degrees `[0..count-1]` starting from root (which
+  /// is stored on the final period/octave interval in `.scl` files).
+  List<MusicalNote>? get scaleDegreeNotes {
+    final raw = noteNames;
+    if (raw == null || raw.isEmpty) return null;
+    final rootDeg = raw.last.copyWith(
+      octave: 4,
+      octaveOffset: 0,
+      enharmonicOctaveOffset: 0,
+    );
+    return <MusicalNote>[rootDeg, ...raw.sublist(0, raw.length - 1)];
   }
 
   /// Returns a copy with specified fields replaced.

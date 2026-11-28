@@ -11,12 +11,14 @@ class ModifyStretchTuningLineDialog extends StatefulWidget {
     required this.initialUnstretchedFrequency,
     required this.initialStretchInCents,
     required this.pointKey,
+    this.existingFrequencies = const [],
     required this.onConfirmed,
   });
 
   final double initialUnstretchedFrequency;
   final double initialStretchInCents;
   final int pointKey;
+  final List<double> existingFrequencies;
   final void Function(
     double unstretchedFrequency,
     double stretchInCents,
@@ -35,6 +37,28 @@ class _ModifyStretchTuningLineDialogState
   late final TextEditingController _centsController;
   final _formKey = GlobalKey<FormState>();
 
+  bool _isDuplicateFreq(double f) {
+    return widget.existingFrequencies.any((e) => (e - f).abs() < 1e-4);
+  }
+
+  void _submit() {
+    if (_formKey.currentState?.validate() ?? false) {
+      final f = double.tryParse(_freqController.text.trim());
+      final s = double.tryParse(_centsController.text.trim());
+      if (f != null &&
+          s != null &&
+          f.isFinite &&
+          s.isFinite &&
+          f > 0 &&
+          f <= 50000.0 &&
+          s.abs() <= 1200.0 &&
+          !_isDuplicateFreq(f)) {
+        widget.onConfirmed(f, s, widget.pointKey);
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -51,17 +75,6 @@ class _ModifyStretchTuningLineDialogState
     _freqController.dispose();
     _centsController.dispose();
     super.dispose();
-  }
-
-  void _submit() {
-    if (_formKey.currentState?.validate() ?? false) {
-      final f = double.tryParse(_freqController.text.trim());
-      final s = double.tryParse(_centsController.text.trim());
-      if (f != null && s != null && f > 0) {
-        widget.onConfirmed(f, s, widget.pointKey);
-        Navigator.of(context).pop();
-      }
-    }
   }
 
   @override
@@ -90,8 +103,14 @@ class _ModifyStretchTuningLineDialogState
                   return 'Frequency is required';
                 }
                 final num = double.tryParse(val.trim());
-                if (num == null || num <= 0) {
+                if (num == null || !num.isFinite || num <= 0) {
                   return 'Must be a positive number';
+                }
+                if (num > 50000.0) {
+                  return 'Must be <= 50000 Hz';
+                }
+                if (_isDuplicateFreq(num)) {
+                  return 'Frequency already exists';
                 }
                 return null;
               },
@@ -112,8 +131,11 @@ class _ModifyStretchTuningLineDialogState
                   return 'Stretch is required';
                 }
                 final num = double.tryParse(val.trim());
-                if (num == null) {
+                if (num == null || !num.isFinite) {
                   return 'Must be a valid number';
+                }
+                if (num.abs() > 1200.0) {
+                  return 'Must be between -1200 and +1200 ¢';
                 }
                 return null;
               },

@@ -45,7 +45,7 @@ class PitchAssessment {
 class FrequencyToNoteConverter {
   FrequencyToNoteConverter({
     this.referenceFrequency = 440.0,
-    this.referenceMidi = 69, // A4
+    int? referenceMidi,
     MusicalNote? referenceNote,
     this.toleranceInCents = 3.0,
     this.frequencyMin = 16.0,
@@ -55,7 +55,8 @@ class FrequencyToNoteConverter {
     Temperament? temperament,
     this.stretchTuning,
   }) : referenceNote =
-           referenceNote ?? MusicalNote.fromMidiNumber(referenceMidi),
+           referenceNote ?? MusicalNote.fromMidiNumber(referenceMidi ?? 69),
+       referenceMidi = referenceMidi ?? referenceNote?.midiNumber ?? 69,
        temperament = temperament ?? PredefinedTemperaments.edo12() {
     if (referenceFrequency <= 0.0) {
       throw ArgumentError('Reference frequency must be positive');
@@ -95,9 +96,21 @@ class FrequencyToNoteConverter {
 
   late MusicalScaleFrequencies _scaleFrequencies;
   late int _referenceIndexWithinOctave;
+  late int _referenceBaseOctave;
+
+  int _templateCycleOffset(int localIndex) {
+    final notes = temperament.notes;
+    if (notes.isEmpty) return 0;
+    return notes[localIndex].octave - notes.first.octave;
+  }
 
   void _rebuildScale() {
     _referenceIndexWithinOctave = _findReferenceIndexWithinOctave();
+    final refTemplate = temperament.notes[_referenceIndexWithinOctave];
+    final refTemplateOffset = _matchedOffsetFor(refTemplate, referenceNote);
+    final refRawOctave = referenceNote.effectiveOctave - refTemplateOffset;
+    _referenceBaseOctave =
+        refRawOctave - _templateCycleOffset(_referenceIndexWithinOctave);
 
     double Function(double)? stretchFn;
     if (stretchTuning != null && !stretchTuning!.isEmpty) {
@@ -113,6 +126,30 @@ class FrequencyToNoteConverter {
       frequencyMax: frequencyMax,
       stretchFunction: stretchFn,
     );
+  }
+
+  int _matchedOffsetFor(MusicalNote template, MusicalNote query) {
+    if (template.base == query.base && template.modifier == query.modifier) {
+      return template.octaveOffset;
+    }
+    if (template.enharmonicBase != null &&
+        template.enharmonicBase == query.base &&
+        (template.enharmonicModifier ?? NoteModifier.none) == query.modifier) {
+      return template.enharmonicOctaveOffset;
+    }
+    if (query.enharmonicBase != null &&
+        template.base == query.enharmonicBase &&
+        template.modifier == (query.enharmonicModifier ?? NoteModifier.none)) {
+      return template.octaveOffset;
+    }
+    if (template.enharmonicBase != null &&
+        query.enharmonicBase != null &&
+        template.enharmonicBase == query.enharmonicBase &&
+        (template.enharmonicModifier ?? NoteModifier.none) ==
+            (query.enharmonicModifier ?? NoteModifier.none)) {
+      return template.enharmonicOctaveOffset;
+    }
+    return 0;
   }
 
   int _findReferenceIndexWithinOctave() {
@@ -155,33 +192,40 @@ class FrequencyToNoteConverter {
       octaveShift -= 1;
     }
 
+    var targetOctave =
+        _referenceBaseOctave + octaveShift + _templateCycleOffset(localIndex);
+
     final template = temperament.notes[localIndex];
-    final targetOctave = template.octave + octaveShift;
+    final isSharpSide =
+        template.modifier.semitoneOffset > 0 ||
+        (template.modifier.semitoneOffset == 0 &&
+            template.modifier.arrowOffset > 0);
+    final isFlatSide =
+        template.modifier.semitoneOffset < 0 ||
+        (template.modifier.semitoneOffset == 0 &&
+            template.modifier.arrowOffset < 0);
+    final shouldSwap =
+        template.enharmonicBase != null &&
+        ((!preferSharp && isSharpSide) || (preferSharp && isFlatSide));
+
+    final effectiveOffset = shouldSwap
+        ? template.enharmonicOctaveOffset
+        : template.octaveOffset;
+    final printedOctave = targetOctave + effectiveOffset;
     final custom = template.customName?.replaceFirstMapped(
-      RegExp(r'^([A-G][♯♭#b]?)-?\d+'),
-      (match) => '${match.group(1)}$targetOctave',
+      RegExp(r'^([A-G][♯♭𝄪𝄫↑↓#b]?)-?\d+'),
+      (match) => '${match.group(1)}$printedOctave',
     );
 
-    if (!preferSharp &&
-        template.modifier == NoteModifier.sharp &&
-        template.enharmonicBase != null) {
+    if (shouldSwap) {
       return MusicalNote(
         base: template.enharmonicBase!,
-        modifier: template.enharmonicModifier ?? NoteModifier.flat,
+        modifier: template.enharmonicModifier ?? NoteModifier.none,
         octave: targetOctave,
+        octaveOffset: template.enharmonicOctaveOffset,
         enharmonicBase: template.base,
         enharmonicModifier: template.modifier,
-        customName: custom,
-      );
-    } else if (preferSharp &&
-        template.modifier == NoteModifier.flat &&
-        template.enharmonicBase != null) {
-      return MusicalNote(
-        base: template.enharmonicBase!,
-        modifier: template.enharmonicModifier ?? NoteModifier.sharp,
-        octave: targetOctave,
-        enharmonicBase: template.base,
-        enharmonicModifier: template.modifier,
+        enharmonicOctaveOffset: template.octaveOffset,
         customName: custom,
       );
     }
@@ -190,8 +234,10 @@ class FrequencyToNoteConverter {
       base: template.base,
       modifier: template.modifier,
       octave: targetOctave,
+      octaveOffset: template.octaveOffset,
       enharmonicBase: template.enharmonicBase,
       enharmonicModifier: template.enharmonicModifier,
+      enharmonicOctaveOffset: template.enharmonicOctaveOffset,
       customName: custom,
     );
   }
@@ -202,7 +248,7 @@ class FrequencyToNoteConverter {
     int matchIdx = -1;
     if (note.customName != null) {
       String withoutOctave(String name) => name.replaceFirstMapped(
-        RegExp(r'^([A-G][♯♭#b]?)-?\d+'),
+        RegExp(r'^([A-G][♯♭𝄪𝄫↑↓#b]?)-?\d+'),
         (match) => match.group(1)!,
       );
 
@@ -241,9 +287,11 @@ class FrequencyToNoteConverter {
     if (matchIdx == -1) return null;
 
     final template = temperament.notes[matchIdx];
-    final octaveDiff = note.octave - template.octave;
-    final globalIndex = octaveDiff * n + matchIdx;
-    return globalIndex - _referenceIndexWithinOctave;
+    final templateOffset = _matchedOffsetFor(template, note);
+    final rawOctave = note.effectiveOctave - templateOffset;
+    final cycleBaseOctave = rawOctave - _templateCycleOffset(matchIdx);
+    final octaveDiff = cycleBaseOctave - _referenceBaseOctave;
+    return octaveDiff * n + matchIdx - _referenceIndexWithinOctave;
   }
 
   /// Converts a frequency in Hz to a continuous MIDI note number.

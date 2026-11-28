@@ -167,20 +167,26 @@ class NotePrintOptions {
     String withOffset(String value) =>
         microtonalOffset == null ? value : '$value $microtonalOffset';
 
-    // 1. Resolve effective note base and modifier taking preferFlat into account
+    // 1. Resolve effective note base, modifier, and octave taking preferFlat into account
     BaseNote effectiveBase = note.base;
     NoteModifier effectiveModifier = note.modifier;
+    bool usedEnharmonic = false;
 
-    if (preferFlat &&
-        note.modifier == NoteModifier.sharp &&
-        note.enharmonicBase != null) {
+    final isSharpSide =
+        note.modifier.semitoneOffset > 0 ||
+        (note.modifier.semitoneOffset == 0 && note.modifier.arrowOffset > 0);
+    final isFlatSide =
+        note.modifier.semitoneOffset < 0 ||
+        (note.modifier.semitoneOffset == 0 && note.modifier.arrowOffset < 0);
+
+    if (preferFlat && isSharpSide && note.enharmonicBase != null) {
       effectiveBase = note.enharmonicBase!;
       effectiveModifier = note.enharmonicModifier ?? NoteModifier.flat;
-    } else if (!preferFlat &&
-        note.modifier == NoteModifier.flat &&
-        note.enharmonicBase != null) {
+      usedEnharmonic = true;
+    } else if (!preferFlat && isFlatSide && note.enharmonicBase != null) {
       effectiveBase = note.enharmonicBase!;
       effectiveModifier = note.enharmonicModifier ?? NoteModifier.sharp;
+      usedEnharmonic = true;
     }
 
     // 2. Resolve stem name according to notation type
@@ -217,7 +223,9 @@ class NotePrintOptions {
     }
 
     // 3. Resolve octave formatting
-    final octave = note.octave;
+    final octave = usedEnharmonic
+        ? note.effectiveEnharmonicOctave
+        : note.effectiveOctave;
 
     switch (octaveNotation) {
       case OctaveNotation.scientific:

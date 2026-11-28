@@ -1,5 +1,6 @@
 import '../models/musical_note.dart';
 import '../tuning/tuning_math.dart';
+import 'note_names_edo_generator.dart';
 import 'rational_number.dart';
 import 'temperament.dart';
 import 'temperament_circle_of_fifths.dart';
@@ -47,15 +48,32 @@ class RationalTemperament extends Temperament {
   @override
   late final List<double> cents = ratios.map(TuningMath.ratioToCents).toList();
 
-  @override
-  late final List<MusicalNote> notes = _generateNotes();
+  late final GeneratedNoteNames? _generatedNames =
+      NoteNamesEDOGenerator.getNoteNames(size, rootNote: rootNote);
 
-  List<MusicalNote> _generateNotes() {
+  @override
+  List<MusicalNote> get notes =>
+      _generatedNames?.notes ?? _generateFallbackNotes();
+
+  @override
+  int get octaveSwitchIndex => _generatedNames?.octaveSwitchIndex ?? 0;
+
+  @override
+  Temperament withRootNote(MusicalNote newRootNote) {
+    return RationalTemperament(
+      name: name,
+      abbreviation: abbreviation,
+      description: description,
+      stableId: stableId,
+      rootNote: newRootNote,
+      rationalNumbers: _rationalNumbers,
+      uniqueIdentifier: uniqueIdentifier,
+    );
+  }
+
+  List<MusicalNote> _generateFallbackNotes() {
     final rootMidi = rootNote.midiNumber;
     return List<MusicalNote>.generate(size, (i) {
-      if (size == 12) {
-        return MusicalNote.fromMidiNumber(rootMidi + i);
-      }
       final semitoneEstimate = (cents[i] / 100.0).round();
       final note = MusicalNote.fromMidiNumber(rootMidi + semitoneEstimate);
       final centOffset = (cents[i] - semitoneEstimate * 100.0).round();

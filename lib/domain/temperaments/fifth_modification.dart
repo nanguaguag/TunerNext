@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../tuning/tuning_math.dart';
 import 'rational_number.dart';
 
 /// Represents a modification to a musical fifth interval by fractional parts
@@ -46,6 +47,10 @@ class FifthModification {
     }
   }
 
+  /// Whether all comma fractions are zero (a pure 3:2 fifth).
+  bool get isZero =>
+      pythagoreanComma.isZero && syntonicComma.isZero && schisma.isZero;
+
   /// Converts the comma fractions to their composite multiplicative frequency ratio.
   double toDouble() {
     return math
@@ -55,6 +60,26 @@ class FifthModification {
             .pow(syntonicCommaRatio.toDouble(), syntonicComma.toDouble())
             .toDouble() *
         math.pow(schismaRatio.toDouble(), schisma.toDouble()).toDouble();
+  }
+
+  /// Modification offset in cents relative to a pure 3:2 fifth.
+  double get cents => TuningMath.ratioToCents(toDouble());
+
+  /// Concise human-readable comma formula (e.g., `"-1/4 SC"`, `"Pure"`).
+  String toHumanReadable() {
+    final parts = <String>[];
+    if (!pythagoreanComma.isZero) {
+      parts.add(
+        '${pythagoreanComma.numerator}/${pythagoreanComma.denominator} PC',
+      );
+    }
+    if (!syntonicComma.isZero) {
+      parts.add('${syntonicComma.numerator}/${syntonicComma.denominator} SC');
+    }
+    if (!schisma.isZero) {
+      parts.add('${schisma.numerator}/${schisma.denominator} S');
+    }
+    return parts.isEmpty ? 'Pure (3:2)' : parts.join(', ');
   }
 
   FifthModification operator +(FifthModification other) {

@@ -1,7 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/instrument_extension.dart';
+import '../../domain/instruments/instrument_io.dart';
 import '../../domain/instruments/predefined_instruments.dart';
 import '../../l10n/app_localizations.dart';
 import 'instrument_editor_screen.dart';
@@ -46,6 +52,14 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
   void initState() {
     super.initState();
     _customList = List.from(widget.customInstruments);
+  }
+
+  @override
+  void didUpdateWidget(InstrumentsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.customInstruments != oldWidget.customInstruments) {
+      _customList = List.from(widget.customInstruments);
+    }
   }
 
   List<Instrument> get _allPredefined => PredefinedInstruments.all;
@@ -136,6 +150,74 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     );
   }
 
+  Future<void> _importInstruments() async {
+    try {
+      final files = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['txt', 'ins', 'tuner'],
+      );
+      if (files.isEmpty || files.first.path == null) return;
+      final content = await File(files.first.path!).readAsString();
+      if (content.trim().isEmpty) return;
+
+      final parsed = InstrumentIO.stringToInstruments(content);
+      if (!parsed.isOk || parsed.instruments.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              parsed.errors.isNotEmpty
+                  ? parsed.errors.first
+                  : 'Invalid instrument file.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final baseId = DateTime.now().millisecondsSinceEpoch;
+      final imported = List<Instrument>.generate(parsed.instruments.length, (
+        i,
+      ) {
+        final inst = parsed.instruments[i];
+        return inst.copyWith(
+          stableId: inst.stableId != Instrument.noStableId
+              ? inst.stableId
+              : baseId + i,
+        );
+      });
+      setState(() {
+        _customList.addAll(imported);
+      });
+      for (final inst in imported) {
+        widget.onAddCustomInstrument?.call(inst);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to import instruments: $e')),
+      );
+    }
+  }
+
+  Future<void> _exportInstruments() async {
+    if (_customList.isEmpty) return;
+    try {
+      final raw = InstrumentIO.instrumentsListToString(_customList);
+      await FilePicker.saveFile(
+        fileName: 'custom_instruments.txt',
+        bytes: Uint8List.fromList(utf8.encode(raw)),
+        mimeType: 'text/plain',
+        dialogTitle: 'Export Custom Instruments',
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to export instruments: $e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -144,7 +226,22 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     final custom = _getFilteredCustom(l10n);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n?.instruments ?? 'Instruments')),
+      appBar: AppBar(
+        title: Text(l10n?.instruments ?? 'Instruments'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.file_open_outlined),
+            tooltip: 'Import instruments',
+            onPressed: _importInstruments,
+          ),
+          if (_customList.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.save_alt),
+              tooltip: 'Export custom instruments',
+              onPressed: _exportInstruments,
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n?.newInstrument ?? 'New Instrument',
         onPressed: () => _openEditor(),
@@ -179,6 +276,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
           // Instrument list
           Expanded(
             child: ListView(
+              padding: const EdgeInsets.only(bottom: 80.0),
               children: [
                 if (custom.isNotEmpty) ...[
                   Padding(
@@ -218,9 +316,12 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
   Widget _buildInstrumentTile(Instrument inst, {required bool isCustom}) {
     final l10n = AppLocalizations.of(context);
     final displayName = inst.getLocalizedName(l10n);
+    final selected = widget.selectedInstrument;
     final isSelected =
-        inst.stableId == widget.selectedInstrument.stableId ||
-        inst.name == widget.selectedInstrument.name;
+        (inst.stableId != Instrument.noStableId &&
+            selected.stableId != Instrument.noStableId)
+        ? inst.stableId == selected.stableId
+        : inst.name == selected.name;
     final stringsSubtitle = inst.isChromatic
         ? 'All semitones (Chromatic)'
         : inst.strings.map((s) => s.name).join(' • ');
