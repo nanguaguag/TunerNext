@@ -2003,4 +2003,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get editLabel => 'Redigera';
+
+  @override
+  String get oscilloscope => 'Oscilloskop';
+
+  @override
+  String get shareFile => 'Dela';
+
+  @override
+  String failedToShare(String error) {
+    return 'Det gick inte att dela: $error';
+  }
 }

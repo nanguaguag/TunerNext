@@ -2005,4 +2005,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get editLabel => 'Изменить';
+
+  @override
+  String get oscilloscope => 'Осциллограф';
+
+  @override
+  String get shareFile => 'Поделиться';
+
+  @override
+  String failedToShare(String error) {
+    return 'Не удалось поделиться: $error';
+  }
 }

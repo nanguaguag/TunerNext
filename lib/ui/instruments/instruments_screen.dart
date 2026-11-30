@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/share/share_helper.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/instrument_extension.dart';
 import '../../domain/instruments/instrument_io.dart';
@@ -232,6 +233,27 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     }
   }
 
+  Future<void> _shareInstruments() async {
+    if (_customList.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final raw = InstrumentIO.instrumentsListToString(_customList);
+    final result = await ShareHelper.shareText(
+      content: raw,
+      fileName: 'custom_instruments.txt',
+      mimeType: 'text/plain',
+      subject: l10n?.instruments ?? 'Instruments',
+    );
+    if (!mounted || result.status != ShareStatus.failed) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.failedToShare(result.errorMessage ?? '') ??
+              'Failed to share: ${result.errorMessage ?? ''}',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -248,13 +270,19 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
             tooltip: l10n?.importInstruments ?? 'Import instruments',
             onPressed: _importInstruments,
           ),
-          if (_customList.isNotEmpty)
+          if (_customList.isNotEmpty) ...[
             IconButton(
               icon: const Icon(Icons.save_alt),
               tooltip:
                   l10n?.exportCustomInstruments ?? 'Export custom instruments',
               onPressed: _exportInstruments,
             ),
+            IconButton(
+              icon: const Icon(Icons.share_outlined),
+              tooltip: l10n?.shareFile ?? 'Share',
+              onPressed: _shareInstruments,
+            ),
+          ],
         ],
       ),
       floatingActionButton: FloatingActionButton(

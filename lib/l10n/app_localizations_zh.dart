@@ -1951,4 +1951,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get editLabel => '编辑';
+
+  @override
+  String get oscilloscope => '时域示波器';
+
+  @override
+  String get shareFile => '分享';
+
+  @override
+  String failedToShare(String error) {
+    return '分享失败：$error';
+  }
 }

@@ -2006,4 +2006,15 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get editLabel => 'Edytuj';
+
+  @override
+  String get oscilloscope => 'Oscyloskop';
+
+  @override
+  String get shareFile => 'Udostępnij';
+
+  @override
+  String failedToShare(String error) {
+    return 'Nie udało się udostępnić: $error';
+  }
 }

@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Počet tónů",
   "deleteLabel": "Smazat",
   "editLabel": "Upravit",
-  "licenseGplShort": "GNU General Public License v3.0"
+  "licenseGplShort": "GNU General Public License v3.0",
+  "oscilloscope": "Osciloskop",
+  "shareFile": "Sdílet",
+  "failedToShare": "Sdílení se nezdařilo: {error}"
 }

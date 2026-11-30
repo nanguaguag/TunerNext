@@ -3608,6 +3608,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get editLabel;
+
+  /// No description provided for @oscilloscope.
+  ///
+  /// In en, this message translates to:
+  /// **'Oscilloscope'**
+  String get oscilloscope;
+
+  /// No description provided for @shareFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareFile;
+
+  /// No description provided for @failedToShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to share: {error}'**
+  String failedToShare(String error);
 }
 
 class _AppLocalizationsDelegate

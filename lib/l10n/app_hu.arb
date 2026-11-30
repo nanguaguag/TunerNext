@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Hangok száma",
   "deleteLabel": "Törlés",
   "editLabel": "Szerkesztés",
-  "licenseGplShort": "GNU General Public License v3.0"
+  "licenseGplShort": "GNU General Public License v3.0",
+  "oscilloscope": "Oszcilloszkóp",
+  "shareFile": "Megosztás",
+  "failedToShare": "Sikertelen megosztás: {error}"
 }

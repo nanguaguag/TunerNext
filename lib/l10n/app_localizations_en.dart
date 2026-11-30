@@ -2005,4 +2005,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editLabel => 'Edit';
+
+  @override
+  String get oscilloscope => 'Oscilloscope';
+
+  @override
+  String get shareFile => 'Share';
+
+  @override
+  String failedToShare(String error) {
+    return 'Failed to share: $error';
+  }
 }

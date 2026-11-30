@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Antal toner",
   "deleteLabel": "Ta bort",
   "editLabel": "Redigera",
-  "licenseGplShort": "GNU General Public License v3.0"
+  "licenseGplShort": "GNU General Public License v3.0",
+  "oscilloscope": "Oscilloskop",
+  "shareFile": "Dela",
+  "failedToShare": "Det gick inte att dela: {error}"
 }

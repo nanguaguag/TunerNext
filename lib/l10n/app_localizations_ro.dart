@@ -2008,4 +2008,15 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get editLabel => 'Editează';
+
+  @override
+  String get oscilloscope => 'Osciloscop';
+
+  @override
+  String get shareFile => 'Partajează';
+
+  @override
+  String failedToShare(String error) {
+    return 'Partajarea a eșuat: $error';
+  }
 }

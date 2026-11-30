@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "音数",
   "deleteLabel": "削除",
   "editLabel": "編集",
-  "licenseGplShort": "GNU 一般公衆利用許諾書 v3.0"
+  "licenseGplShort": "GNU 一般公衆利用許諾書 v3.0",
+  "oscilloscope": "オシロスコープ",
+  "shareFile": "共有",
+  "failedToShare": "共有に失敗しました: {error}"
 }

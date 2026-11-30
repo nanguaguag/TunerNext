@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Número de notas",
   "deleteLabel": "Excluir",
   "editLabel": "Editar",
-  "licenseGplShort": "Licença Pública Geral GNU v3.0"
+  "licenseGplShort": "Licença Pública Geral GNU v3.0",
+  "oscilloscope": "Osciloscópio",
+  "shareFile": "Compartilhar",
+  "failedToShare": "Falha ao compartilhar: {error}"
 }

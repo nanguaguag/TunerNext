@@ -1997,4 +1997,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get editLabel => 'Sửa';
+
+  @override
+  String get oscilloscope => 'Dao động ký';
+
+  @override
+  String get shareFile => 'Chia sẻ';
+
+  @override
+  String failedToShare(String error) {
+    return 'Chia sẻ thất bại: $error';
+  }
 }

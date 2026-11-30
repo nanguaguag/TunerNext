@@ -1951,4 +1951,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get editLabel => '編集';
+
+  @override
+  String get oscilloscope => 'オシロスコープ';
+
+  @override
+  String get shareFile => '共有';
+
+  @override
+  String failedToShare(String error) {
+    return '共有に失敗しました: $error';
+  }
 }

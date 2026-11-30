@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/share/share_helper.dart';
 import '../../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../../domain/stretch_tuning/stretch_tuning.dart';
 import '../../domain/stretch_tuning/stretch_tuning_io.dart';
@@ -252,6 +253,30 @@ class _StretchTuningOverviewScreenState
     }
   }
 
+  Future<void> _shareStretchTunings() async {
+    if (_customTunings.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final serialized = StretchTuningIO.stretchTuningsToString(
+      _customTunings,
+      includeStableId: true,
+    );
+    final result = await ShareHelper.shareText(
+      content: serialized,
+      fileName: 'stretch_tunings.st',
+      mimeType: 'text/plain',
+      subject: l10n?.stretchTuning ?? 'Stretch Tuning',
+    );
+    if (!mounted || result.status != ShareStatus.failed) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.failedToShare(result.errorMessage ?? '') ??
+              'Failed to share: ${result.errorMessage ?? ''}',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -277,7 +302,7 @@ class _StretchTuningOverviewScreenState
             tooltip: l10n?.importStretchTunings ?? 'Import stretch tunings',
             onPressed: _importStretchTunings,
           ),
-          if (_customTunings.isNotEmpty)
+          if (_customTunings.isNotEmpty) ...[
             IconButton(
               icon: const Icon(Icons.save_alt),
               tooltip:
@@ -285,6 +310,12 @@ class _StretchTuningOverviewScreenState
                   'Export custom stretch tunings',
               onPressed: _exportStretchTunings,
             ),
+            IconButton(
+              icon: const Icon(Icons.share_outlined),
+              tooltip: l10n?.shareFile ?? 'Share',
+              onPressed: _shareStretchTunings,
+            ),
+          ],
         ],
       ),
       floatingActionButton: FloatingActionButton(

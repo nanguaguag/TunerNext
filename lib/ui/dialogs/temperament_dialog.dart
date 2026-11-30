@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/share/share_helper.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/scala/scala_parser.dart';
@@ -259,6 +260,28 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
         ),
       );
     }
+  }
+
+  Future<void> _shareScl(CustomTemperament item) async {
+    final l10n = AppLocalizations.of(context);
+    final sclText = const ScalaSerializer().serializeScl(item.toScalaScale());
+    final safeName = item.name.replaceAll(RegExp(r'[^\w\-]+'), '_');
+    final fileName = '${safeName.isEmpty ? 'temperament' : safeName}.scl';
+    final result = await ShareHelper.shareText(
+      content: sclText,
+      fileName: fileName,
+      mimeType: 'text/plain',
+      subject: item.name,
+    );
+    if (!mounted || result.status != ShareStatus.failed) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.failedToShare(result.errorMessage ?? '') ??
+              'Failed to share: ${result.errorMessage ?? ''}',
+        ),
+      ),
+    );
   }
 
   void _confirmDeleteCustom(Temperament item) {
@@ -536,12 +559,18 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
               tooltip: l10n?.editLabel ?? 'Edit',
               onPressed: () => _openEditor(existing: item),
             ),
-            if (item is CustomTemperament)
+            if (item is CustomTemperament) ...[
               IconButton(
                 icon: const Icon(Icons.save_alt, size: 18),
                 tooltip: l10n?.exportScl ?? 'Export .scl',
                 onPressed: () => _exportScl(item),
               ),
+              IconButton(
+                icon: const Icon(Icons.share_outlined, size: 18),
+                tooltip: l10n?.shareFile ?? 'Share',
+                onPressed: () => _shareScl(item),
+              ),
+            ],
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 18),
               tooltip: l10n?.deleteLabel ?? 'Delete',

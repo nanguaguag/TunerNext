@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'audio/audio_file_loader.dart';
 import 'audio/wav_export_helper.dart';
+import 'core/share/share_helper.dart';
 import 'core/theme/tuner_theme.dart';
 import 'data/preferences/app_preferences.dart';
 import 'domain/instruments/instrument.dart';
@@ -498,6 +499,7 @@ class TunerHomeScreen extends ConsumerWidget {
         toleranceInCents: state.preferences.toleranceInCents,
         spectrumAmplitudes: state.spectrumAmplitudes,
         correlationValues: state.correlationValues,
+        waveformSnapshot: state.waveformSnapshot,
         frequencyPlotData: state.frequencyPlotData,
         correlationPlotData: state.correlationPlotData,
         correlationPlotDataYZeroPosition:
@@ -573,6 +575,56 @@ class TunerHomeScreen extends ConsumerWidget {
                 ),
               );
               break;
+          }
+        },
+        onShareWav: () async {
+          final bytes = notifier.exportWavSnapshot();
+          final shareResult = await ShareHelper.shareBytes(
+            bytes: bytes,
+            fileName: WavExportHelper.defaultFileName(),
+            mimeType: 'audio/wav',
+            subject:
+                AppLocalizations.of(context)?.exportWav ??
+                'Export WAV snapshot',
+          );
+          if (!context.mounted) return;
+          final shareL10n = AppLocalizations.of(context);
+          if (shareResult.status == ShareStatus.empty) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  shareL10n?.noCapturedAudioToExport ??
+                      'No captured audio available to export yet',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          } else if (shareResult.status == ShareStatus.failed) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  shareL10n?.failedToShare(
+                        shareResult.errorMessage ?? 'unknown error',
+                      ) ??
+                      'Failed to share: ${shareResult.errorMessage ?? 'unknown error'}',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          } else if (shareResult.status == ShareStatus.savedFallback) {
+            final target =
+                shareResult.savedUri?.pathSegments.lastOrNull ??
+                shareResult.fileName ??
+                'tuner.wav';
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  shareL10n?.savedWavSnapshot(target, shareResult.byteCount) ??
+                      'Saved WAV snapshot: $target (${shareResult.byteCount} bytes)',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
           }
         },
         onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),

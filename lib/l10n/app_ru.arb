@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Количество нот",
   "deleteLabel": "Удалить",
   "editLabel": "Изменить",
-  "licenseGplShort": "GNU General Public License v3.0"
+  "licenseGplShort": "GNU General Public License v3.0",
+  "oscilloscope": "Осциллограф",
+  "shareFile": "Поделиться",
+  "failedToShare": "Не удалось поделиться: {error}"
 }

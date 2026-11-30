@@ -2004,4 +2004,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get editLabel => 'Szerkesztés';
+
+  @override
+  String get oscilloscope => 'Oszcilloszkóp';
+
+  @override
+  String get shareFile => 'Megosztás';
+
+  @override
+  String failedToShare(String error) {
+    return 'Sikertelen megosztás: $error';
+  }
 }

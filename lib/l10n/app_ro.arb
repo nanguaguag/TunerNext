@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Număr de note",
   "deleteLabel": "Șterge",
   "editLabel": "Editează",
-  "licenseGplShort": "Licență Publică Generală GNU v3.0"
+  "licenseGplShort": "Licență Publică Generală GNU v3.0",
+  "oscilloscope": "Osciloscop",
+  "shareFile": "Partajează",
+  "failedToShare": "Partajarea a eșuat: {error}"
 }

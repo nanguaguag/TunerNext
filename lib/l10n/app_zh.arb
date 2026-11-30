@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "音符数量",
   "deleteLabel": "删除",
   "editLabel": "编辑",
-  "licenseGplShort": "GNU 通用公共许可证 v3.0"
+  "licenseGplShort": "GNU 通用公共许可证 v3.0",
+  "oscilloscope": "时域示波器",
+  "shareFile": "分享",
+  "failedToShare": "分享失败：{error}"
 }

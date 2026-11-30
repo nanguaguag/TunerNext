@@ -2009,4 +2009,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get editLabel => 'Editar';
+
+  @override
+  String get oscilloscope => 'Osciloscópio';
+
+  @override
+  String get shareFile => 'Compartilhar';
+
+  @override
+  String failedToShare(String error) {
+    return 'Falha ao compartilhar: $error';
+  }
 }

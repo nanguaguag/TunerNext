@@ -2004,4 +2004,15 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get editLabel => 'Редагувати';
+
+  @override
+  String get oscilloscope => 'Осцилограф';
+
+  @override
+  String get shareFile => 'Поділитися';
+
+  @override
+  String failedToShare(String error) {
+    return 'Не вдалося поділитися: $error';
+  }
 }

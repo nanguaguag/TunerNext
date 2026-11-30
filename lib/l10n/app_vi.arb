@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Số lượng nốt",
   "deleteLabel": "Xóa",
   "editLabel": "Sửa",
-  "licenseGplShort": "Giấy phép Công cộng GNU v3.0"
+  "licenseGplShort": "Giấy phép Công cộng GNU v3.0",
+  "oscilloscope": "Dao động ký",
+  "shareFile": "Chia sẻ",
+  "failedToShare": "Chia sẻ thất bại: {error}"
 }

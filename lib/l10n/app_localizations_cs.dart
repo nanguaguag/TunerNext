@@ -2001,4 +2001,15 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get editLabel => 'Upravit';
+
+  @override
+  String get oscilloscope => 'Osciloskop';
+
+  @override
+  String get shareFile => 'Sdílet';
+
+  @override
+  String failedToShare(String error) {
+    return 'Sdílení se nezdařilo: $error';
+  }
 }

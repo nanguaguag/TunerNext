@@ -579,5 +579,8 @@
   "numberOfNotesTitle": "Anzahl der Töne",
   "deleteLabel": "Löschen",
   "editLabel": "Bearbeiten",
-  "licenseGplShort": "GNU General Public License v3.0"
+  "licenseGplShort": "GNU General Public License v3.0",
+  "oscilloscope": "Oszilloskop",
+  "shareFile": "Teilen",
+  "failedToShare": "Teilen fehlgeschlagen: {error}"
 }

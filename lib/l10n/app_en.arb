@@ -787,7 +787,6 @@
   "showStaffTargetNoteSummary": "Display reference pitch note head on the classical staff",
   "showStaffCurrentNote": "Show current pitch on staff",
   "showStaffCurrentNoteSummary": "Display real-time measured singing/playing pitch on staff",
-  "ok": "OK",
   "information": "Information",
   "importAndAnalyzeAudio": "Import & Analyze Audio",
   "importAudioTitle": "Import Audio for Analysis",
@@ -1010,7 +1009,6 @@
   "stretchRequired": "Stretch is required",
   "mustBeValidNumber": "Must be a valid number",
   "mustBeBetweenPlusMinus1200": "Must be between -1200 and +1200 ¢",
-  "confirm": "Confirm",
   "octaveNumber": "Octave {octave}",
   "@octaveNumber": {
     "placeholders": {
@@ -1077,5 +1075,15 @@
   "temperamentEditorTitle": "Temperament Editor",
   "numberOfNotesTitle": "Number of Notes",
   "deleteLabel": "Delete",
-  "editLabel": "Edit"
+  "editLabel": "Edit",
+  "oscilloscope": "Oscilloscope",
+  "shareFile": "Share",
+  "failedToShare": "Failed to share: {error}",
+  "@failedToShare": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

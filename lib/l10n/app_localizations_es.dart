@@ -2014,4 +2014,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editLabel => 'Editar';
+
+  @override
+  String get oscilloscope => 'Osciloscopio';
+
+  @override
+  String get shareFile => 'Compartir';
+
+  @override
+  String failedToShare(String error) {
+    return 'Error al compartir: $error';
+  }
 }

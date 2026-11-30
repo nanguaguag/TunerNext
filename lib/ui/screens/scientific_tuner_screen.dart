@@ -17,6 +17,7 @@ import '../common/quick_settings_bar.dart';
 import '../plot/autocorrelation_plot.dart';
 import '../plot/gesture_based_viewport.dart';
 import '../plot/line_coordinates.dart';
+import '../plot/oscilloscope_plot.dart';
 import '../plot/plot_window_outline.dart';
 import '../plot/spectrum_plot.dart';
 import '../staff/note_staff.dart';
@@ -49,6 +50,7 @@ class ScientificTunerScreen extends StatefulWidget {
     this.preferFlat = false,
     this.spectrumAmplitudes,
     this.correlationValues,
+    this.waveformSnapshot,
     this.frequencyPlotData,
     this.harmonicFrequencies,
     this.estimatedInharmonicity = 0.0,
@@ -83,6 +85,7 @@ class ScientificTunerScreen extends StatefulWidget {
     this.onOpenStretchTuning,
     this.onOpenAudioAnalysis,
     this.onExportWav,
+    this.onShareWav,
   });
 
   final MusicalNote targetNote;
@@ -108,6 +111,7 @@ class ScientificTunerScreen extends StatefulWidget {
 
   final Float32List? spectrumAmplitudes;
   final Float32List? correlationValues;
+  final Float32List? waveformSnapshot;
   final LineCoordinates? frequencyPlotData;
   final List<double>? harmonicFrequencies;
   final double estimatedInharmonicity;
@@ -141,6 +145,7 @@ class ScientificTunerScreen extends StatefulWidget {
   final VoidCallback? onOpenStretchTuning;
   final VoidCallback? onOpenAudioAnalysis;
   final VoidCallback? onExportWav;
+  final VoidCallback? onShareWav;
 
   @override
   State<ScientificTunerScreen> createState() => _ScientificTunerScreenState();
@@ -149,6 +154,8 @@ class ScientificTunerScreen extends StatefulWidget {
 class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   late final GestureBasedViewPort _freqViewPort;
   late final GestureBasedViewPort _corrViewPort;
+  late final GestureBasedViewPort _oscViewPort;
+  bool _showOscilloscope = false;
   late final PitchHistoryState _historyState;
   late FrequencyToNoteConverter _cachedConverter;
   late StaffClef _staffClef;
@@ -186,6 +193,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     super.initState();
     _freqViewPort = GestureBasedViewPort();
     _corrViewPort = GestureBasedViewPort();
+    _oscViewPort = GestureBasedViewPort();
     _cachedConverter = _buildConverter();
     _historyState =
         widget.pitchHistoryState ??
@@ -241,6 +249,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   void dispose() {
     _freqViewPort.dispose();
     _corrViewPort.dispose();
+    _oscViewPort.dispose();
     if (widget.pitchHistoryState == null) {
       _historyState.dispose();
     }
@@ -360,6 +369,14 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               tooltip: l10n?.exportWav ?? 'Export WAV snapshot',
               onPressed: widget.onExportWav,
             ),
+          if (widget.waveWriterDuration > 0 && widget.onShareWav != null)
+            IconButton(
+              key: const ValueKey('scientific_share_wav_button'),
+              icon: const Icon(Icons.share_outlined),
+              tooltip: l10n?.shareFile ?? 'Share',
+              visualDensity: VisualDensity.compact,
+              onPressed: widget.onShareWav,
+            ),
           if (widget.onOpenInstrumentTunerMode != null)
             IconButton(
               icon: const Icon(Icons.tune),
@@ -435,16 +452,64 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   }
 
   Widget _buildAutocorrelationWidget({required AppLocalizations? l10n}) {
-    return AutocorrelationPlot(
-      correlation: widget.correlationValues,
-      zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
-      sampleRate: widget.sampleRate,
-      maxLagMs: 25.0,
-      currentFrequency: widget.currentFrequency,
-      targetFrequency: widget.targetFrequency,
-      lineWidth: widget.waveformStrokeWidth,
-      gestureBasedViewPort: _corrViewPort,
-      title: l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)',
+    final theme = Theme.of(context);
+    final plot = _showOscilloscope
+        ? OscilloscopePlot(
+            waveform: widget.waveformSnapshot,
+            sampleRate: widget.sampleRate,
+            maxDurationMs: 25.0,
+            currentFrequency: widget.currentFrequency,
+            lineWidth: widget.waveformStrokeWidth,
+            gestureBasedViewPort: _oscViewPort,
+            title: l10n?.oscilloscope ?? 'Oscilloscope',
+          )
+        : AutocorrelationPlot(
+            correlation: widget.correlationValues,
+            zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
+            sampleRate: widget.sampleRate,
+            maxLagMs: 25.0,
+            currentFrequency: widget.currentFrequency,
+            targetFrequency: widget.targetFrequency,
+            lineWidth: widget.waveformStrokeWidth,
+            gestureBasedViewPort: _corrViewPort,
+            title: l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)',
+          );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        plot,
+        Positioned(
+          right: 6,
+          bottom: 22,
+          child: Tooltip(
+            message: _showOscilloscope
+                ? (l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)')
+                : (l10n?.oscilloscope ?? 'Oscilloscope'),
+            child: Material(
+              color: theme.colorScheme.secondaryContainer.withValues(
+                alpha: 0.85,
+              ),
+              borderRadius: BorderRadius.circular(14),
+              child: InkWell(
+                key: const ValueKey('scientific_oscilloscope_toggle'),
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() {
+                  _showOscilloscope = !_showOscilloscope;
+                }),
+                child: Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: Icon(
+                    _showOscilloscope ? Icons.graphic_eq : Icons.waves,
+                    size: 15,
+                    color: theme.colorScheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
