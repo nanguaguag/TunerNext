@@ -19,8 +19,11 @@
   - `f4ec43e` 平台权限与分享：修复 macOS Debug/Release `user-selected.read-write` 导出权限及 Apple 原生分享通道
   - `6344187` 音频格式扩展：删除内置口哨音频，接入 Android `MediaExtractor`/`MediaCodec` 与 Apple `AVAssetReader` 原生解码 WAV/AAC/M4A/MP3/FLAC/OGG
   - `2503d92` 多平台图标与 Windows 宿主：适配 Android 双层自适应图标、macOS HIG 图标、Windows 多分辨率 `.ico`（并补全 `windows/` 工程）与 iOS 不透明 App Store 图标
+  - `87058b6` 文档与 Podfile.lock 同步
+  - `c7528e6` Gonville 降号基线与 macOS Dock 图标修复：修正 `\uE100..\uE106` 圆腹基线偏移 (`164.8/308`) 及 `Info.plist`/`AppDelegate.swift` 运行时加载图标
+  - **v1.0.0 发布收官 (`tunerNext`)**：通过 `dependency_overrides` 锁定 `android_file_picker: 2.1.3` 与 `record_android: 2.2.0` 修复 `compileReleaseKotlin` 构建失败并验证 `flutter build apk --release --split-per-abi`（3 ABI 全绿）；补齐 `linux/` 工程骨架；新增 `.github/workflows/ci.yml` 与 `.github/workflows/release.yml`（Tag 自动发布 Android/macOS/Windows/Linux）；重写 `README.md` 并打标 `v1.0.0`。
 - **功能矩阵覆盖度**: `85 / 85 VERIFIED (100%)`（`0 PARTIAL`、`0 DEFERRED`；[deferred_features_backlog.md](deferred_features_backlog.md) 全部 8 项均已清零关闭）。
-- **三道门禁最终实况**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 全部通过) · `flutter build macos --debug` 编译成功。
+- **三道门禁最终实况**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 全部通过) · `flutter build apk --release --split-per-abi` & `flutter build macos --debug` 编译成功。
 
 ---
 

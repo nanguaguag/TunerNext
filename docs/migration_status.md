@@ -1,7 +1,7 @@
 # Tuner Flutter 重构迁移进度追踪 (Migration Status)
 
-> **当前基线**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) -> Flutter `main`
-> **最新实测验证**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 通过) · `flutter build macos --debug` (成功)
+> **当前基线**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) -> Flutter `main` (`v1.0.0` / `tunerNext`)
+> **最新实测验证**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 通过) · `flutter build apk --release --split-per-abi` & `flutter build macos --debug` (成功) · GitHub CI & Release Bot (`.github/workflows/ci.yml`, `.github/workflows/release.yml`) 已就绪
 
 ---
 

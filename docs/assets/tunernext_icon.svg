@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Light Studio Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+
+    <!-- Soft Emerald Top Glow -->
+    <radialGradient id="tuneGlow" cx="50%" cy="28%" r="42%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- High-Contrast Dark Precision Needle Gradient -->
+    <linearGradient id="needleGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="22%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Pivot Hub Gradient -->
+    <linearGradient id="pivotGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+
+    <!-- Soft Drop Shadow for Light UI -->
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+
+    <!-- Subtle Emerald Glow -->
+    <filter id="emeraldGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="url(#tuneGlow)"/>
+  <!-- Subtle Inner Bezel -->
+  <rect x="3" y="3" width="506" height="506" rx="109" fill="none" stroke="#94A3B8" opacity="0.22" stroke-width="2.5"/>
+
+  <!-- Inner Guide Arc -->
+  <path d="M 131.29 252.00 A 144 144 0 0 1 380.71 252.00" fill="none" stroke="#CBD5E1" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Tuner Dial Ticks -->
+  <g stroke-linecap="round">
+    <line x1="117.44" y1="244.00" x2="84.53" y2="225.00" stroke="#EA580C" stroke-width="6"/>
+    <line x1="118.47" y1="224.08" x2="99.05" y2="209.97" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="129.67" y1="210.25" x2="111.83" y2="194.19" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="142.25" y1="197.67" x2="126.19" y2="179.83" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="156.08" y1="186.47" x2="141.97" y2="167.05" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="176.00" y1="185.44" x2="157.00" y2="152.53" stroke="#475569" stroke-width="6"/>
+    <line x1="186.85" y1="168.70" x2="177.09" y2="146.77" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="203.47" y1="162.32" x2="196.05" y2="139.50" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="220.66" y1="157.71" x2="215.67" y2="134.24" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="238.23" y1="154.93" x2="235.72" y2="131.06" stroke="#10B981" stroke-width="4"/>
+    <rect x="252" y="116" width="8" height="44" rx="4" fill="#059669" filter="url(#emeraldGlow)"/>
+    <line x1="273.77" y1="154.93" x2="276.28" y2="131.06" stroke="#10B981" stroke-width="4"/>
+    <line x1="291.34" y1="157.71" x2="296.33" y2="134.24" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="308.53" y1="162.32" x2="315.95" y2="139.50" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="325.15" y1="168.70" x2="334.91" y2="146.77" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="336.00" y1="185.44" x2="355.00" y2="152.53" stroke="#475569" stroke-width="6"/>
+    <line x1="355.92" y1="186.47" x2="370.03" y2="167.05" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="369.75" y1="197.67" x2="385.81" y2="179.83" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="382.33" y1="210.25" x2="400.17" y2="194.19" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="393.53" y1="224.08" x2="412.95" y2="209.97" stroke="#94A3B8" stroke-width="4"/>
+    <line x1="394.56" y1="244.00" x2="427.47" y2="225.00" stroke="#EA580C" stroke-width="6"/>
+  </g>
+  <!-- Top In-Tune Marker -->
+  <polygon points="256,96 242,72 270,72" fill="#059669" filter="url(#emeraldGlow)"/>
+  <!-- Precision Needle -->
+  <g filter="url(#softShadow)">
+    <path d="M 256 172 L 264 324 L 248 324 Z" fill="url(#needleGrad)"/>
+    <circle cx="256" cy="174" r="3" fill="#059669"/>
+  </g>
+  <!-- Pivot Hub -->
+  <g filter="url(#softShadow)">
+    <circle cx="256" cy="324" r="36" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+    <circle cx="256" cy="324" r="24" fill="url(#pivotGrad)"/>
+    <circle cx="256" cy="324" r="10" fill="#10B981"/>
+  </g>
+  <!-- Harmonic Soundwave Accent -->
+  <g>
+    <rect x="198.0" y="415.0" width="8" height="14" rx="4.0" fill="#94A3B8" opacity="0.75"/>
+    <rect x="216.0" y="409.0" width="8" height="26" rx="4.0" fill="#94A3B8" opacity="0.75"/>
+    <rect x="234.0" y="402.0" width="8" height="40" rx="4.0" fill="#10B981" opacity="0.85"/>
+    <rect x="252.0" y="397.0" width="8" height="50" rx="4.0" fill="#059669" opacity="0.95"/>
+    <rect x="270.0" y="402.0" width="8" height="40" rx="4.0" fill="#10B981" opacity="0.85"/>
+    <rect x="288.0" y="409.0" width="8" height="26" rx="4.0" fill="#94A3B8" opacity="0.75"/>
+    <rect x="306.0" y="415.0" width="8" height="14" rx="4.0" fill="#94A3B8" opacity="0.75"/>
+  </g>
+</svg>
