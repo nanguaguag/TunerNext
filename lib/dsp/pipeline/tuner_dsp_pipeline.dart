@@ -12,6 +12,7 @@ import '../pitch/accurate_spectrum_peak.dart';
 import '../pitch/classic_pitch_detector.dart';
 import '../pitch/mcleod_pitch_method.dart';
 import '../pitch/pitch_detector_interface.dart';
+import '../pitch/pyin_pitch_detector.dart';
 import '../pitch/two_way_mismatch.dart';
 
 /// Encapsulates the output of a single analysis frame processed by [TunerDspPipeline].
@@ -134,6 +135,9 @@ class TunerDspPipeline {
          maxMismatchError: twmMaxMismatchError,
          windowType: windowingFunction,
        ),
+       _pyinDetector = PyinPitchDetector(
+         silenceThresholdRms: silenceThresholdRms,
+       ),
        _medianFilter = PitchMedianFilter(),
        _octaveJumpGate = OctaveJumpGate(),
        _smoother = _buildSmoother(
@@ -216,6 +220,7 @@ class TunerDspPipeline {
   ClassicPitchDetector _classicDetector;
   McLeodPitchDetector _mpmDetector;
   TwoWayMismatchDetector _twmDetector;
+  final PyinPitchDetector _pyinDetector;
   FFT? _jacobsenFft;
   FrequencySpectrum? _jacobsenSpectrum;
   final PitchMedianFilter _medianFilter;
@@ -363,8 +368,7 @@ class TunerDspPipeline {
       case PitchAlgorithm.hybridJacobsen:
         return _classicDetector;
       case PitchAlgorithm.pyin:
-        // pYIN HMM decoding is deferred; uses MPM until implemented.
-        return _mpmDetector;
+        return _pyinDetector;
     }
   }
 
@@ -724,6 +728,7 @@ class TunerDspPipeline {
     _classicDetector.reset();
     _mpmDetector.reset();
     _twmDetector.reset();
+    _pyinDetector.reset();
     _medianFilter.reset();
     _octaveJumpGate.reset();
     _smoother.reset();
