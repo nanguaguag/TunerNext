@@ -1,5 +1,49 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
+## 2026-11-30 白盒审计修复交接：切片 A–E 已完成，待做切片 F + 剩余清单（本节优先于下方全部历史记录）
+
+### 当前状态（以代码为准）
+- 分支 `feature/rollback`，HEAD `57a901d`（切片 E），已推送 `origin/feature/rollback`。工作区仅有未跟踪的 `docs/flower_dance.m4a`（**禁止 `git add`**）。
+- 提交序列：A `612b0f6` → B `1f586a9` → C `23a4405` → D `453d34e` → E `57a901d`。
+- 三道门禁（切片 E 提交时）：`dart format --output=none --set-exit-if-changed .` 244 文件 0 变更；`flutter analyze` 零问题；`flutter test -r compact` **648/648** 通过。
+- Kotlin 基线 `/Users/huzongyao/flutterProjects/Tuner`（`feature/advanced-pitch-algorithms`，`d570fa9`）**严格只读**。其 `git status` 显示 `SESSION_HANDOVER.md` 被删除及 `audit/`、`FORK_*.md`、`BUG_RECONCILIATION.md`、`NEXT_FIX_PLAN.md`、`.java-version` 未跟踪，均非本项目改动，保持原样不要动。
+- 审计总报告：[whitebox_audit_report_2026-11-28.md](whitebox_audit_report_2026-11-28.md)（A–E 已勾选并附证据；F 未勾选）。延后功能清单：[deferred_features_backlog.md](deferred_features_backlog.md)。
+
+### 待办 1：切片 F（报告第三节「切片 F」，须逐项修复并在报告中勾选）
+- **[PREF-P0-5 / P1-4,6,8]** 接入 `windowingFunction`（DSP 已通，补 UI 核验）、`pitchHistoryDuration`、`pitchHistoryNumFaultyValues`、`displayOnLockScreen`、`twmInharmonicity` UI 滑块、Pure Black OLED 与动态取色、完整重置默认设置（含 `rootNote`、自定义列表）、实时频谱/自相关图响应 `waveformStrokeWidth`。注意：部分已在 A–C 接线，先读代码核实再改，不得凭报告假定。
+- **[AUD-P1-3 / UI-P0-6]** `OfflineAudioAnalyzer` 迁入 `Isolate.run`（消除主线程阻塞与约 1MB/s 内存浪费）；修复 `AudioAnalysisScreen` 双时钟、`assets/` 路径劫持、固定 12-EDO 440Hz（应使用当前律制/基准音/主音/延展调音）与自定义乐器缺失；`AudioFileLoader` 非 WAV 提示、字节偏移与文件体积上限。
+- **[AUD-P1-7]** 外设热插拔检测与采样率协商/回退（或清晰降级）。`permission_handler` 零使用（`PLAT-02`）、全静音麦克风看门狗、`pcm16BytesToFloat32` 去直流（`AUDIO-05/06`）。
+- **[I18N-P1 / P2]** 德/捷/匈/波 `NotationType.standard` 地域 `H/B` 记谱；消除 UI 硬编码英文/中文；14 语种 ARB 真翻译（`it/ja/pt/ru/vi` 各约 325 条仍是英文原文，其余 9 语种 149–222 条未译）。**切片 E 新增的硬编码英文也在此列**：`RootNoteDialog`（Scale Intervals / Note / Cents / Ratio 表头）、`TemperamentInfoDialog`（表头、PC/SC/S 注释、`Root:`）、`TemperamentDialog`（Import .scl / New custom temperament / Edit / Export / Delete 提示与确认文案、`Failed to import…`）、`TemperamentEditorScreen`/`TemperamentTableLine`、`StretchTuningOverviewScreen`/`InstrumentsScreen` 导入导出 tooltip 与 SnackBar、`ModifyStretchTuningLineDialog` 校验文案、`ReferenceNoteDialog`（`Octave N`、Standard Presets、预设标签）、`InstrumentEditorScreen`（Accidental/Natural/Sharp/Flat/Octave）。
+- **[DOC]** 按最终代码更新 `docs/feature_matrix.md` 与 `docs/migration_status.md`，删除全部虚构文件路径（报告记录 29 个不存在的 `.dart` 路径），保证文档与代码一致。
+
+### 待办 2：报告第二节「声称已完成，实际缺失/空壳/不可达」逐项核验清单
+先用 `grep`/调用链核实每项当前真实状态（A–E 已解决其中一部分），再修复或明确登记延后：
+- **17 个 `lib/main.dart` 不可达文件**中，A–E 已接通：`target_note_auto_detection`、`sorted_and_distinct_instrument_strings`、`scala_*`、`custom_temperament`、`temperament_editor_screen`、`number_of_notes_dialog`、`temperament_table_line`、`staff_clef`（核实）。**仍需核实/处理**：`accurate_spectrum_peak.dart`（切片 B 已在 `TunerDspPipeline._refineWithJacobsen` 使用，核实）、`frequency_spectrum.dart`、`outlier_removing_smoother.dart`、`ring_buffer.dart`（旧文件，可能是死代码，应接入或删除）、`ui/common/tuner_scaffold.dart`、`keyboard_mapping.dart`（.kbm 尚未接入 UI）。
+- `lib/ui/tuning/frequency_plot.dart`、`correlation_plot.dart`（合计约 990 行）被 `SpectrumPlot`/`AutocorrelationPlot` 事实屏蔽 —— 决定接入或删除，并同步测试。
+- 声称 VERIFIED 但缺失：**UI-07** 时域示波器（已登记 backlog，可选）、**UI-12/PLAT-03** 分享（`share_plus` 未引入，WAV 落盘已有）、**PREF-06/DSP-08,09,12** 中 `pyin` Viterbi/HMM 与 `InharmonicityDetector`（已延后，见 backlog，须在文档中诚实标注，不得声称完成）。
+- 文档虚构路径与 `feature_matrix.md` 的“85 项状态矩阵”需用真实调用链逐行重写。
+- 最后统一清点 `docs/deferred_features_backlog.md`：所有 A–F 期间登记的延后功能（pYIN/HMM、自动非谐性估计、谐波标注、热插拔、静音看门狗、示波器、分享面板）在“全部 issue 修复且代码整洁”后再统一实现，现阶段不要抢做。
+
+### 已验证的关键事实与坑（避免重复踩）
+- `file_picker` 13.3.2：`FilePicker.pickFiles(...)` 返回 `List<PlatformFile>`（空列表代表取消），`PlatformFile` **没有 `bytes`**，须用 `File(path).readAsString()`；`FilePicker.saveFile` 需 `fileName`、`bytes`、`mimeType`，返回 `Future<Uri?>`。
+- `NoteModifier` 已扩为 49 值，**索引 0..4 不可变**（`none, sharp, flat, doubleSharp, doubleFlat`，SharedPreferences 兼容）；`MusicalNote` 新增 `octaveOffset`/`enharmonicOctaveOffset`，用 `effectiveOctave` 计算名称/MIDI。
+- 音名只由 `NoteNamesEDOGenerator` / `NoteNamesChainOfFifthsGenerator` 生成；`FrequencyToNoteConverter` 靠 `temperament.octaveSwitchIndex` 与模板 `octave` 分周期，**勿改回按 `template.octave + shift`**。
+- `AppPreferences.save()` 现为串行队列（`_saveQueue`）；测试里重新 `load()` 前须 `await prefs.save()`。
+- 设置页新增 “Root Note” 项，使依赖固定滚动偏移的 Widget 测试需用 `scrollUntilVisible`。
+- `AudioPipelineCoordinator` 测试 `repeated stop/start cycles`（`audio_pipeline_coordinator_test.dart`）在高并发 CPU 负载下偶发超时（Slice C/E 各见一次，单跑与重跑均通过），**不得放宽其断言**。
+- `Temperament.size` 即每八度音数；`AppPreferences.overlapPercent` 是 `int`。
+- 语言：用户使用中文沟通，回复简洁，文件引用用 `file://` 链接。
+
+### 铁律（来自 AGENTS.md，必须遵守）
+代码即事实；每次只推进一个可验证切片；严禁修改 Kotlin 仓库；每次提交前三道门禁必须 100% 通过（format / analyze 零问题 / `flutter test -r compact` 全绿）；严禁放宽容差、删断言、屏蔽分析；严禁把“底层算法就绪”说成“UI 功能完成”，用户交互功能必须有 UI 入口 + Widget 交互测试，且 1:1 对标 Kotlin（不得简化弹窗/替换矢量图标）。每个切片完成后更新审计报告勾选并提交（不纳入 `docs/flower_dance.m4a`）。
+
+### 建议执行顺序
+1. 跑一次三道门禁确认基线 648/648；2. 先做待办 2 的“调用链核实表”（决定哪些接入、哪些删除）；3. 切片 F 内按 DSP/设置接线 → 离线分析 Isolate → 平台（热插拔/权限/静音）→ I18N → DOC 分子切片逐个提交；4. 全部清零后再统一实现 backlog。
+
+---
+
+## 以下为历史记录（2026-11-08 及更早）
+
 ## 2026-11-08 UI 视口切片：完成
 
 本切片承接已完成的 DSP goal，只改实时/离线图的视口、动画和绘制有效性。立即扩展容纳新音、缓存动画终点、音阶域跟随滞回、按圆点/三角形尺寸留白、手动接管停止动画、静音保留范围、修订号重绘及宽音域刻度抽稀已接入；离线移除额外频率裁切和边缘钳位。
