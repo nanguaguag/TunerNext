@@ -1,7 +1,7 @@
 # Tuner Kotlin -> Flutter 功能对标与迁移验证矩阵 (Ground Truth)
 
-> **基线分支**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) | Flutter `feature/rollback` (Task A–D 全量收官)
-> **实测状态**: `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**692/692** 全部通过)。
+> **基线分支**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) | Flutter `main` (全量收官)
+> **实测状态**: `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**696/696** 全部通过)。
 > **审计说明**: 本表所有 `lib/` 与 `test/` 路径均经脚本核实存在且可调用；延后项 (`DEFERRED` / `PARTIAL`) 严格对应 `docs/deferred_features_backlog.md`，严禁虚构路径或提前标绿。
 
 ---
@@ -154,4 +154,4 @@
 - **`VERIFIED`（已实现、接入主路径且有自动化测试）**: **85** 项 (100%)
 - **`PARTIAL`**: **0** 项
 - **`DEFERRED`**: **0** 项（[deferred_features_backlog.md](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/deferred_features_backlog.md) 全部 8 项均已清零关闭）
-- **自动化测试实况**: **692/692** 全部通过，`flutter analyze` 零问题，`dart format` 零变更。
+- **自动化测试实况**: **696/696** 全部通过，`flutter analyze` 零问题，`dart format` 零变更。

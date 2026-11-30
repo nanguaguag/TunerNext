@@ -1,9 +1,9 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
-## 2026-11-30 白盒审计修复（Task A–C）与延后清单（Task D）全量清零收官
+## 2026-11-30 白盒审计修复（Task A–C）、延后清单（Task D）与跨平台/体验完善全量收官
 
 ### 最终状态（以代码与测试实况为准）
-- **分支**: `feature/rollback`，Kotlin 基线 `/Users/huzongyao/flutterProjects/Tuner`（`feature/advanced-pitch-algorithms`）保持 **100% 只读未改动**，本地仅保留未跟踪 `docs/flower_dance.m4a`（已从 `git add` 排除）。
+- **分支**: 已将旧探索分支 `main` 归档为 `archive/deprecated-main`，`feature/rollback` 正式重命名为 `main`。Kotlin 基线 `/Users/huzongyao/flutterProjects/Tuner`（`feature/advanced-pitch-algorithms`）保持 **100% 只读未改动**，本地仅保留未跟踪 `docs/flower_dance.m4a`（已从 `git add` 排除）。
 - **本阶段完成提交链路**:
   - `4564f0f` Task B：白盒调用链核实表与死代码/屏蔽文件清理
   - `85dedd8` Slice F1：空壳设置接线（`numFaultyValues` / `twmInharmonicity` UI / OLED / 动态取色 / 锁屏 / 全量重置）
@@ -14,8 +14,13 @@
   - `3b57c60` Task D1：`PitchAlgorithm.pyin` FFT YIN + CMNDF + Beta(2,18) + Viterbi HMM 全接入
   - `8b9dfeb` Task D2–D3：`Harmonics`、`InharmonicityDetector` 与频谱实时泛音标注全链路接线
   - `98b8a70` Task D4：`OscilloscopePlot` 实时示波器与 `ShareHelper`（Android `FileProvider` + 桌面降级保存）全 UI 接入
+  - `1b9dd32` Docs：85/85 功能矩阵与 Backlog 清零收官
+  - `1a5e0ee` 体验修复：基准频率弹窗“检测基频”静默占位防抖动 + 14 种五线谱升降号调位全面回归验证
+  - `f4ec43e` 平台权限与分享：修复 macOS Debug/Release `user-selected.read-write` 导出权限及 Apple 原生分享通道
+  - `6344187` 音频格式扩展：删除内置口哨音频，接入 Android `MediaExtractor`/`MediaCodec` 与 Apple `AVAssetReader` 原生解码 WAV/AAC/M4A/MP3/FLAC/OGG
+  - `2503d92` 多平台图标与 Windows 宿主：适配 Android 双层自适应图标、macOS HIG 图标、Windows 多分辨率 `.ico`（并补全 `windows/` 工程）与 iOS 不透明 App Store 图标
 - **功能矩阵覆盖度**: `85 / 85 VERIFIED (100%)`（`0 PARTIAL`、`0 DEFERRED`；[deferred_features_backlog.md](deferred_features_backlog.md) 全部 8 项均已清零关闭）。
-- **三道门禁最终实况**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**692/692** 全部通过)。
+- **三道门禁最终实况**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 全部通过) · `flutter build macos --debug` 编译成功。
 
 ---
 
