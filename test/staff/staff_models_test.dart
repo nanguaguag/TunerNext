@@ -135,5 +135,50 @@ void main() {
         expect(spelledInC.showAccidental, isTrue);
       },
     );
+
+    test(
+      'All 7 flat and sharp key signatures match standard treble and bass positions (Bb, Eb, Ab, Db, Gb, Cb, Fb)',
+      () {
+        expect(flatOrder, const [
+          BaseNote.b,
+          BaseNote.e,
+          BaseNote.a,
+          BaseNote.d,
+          BaseNote.g,
+          BaseNote.c,
+          BaseNote.f,
+        ]);
+
+        // 1..4 flats verify exact B, E, A, D modifiers
+        expect(
+          keySignaturePositions(-1, StaffClef.treble).single,
+          equals([34]), // B4 (3rd line)
+        );
+        expect(
+          keySignaturePositions(-2, StaffClef.treble).single,
+          equals([34, 37]), // B4, E5
+        );
+        expect(
+          keySignaturePositions(-3, StaffClef.treble).single,
+          equals([34, 37, 33]), // B4, E5, A4
+        );
+        expect(
+          keySignaturePositions(-4, StaffClef.treble).single,
+          equals([34, 37, 33, 36]), // B4, E5, A4, D5
+        );
+        expect(
+          keySignaturePositions(-7, StaffClef.treble).single,
+          equals([34, 37, 33, 36, 32, 35, 31]), // Bb, Eb, Ab, Db, Gb, Cb, Fb
+        );
+        expect(
+          keySignaturePositions(-7, StaffClef.bass).single,
+          equals([20, 23, 19, 22, 18, 21, 17]), // B2, E3, A2, D3, G2, C3, F2
+        );
+        expect(
+          keySignaturePositions(7, StaffClef.treble).single,
+          equals([38, 35, 39, 36, 33, 37, 34]), // F#, C#, G#, D#, A#, E#, B#
+        );
+      },
+    );
   });
 }

@@ -211,7 +211,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                 );
               }).toList(),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
 
             // 2. Frequency Text Input
             TextField(
@@ -222,6 +222,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
               decoration: InputDecoration(
                 labelText: l10n?.frequency ?? 'Frequency',
                 suffixText: 'Hz',
+                isDense: true,
                 border: const OutlineInputBorder(),
                 errorText: _errorMessage,
               ),
@@ -233,7 +234,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                 }
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
 
             // 3. Live Microphone Frequency Quick Fill
             _buildLiveFrequencyButton(context, theme, l10n),
@@ -245,7 +246,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                 color: theme.colorScheme.outline,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Wrap(
               spacing: 6,
               runSpacing: 4,
@@ -268,11 +269,14 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
 
             // 5. Set to default button
             OutlinedButton.icon(
               icon: const Icon(Icons.restore, size: 16),
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+              ),
               label: Text(l10n?.useDefault ?? 'Set to Default (A4 = 440 Hz)'),
               onPressed: _setToDefault,
             ),
@@ -301,25 +305,37 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     AppLocalizations? l10n,
   ) {
     Widget buildFor(double? liveFreq) {
-      if (liveFreq == null || !liveFreq.isFinite || liveFreq <= 20.0) {
-        return const SizedBox.shrink();
-      }
+      final hasLive = liveFreq != null && liveFreq.isFinite && liveFreq > 20.0;
+      final prefix = l10n?.detectFrequency ?? 'Use Detected Pitch';
+      final valueText = hasLive ? '${liveFreq.toStringAsFixed(2)} Hz' : '-- Hz';
       return Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.mic, size: 18),
-          label: Text(
-            '${l10n?.detectFrequency ?? 'Use Detected Pitch'}: ${liveFreq.toStringAsFixed(2)} Hz',
+        padding: const EdgeInsets.only(bottom: 8),
+        child: SizedBox(
+          width: double.infinity,
+          height: 36,
+          child: OutlinedButton.icon(
+            key: const ValueKey('reference_detected_pitch_button'),
+            icon: Icon(hasLive ? Icons.mic : Icons.mic_none, size: 16),
+            label: Text(
+              '$prefix: $valueText',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            style: OutlinedButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              foregroundColor: hasLive
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+            onPressed: hasLive
+                ? () {
+                    setState(() {
+                      _frequencyController.text = liveFreq.toStringAsFixed(2);
+                      _errorMessage = null;
+                    });
+                  }
+                : null,
           ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: theme.colorScheme.primary,
-          ),
-          onPressed: () {
-            setState(() {
-              _frequencyController.text = liveFreq.toStringAsFixed(2);
-              _errorMessage = null;
-            });
-          },
         ),
       );
     }

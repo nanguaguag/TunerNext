@@ -67,6 +67,53 @@ void main() {
     );
 
     testWidgets(
+      'ReferenceNoteDialog keeps detected pitch button visible when silent so presets never shift vertically',
+      (tester) async {
+        final liveFreq = ValueNotifier<double?>(null);
+        addTearDown(liveFreq.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: ReferenceNoteDialog(
+                initialNote: const MusicalNote(base: BaseNote.a, octave: 4),
+                initialFrequency: 440.0,
+                detectedFrequencyListenable: liveFreq,
+                onConfirm: (_, _) {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final btnFinder = find.byKey(
+          const ValueKey('reference_detected_pitch_button'),
+        );
+        expect(btnFinder, findsOneWidget);
+        expect(find.textContaining('-- Hz'), findsOneWidget);
+        final presetsTopSilent = tester
+            .getTopLeft(find.text('Standard Presets'))
+            .dy;
+
+        liveFreq.value = 442.50;
+        await tester.pumpAndSettle();
+        expect(find.textContaining('442.50 Hz'), findsOneWidget);
+        final presetsTopVoiced = tester
+            .getTopLeft(find.text('Standard Presets'))
+            .dy;
+        expect(presetsTopVoiced, equals(presetsTopSilent));
+
+        liveFreq.value = null;
+        await tester.pumpAndSettle();
+        expect(find.textContaining('-- Hz'), findsOneWidget);
+        final presetsTopResilenced = tester
+            .getTopLeft(find.text('Standard Presets'))
+            .dy;
+        expect(presetsTopResilenced, equals(presetsTopSilent));
+      },
+    );
+
+    testWidgets(
       'ReferenceNoteDialog selects chromatic notes and resets to default',
       (tester) async {
         MusicalNote? submittedNote;
