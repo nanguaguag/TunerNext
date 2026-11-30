@@ -25,6 +25,9 @@ class DecodedAudio {
 class AudioFileLoader {
   const AudioFileLoader();
 
+  /// Maximum file size permitted for offline loading (100 MB) to guard against OOM.
+  static const int maxFileSizeBytes = 100 * 1024 * 1024;
+
   /// Decodes raw standard RIFF/WAVE binary bytes into [DecodedAudio].
   /// Supports 8/16/24/32-bit PCM and 32-bit IEEE float WAV (mono or stereo),
   /// including standard WAVE_FORMAT_EXTENSIBLE PCM/float subformats.
@@ -288,7 +291,10 @@ class AudioFileLoader {
   /// Loads and decodes an audio file from Flutter assets bundle.
   static Future<DecodedAudio> loadFromAsset(String assetPath) async {
     final byteData = await rootBundle.load(assetPath);
-    final bytes = byteData.buffer.asUint8List();
+    final bytes = byteData.buffer.asUint8List(
+      byteData.offsetInBytes,
+      byteData.lengthInBytes,
+    );
     return decodeWavBytes(bytes);
   }
 
@@ -310,16 +316,46 @@ class AudioFileLoader {
 
   /// Loads and decodes an audio file from local storage at [path].
   /// Supports direct WAV loading, and transcode fallback (via macOS `afconvert` or `ffmpeg`) for m4a/mp3.
-  static Future<DecodedAudio> loadFromFile(String path) async {
+  static Future<DecodedAudio> loadFromFile(
+    String path, {
+    int maxBytes = maxFileSizeBytes,
+  }) async {
     final file = File(path);
     if (!await file.exists()) {
       throw FileSystemException('Audio file not found at path', path);
+    }
+    final fileLength = await file.length();
+    if (fileLength > maxBytes) {
+      final sizeMb = (fileLength / (1024 * 1024)).toStringAsFixed(1);
+      final limitMb = (maxBytes / (1024 * 1024)).toStringAsFixed(1);
+      throw FormatException(
+        'Audio file is too large ($sizeMb MB). Maximum supported size is $limitMb MB.',
+      );
     }
 
     final lower = path.toLowerCase();
     if (lower.endsWith('.wav')) {
       final bytes = await file.readAsBytes();
       return decodeWavBytes(bytes);
+    }
+
+    // Inspect magic bytes in case a WAV file was saved without .wav extension.
+    final raf = await file.open();
+    try {
+      final header = await raf.read(12);
+      if (header.length == 12) {
+        final riff = String.fromCharCodes(header.sublist(0, 4));
+        final wave = String.fromCharCodes(header.sublist(8, 12));
+        if ((riff == 'RIFF' || riff == 'RF64') && wave == 'WAVE') {
+          await raf.close();
+          final bytes = await file.readAsBytes();
+          return decodeWavBytes(bytes);
+        }
+      }
+    } finally {
+      try {
+        await raf.close();
+      } catch (_) {}
     }
 
     // For m4a, mp3, aac, flac: try converting via /usr/bin/afconvert or ffmpeg

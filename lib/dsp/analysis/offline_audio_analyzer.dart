@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import 'dart:typed_data';
 import '../../domain/models/dsp_enums.dart';
 import '../correlation/auto_correlation.dart';
@@ -105,7 +106,7 @@ class OfflineAnalysisResult {
 class OfflineAudioAnalyzer {
   const OfflineAudioAnalyzer();
 
-  /// Analyzes complete float [samples] into [OfflineAnalysisResult].
+  /// Analyzes complete float [samples] into [OfflineAnalysisResult] in a background [Isolate].
   static Future<OfflineAnalysisResult> analyze({
     required Float32List samples,
     required int sampleRate,
@@ -124,7 +125,52 @@ class OfflineAudioAnalyzer {
     double twmMaxMismatchError = 0.40,
     bool useMedianFilter = true,
     bool useOctaveJumpGate = true,
-  }) async {
+    bool includeSpectra = true,
+  }) {
+    return Isolate.run(
+      () => _analyzeSync(
+        samples: samples,
+        sampleRate: sampleRate,
+        windowSize: windowSize,
+        stride: stride,
+        algorithm: algorithm,
+        weightingMode: weightingMode,
+        windowingFunction: windowingFunction,
+        sensitivity: sensitivity,
+        smootherOrder: smootherOrder,
+        numFaultyValues: numFaultyValues,
+        mpmCutoffClarity: mpmCutoffClarity,
+        mpmPeakThresholdRatio: mpmPeakThresholdRatio,
+        twmMaxHarmonics: twmMaxHarmonics,
+        twmInharmonicity: twmInharmonicity,
+        twmMaxMismatchError: twmMaxMismatchError,
+        useMedianFilter: useMedianFilter,
+        useOctaveJumpGate: useOctaveJumpGate,
+        includeSpectra: includeSpectra,
+      ),
+    );
+  }
+
+  static OfflineAnalysisResult _analyzeSync({
+    required Float32List samples,
+    required int sampleRate,
+    required int windowSize,
+    required int stride,
+    required PitchAlgorithm algorithm,
+    required AcousticWeightingMode weightingMode,
+    required WindowingFunction windowingFunction,
+    required int sensitivity,
+    required int smootherOrder,
+    required int numFaultyValues,
+    required double mpmCutoffClarity,
+    required double mpmPeakThresholdRatio,
+    required int twmMaxHarmonics,
+    required double twmInharmonicity,
+    required double twmMaxMismatchError,
+    required bool useMedianFilter,
+    required bool useOctaveJumpGate,
+    required bool includeSpectra,
+  }) {
     final numSamples = samples.length;
     final durationSeconds = numSamples > 0 ? numSamples / sampleRate : 0.0;
 
@@ -145,18 +191,21 @@ class OfflineAudioAnalyzer {
       twmMaxMismatchError: twmMaxMismatchError,
     );
 
-    final correlator = Correlation(windowSize, windowType: windowingFunction);
-    final autoCorrData = AutoCorrelationData(
-      size: windowSize,
-      dt: 1.0 / sampleRate,
-    );
+    final correlator = includeSpectra
+        ? Correlation(windowSize, windowType: windowingFunction)
+        : null;
+    final autoCorrData = includeSpectra
+        ? AutoCorrelationData(size: windowSize, dt: 1.0 / sampleRate)
+        : null;
 
-    final fft = FFT(windowSize);
-    final fftOut = Float32List(windowSize + 2);
+    final fft = includeSpectra ? FFT(windowSize) : null;
+    final fftOut = includeSpectra ? Float32List(windowSize + 2) : null;
     final frame = Float32List(windowSize);
-    final dcRemovedFrame = Float32List(windowSize);
-    final windowedInput = Float32List(windowSize);
-    final fftWindow = Windowing.getWindow(windowingFunction, windowSize);
+    final dcRemovedFrame = includeSpectra ? Float32List(windowSize) : null;
+    final windowedInput = includeSpectra ? Float32List(windowSize) : null;
+    final fftWindow = includeSpectra
+        ? Windowing.getWindow(windowingFunction, windowSize)
+        : null;
 
     final frames = <AnalysisFrame>[];
 
@@ -165,11 +214,9 @@ class OfflineAudioAnalyzer {
       for (var i = 0; i < windowSize; i++) {
         final s = samples[offset + i];
         frame[i] = s;
-        sum += s.isFinite ? s : 0.0;
-      }
-      final mean = sum / windowSize;
-      for (var i = 0; i < windowSize; i++) {
-        dcRemovedFrame[i] = frame[i] - mean;
+        if (includeSpectra) {
+          sum += s.isFinite ? s : 0.0;
+        }
       }
 
       final timeSec = offset / sampleRate;
@@ -181,39 +228,47 @@ class OfflineAudioAnalyzer {
         hopSize: stride,
       );
 
-      // FFT Spectrum (DC-removed, bin 0 excluded from normalization)
-      for (var i = 0; i < windowSize; i++) {
-        windowedInput[i] = dcRemovedFrame[i] * fftWindow[i];
-      }
-      fft.fftReal(windowedInput, fftOut);
-      final numBins = windowSize ~/ 2 + 1;
-      final spectrumAmps = Float32List(numBins);
-      var minVal = double.infinity;
-      var maxVal = double.negativeInfinity;
-      for (var i = 1; i < numBins; i++) {
-        final re = fftOut[2 * i];
-        final im = fftOut[2 * i + 1];
-        final ampSqr = re * re + im * im;
-        spectrumAmps[i] = ampSqr;
-        if (ampSqr < minVal) minVal = ampSqr;
-        if (ampSqr > maxVal) maxVal = ampSqr;
-      }
-      final range = maxVal - minVal;
-      final scale = (range.isFinite && range > 1e-9) ? (1.0 / range) : 1.0;
-      spectrumAmps[0] = 0.0;
-      for (var i = 1; i < numBins; i++) {
-        spectrumAmps[i] = ((spectrumAmps[i] - minVal) * scale).clamp(0.0, 1.0);
-      }
+      Float32List? spectrumAmps;
+      Float32List? corrValues;
+      var corrZero = 0.5;
 
-      // Autocorrelation on DC-removed signal
-      correlator.correlateToData(
-        dcRemovedFrame,
-        autoCorrData,
-        disableWindow: false,
-      );
-      final corrValues = Float32List.fromList(
-        autoCorrData.plotValuesNormalized,
-      );
+      if (includeSpectra) {
+        final mean = sum / windowSize;
+        for (var i = 0; i < windowSize; i++) {
+          dcRemovedFrame![i] = frame[i] - mean;
+          windowedInput![i] = dcRemovedFrame[i] * fftWindow![i];
+        }
+        fft!.fftReal(windowedInput!, fftOut!);
+        final numBins = windowSize ~/ 2 + 1;
+        spectrumAmps = Float32List(numBins);
+        var minVal = double.infinity;
+        var maxVal = double.negativeInfinity;
+        for (var i = 1; i < numBins; i++) {
+          final re = fftOut[2 * i];
+          final im = fftOut[2 * i + 1];
+          final ampSqr = re * re + im * im;
+          spectrumAmps[i] = ampSqr;
+          if (ampSqr < minVal) minVal = ampSqr;
+          if (ampSqr > maxVal) maxVal = ampSqr;
+        }
+        final range = maxVal - minVal;
+        final scale = (range.isFinite && range > 1e-9) ? (1.0 / range) : 1.0;
+        spectrumAmps[0] = 0.0;
+        for (var i = 1; i < numBins; i++) {
+          spectrumAmps[i] = ((spectrumAmps[i] - minVal) * scale).clamp(
+            0.0,
+            1.0,
+          );
+        }
+
+        correlator!.correlateToData(
+          dcRemovedFrame!,
+          autoCorrData!,
+          disableWindow: false,
+        );
+        corrValues = Float32List.fromList(autoCorrData.plotValuesNormalized);
+        corrZero = autoCorrData.plotValuesNormalizedZero;
+      }
 
       frames.add(
         AnalysisFrame(
@@ -226,7 +281,7 @@ class OfflineAudioAnalyzer {
           isSilence: res.isSilence,
           spectrum: spectrumAmps,
           correlation: corrValues,
-          correlationZero: autoCorrData.plotValuesNormalizedZero,
+          correlationZero: corrZero,
         ),
       );
     }

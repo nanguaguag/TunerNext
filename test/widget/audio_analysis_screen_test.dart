@@ -182,6 +182,13 @@ void main() {
 
         // Tap Analyze button in dialog
         await tester.tap(find.text('Analyze'));
+        await tester.pump();
+        await tester.runAsync(() async {
+          for (var i = 0; i < 40; i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 25));
+            if (reanalyzedAlgo != null) break;
+          }
+        });
         await tester.pumpAndSettle();
 
         expect(find.text('Re-analyze Audio'), findsNothing);

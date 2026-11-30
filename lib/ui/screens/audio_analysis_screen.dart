@@ -6,9 +6,14 @@ import 'package:flutter/material.dart';
 import '../../audio/audio_file_loader.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/instruments/predefined_instruments.dart';
+import '../../domain/instruments/target_note_auto_detection.dart';
 import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/musical_note.dart';
+import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../domain/stretch_tuning/stretch_tuning.dart';
+import '../../domain/temperaments/predefined_temperament.dart';
+import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../dsp/analysis/offline_audio_analyzer.dart';
 import '../instruments/instruments_screen.dart';
@@ -29,6 +34,20 @@ class AudioAnalysisScreen extends StatefulWidget {
     this.decodedAudio,
     this.audioPath,
     this.initialInstrument,
+    this.customInstruments = const [],
+    this.temperament,
+    this.referenceFrequency = 440.0,
+    this.referenceNote = const MusicalNote(base: BaseNote.a, octave: 4),
+    this.stretchTuning,
+    this.toleranceInCents = 10,
+    this.preferFlat = false,
+    this.notePrintOptions,
+    this.windowSize = 2048,
+    this.stride = 512,
+    this.windowingFunction = WindowingFunction.hanning,
+    this.sensitivity = 70,
+    this.smootherOrder = 3,
+    this.numFaultyValues = 3,
     this.onSelectNewFile,
     this.onReanalyzeWithConfig,
     this.mpmCutoffClarity = 0.45,
@@ -45,6 +64,20 @@ class AudioAnalysisScreen extends StatefulWidget {
   final DecodedAudio? decodedAudio;
   final String? audioPath;
   final Instrument? initialInstrument;
+  final List<Instrument> customInstruments;
+  final Temperament? temperament;
+  final double referenceFrequency;
+  final MusicalNote referenceNote;
+  final StretchTuning? stretchTuning;
+  final int toleranceInCents;
+  final bool preferFlat;
+  final NotePrintOptions? notePrintOptions;
+  final int windowSize;
+  final int stride;
+  final WindowingFunction windowingFunction;
+  final int sensitivity;
+  final int smootherOrder;
+  final int numFaultyValues;
   final VoidCallback? onSelectNewFile;
   final void Function(
     PitchAlgorithm algorithm,
@@ -67,11 +100,13 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   late OfflineAnalysisResult _result;
   late Instrument _currentInstrument;
   late FrequencyToNoteConverter _pitchConverter;
+  late TargetNoteAutoDetection _targetDetector;
 
   double _currentTime = 0.0;
   bool _isPlaying = false;
   bool _isMuted = false;
   bool _isAnalyzing = false;
+  bool _playerSourceReady = false;
   Timer? _playbackTimer;
   AudioPlayer? _audioPlayer;
   StreamSubscription? _posSub;
@@ -89,25 +124,50 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   late PitchAlgorithm _selectedAlgorithm;
   late AcousticWeightingMode _selectedWeighting;
 
+  bool _isBundledWhistlePath(String path) =>
+      path == 'builtin://whistle' || path == 'assets/audio/test_music.wav';
+
+  void _rebuildDetectors() {
+    _pitchConverter = FrequencyToNoteConverter(
+      referenceFrequency: widget.referenceFrequency,
+      referenceMidi: widget.referenceNote.midiNumber,
+      referenceNote: widget.referenceNote,
+      temperament: widget.temperament ?? PredefinedTemperaments.edo12(),
+      stretchTuning: widget.stretchTuning,
+      toleranceInCents: widget.toleranceInCents.toDouble(),
+    );
+    final detectorInstrument =
+        (_currentInstrument.isChromatic || _currentInstrument.strings.isEmpty)
+        ? null
+        : _currentInstrument;
+    _targetDetector = TargetNoteAutoDetection(
+      scaleFrequencies: _pitchConverter.scaleFrequencies,
+      instrument: detectorInstrument,
+      toleranceInCents: widget.toleranceInCents.toDouble(),
+      referenceMidi: widget.referenceNote.midiNumber,
+      noteResolver: (idx) =>
+          _pitchConverter.getNoteOfIndex(idx, preferSharp: !widget.preferFlat),
+      indexResolver: (n) => _pitchConverter.getNoteIndex(n),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     _result = widget.analysisResult;
     _currentInstrument =
         widget.initialInstrument ?? PredefinedInstruments.guitarStandard;
-    _pitchConverter = FrequencyToNoteConverter(
-      referenceFrequency: 440.0,
-      referenceMidi: 69,
-      toleranceInCents: 5.0,
-    );
+    _rebuildDetectors();
 
     _selectedAlgorithm = _result.algorithm;
     _selectedWeighting = _result.weightingMode;
 
     if (_currentInstrument.strings.isNotEmpty) {
       _targetNote = _currentInstrument.strings.first;
-      _targetFrequency = _pitchConverter.noteToFrequency(_targetNote);
+    } else {
+      _targetNote = widget.referenceNote;
     }
+    _targetFrequency = _pitchConverter.noteToFrequency(_targetNote);
 
     _updateStateAtTime(0.0);
 
@@ -141,17 +201,18 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
     if (widget.audioPath == null || widget.audioPath!.isEmpty) return;
     try {
       final path = widget.audioPath!;
-      _audioPlayer?.setVolume(_isMuted ? 0.0 : 1.0).catchError((Object _) {});
-      if (path == 'builtin://whistle' || path.contains('assets/')) {
-        await _audioPlayer
-            ?.setSource(AssetSource('audio/test_music.wav'))
-            .catchError((Object _) {});
+      await _audioPlayer?.setVolume(_isMuted ? 0.0 : 1.0);
+      if (_isBundledWhistlePath(path)) {
+        await _audioPlayer?.setSource(AssetSource('audio/test_music.wav'));
       } else {
-        await _audioPlayer
-            ?.setSource(DeviceFileSource(path))
-            .catchError((Object _) {});
+        await _audioPlayer?.setSource(DeviceFileSource(path));
       }
-    } catch (_) {}
+      if (mounted) {
+        _playerSourceReady = true;
+      }
+    } catch (_) {
+      _playerSourceReady = false;
+    }
   }
 
   @override
@@ -180,14 +241,29 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
         );
         _tuningState = _pitchConverter.determineTuningState(_deviationCents);
       } else {
-        final assessment = _pitchConverter.evaluatePitch(
+        final detected = _targetDetector.detect(
           _measuredFrequency,
-          previousTarget: _targetNote,
+          _targetNote,
         );
-        _targetNote = assessment.target.note;
-        _targetFrequency = assessment.target.frequency;
-        _deviationCents = assessment.centsDeviation;
-        _tuningState = assessment.tuningState;
+        if (detected != null) {
+          _targetNote = detected;
+          _targetFrequency = _pitchConverter.noteToFrequency(detected);
+          _deviationCents = _pitchConverter.centsDeviation(
+            _measuredFrequency,
+            _targetFrequency,
+          );
+          _tuningState = _pitchConverter.determineTuningState(_deviationCents);
+        } else {
+          final assessment = _pitchConverter.evaluatePitch(
+            _measuredFrequency,
+            previousTarget: _targetNote,
+            preferSharp: !widget.preferFlat,
+          );
+          _targetNote = assessment.target.note;
+          _targetFrequency = assessment.target.frequency;
+          _deviationCents = assessment.centsDeviation;
+          _tuningState = assessment.tuningState;
+        }
       }
     } else {
       _tuningState = TuningState.unknown;
@@ -252,23 +328,32 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   }
 
   void _startPlayback() {
-    // 1. Play real audio if audioPath is provided
-    if (widget.audioPath != null && widget.audioPath!.isNotEmpty) {
+    // 1. Play real audio if player source succeeded; AudioPlayer's onPositionChanged
+    // is the sole clock in that case so two timers never fight each other.
+    if (_playerSourceReady &&
+        _audioPlayer != null &&
+        widget.audioPath != null &&
+        widget.audioPath!.isNotEmpty) {
       final path = widget.audioPath!;
       _audioPlayer?.setVolume(_isMuted ? 0.0 : 1.0).catchError((Object _) {});
       final seekPos = Duration(milliseconds: (_currentTime * 1000).round());
-      if (path == 'builtin://whistle' || path.contains('assets/')) {
-        _audioPlayer
-            ?.play(AssetSource('audio/test_music.wav'), position: seekPos)
-            .catchError((Object _) {});
-      } else {
-        _audioPlayer
-            ?.play(DeviceFileSource(path), position: seekPos)
-            .catchError((Object _) {});
-      }
+      final Source source = _isBundledWhistlePath(path)
+          ? AssetSource('audio/test_music.wav')
+          : DeviceFileSource(path);
+      _playbackTimer?.cancel();
+      _audioPlayer?.play(source, position: seekPos).catchError((Object _) {
+        if (mounted && _isPlaying) {
+          _startFallbackTicker();
+        }
+      });
+      return;
     }
 
-    // 2. Playback progress ticker
+    // 2. Fallback progress ticker when no audio player source is attached (e.g. tests).
+    _startFallbackTicker();
+  }
+
+  void _startFallbackTicker() {
     _playbackTimer?.cancel();
     const intervalMs = 50;
     const stepSec = intervalMs / 1000.0;
@@ -301,15 +386,18 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
       MaterialPageRoute<void>(
         builder: (_) => InstrumentsScreen(
           selectedInstrument: _currentInstrument,
-          customInstruments: const [],
+          customInstruments: widget.customInstruments,
           onSelectInstrument: (Instrument inst) {
             setState(() {
               _currentInstrument = inst;
               _lockedStringKey = null;
+              _rebuildDetectors();
               if (inst.strings.isNotEmpty) {
                 _targetNote = inst.strings.first;
-                _targetFrequency = _pitchConverter.noteToFrequency(_targetNote);
+              } else {
+                _targetNote = widget.referenceNote;
               }
+              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote);
               _updateStateAtTime(_currentTime);
             });
           },
@@ -333,8 +421,14 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
         final newResult = await OfflineAudioAnalyzer.analyze(
           samples: widget.decodedAudio!.samples,
           sampleRate: widget.decodedAudio!.sampleRate,
+          windowSize: widget.windowSize,
+          stride: widget.stride,
           algorithm: algo,
           weightingMode: weight,
+          windowingFunction: widget.windowingFunction,
+          sensitivity: widget.sensitivity,
+          smootherOrder: widget.smootherOrder,
+          numFaultyValues: widget.numFaultyValues,
           mpmCutoffClarity: widget.mpmCutoffClarity,
           mpmPeakThresholdRatio: widget.mpmPeakThresholdRatio,
           twmMaxHarmonics: widget.twmMaxHarmonics,
@@ -342,6 +436,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
           twmMaxMismatchError: widget.twmMaxMismatchError,
           useMedianFilter: widget.useMedianFilter,
           useOctaveJumpGate: widget.useOctaveJumpGate,
+          includeSpectra: false,
         );
         if (mounted) {
           setState(() {
@@ -535,6 +630,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                     : null,
                 deviationCents: _deviationCents,
                 tuningState: _tuningState,
+                toleranceInCents: widget.toleranceInCents,
                 isLocked: _lockedStringKey != null,
                 onSelectInstrument: _openInstrumentSelector,
                 onToggleLock: () {
@@ -553,6 +649,8 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                 },
                 currentInstrumentName: _currentInstrument.name,
                 currentInstrumentIcon: _currentInstrument.icon,
+                notePrintOptions: widget.notePrintOptions,
+                preferFlat: widget.preferFlat,
               ),
             ),
 
@@ -574,6 +672,8 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                           highlightedNoteKey: _lockedStringKey,
                           onStringClicked: _onStringClicked,
                           sidebarPosition: StringsSidebarPosition.none,
+                          notePrintOptions: widget.notePrintOptions,
+                          preferFlat: widget.preferFlat,
                         ),
                       ),
 
@@ -590,7 +690,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                         targetNote: _targetNote,
                         targetFrequency: _targetFrequency,
                         tuningState: _tuningState,
-                        toleranceInCents: 10,
+                        toleranceInCents: widget.toleranceInCents,
                         converter: _pitchConverter,
                         outline: outline,
                       ),

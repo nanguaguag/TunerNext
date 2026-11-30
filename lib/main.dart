@@ -348,9 +348,16 @@ class TunerHomeScreen extends ConsumerWidget {
         fileName = choice.split('/').last;
       }
 
+      final stride =
+          (state.preferences.windowSize *
+                  (1.0 - state.preferences.overlapPercent / 100.0))
+              .round()
+              .clamp(1, state.preferences.windowSize);
       final result = await OfflineAudioAnalyzer.analyze(
         samples: decoded.samples,
         sampleRate: decoded.sampleRate,
+        windowSize: state.preferences.windowSize,
+        stride: stride,
         algorithm: state.preferences.pitchAlgorithm,
         weightingMode: state.preferences.acousticWeighting,
         windowingFunction: state.preferences.windowingFunction,
@@ -364,6 +371,7 @@ class TunerHomeScreen extends ConsumerWidget {
         twmMaxMismatchError: state.preferences.twmMaxMismatchError,
         useMedianFilter: state.preferences.medianFilter,
         useOctaveJumpGate: state.preferences.octaveJumpGate,
+        includeSpectra: false,
       );
 
       if (context.mounted) {
@@ -376,6 +384,20 @@ class TunerHomeScreen extends ConsumerWidget {
               decodedAudio: decoded,
               audioPath: choice,
               initialInstrument: state.currentInstrument,
+              customInstruments: state.customInstruments,
+              temperament: state.currentTemperament,
+              referenceFrequency: state.referenceFrequency,
+              referenceNote: state.referenceNote,
+              stretchTuning: state.currentStretchTuning,
+              toleranceInCents: state.preferences.toleranceInCents,
+              preferFlat: state.preferFlat,
+              notePrintOptions: state.notePrintOptions,
+              windowSize: state.preferences.windowSize,
+              stride: stride,
+              windowingFunction: state.preferences.windowingFunction,
+              sensitivity: state.preferences.sensitivity,
+              smootherOrder: state.preferences.numMovingAverage,
+              numFaultyValues: state.preferences.pitchHistoryNumFaultyValues,
               mpmCutoffClarity: state.preferences.mpmCutoffClarity,
               mpmPeakThresholdRatio: state.preferences.mpmPeakThresholdRatio,
               twmMaxHarmonics: state.preferences.twmMaxHarmonics,
