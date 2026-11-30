@@ -486,7 +486,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
           if (widget.onOpenAudioAnalysis != null)
             IconButton(
               icon: const Icon(Icons.audio_file_outlined),
-              tooltip: 'Import & Analyze Audio',
+              tooltip: l10n?.importAndAnalyzeAudio ?? 'Import & Analyze Audio',
               onPressed: widget.onOpenAudioAnalysis,
             ),
           if (widget.onOpenScientificMode != null)

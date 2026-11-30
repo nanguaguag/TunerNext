@@ -139,7 +139,7 @@ class _RootNoteDialogState extends State<RootNoteDialog> {
               ),
               const Divider(height: 24),
               Text(
-                'Scale Intervals',
+                l10n?.scaleIntervals ?? 'Scale Intervals',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.bold,
@@ -161,32 +161,32 @@ class _RootNoteDialogState extends State<RootNoteDialog> {
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHighest,
                     ),
-                    children: const [
+                    children: [
                       Padding(
-                        padding: EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(6),
                         child: Text(
-                          'Note',
-                          style: TextStyle(
+                          l10n?.noteColumn ?? 'Note',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(6),
                         child: Text(
-                          'Cents',
-                          style: TextStyle(
+                          l10n?.centsColumn ?? 'Cents',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(6),
                         child: Text(
-                          'Ratio',
-                          style: TextStyle(
+                          l10n?.ratioColumn ?? 'Ratio',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),

@@ -161,7 +161,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get keepScreenOn => 'Képernyő bekapcsolva tartása';
 
   @override
-  String get displayOnLockScreen => 'Display on lock screen';
+  String get displayOnLockScreen => 'Megjelenítés zárolt képernyőn';
 
   @override
   String get samples => 'minták';
@@ -274,7 +274,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get notationRegional => 'Alapértelmezett';
 
   @override
-  String get notationRegionalDescription => 'C-D-E-…-B';
+  String get notationRegionalDescription => 'C-D-E-…-H';
 
   @override
   String get notationSolfege => 'Szolfézs';
@@ -394,8 +394,8 @@ class AppLocalizationsHu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count stretch tunings',
-      one: 'Loading $count stretch tuning',
+      other: '$count nyújtott hangolás betöltése',
+      one: '$count nyújtott hangolás betöltése',
     );
     return '$_temp0';
   }
@@ -442,7 +442,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get doubleBassEadg => 'Nagybőgő';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Egyenletes hangolás';
 
   @override
   String equalTemperamentX(int divisions) {
@@ -462,7 +462,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
@@ -675,36 +675,36 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Előjegyzés: eggyel több kereszt vagy eggyel kevesebb bé';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Előjegyzés: eggyel több bé vagy eggyel kevesebb kereszt';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Kulcs';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Zongora (violin és basszus)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Violinkulcs';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Tenorkulcs (oktáv-violin)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Basszuskulcs';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Kromatikus hangoló kottasorral';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Célhang megjelenítése kottasorban a hanglista helyett';
 
   @override
-  String get ok => 'Rendben';
+  String get ok => 'OK';
 
   @override
   String get newTemperamentRequiresAdaptingReferenceNote =>
@@ -860,16 +860,16 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'A hangfelvétel nem támogatott ezekkel a beállításokkal (hiba: $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Nem érhető el a mikrofon. Lehet, hogy egy másik alkalmazás használja.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Mikrofonos felvétel sikertelen (hiba: $error). Lehet, hogy egy másik alkalmazás használja.';
   }
 
   @override
@@ -944,20 +944,20 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get edoTemperaments => 'Equal temperaments';
+  String get edoTemperaments => 'Egyenletes hangolások';
 
   @override
-  String get otherTemperaments => 'Other temperaments';
+  String get otherTemperaments => 'Egyéb hangolások';
 
   @override
-  String get customTemperaments => 'Custom temperaments';
+  String get customTemperaments => 'Egyéni hangolások';
 
   @override
   String get searchTemperamentsHint =>
       'Hangolások keresése (pl. 19-EDO, Tiszta)...';
 
   @override
-  String get notationVietnamese => 'Vietnamese';
+  String get notationVietnamese => 'Vietnámi';
 
   @override
   String get notationVietnameseDescription => 'Hò-Xư-Y-…-Phan';
@@ -984,49 +984,50 @@ class AppLocalizationsHu extends AppLocalizations {
   String get bNoteVietnamese => 'Phan';
 
   @override
-  String get useDefault => 'Use default';
+  String get useDefault => 'Alapértelmezett használata';
 
   @override
-  String get detectFrequency => 'Detect frequency';
+  String get detectFrequency => 'Frekvencia felismerése';
 
   @override
-  String get stretch => 'Stretch';
+  String get stretch => 'Nyújtás';
 
   @override
-  String get stretchTuning => 'Stretch tuning';
+  String get stretchTuning => 'Nyújtott hangolás';
 
   @override
-  String get noStretchTuning => 'No stretch tuning';
+  String get noStretchTuning => 'Nincs nyújtott hangolás';
 
   @override
-  String get stretchTuningOff => 'Stretch tuning is turned off.';
+  String get stretchTuningOff => 'A nyújtott hangolás ki van kapcsolva.';
 
   @override
   String get railsback => 'Railsback';
 
   @override
-  String get railsbackDescription => 'Railsback data (average)';
+  String get railsbackDescription => 'Railsback-adatok (átlag)';
 
   @override
   String get name => 'Name';
 
   @override
-  String get description => 'Description';
+  String get description => 'Leírás';
 
   @override
-  String get stretchTuningEditor => 'Edit stretch tuning';
+  String get stretchTuningEditor => 'Nyújtott hangolás szerkesztése';
 
   @override
-  String get stretchTuningInfo => 'Stretch tuning info';
+  String get stretchTuningInfo => 'Nyújtott hangolás infó';
 
   @override
-  String get stretchedFrequency => 'Stretched frequency';
+  String get stretchedFrequency => 'Nyújtott frekvencia';
 
   @override
-  String get inputIsNoNumber => 'Input is no valid number.';
+  String get inputIsNoNumber => 'A bevitt érték nem érvényes szám.';
 
   @override
-  String get valueMustBeLargerZero => 'Value must be larger than zero.';
+  String get valueMustBeLargerZero =>
+      'Az értéknek nagyobbnak kell lennie nullánál.';
 
   @override
   String get centSymbol => '¢';
@@ -1046,11 +1047,11 @@ class AppLocalizationsHu extends AppLocalizations {
     String prev,
     String current,
   ) {
-    return 'Stretched frequencies must be strictly increasing (previous value: $prev Hz, this value: $current Hz).';
+    return 'A nyújtott frekvenciáknak szigorúan növekvőnek kell lenniük (előző: $prev Hz, jelenlegi: $current Hz).';
   }
 
   @override
-  String get octaveNotationScientific => 'Scientific';
+  String get octaveNotationScientific => 'Tudományos';
 
   @override
   String get octaveNotationScientificDescription => '… C¹ C² C³ C⁴ …';
@@ -1062,16 +1063,16 @@ class AppLocalizationsHu extends AppLocalizations {
   String get octaveNotationHelmholtzDescription => '… C, C c c\' …';
 
   @override
-  String get octaveNotationHelmholtzNumbered => 'Helmholtz numbered';
+  String get octaveNotationHelmholtzNumbered => 'Számozott Helmholtz';
 
   @override
   String get octaveNotationHelmholtzNumberedDescription => '… C₁ C c c¹ …';
 
   @override
-  String get octaveRepresentation => 'Octave representation';
+  String get octaveRepresentation => 'Oktáv jelölése';
 
   @override
-  String get language => 'Language';
+  String get language => 'Nyelv';
 
   @override
   String get english => 'English';
@@ -1080,7 +1081,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get german => 'Deutsch';
 
   @override
-  String get systemDefault => 'System default';
+  String get systemDefault => 'Rendszer alapértelmezése';
 
   @override
   String get french => 'Français';
@@ -1101,92 +1102,91 @@ class AppLocalizationsHu extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'Speciális akusztikai DSP';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Hangmagasság-felismerő motor';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Válassza ki a frekvenciakövető algoritmust (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Autokorreláció + Vokóder)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Alapalgoritmus időtartományi autokorrelációval és FFT-fázisvokóderrel.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Vokóder + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      '3-bines komplex FFT-interpoláció a magas hangok fázisugrásai ellen.';
 
   @override
   String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Normalizált négyzetkülönbség-függvény (NSDF) oktávhibák ellen.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Kétirányú felhang-illesztés inharmonicitás-kompenzációval.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Valószínűségi folytonos követés)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Valószínűségi többjelöltes követés időbeli simítással.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Indítási oktávugrás-kapu';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Elnyomja az indításkori átmeneti oktávugrásokat.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Jitter-csökkentő mediánszűrő';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      '3 pontos súlyozott mediánszűrőt alkalmaz a mozgóátlag előtt.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Akusztikai súlyozás';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'Az A-súlyozás csillapítja az 50/60 Hz-es hálózati búgást és a háttérzajt.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Lineáris (Súlyozás nélkül)';
 
   @override
   String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+      'Lineáris frekvenciaválasz szűrés nélkül.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'A-súlyozás (Emberi hallás)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'IEC 61672 A-görbe; erősen csillapítja a mély búgást (Ajánlott).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'C-súlyozás (Nagy hangerő)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Szabványos C-súlyozási görbe nagy hangnyomásszinthez.';
 
   @override
   String get instrumentTuner => 'Hangszerhangoló';
@@ -1198,7 +1198,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get selectInstrument => 'Hangszer kiválasztása';
 
   @override
-  String get referencePitchDialogTitle => 'A4 referenciaszint (Hz)';
+  String get referencePitchDialogTitle => 'A4 referencia-frekvencia (Hz)';
 
   @override
   String get unlock => 'Feloldás';
@@ -1207,10 +1207,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get retry => 'Újra';
 
   @override
-  String get dismiss => 'Elvetés';
+  String get dismiss => 'Bezárás';
 
   @override
-  String get resetTo440hz => 'Visszaállítás 440 Hz-re';
+  String get resetTo440hz => '440 Hz visszaállítása';
 
   @override
   String get exportWav => 'WAV exportálása';
@@ -1225,11 +1225,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String exportFailed(String error) {
-    return 'Az exportálás sikertelen: $error';
+    return 'Exportálás sikertelen: $error';
   }
 
   @override
-  String get restoreAutoDetection => 'Automatikus észlelés visszaállítása';
+  String get restoreAutoDetection => 'Automatikus felismerés visszaállítása';
 
   @override
   String lockedString(String note) {
@@ -1265,87 +1265,81 @@ class AppLocalizationsHu extends AppLocalizations {
       'Megakadályozza a képernyő kikapcsolását hangolás közben';
 
   @override
-  String get toleranceDesc => 'Küszöbérték a zöld hangolási pontosság jelzőhöz';
+  String get toleranceDesc => 'A zöld pontossági jelző tűréshatára';
 
   @override
   String get preferFlatDesc =>
-      'Módosítójelek megjelenítése bé-ként kereszt helyett (♭)';
+      'Módosítójelek megjelenítése béként (♭) kereszt helyett';
 
   @override
   String get chromaticAsStaffDesc =>
-      'Kotta megjelenítése kromatikus hangszer módban';
+      'Kottavonal megjelenítése kromatikus módban';
 
   @override
-  String get sensitivityDesc =>
-      'Bemeneti érzékenységi küszöb a hangmagasság észleléséhez';
+  String get sensitivityDesc => 'Bemeneti jelszintküszöb a felismeréshez';
 
   @override
   String get octaveJumpGateDesc =>
-      'Kiküszöböli az átmeneti harmonikus megkettőződéseket';
+      'Kiszűri az indítási felhang-megkétszereződéseket';
 
   @override
-  String get medianFilterDesc =>
-      'Kiszűri az anomális egyképkockás hangmagasság-tüskéket';
+  String get medianFilterDesc => 'Kiszűri az egyetlen képkockás kiugrásokat';
 
   @override
   String get scientificModeDesc =>
-      'FFT-spektrum és korrelációelemzési nézetek engedélyezése';
+      'FFT-spektrum és autokorrelációs nézet engedélyezése';
 
   @override
-  String get numMovingAverageDesc =>
-      'Mozgóátlag-minták a kiugró értékek simításához';
+  String get numMovingAverageDesc => 'Minták száma a mozgóátlag-pufferben';
 
   @override
-  String get windowSizeDesc => 'Elemzési pufferminta hossza';
+  String get windowSizeDesc => 'Elemzési puffer hossza mintákban';
 
   @override
-  String get overlapDesc => 'Egymást követő elemzési keretek átfedése';
+  String get overlapDesc => 'Egymást követő elemzési ablakok átfedése';
 
   @override
   String get pitchHistoryDurationDesc =>
-      'A hangmagasság-előzmények grafikonján látható időablak';
+      'A hangmagasság-előzmény grafikon időablaka';
 
   @override
-  String get jumpToNewPitchDirect =>
-      'Közvetlen ugrás az új hangmagasság-eredményre';
+  String get jumpToNewPitchDirect => 'Azonnali ugrás az új hangra';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return '$count hasonló hangmagasság-eredmény után';
+    return '$count hasonló találat után';
   }
 
   @override
-  String get audioCaptureDesc =>
-      'WAV exportálási pufferméret (0 mp kikapcsolja a gombot)';
+  String get audioCaptureDesc => 'WAV export puffer hossza (0 s kikapcsolja)';
 
   @override
-  String get audioCaptureDisabled => 'Letiltva';
+  String get audioCaptureDisabled => 'Kikapcsolva';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Lehetővé teszi a hangoló futását a zárképernyő felett';
+      'Engedélyezi a hangolót zárolt képernyőn is';
 
   @override
-  String get resetAllSettingsDesc =>
-      'Gyári alapértelmezett paraméterek visszaállítása';
+  String get resetAllSettingsDesc => 'Gyári alapértékek visszaállítása';
 
   @override
-  String get aboutTunerDesc => 'Verzió- és architektúraspecifikációk';
+  String get aboutTunerDesc => 'Verzió és technikai adatok';
 
   @override
   String get resetSettingsConfirmTitle => 'Beállítások visszaállítása';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Biztosan visszaállítja az összes beállítást a gyári értékekre? Ez a művelet nem vonható vissza.';
+      'Biztosan visszaállít minden beállítást az alapértékre? Ez nem vonható vissza.';
 
   @override
   String get algorithmMpmDesc =>
-      'Nagy pontosság, robusztus oktávugrás-elnyomás húrokhoz.';
+      'Nagy pontosság és megbízható oktávhiba-elnyomás.';
 
   @override
   String get algorithmTwmDesc =>
-      'Harmonikus spektrális illesztés gazdag/inharmonikus felhangokhoz.';
+      'Harmonikus spektrális illesztés gazdag felhangokhoz.';
 
   @override
   String get algorithmClassicDesc =>
@@ -1353,33 +1347,31 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get algorithmJacobsenDesc =>
-      'Továbbfejlesztett komplex 3-bin fázis-vokóder interpoláció.';
+      '3-bines komplex fázisvokóder-interpoláció.';
 
   @override
-  String get algorithmPyinDesc =>
-      'Viterbi-útvonal jelöltek követése időkereteken keresztül.';
+  String get algorithmPyinDesc => 'Viterbi-útvonalkövetés több időszeleten át.';
 
   @override
   String get weightingNone => 'Nincs (Lineáris)';
 
   @override
-  String get weightingNoneDesc =>
-      'Súlyozatlan lineáris hangfrekvencia-spektrum.';
+  String get weightingNoneDesc => 'Súlyozatlan nyers frekvenciaspektrum.';
 
   @override
   String get windowingTophatDesc =>
-      'Nincs ablakcsillapítás (legmagasabb frekvenciafelbontás).';
+      'Ablakolás nélküli csillapítás (legnagyobb frekvenciafelbontás).';
 
   @override
   String get windowingHammingDesc =>
-      'Mérsékelt oldalsó lebeny elnyomás (-42 dB csillapítás).';
+      'Mérsékelt mellékhullám-elnyomás (-42 dB).';
 
   @override
   String get windowingHanningDesc =>
-      'Sima cos² ablak erős oldalsó lebeny csillapítással.';
+      'Sima cos² ablak erős oldalsó csillapítással.';
 
   @override
-  String get pureBlackOled => 'Tiszta fekete (OLED)';
+  String get pureBlackOled => 'Valódi fekete (OLED)';
 
   @override
   String get cancel => 'Mégse';
@@ -1398,7 +1390,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String deleteStretchTuningConfirm(String name) {
-    return 'Biztosan törli a(z) \"$name\" hangolást?';
+    return 'Biztosan törli a következőt: „$name”?';
   }
 
   @override
@@ -1406,13 +1398,13 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get noStretchPointsDefined =>
-      'Nincsenek nyújtási pontok meghatározva.\nKoppintson a + jelre a hozzáadáshoz.';
+      'Nincs pont megadva.\nÉrintse meg a + gombot.';
 
   @override
-  String get editStretchPoint => 'Nyújtási pont szerkesztése';
+  String get editStretchPoint => 'Pont szerkesztése';
 
   @override
-  String get addStretchPoint => 'Nyújtási pont hozzáadása';
+  String get addStretchPoint => 'Pont hozzáadása';
 
   @override
   String get frequencyHz => 'Frekvencia (Hz)';
@@ -1421,230 +1413,595 @@ class AppLocalizationsHu extends AppLocalizations {
   String get stretchCents => 'Nyújtás (Cent)';
 
   @override
-  String get frequencyMustBeIncreasing => 'Nagyobbnak kell lennie az előzőnél';
+  String get frequencyMustBeIncreasing => 'Legyen > előző';
 
   @override
-  String get createNewStretchTuning => 'Nyújtott hangolás létrehozása';
+  String get createNewStretchTuning => 'Új nyújtott hangolás létrehozása';
 
   @override
-  String get predefinedSection => 'ELŐRE MEGHATÁROZOTT';
+  String get predefinedSection => 'ELŐRE DEFINIÁLT';
 
   @override
   String get customSection => 'EGYÉNI';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Hangszerek keresése...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Egyéni hangszerek';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Előre definiált hangszerek';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Új hangszer';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Hangszer törlése';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Biztosan törli a következőt: „$name”?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty => 'A hangszer neve nem lehet üres';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Húr hozzáadása';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Húr törlése';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Ikon választása';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Duplikálás';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => '6 húros gitár (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => '6 húros gitár (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => '6 húros gitár (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => '6 húros gitár (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => '5 húros bendzsó';
 
   @override
   String get mandolin => 'Mandolin';
 
   @override
-  String get viola => 'Viola';
+  String get viola => 'Brácsa';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Felület és megjelenés';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Hullámforma vonalvastagsága';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'A hangmagasság-görbe vastagsága: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'Névjegy';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Verzió, forráskód, licenc és harmadik féltől származó közlemények';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Nagy pontosságú többplatformos kromatikus hangoló fejlett DSP-algoritmusokkal és történeti hangolásokkal.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Verzió';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Forráskód-tárhely';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Licenc';
 
   @override
   String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'GNU General Public License v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Harmadik felek licencei';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Nyílt forráskódú szoftverlicencek és szerzői jogi közlemények';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Részletek megtekintése';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Hangjelölési rendszer';
 
   @override
-  String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+  String get notationSettingsSummary => 'Hangnevek és oktávjelölési módok';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Oktávjelölés';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Szabványos (Regionális)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Regionális hangnevek (C, D, E, F, G, A, H/B nyelv szerint)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Nemzetközi latin nevek B-vel (H nélkül)';
 
   @override
   String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+      'Rögzített szolmizáció (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Klasszikus dél-indiai Swara jelölés (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Klasszikus észak-indiai Swara jelölés Komal és Tivra alakokkal';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Hagyományos bizánci liturgikus nevek (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Hagyományos vietnámi ngũ cung hangnevek (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Tudományos (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Tudományos akusztikai jelölés egész számú oktávval';
 
   @override
   String get octaveHelmholtz => 'Helmholtz (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Klasszikus Helmholtz-jelölés vesszőkkel és indexekkel';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'MPM algoritmus paraméterei';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Tisztasági küszöb';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Normalizált négyzetkülönbség-küszöb a periodicitáshoz';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Csúcsküszöb-arány';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'A maximum hányada szubharmonikus csúcsok elfogadásához';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'TWM algoritmus paraméterei';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Max. értékelt felhang';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Az alaphanggal összevetett felhangcsúcsok száma';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Húr inharmonicitása (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Merev húrok diszperziós együtthatója zongorákhoz és csembalókhoz';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Max. illesztési hibaküszöb';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Elutasítási küszöb nem egyező spektrális mintákhoz';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Kottavonal-megjelenítési opciók';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Célhang megjelenítése a kottán';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Referencia célhang megjelenítése a klasszikus kottában';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Aktuális hang megjelenítése a kottán';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'A valós időben mért hangmagasság megjelenítése a kottán';
+
+  @override
+  String get information => 'Információ';
+
+  @override
+  String get importAndAnalyzeAudio => 'Hang importálása és elemzése';
+
+  @override
+  String get importAudioTitle => 'Hangfájl importálása elemzéshez';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Válasszon offline elemzendő hangforrást:';
+
+  @override
+  String get sampleWhistleTitle => 'Beépített füttyminta';
+
+  @override
+  String get sampleWhistleSubtitle => 'Tiszta teszt WAV hang (18,5 mp)';
+
+  @override
+  String get chooseAudioFileTitle => 'Hangfájl választása az eszközről...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'Szabványos .wav (tömörítetlen PCM)';
+
+  @override
+  String get sampleWhistleFileName => 'Füttyminta (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Hang dekódolása és elemzése...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Hangdekódolási értesítés';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Hang betöltése sikertelen: $error\n\nVálasszon tömörítetlen szabványos WAV (.wav) fájlt vagy a beépített mintát.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'WAV pillanatfelvétel mentve: $target ($bytes bájt)';
+  }
+
+  @override
+  String get noCapturedAudioToExport => 'Még nincs exportálható rögzített hang';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'WAV mentése sikertelen: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Hangmagasság-elemzés';
+
+  @override
+  String get reanalyzeAudio => 'Hang újraelemzése';
+
+  @override
+  String get analyze => 'Elemzés';
+
+  @override
+  String get changeAlgorithmWeighting => 'Algoritmus / súlyozás módosítása';
+
+  @override
+  String get openAnotherAudioFile => 'Másik hangfájl megnyitása';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Újraelemzés sikertelen: $error';
+  }
+
+  @override
+  String get playAction => 'Lejátszás';
+
+  @override
+  String get pauseAction => 'Szünet';
+
+  @override
+  String get muteAction => 'Némítás';
+
+  @override
+  String get unmuteAction => 'Némítás feloldása';
+
+  @override
+  String framesCount(int count) {
+    return '$count képkocka';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count minta';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Skála: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Nagy pontosságú akusztikai hangoló';
+
+  @override
+  String get scaleIntervals => 'Skála hangközei';
+
+  @override
+  String get noteColumn => 'Hang';
+
+  @override
+  String get centsColumn => 'Cent';
+
+  @override
+  String get ratioColumn => 'Arány';
+
+  @override
+  String get centsOffsetColumn => 'Cent eltérés';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Skálafok hangközök (Cent)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Harmonikus frekvenciaarányok';
+
+  @override
+  String get commaLegend =>
+      'PC = Püthagoraszi komma (531441/524288), SC = Szintonikus komma (81/80), S = Szkizma (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Alaphang: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Kvint';
+
+  @override
+  String get modificationColumn => 'Módosítás';
+
+  @override
+  String get offsetColumn => 'Eltérés';
+
+  @override
+  String fifthIndex(int index) {
+    return '$index. kvint';
+  }
+
+  @override
+  String get closingGap => 'Zárási eltérés';
+
+  @override
+  String get closingFifthFC => 'F – C (záró)';
+
+  @override
+  String get importScl => '.scl importálása';
+
+  @override
+  String get exportScl => '.scl exportálása';
+
+  @override
+  String get exportSclTitle => 'Scala (.scl) exportálása';
+
+  @override
+  String get newCustomTemperament => 'Új egyéni hangolás';
+
+  @override
+  String get invalidSclFile => 'Érvénytelen Scala (.scl) fájl.';
+
+  @override
+  String failedToImportScl(String error) {
+    return '.scl importálása sikertelen: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return '.scl exportálása sikertelen: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Törli a(z) „$name” egyéni hangolást?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count lépés oktávonként';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Nagyobb kell legyen mint $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return '#$index. hang nevének szerkesztése';
+  }
+
+  @override
+  String get noteNameLabel => 'Hang neve';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Adja meg az oktávonkénti fokok számát ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Adjon meg egy számot';
+
+  @override
+  String get invalidInteger => 'Érvénytelen egész szám';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return '$min és $max között kell lennie';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Érvénytelen nyújtott hangolási fájl.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Importált nyújtás $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Nyújtott hangolások importálása sikertelen: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Nyújtott hangolások exportálása sikertelen: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings =>
+      'Egyéni nyújtott hangolások exportálása';
+
+  @override
+  String get importStretchTunings => 'Nyújtott hangolások importálása';
+
+  @override
+  String get frequencyRequired => 'Frekvencia megadása kötelező';
+
+  @override
+  String get mustBePositiveNumber => 'Pozitív számnak kell lennie';
+
+  @override
+  String get mustBeMax50000Hz => 'Legfeljebb 50000 Hz lehet';
+
+  @override
+  String get frequencyAlreadyExists => 'Ez a frekvencia már létezik';
+
+  @override
+  String get stretchRequired => 'Nyújtás megadása kötelező';
+
+  @override
+  String get mustBeValidNumber => 'Érvényes számnak kell lennie';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 =>
+      '-1200 és +1200 ¢ között kell lennie';
+
+  @override
+  String octaveNumber(int octave) {
+    return '$octave. oktáv';
+  }
+
+  @override
+  String get standardPresets => 'Szabványos előbeállítások';
+
+  @override
+  String get preset440Concert => '440 Hz (Koncert)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Szimfonikus)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Barokk)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Érvénytelen számformátum';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'A frekvenciának nagyobbnak kell lennie nullánál';
+
+  @override
+  String get invalidInstrumentFile => 'Érvénytelen hangszerfájl.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Hangszerek importálása sikertelen: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Hangszerek exportálása sikertelen: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Egyéni hangszerek exportálása';
+
+  @override
+  String get importInstruments => 'Hangszerek importálása';
+
+  @override
+  String get allSemitonesChromatic => 'Minden félhang (Kromatikus)';
+
+  @override
+  String get customInstrumentDefaultName => 'Egyéni hangszer';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Húrok előnézete ($count húr)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return '$index. húr hangja: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Előjegyzés: ';
+
+  @override
+  String get naturalAccidental => 'Feloldójel (♮)';
+
+  @override
+  String get sharpAccidental => 'Kereszt (♯)';
+
+  @override
+  String get flatAccidental => 'Bé (♭)';
+
+  @override
+  String get octaveLabel => 'Oktáv: ';
+
+  @override
+  String get selectClef => 'Kulcs választása';
+
+  @override
+  String get microphoneSilentMuted =>
+      'A mikrofon bemenet néma (ellenőrizze a némító kapcsolót).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'A mikrofonengedély véglegesen megtagadva. Nyissa meg a Beállításokat.';
+
+  @override
+  String get temperamentEditorTitle => 'Hangolásszerkesztő';
+
+  @override
+  String get numberOfNotesTitle => 'Hangok száma';
+
+  @override
+  String get deleteLabel => 'Törlés';
+
+  @override
+  String get editLabel => 'Szerkesztés';
 }

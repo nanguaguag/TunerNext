@@ -9,6 +9,7 @@ import '../../core/theme/tuner_colors.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
+import '../../l10n/app_localizations.dart';
 import 'note_staff_painter.dart';
 import 'staff_models.dart';
 
@@ -97,23 +98,33 @@ class NoteStaff extends StatelessWidget {
             Positioned(
               top: 6,
               right: 6,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _KeySignatureButton(
-                    symbol: '♭',
-                    tooltip: 'Add flat / remove sharp',
-                    enabled: keySignature > -maxKeySignature,
-                    onPressed: () => onKeySignatureChanged!(keySignature - 1),
-                  ),
-                  const SizedBox(width: 4),
-                  _KeySignatureButton(
-                    symbol: '♯',
-                    tooltip: 'Add sharp / remove flat',
-                    enabled: keySignature < maxKeySignature,
-                    onPressed: () => onKeySignatureChanged!(keySignature + 1),
-                  ),
-                ],
+              child: Builder(
+                builder: (context) {
+                  final l10n = AppLocalizations.of(context);
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _KeySignatureButton(
+                        symbol: '♭',
+                        tooltip:
+                            l10n?.keySignatureFlat ?? 'Add flat / remove sharp',
+                        enabled: keySignature > -maxKeySignature,
+                        onPressed: () =>
+                            onKeySignatureChanged!(keySignature - 1),
+                      ),
+                      const SizedBox(width: 4),
+                      _KeySignatureButton(
+                        symbol: '♯',
+                        tooltip:
+                            l10n?.keySignatureSharp ??
+                            'Add sharp / remove flat',
+                        enabled: keySignature < maxKeySignature,
+                        onPressed: () =>
+                            onKeySignatureChanged!(keySignature + 1),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
 
@@ -192,10 +203,11 @@ class _ClefSelectorButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return PopupMenuButton<StaffClef>(
       initialValue: currentClef,
-      tooltip: 'Select clef',
+      tooltip: l10n?.selectClef ?? 'Select clef',
       onSelected: onSelected,
       icon: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

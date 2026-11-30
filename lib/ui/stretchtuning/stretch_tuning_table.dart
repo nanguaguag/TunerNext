@@ -183,7 +183,7 @@ class StretchTuningTable extends StatelessWidget {
                                         iconSize: 20.0,
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.edit_outlined),
-                                        tooltip: 'Edit',
+                                        tooltip: l10n?.editLabel ?? 'Edit',
                                         onPressed: () =>
                                             onEditLineClicked?.call(key),
                                       ),
@@ -192,7 +192,7 @@ class StretchTuningTable extends StatelessWidget {
                                         iconSize: 20.0,
                                         padding: EdgeInsets.zero,
                                         icon: const Icon(Icons.delete_outline),
-                                        tooltip: 'Delete',
+                                        tooltip: l10n?.deleteLabel ?? 'Delete',
                                         onPressed: () =>
                                             onDeleteLineClicked?.call(key),
                                       ),

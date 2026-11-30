@@ -9,7 +9,7 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
-  String get appName => 'Tuner';
+  String get appName => 'Máy lên dây';
 
   @override
   String percent(int count) {
@@ -37,109 +37,110 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get windowingFunction => 'Windowing function';
+  String get windowingFunction => 'Hàm cửa sổ';
 
   @override
-  String get windowHamming => 'Hamming window';
+  String get windowHamming => 'Cửa sổ Hamming';
 
   @override
-  String get windowHann => 'Hann window';
+  String get windowHann => 'Cửa sổ Hann';
 
   @override
-  String get noWindow => 'No windowing function';
+  String get noWindow => 'Không dùng hàm cửa sổ';
 
   @override
-  String get appearance => 'Appearance';
+  String get appearance => 'Giao diện';
 
   @override
-  String get darkAppearance => 'Dark appearance';
+  String get darkAppearance => 'Giao diện tối';
 
   @override
-  String get lightAppearance => 'Light appearance';
+  String get lightAppearance => 'Giao diện sáng';
 
   @override
-  String get systemAppearance => 'Appearance follows system settings';
+  String get systemAppearance => 'Theo cài đặt hệ thống';
 
   @override
-  String get darkAppearanceShort => 'Dark';
+  String get darkAppearanceShort => 'Tối';
 
   @override
-  String get lightAppearanceShort => 'Light';
+  String get lightAppearanceShort => 'Sáng';
 
   @override
-  String get systemAppearanceShort => 'Auto';
+  String get systemAppearanceShort => 'Mặc định hệ thống';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'Cài đặt';
 
   @override
-  String get overlap => 'Window overlap';
+  String get overlap => 'Chồng lấp cửa sổ';
 
   @override
-  String get windowSize => 'Window size';
+  String get windowSize => 'Kích thước cửa sổ';
 
   @override
-  String get minimumFrequency => 'Minimum frequency: ';
+  String get minimumFrequency => 'Tần số tối thiểu: ';
 
   @override
-  String get pitchHistoryDuration => 'Duration of pitch history';
+  String get pitchHistoryDuration => 'Thời lượng lịch sử cao độ';
 
   @override
-  String get pitchHistoryNumFaultyValues => 'Jump to new pitch';
+  String get pitchHistoryNumFaultyValues => 'Chuyển sang nốt mới';
 
   @override
   String pitchHistoryNumFaultyValuesSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'After $count similar pitch results',
-      one: 'Directly jump to new pitch result',
+      other: 'Sau $count kết quả tương tự',
+      one: 'Chuyển ngay sang cao độ mới',
     );
     return '$_temp0';
   }
 
   @override
-  String get numMovingAverage => 'Moving average';
+  String get numMovingAverage => 'Trung bình trượt';
 
   @override
   String numMovingAverageSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Average over $count pitch results',
-      one: 'No averaging',
+      other: 'Trung bình $count kết quả cao độ',
+      one: 'Không lấy trung bình',
     );
     return '$_temp0';
   }
 
   @override
-  String get about => 'About';
+  String get about => 'Giới thiệu';
 
   @override
   String aboutMessage(String version) {
-    return 'Tuner app\nVersion: $version\nLicense: GPLv3\nhttps://codeberg.org/thetwom/Tuner';
+    return 'Ứng dụng Tuner\nPhiên bản: $version\nGiấy phép: GPLv3\nhttps://codeberg.org/thetwom/Tuner';
   }
 
   @override
-  String get resetAllSettings => 'Reset all settings';
+  String get resetAllSettings => 'Đặt lại tất cả cài đặt';
 
   @override
-  String get resetSettingsPrompt => 'Do you really want to reset all settings?';
+  String get resetSettingsPrompt =>
+      'Bạn có chắc chắn muốn đặt lại tất cả cài đặt không?';
 
   @override
-  String get yes => 'Yes';
+  String get yes => 'Có';
 
   @override
-  String get no => 'No';
+  String get no => 'Không';
 
   @override
-  String get autocorrelation => 'autocorrelation';
+  String get autocorrelation => 'tự tương quan';
 
   @override
-  String get pitchHistory => 'pitch history';
+  String get pitchHistory => 'lịch sử cao độ';
 
   @override
-  String get spectrum => 'spectrum';
+  String get spectrum => 'phổ tần số';
 
   @override
   String cent(String cents) {
@@ -157,19 +158,19 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get keepScreenOn => 'Keep screen on';
+  String get keepScreenOn => 'Luôn bật màn hình';
 
   @override
-  String get displayOnLockScreen => 'Display on lock screen';
+  String get displayOnLockScreen => 'Hiển thị trên màn hình khóa';
 
   @override
-  String get samples => 'samples';
+  String get samples => 'mẫu';
 
   @override
-  String get scientificMode => 'Scientific mode';
+  String get scientificMode => 'Chế độ khoa học';
 
   @override
-  String get toleranceInCents => 'Tolerance';
+  String get toleranceInCents => 'Độ dung sai';
 
   @override
   String toleranceSummary(int cents) {
@@ -177,28 +178,28 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get expert => 'Expert';
+  String get expert => 'Chuyên gia';
 
   @override
-  String get basic => 'Basic';
+  String get basic => 'Cơ bản';
 
   @override
-  String get others => 'Others';
+  String get others => 'Khác';
 
   @override
-  String get chromatic => 'Chromatic';
+  String get chromatic => 'Bán âm (Chromatic)';
 
   @override
-  String get guitarEadgbe => '6-string guitar';
+  String get guitarEadgbe => 'Guitar 6 dây';
 
   @override
-  String get bassEadg => '4-string bass';
+  String get bassEadg => 'Bass 4 dây';
 
   @override
-  String get bassBeadg => '5-string bass';
+  String get bassBeadg => 'Bass 5 dây';
 
   @override
-  String get ukuleleGcea => 'Ukulele';
+  String get ukuleleGcea => 'Đàn Ukulele';
 
   @override
   String get cNoteName => 'C';
@@ -267,22 +268,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bNoteInternational => 'B';
 
   @override
-  String get notation => 'Notation';
+  String get notation => 'Ký hiệu nốt';
 
   @override
-  String get notationRegional => 'Regional';
+  String get notationRegional => 'Theo khu vực';
 
   @override
   String get notationRegionalDescription => 'C-D-E-…-B';
 
   @override
-  String get notationSolfege => 'Solfège';
+  String get notationSolfege => 'Xướng âm (Solfège)';
 
   @override
   String get notationSolfegeDescription => 'Do-Re-Mi-…-Si';
 
   @override
-  String get notationInternational => 'International';
+  String get notationInternational => 'Quốc tế';
 
   @override
   String get notationInternationalDescription => 'C-D-E-…-B';
@@ -291,40 +292,40 @@ class AppLocalizationsVi extends AppLocalizations {
   String get violinGdae => 'Violin';
 
   @override
-  String get abort => 'Abort';
+  String get abort => 'Hủy bỏ';
 
   @override
-  String get instrumentName => 'Instrument name';
+  String get instrumentName => 'Tên nhạc cụ';
 
   @override
-  String get addNote => 'Add note';
+  String get addNote => 'Thêm nốt';
 
   @override
-  String get deleteNote => 'Delete note';
+  String get deleteNote => 'Xóa nốt';
 
   @override
-  String get latelyDetectedNotes => 'Lately detected tones';
+  String get latelyDetectedNotes => 'Các nốt phát hiện gần đây';
 
   @override
-  String get done => 'Done';
+  String get done => 'Xong';
 
   @override
-  String get editInstrument => 'Edit instrument';
+  String get editInstrument => 'Chỉnh sửa nhạc cụ';
 
   @override
-  String get predefinedItems => 'Default';
+  String get predefinedItems => 'Mặc định';
 
   @override
-  String get customItem => 'Custom';
+  String get customItem => 'Tùy chỉnh';
 
   @override
   String fileEmpty(String filename) {
-    return 'File is empty: $filename';
+    return 'Tệp trống: $filename';
   }
 
   @override
   String fileInvalid(String filename) {
-    return 'File is invalid: $filename';
+    return 'Tệp không hợp lệ: $filename';
   }
 
   @override
@@ -332,47 +333,47 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items deleted',
-      one: '$count item deleted',
+      other: 'Đã xóa $count mục',
+      one: 'Đã xóa $count mục',
     );
     return '$_temp0';
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'Hoàn tác';
 
   @override
-  String get pickIcon => 'Pick icon';
+  String get pickIcon => 'Chọn biểu tượng';
 
   @override
   String copyExtension(String name) {
-    return '$name (copy)';
+    return '$name (bản sao)';
   }
 
   @override
-  String get failedToArchiveItems => 'Failed to write items to file';
+  String get failedToArchiveItems => 'Không thể ghi các mục vào tệp';
 
   @override
   String databaseNumSaved(int count, String filename) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Writing $count items to \\\"$filename\\\".',
-      one: 'Writing $count item to \\\"$filename\\\".',
+      other: 'Đang ghi $count mục vào \"$filename\".',
+      one: 'Đang ghi $count mục vào \"$filename\".',
     );
     return '$_temp0';
   }
 
   @override
-  String get databaseEmpty => 'There are no items which can be saved.';
+  String get databaseEmpty => 'Không có mục nào để lưu.';
 
   @override
   String loadInstruments(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count instruments',
-      one: 'Loading $count instrument',
+      other: 'Đang tải $count nhạc cụ',
+      one: 'Đang tải $count nhạc cụ',
     );
     return '$_temp0';
   }
@@ -382,8 +383,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count temperaments',
-      one: 'Loading $count temperament',
+      other: 'Đang tải $count luật điệu',
+      one: 'Đang tải $count luật điệu',
     );
     return '$_temp0';
   }
@@ -393,59 +394,59 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count stretch tunings',
-      one: 'Loading $count stretch tuning',
+      other: 'Đang tải $count thang giãn',
+      one: 'Đang tải $count thang giãn',
     );
     return '$_temp0';
   }
 
   @override
-  String get replaceCurrentList => 'Replace current list';
+  String get replaceCurrentList => 'Thay thế danh sách hiện tại';
 
   @override
-  String get prependCurrentList => 'Prepend to current list';
+  String get prependCurrentList => 'Thêm vào đầu danh sách';
 
   @override
-  String get appendCurrentList => 'Append to current list';
+  String get appendCurrentList => 'Thêm vào cuối danh sách';
 
   @override
-  String get share => 'Share items';
+  String get share => 'Chia sẻ mục';
 
   @override
   String sharingNumItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sharing $count items',
-      one: 'Sharing $count items',
+      other: 'Đang chia sẻ $count mục',
+      one: 'Đang chia sẻ $count mục',
     );
     return '$_temp0';
   }
 
   @override
-  String get loadFromDisk => 'Load items from file';
+  String get loadFromDisk => 'Tải từ tệp';
 
   @override
-  String get saveToDisk => 'Save items to file';
+  String get saveToDisk => 'Lưu vào tệp';
 
   @override
-  String get preferFlat => 'Prefer \\u266D over \\u266F';
+  String get preferFlat => 'Ưu tiên ♭ thay cho ♯';
 
   @override
-  String get violaCgda => 'Viola';
+  String get violaCgda => 'Đàn Viola';
 
   @override
-  String get celloCgda => 'Cello';
+  String get celloCgda => 'Đàn Cello';
 
   @override
-  String get doubleBassEadg => 'Double bass';
+  String get doubleBassEadg => 'Đàn Contrabass';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Bình quân luật';
 
   @override
   String equalTemperamentX(int divisions) {
-    return 'Equal temperament $divisions';
+    return 'Bình quân luật $divisions';
   }
 
   @override
@@ -453,64 +454,64 @@ class AppLocalizationsVi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count notes per octave',
-      one: '$count note per octave',
+      other: '$count nốt mỗi quãng tám',
+      one: '$count nốt mỗi quãng tám',
     );
     return '$_temp0';
   }
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
-  String get pythagoreanTuning => 'Pythagorean tuning';
+  String get pythagoreanTuning => 'Luật Pythagoras';
 
   @override
-  String get pythagoreanTuningAbbr => 'Pythagorean';
+  String get pythagoreanTuningAbbr => 'Pythagoras';
 
   @override
-  String get pureTuning => 'Just tuning';
+  String get pureTuning => 'Luật thuần khiết';
 
   @override
-  String get pureTuningDesc => '5-limit, asymmetric scale';
+  String get pureTuningDesc => 'Âm giai bất đối xứng giới hạn 5';
 
   @override
-  String get pureTuningAbbr => 'Just';
+  String get pureTuningAbbr => 'Thuần khiết';
 
   @override
-  String get quarterCommaMeanTone => '¼ comma meantone';
+  String get quarterCommaMeanTone => 'Luật trung âm ¼ comma';
 
   @override
-  String get quarterCommaMeanToneDesc => 'Pure major 3rds';
+  String get quarterCommaMeanToneDesc => 'Quãng 3 trưởng thuần khiết';
 
   @override
-  String get quarterCommaMeanToneAbbr => '¼ comma meantone';
+  String get quarterCommaMeanToneAbbr => 'Trung âm ¼ comma';
 
   @override
-  String get thirdCommaMeanTone => '⅓ comma meantone';
+  String get thirdCommaMeanTone => 'Luật trung âm ⅓ comma';
 
   @override
-  String get thirdCommaMeanToneDesc => 'Pure minor 3rds';
+  String get thirdCommaMeanToneDesc => 'Quãng 3 thứ thuần khiết';
 
   @override
-  String get thirdCommaMeanToneAbbr => '⅓ comma meantone';
+  String get thirdCommaMeanToneAbbr => 'Trung âm ⅓ comma';
 
   @override
-  String get fifthCommaMeanTone => '⅕ comma meantone';
+  String get fifthCommaMeanTone => 'Luật trung âm ⅕ comma';
 
   @override
-  String get fifthCommaMeanToneDesc => 'Pure diatonic semitones';
+  String get fifthCommaMeanToneDesc => 'Nửa cung tự nhiên thuần khiết';
 
   @override
-  String get fifthCommaMeanToneAbbr => '⅕ comma meantone';
+  String get fifthCommaMeanToneAbbr => 'Trung âm ⅕ comma';
 
   @override
   String get werckmeisterIii => 'Werckmeister III';
 
   @override
-  String get werckmeisterIiiDesc => '¼ comma divisions';
+  String get werckmeisterIiiDesc => 'Chia ¼ comma';
 
   @override
   String get werckmeisterIiiAbbr => 'Werckmeister III';
@@ -519,7 +520,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get werckmeisterIv => 'Werckmeister IV';
 
   @override
-  String get werckmeisterIvDesc => '⅓ comma divisions';
+  String get werckmeisterIvDesc => 'Chia ⅓ comma';
 
   @override
   String get werckmeisterIvAbbr => 'Werckmeister IV';
@@ -528,7 +529,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get werckmeisterV => 'Werckmeister V';
 
   @override
-  String get werckmeisterVDesc => 'Other ¼ comma divisions';
+  String get werckmeisterVDesc => 'Cách chia ¼ comma khác';
 
   @override
   String get werckmeisterVAbbr => 'Werckmeister V';
@@ -537,7 +538,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get werckmeisterVi => 'Werckmeister VI';
 
   @override
-  String get werckmeisterViDesc => 'Septenarius';
+  String get werckmeisterViDesc => 'Hệ bảy bậc';
 
   @override
   String get werckmeisterViAbbr => 'Werckmeister VI';
@@ -546,7 +547,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kirnberger1 => 'Kirnberger I';
 
   @override
-  String get kirnberger1Desc => 'One syntonic comma';
+  String get kirnberger1Desc => 'Một comma đồng âm';
 
   @override
   String get kirnberger1Abbr => 'Kirnberger I';
@@ -555,7 +556,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kirnberger2 => 'Kirnberger II';
 
   @override
-  String get kirnberger2Desc => '½ syntonic comma divisions';
+  String get kirnberger2Desc => 'Chia ½ comma đồng âm';
 
   @override
   String get kirnberger2Abbr => 'Kirnberger II';
@@ -564,7 +565,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get kirnberger3 => 'Kirnberger III';
 
   @override
-  String get kirnberger3Desc => '¼ syntonic comma divisions';
+  String get kirnberger3Desc => 'Chia ¼ comma đồng âm';
 
   @override
   String get kirnberger3Abbr => 'Kirnberger III';
@@ -573,7 +574,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get neidhardt1 => 'Neidhardt 1';
 
   @override
-  String get neidhardt1Desc => 'For a village, 1732';
+  String get neidhardt1Desc => 'Cho làng quê, 1732';
 
   @override
   String get neidhardt1Abbr => 'Neidhardt 1';
@@ -582,7 +583,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get neidhardt2 => 'Neidhardt 2';
 
   @override
-  String get neidhardt2Desc => 'For a small town, 1732';
+  String get neidhardt2Desc => 'Cho thị trấn nhỏ, 1732';
 
   @override
   String get neidhardt2Abbr => 'Neidhardt 2';
@@ -591,7 +592,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get neidhardt3 => 'Neidhardt 3';
 
   @override
-  String get neidhardt3Desc => 'For a big city, 1732';
+  String get neidhardt3Desc => 'Cho thành phố lớn, 1732';
 
   @override
   String get neidhardt3Abbr => 'Neidhardt 3';
@@ -609,25 +610,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get young2Abbr => 'Young 2';
 
   @override
-  String get referenceFrequency => 'Reference frequency';
+  String get referenceFrequency => 'Tần số chuẩn';
 
   @override
-  String get referenceNote => 'Nốt tham chiếu';
+  String get referenceNote => 'Nốt chuẩn';
 
   @override
-  String get frequency => 'Frequency';
+  String get frequency => 'Tần số';
 
   @override
-  String get temperament => 'Temperament';
+  String get temperament => 'Luật điệu';
 
   @override
-  String get rootNote => 'Key note';
+  String get rootNote => 'Nốt chủ';
 
   @override
-  String get testTuning => 'Test tuning';
+  String get testTuning => 'Thử lên dây';
 
   @override
-  String get details => 'Details';
+  String get details => 'Chi tiết';
 
   @override
   String pythagoreanComma(int num, int den) {
@@ -652,76 +653,76 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get pythagoreanCommaDesc =>
-      'pC: Pythagorean Comma, 531441\\u2044524288\nsC: Syntonic Comma, 81\\u204480\nsch: Schisma, 32805\\u204432768';
+      'pC: Comma Pythagoras, 531441⁄524288\nsC: Comma đồng âm, 81⁄80\nsch: Schisma, 32805⁄32768';
 
   @override
-  String get circleOfFifths => 'Circle of fifths';
+  String get circleOfFifths => 'Vòng quãng năm';
 
   @override
-  String get setDefault => 'Reset to default';
+  String get setDefault => 'Đặt lại mặc định';
 
   @override
-  String get acknowledged => 'Acknowledged';
+  String get acknowledged => 'Đã hiểu';
 
   @override
-  String get blackNightMode => 'Black background in dark mode';
+  String get blackNightMode => 'Nền đen tuyền ở chế độ tối';
 
   @override
-  String get systemColorAccents => 'Color accents from system';
+  String get systemColorAccents => 'Màu nhấn theo hệ thống';
 
   @override
-  String get incorrectTemperament => 'Incompatible temperament!';
+  String get incorrectTemperament => 'Luật điệu không tương thích!';
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Hóa biểu: thêm một dấu thăng hoặc bớt một dấu giáng';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Hóa biểu: thêm một dấu giáng hoặc bớt một dấu thăng';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Khóa nhạc';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Piano (khóa Sol và Fa)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Khóa Sol';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Khóa Tenor (Sol quãng tám)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Khóa Fa';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Hiển thị khuông nhạc ở chế độ bán âm';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Hiển thị nốt mục tiêu trên khuông nhạc thay cho danh sách';
 
   @override
   String get ok => 'OK';
 
   @override
   String get newTemperamentRequiresAdaptingReferenceNote =>
-      'New temperament requires adapting the reference note!';
+      'Luật điệu mới cần điều chỉnh nốt chuẩn!';
 
   @override
   String get commaSeparator => ', ';
 
   @override
-  String get capture => 'Capture';
+  String get capture => 'Thu mẫu';
 
   @override
   String captureDuration(int seconds) {
-    return 'Capture duration: $seconds s';
+    return 'Thời lượng thu: $seconds giây';
   }
 
   @override
-  String get noCaptureDuration => 'Disable capturing';
+  String get noCaptureDuration => 'Tắt thu mẫu';
 
   @override
   String get saCarnatic => 'Sa';
@@ -835,127 +836,126 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notationByzantineDescription => 'Νη-Πα-Βου-…-Ζω';
 
   @override
-  String get extendedQuarterCommaMeanTone => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanTone => 'Trung âm ¼ comma mở rộng';
 
   @override
-  String get extendedQuarterCommaMeanToneDesc => 'Pure major 3rds, 15 notes';
+  String get extendedQuarterCommaMeanToneDesc =>
+      'Quãng 3 trưởng thuần khiết, 15 nốt';
 
   @override
-  String get extendedQuarterCommaMeanToneAbbr => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanToneAbbr => 'Mở rộng ¼ comma';
 
   @override
-  String get sensitivity => 'Sensitivity';
+  String get sensitivity => 'Độ nhạy';
 
   @override
-  String get deleteItems => 'Delete items';
+  String get deleteItems => 'Xóa các mục';
 
   @override
-  String get databaseEmptyShare => 'There are no items to share.';
+  String get databaseEmptyShare => 'Không có mục nào để chia sẻ.';
 
   @override
   String get audioRecordPermissionRationale =>
-      'Grant microphone access to start tuning.';
+      'Cấp quyền micro để bắt đầu lên dây.';
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'Không hỗ trợ ghi âm với cài đặt hiện tại (lỗi $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Không thể truy cập micro. Ứng dụng khác có thể đang dùng.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Ghi âm từ micro thất bại (lỗi $error). Ứng dụng khác có thể đang dùng.';
   }
 
   @override
   String writingWaveFile(String filename) {
-    return 'Writing wave file: $filename';
+    return 'Đang ghi tệp WAV: $filename';
   }
 
   @override
-  String get failedWritingWaveFile => 'Did not write wave file.';
+  String get failedWritingWaveFile => 'Không thể ghi tệp WAV.';
 
   @override
-  String get instruments => 'Instruments';
+  String get instruments => 'Nhạc cụ';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'Sửa';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Sao chép';
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'Xóa';
 
   @override
-  String get temperaments => 'Temperaments';
+  String get temperaments => 'Luật điệu';
 
   @override
-  String get save => 'Save';
+  String get save => 'Lưu';
 
   @override
-  String get temperamentEditor => 'Edit temperament';
+  String get temperamentEditor => 'Chỉnh sửa luật điệu';
 
   @override
-  String get noteNumber => 'Number of notes';
+  String get noteNumber => 'Số lượng nốt';
 
   @override
   String get centStr => 'cent';
 
   @override
-  String get octaveOffset => 'Octave offset';
+  String get octaveOffset => 'Dịch quãng tám';
 
   @override
-  String get ratio => 'ratio';
+  String get ratio => 'tỉ lệ';
 
   @override
-  String get temperamentName => 'Temperament name';
+  String get temperamentName => 'Tên luật điệu';
 
   @override
-  String get temperamentAbbreviation => 'Abbreviation';
+  String get temperamentAbbreviation => 'Tên viết tắt';
 
   @override
-  String get temperamentDescription => 'Description';
+  String get temperamentDescription => 'Mô tả';
 
   @override
-  String get decreasingValueError =>
-      'Value must be greater than the previous one.';
+  String get decreasingValueError => 'Giá trị phải lớn hơn giá trị trước đó.';
 
   @override
-  String get missingNoteName => 'Missing note name.';
+  String get missingNoteName => 'Thiếu tên nốt.';
 
   @override
-  String get missingValue => 'Missing cent or ratio value.';
+  String get missingValue => 'Thiếu giá trị cent hoặc tỉ lệ.';
 
   @override
-  String get duplicateNoteName => 'Duplicate note name.';
+  String get duplicateNoteName => 'Tên nốt bị trùng.';
 
   @override
-  String get invalidValue => 'Invalid value.';
+  String get invalidValue => 'Giá trị không hợp lệ.';
 
   @override
   String maximumValueExceeded(int max) {
-    return 'Maximum value of $max exceeded.';
+    return 'Vượt quá giá trị tối đa $max.';
   }
 
   @override
-  String get edoTemperaments => 'Equal temperaments';
+  String get edoTemperaments => 'Luật điệu chia đều';
 
   @override
-  String get otherTemperaments => 'Other temperaments';
+  String get otherTemperaments => 'Luật điệu khác';
 
   @override
-  String get customTemperaments => 'Custom temperaments';
+  String get customTemperaments => 'Luật điệu tùy chỉnh';
 
   @override
-  String get searchTemperamentsHint =>
-      'Tìm kiếm hệ thống âm luật (ví dụ: 19-EDO, Thuần luật)...';
+  String get searchTemperamentsHint => 'Tìm luật điệu (ví dụ: 19-EDO, Pure)...';
 
   @override
-  String get notationVietnamese => 'Vietnamese';
+  String get notationVietnamese => 'Việt Nam';
 
   @override
   String get notationVietnameseDescription => 'Hò-Xư-Y-…-Phan';
@@ -982,49 +982,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bNoteVietnamese => 'Phan';
 
   @override
-  String get useDefault => 'Use default';
+  String get useDefault => 'Dùng mặc định';
 
   @override
-  String get detectFrequency => 'Detect frequency';
+  String get detectFrequency => 'Nhận diện tần số';
 
   @override
-  String get stretch => 'Stretch';
+  String get stretch => 'Độ giãn';
 
   @override
-  String get stretchTuning => 'Stretch tuning';
+  String get stretchTuning => 'Lên dây giãn (Stretch tuning)';
 
   @override
-  String get noStretchTuning => 'No stretch tuning';
+  String get noStretchTuning => 'Không giãn';
 
   @override
-  String get stretchTuningOff => 'Stretch tuning is turned off.';
+  String get stretchTuningOff => 'Đã tắt lên dây giãn.';
 
   @override
   String get railsback => 'Railsback';
 
   @override
-  String get railsbackDescription => 'Railsback data (average)';
+  String get railsbackDescription => 'Dữ liệu Railsback (trung bình)';
 
   @override
-  String get name => 'Name';
+  String get name => 'Tên';
 
   @override
-  String get description => 'Description';
+  String get description => 'Mô tả';
 
   @override
-  String get stretchTuningEditor => 'Edit stretch tuning';
+  String get stretchTuningEditor => 'Chỉnh sửa độ giãn';
 
   @override
-  String get stretchTuningInfo => 'Stretch tuning info';
+  String get stretchTuningInfo => 'Thông tin độ giãn';
 
   @override
-  String get stretchedFrequency => 'Stretched frequency';
+  String get stretchedFrequency => 'Tần số đã giãn';
 
   @override
-  String get inputIsNoNumber => 'Input is no valid number.';
+  String get inputIsNoNumber => 'Giá trị nhập không phải số hợp lệ.';
 
   @override
-  String get valueMustBeLargerZero => 'Value must be larger than zero.';
+  String get valueMustBeLargerZero => 'Giá trị phải lớn hơn 0.';
 
   @override
   String get centSymbol => '¢';
@@ -1044,11 +1044,11 @@ class AppLocalizationsVi extends AppLocalizations {
     String prev,
     String current,
   ) {
-    return 'Stretched frequencies must be strictly increasing (previous value: $prev Hz, this value: $current Hz).';
+    return 'Tần số giãn phải tăng nghiêm ngặt (trước: $prev Hz, hiện tại: $current Hz).';
   }
 
   @override
-  String get octaveNotationScientific => 'Scientific';
+  String get octaveNotationScientific => 'Khoa học';
 
   @override
   String get octaveNotationScientificDescription => '… C¹ C² C³ C⁴ …';
@@ -1060,16 +1060,16 @@ class AppLocalizationsVi extends AppLocalizations {
   String get octaveNotationHelmholtzDescription => '… C, C c c\' …';
 
   @override
-  String get octaveNotationHelmholtzNumbered => 'Helmholtz numbered';
+  String get octaveNotationHelmholtzNumbered => 'Helmholtz đánh số';
 
   @override
   String get octaveNotationHelmholtzNumberedDescription => '… C₁ C c c¹ …';
 
   @override
-  String get octaveRepresentation => 'Octave representation';
+  String get octaveRepresentation => 'Cách ghi quãng tám';
 
   @override
-  String get language => 'Language';
+  String get language => 'Ngôn ngữ';
 
   @override
   String get english => 'English';
@@ -1078,7 +1078,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get german => 'Deutsch';
 
   @override
-  String get systemDefault => 'System default';
+  String get systemDefault => 'Mặc định hệ thống';
 
   @override
   String get french => 'Français';
@@ -1099,104 +1099,103 @@ class AppLocalizationsVi extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'DSP âm học nâng cao';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Thuật toán nhận diện cao độ';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Chọn thuật toán theo dõi tần số (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Tự tương quan + Vocoder)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Thuật toán nền tảng kết hợp tự tương quan miền thời gian và vocoder pha FFT.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Vocoder + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      'Nội suy FFT phức 3 điểm để tránh nhảy pha ở nốt cao.';
 
   @override
-  String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
+  String get pitchAlgoMpm => 'MPM (Phương pháp McLeod)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Hàm hiệu bình phương chuẩn hóa (NSDF) giúp loại bỏ lỗi nhảy quãng tám.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Khớp họa âm hai chiều kèm bù phi điều hòa, rất tốt khi thiếu âm cơ bản.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Theo dõi xác suất liên tục)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Theo dõi đa ứng viên xác suất với làm mượt liên tục theo thời gian.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Cổng chặn nhảy quãng tám khi gảy';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Loại bỏ hiện tượng nhảy quãng tám nhất thời lúc mới phát âm.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Bộ lọc trung vị chống rung';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      'Áp dụng bộ lọc trung vị 3 mẫu trước trung bình trượt để loại bỏ nhiễu đơn lẻ.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Trọng số âm học';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'Áp dụng đường cong A để giảm nhiễu ù điện lưới 50/60 Hz và tiếng ồn nền.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Phẳng (Không trọng số)';
 
   @override
   String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+      'Đáp ứng tần số tuyến tính không lọc.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'Trọng số A (Thính giác người)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'Đường cong IEC 61672 A; giảm mạnh tiếng ù trầm và ồn nền (Khuyên dùng).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'Trọng số C (Âm lượng lớn)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Đường cong C tiêu chuẩn cho mức áp suất âm thanh lớn.';
 
   @override
-  String get instrumentTuner => 'Bộ chỉnh nhạc cụ';
+  String get instrumentTuner => 'Lên dây nhạc cụ';
 
   @override
-  String get scientificTuner => 'Bộ chỉnh khoa học';
+  String get scientificTuner => 'Máy đo khoa học';
 
   @override
   String get selectInstrument => 'Chọn nhạc cụ';
 
   @override
-  String get referencePitchDialogTitle => 'Cao độ tham chiếu A4 (Hz)';
+  String get referencePitchDialogTitle => 'Tần số chuẩn A4 (Hz)';
 
   @override
   String get unlock => 'Mở khóa';
@@ -1205,7 +1204,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get retry => 'Thử lại';
 
   @override
-  String get dismiss => 'Bỏ qua';
+  String get dismiss => 'Đóng';
 
   @override
   String get resetTo440hz => 'Đặt lại 440 Hz';
@@ -1215,7 +1214,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String recordingExported(String filename) {
-    return 'Bản ghi đã được xuất: $filename';
+    return 'Đã xuất bản ghi: $filename';
   }
 
   @override
@@ -1227,11 +1226,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get restoreAutoDetection => 'Khôi phục phát hiện tự động';
+  String get restoreAutoDetection => 'Khôi phục tự động nhận diện';
 
   @override
   String lockedString(String note) {
-    return 'Dây đã khóa: $note';
+    return 'Dây đang khóa: $note';
   }
 
   @override
@@ -1259,121 +1258,114 @@ class AppLocalizationsVi extends AppLocalizations {
   String get vietnamese => 'Tiếng Việt';
 
   @override
-  String get keepScreenOnDesc => 'Ngăn màn hình tắt trong khi đang chỉnh âm';
+  String get keepScreenOnDesc => 'Ngăn màn hình tắt trong khi lên dây';
 
   @override
-  String get toleranceDesc =>
-      'Ngưỡng chỉ báo màu xanh lá cho độ chính xác cao độ';
+  String get toleranceDesc => 'Ngưỡng sai số cho đèn báo chính xác màu xanh';
 
   @override
-  String get preferFlatDesc =>
-      'Hiển thị dấu hóa thành dấu giáng thay vì dấu thăng (♭)';
+  String get preferFlatDesc => 'Hiển thị dấu hóa dạng giáng (♭) thay vì thăng';
 
   @override
-  String get chromaticAsStaffDesc =>
-      'Hiển thị khuông nhạc ở chế độ nhạc cụ nửa cung';
+  String get chromaticAsStaffDesc => 'Hiển thị khuông nhạc trong chế độ bán âm';
 
   @override
-  String get sensitivityDesc => 'Ngưỡng độ nhạy đầu vào để phát hiện cao độ';
+  String get sensitivityDesc => 'Ngưỡng khuếch đại đầu vào để phát hiện cao độ';
 
   @override
   String get octaveJumpGateDesc =>
-      'Loại bỏ các đợt nhân đôi âm bội tức thời khi gảy';
+      'Loại bỏ nhân đôi họa âm tạm thời khi tấn công âm';
 
   @override
   String get medianFilterDesc =>
-      'Lọc các đột biến cao độ bất thường trong một khung hình';
+      'Lọc các đỉnh bất thường của khung hình đơn lẻ';
 
   @override
-  String get scientificModeDesc =>
-      'Bật phổ FFT và các chế độ xem phân tích tương quan';
+  String get scientificModeDesc => 'Bật chế độ xem phổ FFT và tự tương quan';
 
   @override
   String get numMovingAverageDesc =>
-      'Số điểm trung bình trượt để làm mịn giá trị ngoại lai';
+      'Số khung trong bộ đệm làm mượt trung bình trượt';
 
   @override
-  String get windowSizeDesc => 'Độ dài mẫu của bộ đệm phân tích';
+  String get windowSizeDesc => 'Độ dài bộ đệm phân tích tính theo mẫu';
 
   @override
-  String get overlapDesc => 'Độ chồng lấp giữa các khung phân tích liên tiếp';
+  String get overlapDesc => 'Độ chồng lấp giữa các cửa sổ phân tích liên tiếp';
 
   @override
   String get pitchHistoryDurationDesc =>
-      'Khoảng thời gian hiển thị trên biểu đồ lịch sử cao độ';
+      'Khung thời gian hiển thị trên biểu đồ lịch sử cao độ';
 
   @override
-  String get jumpToNewPitchDirect => 'Chuyển ngay sang cao độ mới phát hiện';
+  String get jumpToNewPitchDirect => 'Chuyển thẳng sang cao độ mới';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return 'Sau $count kết quả cao độ tương tự';
+    return 'Sau $count kết quả tương đồng';
   }
 
   @override
-  String get audioCaptureDesc => 'Dung lượng bộ đệm xuất WAV (0s tắt nút xuất)';
+  String get audioCaptureDesc => 'Dung lượng bộ đệm WAV (0 giây tắt nút xuất)';
 
   @override
   String get audioCaptureDisabled => 'Đã tắt';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Cho phép bộ chỉnh âm hoạt động trên màn hình khóa';
+      'Cho phép máy lên dây hoạt động trên màn hình khóa';
 
   @override
-  String get resetAllSettingsDesc => 'Khôi phục các thông số mặc định ban đầu';
+  String get resetAllSettingsDesc => 'Khôi phục toàn bộ thông số mặc định';
 
   @override
-  String get aboutTunerDesc => 'Thông số kỹ thuật phiên bản và kiến trúc';
+  String get aboutTunerDesc => 'Phiên bản và thông số kiến trúc';
 
   @override
   String get resetSettingsConfirmTitle => 'Đặt lại cài đặt';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Bạn có chắc chắn muốn khôi phục tất cả cài đặt về mặc định của nhà sản xuất? Thao tác này không thể hoàn tác.';
+      'Bạn có chắc chắn muốn khôi phục mọi cài đặt về mặc định không? Hành động này không thể hoàn tác.';
 
   @override
   String get algorithmMpmDesc =>
-      'Độ chính xác cao, khử nhảy quãng tám mạnh mẽ cho đàn dây.';
+      'Độ chính xác cao, chống lỗi nhảy quãng tám mạnh mẽ.';
 
   @override
   String get algorithmTwmDesc =>
-      'Khớp phổ sóng hài cho các âm bội phong phú/không hài.';
+      'Khớp phổ họa âm cho âm sắc giàu hoặc phi điều hòa.';
 
   @override
-  String get algorithmClassicDesc =>
-      'Tự tương quan dựa trên FFT với khớp đỉnh parabol.';
+  String get algorithmClassicDesc => 'Tự tương quan FFT với khớp đỉnh parabol.';
 
   @override
   String get algorithmJacobsenDesc =>
-      'Nội suy bộ mã hóa pha 3-bin phức tạp nâng cao.';
+      'Nội suy phase vocoder phức 3 điểm cải tiến.';
 
   @override
   String get algorithmPyinDesc =>
-      'Theo dõi ứng viên đường dẫn Viterbi qua các khung thời gian.';
+      'Theo dõi đường đi xác suất Viterbi qua các khung.';
 
   @override
   String get weightingNone => 'Không (Phẳng)';
 
   @override
-  String get weightingNoneDesc =>
-      'Phổ tần số âm thanh tuyến tính nguyên bản chưa qua xử lý.';
+  String get weightingNoneDesc => 'Phổ tần số tuyến tính thô không trọng số.';
 
   @override
   String get windowingTophatDesc =>
       'Không suy giảm cửa sổ (độ phân giải tần số cao nhất).';
 
   @override
-  String get windowingHammingDesc =>
-      'Triệt tiêu búp sóng phụ vừa phải (suy giảm -42 dB).';
+  String get windowingHammingDesc => 'Suy giảm búp phụ vừa phải (-42 dB).';
 
   @override
   String get windowingHanningDesc =>
-      'Cửa sổ cos² mượt mà với độ suy giảm búp sóng phụ mạnh.';
+      'Cửa sổ cos² mượt với độ dốc búp phụ mạnh.';
 
   @override
-  String get pureBlackOled => 'Đen tuyệt đối (OLED)';
+  String get pureBlackOled => 'Đen thuần (OLED)';
 
   @override
   String get cancel => 'Hủy';
@@ -1382,25 +1374,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get confirm => 'Xác nhận';
 
   @override
-  String get actions => 'Hành động';
+  String get actions => 'Thao tác';
 
   @override
-  String get searchStretchTuningsHint => 'Tìm kiếm âm luật giãn...';
+  String get searchStretchTuningsHint => 'Tìm thang giãn...';
 
   @override
-  String get deleteStretchTuning => 'Xóa âm luật giãn';
+  String get deleteStretchTuning => 'Xóa thang giãn';
 
   @override
   String deleteStretchTuningConfirm(String name) {
-    return 'Bạn có chắc chắn muốn xóa \"$name\"?';
+    return 'Bạn có chắc muốn xóa \"$name\"?';
   }
 
   @override
-  String get newStretchTuning => 'Âm luật giãn mới';
+  String get newStretchTuning => 'Thang giãn mới';
 
   @override
   String get noStretchPointsDefined =>
-      'Chưa xác định điểm giãn nào.\nNhấn + để thêm một điểm.';
+      'Chưa có điểm giãn nào.\nNhấn + để thêm.';
 
   @override
   String get editStretchPoint => 'Sửa điểm giãn';
@@ -1415,10 +1407,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get stretchCents => 'Độ giãn (Cent)';
 
   @override
-  String get frequencyMustBeIncreasing => 'Phải > giá trị trước';
+  String get frequencyMustBeIncreasing => 'Phải lớn hơn điểm trước';
 
   @override
-  String get createNewStretchTuning => 'Tạo âm luật giãn mới';
+  String get createNewStretchTuning => 'Tạo thang giãn mới';
 
   @override
   String get predefinedSection => 'MẶC ĐỊNH';
@@ -1427,218 +1419,582 @@ class AppLocalizationsVi extends AppLocalizations {
   String get customSection => 'TÙY CHỈNH';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Tìm nhạc cụ...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Nhạc cụ tùy chỉnh';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Nhạc cụ mặc định';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Nhạc cụ mới';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Xóa nhạc cụ';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Bạn có chắc muốn xóa \"$name\"?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty => 'Tên nhạc cụ không được để trống';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Thêm dây';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Xóa dây';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Chọn biểu tượng';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Nhân bản';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => 'Guitar 6 dây (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => 'Guitar 6 dây (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => 'Guitar 6 dây (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => 'Guitar 6 dây (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => 'Đàn Banjo 5 dây';
 
   @override
-  String get mandolin => 'Mandolin';
+  String get mandolin => 'Đàn Mandolin';
 
   @override
-  String get viola => 'Viola';
+  String get viola => 'Đàn Viola';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Giao diện & Hiển thị';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Độ dày nét sóng';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'Độ dày nét đồ thị cao độ: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'Giới thiệu';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Phiên bản, mã nguồn, giấy phép và thông báo bên thứ ba';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Máy lên dây đa nền tảng độ chính xác cao với thuật toán DSP âm học tiên tiến và luật điệu lịch sử.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Phiên bản';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Kho mã nguồn';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Giấy phép';
 
   @override
-  String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
+  String get licenseGpl => 'Giấy phép Công cộng GNU v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'Giấy phép Công cộng GNU v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Giấy phép bên thứ ba';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Giấy phép phần mềm mã nguồn mở và thông báo bản quyền';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Xem chi tiết';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Hệ thống ký hiệu';
 
   @override
   String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+      'Quy ước tên nốt và kiểu hiển thị quãng tám';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Ký hiệu quãng tám';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Tiêu chuẩn (Khu vực)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Tên nốt theo khu vực (C, D, E, F, G, A, B/H tùy ngôn ngữ)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Tên Latinh quốc tế dùng B (không dùng H)';
 
   @override
   String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+      'Âm tiết Do cố định (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Ký hiệu Swara cổ điển Nam Ấn Độ (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Ký hiệu Swara cổ điển Bắc Ấn Độ với biến thể Komal và Tivra';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Tên nốt phụng vụ Byzantine truyền thống (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Tên nốt ngũ cung truyền thống Việt Nam (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Khoa học (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Ký hiệu âm học khoa học dùng chỉ số nguyên';
 
   @override
   String get octaveHelmholtz => 'Helmholtz (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Ký hiệu Helmholtz cổ điển dùng dấu phẩy trên và dưới';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'Thông số thuật toán MPM';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Ngưỡng độ rõ';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Ngưỡng hiệu bình phương chuẩn hóa cho phát hiện tuần hoàn';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Tỉ lệ ngưỡng đỉnh';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'Tỉ lệ đỉnh tối đa để chấp nhận đỉnh hạ hòa âm';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'Thông số thuật toán TWM';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Số họa âm đánh giá tối đa';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Số đỉnh họa âm so sánh với âm cơ bản ứng viên';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Độ phi điều hòa dây (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Hệ số tán sắc dây cứng cho đàn piano và harpsichord';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Ngưỡng lỗi sai lệch tối đa';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Ngưỡng loại bỏ mẫu đỉnh phổ không khớp';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Tùy chọn hiển thị khuông nhạc';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Hiện nốt mục tiêu trên khuông nhạc';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Hiển thị nốt chuẩn trên khuông nhạc cổ điển';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Hiện cao độ hiện tại trên khuông nhạc';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'Hiển thị cao độ đo được theo thời gian thực trên khuông nhạc';
+
+  @override
+  String get information => 'Thông tin';
+
+  @override
+  String get importAndAnalyzeAudio => 'Nhập & Phân tích âm thanh';
+
+  @override
+  String get importAudioTitle => 'Nhập âm thanh để phân tích';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Chọn nguồn âm thanh để phân tích ngoại tuyến:';
+
+  @override
+  String get sampleWhistleTitle => 'Âm thanh huýt sáo mẫu (Tích hợp)';
+
+  @override
+  String get sampleWhistleSubtitle =>
+      'WAV kiểm thử huýt sáo rõ nét (18,5 giây)';
+
+  @override
+  String get chooseAudioFileTitle => 'Chọn tệp âm thanh từ thiết bị...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'WAV chuẩn (.wav PCM không nén)';
+
+  @override
+  String get sampleWhistleFileName => 'Mẫu huýt sáo (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Đang giải mã và phân tích âm thanh...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Thông báo giải mã âm thanh';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Không thể tải âm thanh: $error\n\nVui lòng chọn tệp WAV chuẩn không nén (.wav) hoặc dùng mẫu tích hợp.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'Đã lưu ảnh chụp WAV: $target ($bytes byte)';
+  }
+
+  @override
+  String get noCapturedAudioToExport => 'Chưa có âm thanh ghi được để xuất';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Không thể lưu WAV: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Phân tích cao độ âm thanh';
+
+  @override
+  String get reanalyzeAudio => 'Phân tích lại âm thanh';
+
+  @override
+  String get analyze => 'Phân tích';
+
+  @override
+  String get changeAlgorithmWeighting => 'Đổi thuật toán / trọng số';
+
+  @override
+  String get openAnotherAudioFile => 'Mở tệp âm thanh khác';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Phân tích lại thất bại: $error';
+  }
+
+  @override
+  String get playAction => 'Phát';
+
+  @override
+  String get pauseAction => 'Tạm dừng';
+
+  @override
+  String get muteAction => 'Tắt tiếng';
+
+  @override
+  String get unmuteAction => 'Bật tiếng';
+
+  @override
+  String framesCount(int count) {
+    return '$count khung';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count mẫu';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Âm giai: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Máy lên dây âm học chính xác cao';
+
+  @override
+  String get scaleIntervals => 'Quãng âm giai';
+
+  @override
+  String get noteColumn => 'Nốt';
+
+  @override
+  String get centsColumn => 'Cent';
+
+  @override
+  String get ratioColumn => 'Tỉ lệ';
+
+  @override
+  String get centsOffsetColumn => 'Độ lệch (cent)';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Quãng các bậc âm giai (Cent)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Tỉ lệ tần số họa âm';
+
+  @override
+  String get commaLegend =>
+      'PC = Comma Pythagoras (531441/524288), SC = Comma đồng âm (81/80), S = Schisma (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Âm chủ: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Quãng năm';
+
+  @override
+  String get modificationColumn => 'Điều chỉnh';
+
+  @override
+  String get offsetColumn => 'Độ lệch';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Quãng năm $index';
+  }
+
+  @override
+  String get closingGap => 'Độ hở khép vòng';
+
+  @override
+  String get closingFifthFC => 'F – C (khép vòng)';
+
+  @override
+  String get importScl => 'Nhập .scl';
+
+  @override
+  String get exportScl => 'Xuất .scl';
+
+  @override
+  String get exportSclTitle => 'Xuất Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'Luật điệu tùy chỉnh mới';
+
+  @override
+  String get invalidSclFile => 'Tệp Scala (.scl) không hợp lệ.';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Nhập .scl thất bại: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Xuất .scl thất bại: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Xóa luật điệu tùy chỉnh \"$name\"?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count bậc mỗi quãng tám';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Phải > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Sửa tên nốt #$index';
+  }
+
+  @override
+  String get noteNameLabel => 'Tên nốt';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Nhập số bậc âm giai mỗi quãng tám ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Vui lòng nhập một số';
+
+  @override
+  String get invalidInteger => 'Số nguyên không hợp lệ';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Phải nằm trong khoảng $min đến $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Tệp thang giãn không hợp lệ.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Thang giãn đã nhập $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Nhập thang giãn thất bại: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Xuất thang giãn thất bại: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings => 'Xuất thang giãn tùy chỉnh';
+
+  @override
+  String get importStretchTunings => 'Nhập thang giãn';
+
+  @override
+  String get frequencyRequired => 'Cần nhập tần số';
+
+  @override
+  String get mustBePositiveNumber => 'Phải là số dương';
+
+  @override
+  String get mustBeMax50000Hz => 'Phải <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => 'Tần số đã tồn tại';
+
+  @override
+  String get stretchRequired => 'Cần nhập độ giãn';
+
+  @override
+  String get mustBeValidNumber => 'Phải là một số hợp lệ';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => 'Phải nằm giữa -1200 và +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Quãng tám $octave';
+  }
+
+  @override
+  String get standardPresets => 'Giá trị chuẩn';
+
+  @override
+  String get preset440Concert => '440 Hz (Hòa nhạc)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Giao hưởng)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Baroque)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Định dạng số không hợp lệ';
+
+  @override
+  String get frequencyMustBeGreaterThanZero => 'Tần số phải lớn hơn 0';
+
+  @override
+  String get invalidInstrumentFile => 'Tệp nhạc cụ không hợp lệ.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Nhập nhạc cụ thất bại: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Xuất nhạc cụ thất bại: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Xuất nhạc cụ tùy chỉnh';
+
+  @override
+  String get importInstruments => 'Nhập nhạc cụ';
+
+  @override
+  String get allSemitonesChromatic => 'Tất cả nửa cung (Bán âm)';
+
+  @override
+  String get customInstrumentDefaultName => 'Nhạc cụ tùy chỉnh';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Xem trước dây ($count dây)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Cao độ dây $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Dấu hóa: ';
+
+  @override
+  String get naturalAccidental => 'Bình (♮)';
+
+  @override
+  String get sharpAccidental => 'Thăng (♯)';
+
+  @override
+  String get flatAccidental => 'Giáng (♭)';
+
+  @override
+  String get octaveLabel => 'Quãng tám: ';
+
+  @override
+  String get selectClef => 'Chọn khóa nhạc';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Đầu vào micro đang im lặng (kiểm tra công tắc tắt tiếng).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Quyền micro bị từ chối vĩnh viễn. Mở Cài đặt để cấp quyền.';
+
+  @override
+  String get temperamentEditorTitle => 'Trình chỉnh sửa luật điệu';
+
+  @override
+  String get numberOfNotesTitle => 'Số lượng nốt';
+
+  @override
+  String get deleteLabel => 'Xóa';
+
+  @override
+  String get editLabel => 'Sửa';
 }

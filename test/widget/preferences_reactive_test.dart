@@ -76,7 +76,7 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     await openPreference('Pitch Algorithm');
-    await tester.tap(find.text('Two-Way Mismatch (TWM)'));
+    await tester.tap(find.text('TWM (Two-Way Mismatch)'));
     await tester.pumpAndSettle();
     await openPreference('Acoustic Weighting');
     await tester.tap(find.text('C-Weighting'));
@@ -105,8 +105,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Dark'), findsOneWidget);
-    expect(find.text('TWM'), findsOneWidget);
-    expect(find.text('Solfège, Helmholtz Numbered'), findsOneWidget);
+    expect(find.text('TWM (Two-Way Mismatch)'), findsOneWidget);
+    expect(find.text('Solfège, Helmholtz numbered'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Single row in the temperament editor table representing a pitch step.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.ui.temperaments.TemperamentTableLine`.
@@ -225,20 +227,24 @@ class _EditNoteNameDialogState extends State<_EditNoteNameDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: Text('Edit Note #${widget.index} Name'),
+      title: Text(
+        l10n?.editNoteIndexName(widget.index) ??
+            'Edit Note #${widget.index} Name',
+      ),
       content: TextField(
         controller: _controller,
-        decoration: const InputDecoration(
-          labelText: 'Note name',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: l10n?.noteNameLabel ?? 'Note name',
+          border: const OutlineInputBorder(),
         ),
         autofocus: true,
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n?.cancel ?? 'Cancel'),
         ),
         FilledButton(
           onPressed: () {
@@ -248,7 +254,7 @@ class _EditNoteNameDialogState extends State<_EditNoteNameDialog> {
             }
             Navigator.of(context).pop();
           },
-          child: const Text('Save'),
+          child: Text(l10n?.save ?? 'Save'),
         ),
       ],
     );

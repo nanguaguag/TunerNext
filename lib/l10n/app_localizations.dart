@@ -2781,6 +2781,12 @@ abstract class AppLocalizations {
   /// **'GNU General Public License v3.0 (GPLv3)'**
   String get licenseGpl;
 
+  /// No description provided for @licenseGplShort.
+  ///
+  /// In en, this message translates to:
+  /// **'GNU General Public License v3.0'**
+  String get licenseGplShort;
+
   /// No description provided for @thirdPartyLicenses.
   ///
   /// In en, this message translates to:
@@ -2990,6 +2996,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display real-time measured singing/playing pitch on staff'**
   String get showStaffCurrentNoteSummary;
+
+  /// No description provided for @information.
+  ///
+  /// In en, this message translates to:
+  /// **'Information'**
+  String get information;
+
+  /// No description provided for @importAndAnalyzeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Import & Analyze Audio'**
+  String get importAndAnalyzeAudio;
+
+  /// No description provided for @importAudioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Audio for Analysis'**
+  String get importAudioTitle;
+
+  /// No description provided for @selectAudioSourcePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an audio source to analyze offline:'**
+  String get selectAudioSourcePrompt;
+
+  /// No description provided for @sampleWhistleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Whistle Audio (Built-in)'**
+  String get sampleWhistleTitle;
+
+  /// No description provided for @sampleWhistleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-clarity whistle test WAV (18.5s)'**
+  String get sampleWhistleSubtitle;
+
+  /// No description provided for @chooseAudioFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Audio File from Device...'**
+  String get chooseAudioFileTitle;
+
+  /// No description provided for @chooseAudioFileSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard .wav (uncompressed PCM)'**
+  String get chooseAudioFileSubtitle;
+
+  /// No description provided for @sampleWhistleFileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Whistle (WAV)'**
+  String get sampleWhistleFileName;
+
+  /// No description provided for @decodingAnalyzingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoding and analyzing audio...'**
+  String get decodingAnalyzingAudio;
+
+  /// No description provided for @audioDecodingNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Decoding Notice'**
+  String get audioDecodingNoticeTitle;
+
+  /// No description provided for @failedToLoadAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load audio: {error}\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.'**
+  String failedToLoadAudio(String error);
+
+  /// No description provided for @savedWavSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved WAV snapshot: {target} ({bytes} bytes)'**
+  String savedWavSnapshot(String target, int bytes);
+
+  /// No description provided for @noCapturedAudioToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No captured audio available to export yet'**
+  String get noCapturedAudioToExport;
+
+  /// No description provided for @failedToSaveWavSnapshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save WAV snapshot: {error}'**
+  String failedToSaveWavSnapshot(String error);
+
+  /// No description provided for @audioPitchAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Pitch Analysis'**
+  String get audioPitchAnalysis;
+
+  /// No description provided for @reanalyzeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-analyze Audio'**
+  String get reanalyzeAudio;
+
+  /// No description provided for @analyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze'**
+  String get analyze;
+
+  /// No description provided for @changeAlgorithmWeighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Algorithm / Weighting'**
+  String get changeAlgorithmWeighting;
+
+  /// No description provided for @openAnotherAudioFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Another Audio File'**
+  String get openAnotherAudioFile;
+
+  /// No description provided for @failedToReanalyzeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to re-analyze audio: {error}'**
+  String failedToReanalyzeAudio(String error);
+
+  /// No description provided for @playAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playAction;
+
+  /// No description provided for @pauseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseAction;
+
+  /// No description provided for @muteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get muteAction;
+
+  /// No description provided for @unmuteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmuteAction;
+
+  /// No description provided for @framesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} frames'**
+  String framesCount(int count);
+
+  /// No description provided for @samplesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} samples'**
+  String samplesCount(int count);
+
+  /// No description provided for @scalePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale: {sequence}'**
+  String scalePrefix(String sequence);
+
+  /// No description provided for @highPrecisionAcousticTuner.
+  ///
+  /// In en, this message translates to:
+  /// **'High-Precision Acoustic Tuner'**
+  String get highPrecisionAcousticTuner;
+
+  /// No description provided for @scaleIntervals.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale Intervals'**
+  String get scaleIntervals;
+
+  /// No description provided for @noteColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get noteColumn;
+
+  /// No description provided for @centsColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cents'**
+  String get centsColumn;
+
+  /// No description provided for @ratioColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratio'**
+  String get ratioColumn;
+
+  /// No description provided for @centsOffsetColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Cents Offset'**
+  String get centsOffsetColumn;
+
+  /// No description provided for @scaleDegreeIntervalsCents.
+  ///
+  /// In en, this message translates to:
+  /// **'Scale Degree Intervals (Cents)'**
+  String get scaleDegreeIntervalsCents;
+
+  /// No description provided for @harmonicFrequencyRatios.
+  ///
+  /// In en, this message translates to:
+  /// **'Harmonic Frequency Ratios'**
+  String get harmonicFrequencyRatios;
+
+  /// No description provided for @commaLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'PC = Pythagorean comma (531441/524288), SC = Syntonic comma (81/80), S = Schisma (32805/32768).'**
+  String get commaLegend;
+
+  /// No description provided for @rootWithValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Root: {root}'**
+  String rootWithValue(String root);
+
+  /// No description provided for @fifthColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Fifth'**
+  String get fifthColumn;
+
+  /// No description provided for @modificationColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Modification'**
+  String get modificationColumn;
+
+  /// No description provided for @offsetColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset'**
+  String get offsetColumn;
+
+  /// No description provided for @fifthIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'Fifth {index}'**
+  String fifthIndex(int index);
+
+  /// No description provided for @closingGap.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing gap'**
+  String get closingGap;
+
+  /// No description provided for @closingFifthFC.
+  ///
+  /// In en, this message translates to:
+  /// **'F – C (closing)'**
+  String get closingFifthFC;
+
+  /// No description provided for @importScl.
+  ///
+  /// In en, this message translates to:
+  /// **'Import .scl'**
+  String get importScl;
+
+  /// No description provided for @exportScl.
+  ///
+  /// In en, this message translates to:
+  /// **'Export .scl'**
+  String get exportScl;
+
+  /// No description provided for @exportSclTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Scala (.scl)'**
+  String get exportSclTitle;
+
+  /// No description provided for @newCustomTemperament.
+  ///
+  /// In en, this message translates to:
+  /// **'New custom temperament'**
+  String get newCustomTemperament;
+
+  /// No description provided for @invalidSclFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Scala (.scl) file.'**
+  String get invalidSclFile;
+
+  /// No description provided for @failedToImportScl.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to import .scl: {error}'**
+  String failedToImportScl(String error);
+
+  /// No description provided for @failedToExportScl.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export .scl: {error}'**
+  String failedToExportScl(String error);
+
+  /// No description provided for @deleteCustomTemperamentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete custom temperament \"{name}\"?'**
+  String deleteCustomTemperamentConfirm(String name);
+
+  /// No description provided for @stepsPerOctaveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} steps per octave'**
+  String stepsPerOctaveCount(int count);
+
+  /// No description provided for @mustBeGreaterThanCents.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be > {cents} ¢'**
+  String mustBeGreaterThanCents(String cents);
+
+  /// No description provided for @editNoteIndexName.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note #{index} Name'**
+  String editNoteIndexName(int index);
+
+  /// No description provided for @noteNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note name'**
+  String get noteNameLabel;
+
+  /// No description provided for @enterNumberOfStepsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the number of scale steps per octave ({min} – {max}):'**
+  String enterNumberOfStepsPrompt(int min, int max);
+
+  /// No description provided for @pleaseEnterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a number'**
+  String get pleaseEnterNumber;
+
+  /// No description provided for @invalidInteger.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid integer'**
+  String get invalidInteger;
+
+  /// No description provided for @mustBeBetweenRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be between {min} and {max}'**
+  String mustBeBetweenRange(int min, int max);
+
+  /// No description provided for @invalidStretchTuningFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid stretch tuning file.'**
+  String get invalidStretchTuningFile;
+
+  /// No description provided for @importedStretchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported Stretch {index}'**
+  String importedStretchName(int index);
+
+  /// No description provided for @failedToImportStretchTunings.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to import stretch tunings: {error}'**
+  String failedToImportStretchTunings(String error);
+
+  /// No description provided for @failedToExportStretchTunings.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export stretch tunings: {error}'**
+  String failedToExportStretchTunings(String error);
+
+  /// No description provided for @exportCustomStretchTunings.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Custom Stretch Tunings'**
+  String get exportCustomStretchTunings;
+
+  /// No description provided for @importStretchTunings.
+  ///
+  /// In en, this message translates to:
+  /// **'Import stretch tunings'**
+  String get importStretchTunings;
+
+  /// No description provided for @frequencyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency is required'**
+  String get frequencyRequired;
+
+  /// No description provided for @mustBePositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be a positive number'**
+  String get mustBePositiveNumber;
+
+  /// No description provided for @mustBeMax50000Hz.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be <= 50000 Hz'**
+  String get mustBeMax50000Hz;
+
+  /// No description provided for @frequencyAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency already exists'**
+  String get frequencyAlreadyExists;
+
+  /// No description provided for @stretchRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Stretch is required'**
+  String get stretchRequired;
+
+  /// No description provided for @mustBeValidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be a valid number'**
+  String get mustBeValidNumber;
+
+  /// No description provided for @mustBeBetweenPlusMinus1200.
+  ///
+  /// In en, this message translates to:
+  /// **'Must be between -1200 and +1200 ¢'**
+  String get mustBeBetweenPlusMinus1200;
+
+  /// No description provided for @octaveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave {octave}'**
+  String octaveNumber(int octave);
+
+  /// No description provided for @standardPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Presets'**
+  String get standardPresets;
+
+  /// No description provided for @preset440Concert.
+  ///
+  /// In en, this message translates to:
+  /// **'440 Hz (Concert)'**
+  String get preset440Concert;
+
+  /// No description provided for @preset442Symphony.
+  ///
+  /// In en, this message translates to:
+  /// **'442 Hz (Symphony)'**
+  String get preset442Symphony;
+
+  /// No description provided for @preset415Baroque.
+  ///
+  /// In en, this message translates to:
+  /// **'415 Hz (Baroque)'**
+  String get preset415Baroque;
+
+  /// No description provided for @preset432Verdi.
+  ///
+  /// In en, this message translates to:
+  /// **'432 Hz (Verdi)'**
+  String get preset432Verdi;
+
+  /// No description provided for @invalidNumberFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid number format'**
+  String get invalidNumberFormat;
+
+  /// No description provided for @frequencyMustBeGreaterThanZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency must be greater than zero'**
+  String get frequencyMustBeGreaterThanZero;
+
+  /// No description provided for @invalidInstrumentFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid instrument file.'**
+  String get invalidInstrumentFile;
+
+  /// No description provided for @failedToImportInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to import instruments: {error}'**
+  String failedToImportInstruments(String error);
+
+  /// No description provided for @failedToExportInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to export instruments: {error}'**
+  String failedToExportInstruments(String error);
+
+  /// No description provided for @exportCustomInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Custom Instruments'**
+  String get exportCustomInstruments;
+
+  /// No description provided for @importInstruments.
+  ///
+  /// In en, this message translates to:
+  /// **'Import instruments'**
+  String get importInstruments;
+
+  /// No description provided for @allSemitonesChromatic.
+  ///
+  /// In en, this message translates to:
+  /// **'All semitones (Chromatic)'**
+  String get allSemitonesChromatic;
+
+  /// No description provided for @customInstrumentDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Instrument'**
+  String get customInstrumentDefaultName;
+
+  /// No description provided for @stringsPreviewCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Strings Preview ({count} Strings)'**
+  String stringsPreviewCount(int count);
+
+  /// No description provided for @pitchForString.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch for String {index}: {note}'**
+  String pitchForString(int index, String note);
+
+  /// No description provided for @accidentalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accidental: '**
+  String get accidentalLabel;
+
+  /// No description provided for @naturalAccidental.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural (♮)'**
+  String get naturalAccidental;
+
+  /// No description provided for @sharpAccidental.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharp (♯)'**
+  String get sharpAccidental;
+
+  /// No description provided for @flatAccidental.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat (♭)'**
+  String get flatAccidental;
+
+  /// No description provided for @octaveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Octave: '**
+  String get octaveLabel;
+
+  /// No description provided for @selectClef.
+  ///
+  /// In en, this message translates to:
+  /// **'Select clef'**
+  String get selectClef;
+
+  /// No description provided for @microphoneSilentMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone input is silent (check hardware mute switch).'**
+  String get microphoneSilentMuted;
+
+  /// No description provided for @audioRecordPermissionPermanentRationale.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone permission is permanently denied. Open Settings to grant access.'**
+  String get audioRecordPermissionPermanentRationale;
+
+  /// No description provided for @temperamentEditorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperament Editor'**
+  String get temperamentEditorTitle;
+
+  /// No description provided for @numberOfNotesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of Notes'**
+  String get numberOfNotesTitle;
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLabel;
+
+  /// No description provided for @editLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editLabel;
 }
 
 class _AppLocalizationsDelegate

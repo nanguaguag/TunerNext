@@ -194,12 +194,13 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
       final parsed = const ScalaParser().parseScl(content);
       if (!parsed.isOk || parsed.scales.isEmpty) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               parsed.errors.isNotEmpty
                   ? parsed.errors.first
-                  : 'Invalid Scala (.scl) file.',
+                  : (l10n?.invalidSclFile ?? 'Invalid Scala (.scl) file.'),
             ),
           ),
         );
@@ -225,13 +226,19 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to import .scl: $e')));
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.failedToImportScl('$e') ?? 'Failed to import .scl: $e',
+          ),
+        ),
+      );
     }
   }
 
   Future<void> _exportScl(CustomTemperament item) async {
+    final l10n = AppLocalizations.of(context);
     try {
       final sclText = const ScalaSerializer().serializeScl(item.toScalaScale());
       final bytes = Uint8List.fromList(utf8.encode(sclText));
@@ -240,13 +247,17 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
         fileName: '${safeName.isEmpty ? 'temperament' : safeName}.scl',
         bytes: bytes,
         mimeType: 'text/plain',
-        dialogTitle: 'Export Scala (.scl)',
+        dialogTitle: l10n?.exportSclTitle ?? 'Export Scala (.scl)',
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Failed to export .scl: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.failedToExportScl('$e') ?? 'Failed to export .scl: $e',
+          ),
+        ),
+      );
     }
   }
 
@@ -255,8 +266,11 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n?.delete ?? 'Delete'),
-        content: Text('Delete custom temperament "${item.name}"?'),
+        title: Text(l10n?.deleteLabel ?? 'Delete'),
+        content: Text(
+          l10n?.deleteCustomTemperamentConfirm(item.name) ??
+              'Delete custom temperament "${item.name}"?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
@@ -319,12 +333,13 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
                   ),
                   IconButton(
                     icon: const Icon(Icons.file_open_outlined, size: 20),
-                    tooltip: 'Import .scl',
+                    tooltip: l10n?.importScl ?? 'Import .scl',
                     onPressed: _importScl,
                   ),
                   IconButton(
                     icon: const Icon(Icons.add),
-                    tooltip: 'New custom temperament',
+                    tooltip:
+                        l10n?.newCustomTemperament ?? 'New custom temperament',
                     onPressed: () => _openEditor(),
                   ),
                   IconButton(
@@ -490,6 +505,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
     required bool isCustom,
   }) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final selected = widget.selectedTemperament;
     final isSelected =
         item.stableId == selected.stableId && item.name == selected.name;
@@ -517,18 +533,18 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
           if (isCustom) ...[
             IconButton(
               icon: const Icon(Icons.edit_outlined, size: 18),
-              tooltip: 'Edit',
+              tooltip: l10n?.editLabel ?? 'Edit',
               onPressed: () => _openEditor(existing: item),
             ),
             if (item is CustomTemperament)
               IconButton(
                 icon: const Icon(Icons.save_alt, size: 18),
-                tooltip: 'Export .scl',
+                tooltip: l10n?.exportScl ?? 'Export .scl',
                 onPressed: () => _exportScl(item),
               ),
             IconButton(
               icon: const Icon(Icons.delete_outline, size: 18),
-              tooltip: 'Delete',
+              tooltip: l10n?.deleteLabel ?? 'Delete',
               onPressed: () => _confirmDeleteCustom(item),
             ),
           ],

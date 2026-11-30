@@ -37,109 +37,110 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get windowingFunction => 'Windowing function';
+  String get windowingFunction => 'Função janela';
 
   @override
-  String get windowHamming => 'Hamming window';
+  String get windowHamming => 'Janela de Hamming';
 
   @override
-  String get windowHann => 'Hann window';
+  String get windowHann => 'Janela de Hann';
 
   @override
-  String get noWindow => 'No windowing function';
+  String get noWindow => 'Sem função janela';
 
   @override
-  String get appearance => 'Appearance';
+  String get appearance => 'Aparência';
 
   @override
-  String get darkAppearance => 'Dark appearance';
+  String get darkAppearance => 'Aparência escura';
 
   @override
-  String get lightAppearance => 'Light appearance';
+  String get lightAppearance => 'Aparência clara';
 
   @override
-  String get systemAppearance => 'Appearance follows system settings';
+  String get systemAppearance => 'A aparência segue o sistema';
 
   @override
-  String get darkAppearanceShort => 'Dark';
+  String get darkAppearanceShort => 'Escuro';
 
   @override
-  String get lightAppearanceShort => 'Light';
+  String get lightAppearanceShort => 'Claro';
 
   @override
-  String get systemAppearanceShort => 'Auto';
+  String get systemAppearanceShort => 'Padrão do sistema';
 
   @override
-  String get settings => 'Settings';
+  String get settings => 'Configurações';
 
   @override
-  String get overlap => 'Window overlap';
+  String get overlap => 'Sobreposição da janela';
 
   @override
-  String get windowSize => 'Window size';
+  String get windowSize => 'Tamanho da janela';
 
   @override
-  String get minimumFrequency => 'Minimum frequency: ';
+  String get minimumFrequency => 'Frequência mínima: ';
 
   @override
-  String get pitchHistoryDuration => 'Duration of pitch history';
+  String get pitchHistoryDuration => 'Duração do histórico de afinação';
 
   @override
-  String get pitchHistoryNumFaultyValues => 'Jump to new pitch';
+  String get pitchHistoryNumFaultyValues => 'Ir para nova nota';
 
   @override
   String pitchHistoryNumFaultyValuesSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'After $count similar pitch results',
-      one: 'Directly jump to new pitch result',
+      other: 'Após $count resultados semelhantes',
+      one: 'Ir diretamente para o novo resultado',
     );
     return '$_temp0';
   }
 
   @override
-  String get numMovingAverage => 'Moving average';
+  String get numMovingAverage => 'Média móvel';
 
   @override
   String numMovingAverageSummary(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Average over $count pitch results',
-      one: 'No averaging',
+      other: 'Média sobre $count resultados',
+      one: 'Sem média',
     );
     return '$_temp0';
   }
 
   @override
-  String get about => 'About';
+  String get about => 'Sobre';
 
   @override
   String aboutMessage(String version) {
-    return 'Tuner app\nVersion: $version\nLicense: GPLv3\nhttps://codeberg.org/thetwom/Tuner';
+    return 'App Tuner\nVersão: $version\nLicença: GPLv3\nhttps://codeberg.org/thetwom/Tuner';
   }
 
   @override
-  String get resetAllSettings => 'Reset all settings';
+  String get resetAllSettings => 'Redefinir todas as configurações';
 
   @override
-  String get resetSettingsPrompt => 'Do you really want to reset all settings?';
+  String get resetSettingsPrompt =>
+      'Deseja realmente redefinir todas as configurações?';
 
   @override
-  String get yes => 'Yes';
+  String get yes => 'Sim';
 
   @override
-  String get no => 'No';
+  String get no => 'Não';
 
   @override
-  String get autocorrelation => 'autocorrelation';
+  String get autocorrelation => 'autocorrelação';
 
   @override
-  String get pitchHistory => 'pitch history';
+  String get pitchHistory => 'histórico de afinação';
 
   @override
-  String get spectrum => 'spectrum';
+  String get spectrum => 'espectro';
 
   @override
   String cent(String cents) {
@@ -157,19 +158,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get keepScreenOn => 'Keep screen on';
+  String get keepScreenOn => 'Manter tela ligada';
 
   @override
-  String get displayOnLockScreen => 'Display on lock screen';
+  String get displayOnLockScreen => 'Exibir na tela de bloqueio';
 
   @override
-  String get samples => 'samples';
+  String get samples => 'amostras';
 
   @override
-  String get scientificMode => 'Scientific mode';
+  String get scientificMode => 'Modo científico';
 
   @override
-  String get toleranceInCents => 'Tolerance';
+  String get toleranceInCents => 'Tolerância';
 
   @override
   String toleranceSummary(int cents) {
@@ -177,25 +178,25 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get expert => 'Expert';
+  String get expert => 'Avançado';
 
   @override
-  String get basic => 'Basic';
+  String get basic => 'Básico';
 
   @override
-  String get others => 'Others';
+  String get others => 'Outros';
 
   @override
-  String get chromatic => 'Chromatic';
+  String get chromatic => 'Cromático';
 
   @override
-  String get guitarEadgbe => '6-string guitar';
+  String get guitarEadgbe => 'Violão 6 cordas';
 
   @override
-  String get bassEadg => '4-string bass';
+  String get bassEadg => 'Baixo 4 cordas';
 
   @override
-  String get bassBeadg => '5-string bass';
+  String get bassBeadg => 'Baixo 5 cordas';
 
   @override
   String get ukuleleGcea => 'Ukulele';
@@ -267,7 +268,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bNoteInternational => 'B';
 
   @override
-  String get notation => 'Notation';
+  String get notation => 'Notação';
 
   @override
   String get notationRegional => 'Regional';
@@ -276,55 +277,55 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notationRegionalDescription => 'C-D-E-…-B';
 
   @override
-  String get notationSolfege => 'Solfège';
+  String get notationSolfege => 'Solfejo';
 
   @override
   String get notationSolfegeDescription => 'Do-Re-Mi-…-Si';
 
   @override
-  String get notationInternational => 'International';
+  String get notationInternational => 'Internacional';
 
   @override
   String get notationInternationalDescription => 'C-D-E-…-B';
 
   @override
-  String get violinGdae => 'Violin';
+  String get violinGdae => 'Violino';
 
   @override
-  String get abort => 'Abort';
+  String get abort => 'Abortar';
 
   @override
-  String get instrumentName => 'Instrument name';
+  String get instrumentName => 'Nome do instrumento';
 
   @override
-  String get addNote => 'Add note';
+  String get addNote => 'Adicionar nota';
 
   @override
-  String get deleteNote => 'Delete note';
+  String get deleteNote => 'Excluir nota';
 
   @override
-  String get latelyDetectedNotes => 'Lately detected tones';
+  String get latelyDetectedNotes => 'Notas detectadas recentemente';
 
   @override
-  String get done => 'Done';
+  String get done => 'Concluído';
 
   @override
-  String get editInstrument => 'Edit instrument';
+  String get editInstrument => 'Editar instrumento';
 
   @override
-  String get predefinedItems => 'Default';
+  String get predefinedItems => 'Padrão';
 
   @override
-  String get customItem => 'Custom';
+  String get customItem => 'Personalizado';
 
   @override
   String fileEmpty(String filename) {
-    return 'File is empty: $filename';
+    return 'O arquivo está vazio: $filename';
   }
 
   @override
   String fileInvalid(String filename) {
-    return 'File is invalid: $filename';
+    return 'O arquivo é inválido: $filename';
   }
 
   @override
@@ -332,47 +333,47 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items deleted',
-      one: '$count item deleted',
+      other: '$count itens excluídos',
+      one: '$count item excluído',
     );
     return '$_temp0';
   }
 
   @override
-  String get undo => 'Undo';
+  String get undo => 'Desfazer';
 
   @override
-  String get pickIcon => 'Pick icon';
+  String get pickIcon => 'Escolher ícone';
 
   @override
   String copyExtension(String name) {
-    return '$name (copy)';
+    return '$name (cópia)';
   }
 
   @override
-  String get failedToArchiveItems => 'Failed to write items to file';
+  String get failedToArchiveItems => 'Falha ao gravar itens no arquivo';
 
   @override
   String databaseNumSaved(int count, String filename) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Writing $count items to \\\"$filename\\\".',
-      one: 'Writing $count item to \\\"$filename\\\".',
+      other: 'Gravando $count itens em \"$filename\".',
+      one: 'Gravando $count item em \"$filename\".',
     );
     return '$_temp0';
   }
 
   @override
-  String get databaseEmpty => 'There are no items which can be saved.';
+  String get databaseEmpty => 'Não há itens que possam ser salvos.';
 
   @override
   String loadInstruments(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count instruments',
-      one: 'Loading $count instrument',
+      other: 'Carregando $count instrumentos',
+      one: 'Carregando $count instrumento',
     );
     return '$_temp0';
   }
@@ -382,8 +383,8 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count temperaments',
-      one: 'Loading $count temperament',
+      other: 'Carregando $count temperamentos',
+      one: 'Carregando $count temperamento',
     );
     return '$_temp0';
   }
@@ -393,59 +394,59 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count stretch tunings',
-      one: 'Loading $count stretch tuning',
+      other: 'Carregando $count afinações estendidas',
+      one: 'Carregando $count afinação estendida',
     );
     return '$_temp0';
   }
 
   @override
-  String get replaceCurrentList => 'Replace current list';
+  String get replaceCurrentList => 'Substituir lista atual';
 
   @override
-  String get prependCurrentList => 'Prepend to current list';
+  String get prependCurrentList => 'Inserir no início da lista';
 
   @override
-  String get appendCurrentList => 'Append to current list';
+  String get appendCurrentList => 'Anexar ao final da lista';
 
   @override
-  String get share => 'Share items';
+  String get share => 'Compartilhar itens';
 
   @override
   String sharingNumItems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Sharing $count items',
-      one: 'Sharing $count items',
+      other: 'Compartilhando $count itens',
+      one: 'Compartilhando $count item',
     );
     return '$_temp0';
   }
 
   @override
-  String get loadFromDisk => 'Load items from file';
+  String get loadFromDisk => 'Carregar itens de arquivo';
 
   @override
-  String get saveToDisk => 'Save items to file';
+  String get saveToDisk => 'Salvar itens em arquivo';
 
   @override
-  String get preferFlat => 'Prefer \\u266D over \\u266F';
+  String get preferFlat => 'Preferir ♭ em vez de ♯';
 
   @override
   String get violaCgda => 'Viola';
 
   @override
-  String get celloCgda => 'Cello';
+  String get celloCgda => 'Violoncelo';
 
   @override
-  String get doubleBassEadg => 'Double bass';
+  String get doubleBassEadg => 'Contrabaixo';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Temperamento igual';
 
   @override
   String equalTemperamentX(int divisions) {
-    return 'Equal temperament $divisions';
+    return 'Temperamento igual $divisions';
   }
 
   @override
@@ -453,64 +454,64 @@ class AppLocalizationsPt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count notes per octave',
-      one: '$count note per octave',
+      other: '$count notas por oitava',
+      one: '$count nota por oitava',
     );
     return '$_temp0';
   }
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
-  String get pythagoreanTuning => 'Pythagorean tuning';
+  String get pythagoreanTuning => 'Afinação pitagórica';
 
   @override
-  String get pythagoreanTuningAbbr => 'Pythagorean';
+  String get pythagoreanTuningAbbr => 'Pitagórica';
 
   @override
-  String get pureTuning => 'Just tuning';
+  String get pureTuning => 'Afinação justa';
 
   @override
-  String get pureTuningDesc => '5-limit, asymmetric scale';
+  String get pureTuningDesc => 'Escala assimétrica de limite 5';
 
   @override
-  String get pureTuningAbbr => 'Just';
+  String get pureTuningAbbr => 'Justa';
 
   @override
-  String get quarterCommaMeanTone => '¼ comma meantone';
+  String get quarterCommaMeanTone => 'Mesotônico de ¼ de coma';
 
   @override
-  String get quarterCommaMeanToneDesc => 'Pure major 3rds';
+  String get quarterCommaMeanToneDesc => 'Terças maiores puras';
 
   @override
-  String get quarterCommaMeanToneAbbr => '¼ comma meantone';
+  String get quarterCommaMeanToneAbbr => 'Mesotônico ¼ coma';
 
   @override
-  String get thirdCommaMeanTone => '⅓ comma meantone';
+  String get thirdCommaMeanTone => 'Mesotônico de ⅓ de coma';
 
   @override
-  String get thirdCommaMeanToneDesc => 'Pure minor 3rds';
+  String get thirdCommaMeanToneDesc => 'Terças menores puras';
 
   @override
-  String get thirdCommaMeanToneAbbr => '⅓ comma meantone';
+  String get thirdCommaMeanToneAbbr => 'Mesotônico ⅓ coma';
 
   @override
-  String get fifthCommaMeanTone => '⅕ comma meantone';
+  String get fifthCommaMeanTone => 'Mesotônico de ⅕ de coma';
 
   @override
-  String get fifthCommaMeanToneDesc => 'Pure diatonic semitones';
+  String get fifthCommaMeanToneDesc => 'Semitons diatônicos puros';
 
   @override
-  String get fifthCommaMeanToneAbbr => '⅕ comma meantone';
+  String get fifthCommaMeanToneAbbr => 'Mesotônico ⅕ coma';
 
   @override
   String get werckmeisterIii => 'Werckmeister III';
 
   @override
-  String get werckmeisterIiiDesc => '¼ comma divisions';
+  String get werckmeisterIiiDesc => 'Divisões de ¼ de coma';
 
   @override
   String get werckmeisterIiiAbbr => 'Werckmeister III';
@@ -519,7 +520,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get werckmeisterIv => 'Werckmeister IV';
 
   @override
-  String get werckmeisterIvDesc => '⅓ comma divisions';
+  String get werckmeisterIvDesc => 'Divisões de ⅓ de coma';
 
   @override
   String get werckmeisterIvAbbr => 'Werckmeister IV';
@@ -528,7 +529,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get werckmeisterV => 'Werckmeister V';
 
   @override
-  String get werckmeisterVDesc => 'Other ¼ comma divisions';
+  String get werckmeisterVDesc => 'Outras divisões de ¼ de coma';
 
   @override
   String get werckmeisterVAbbr => 'Werckmeister V';
@@ -537,7 +538,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get werckmeisterVi => 'Werckmeister VI';
 
   @override
-  String get werckmeisterViDesc => 'Septenarius';
+  String get werckmeisterViDesc => 'Septenário';
 
   @override
   String get werckmeisterViAbbr => 'Werckmeister VI';
@@ -546,7 +547,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kirnberger1 => 'Kirnberger I';
 
   @override
-  String get kirnberger1Desc => 'One syntonic comma';
+  String get kirnberger1Desc => 'Uma coma sintônica';
 
   @override
   String get kirnberger1Abbr => 'Kirnberger I';
@@ -555,7 +556,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kirnberger2 => 'Kirnberger II';
 
   @override
-  String get kirnberger2Desc => '½ syntonic comma divisions';
+  String get kirnberger2Desc => 'Divisões de ½ coma sintônica';
 
   @override
   String get kirnberger2Abbr => 'Kirnberger II';
@@ -564,7 +565,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get kirnberger3 => 'Kirnberger III';
 
   @override
-  String get kirnberger3Desc => '¼ syntonic comma divisions';
+  String get kirnberger3Desc => 'Divisões de ¼ de coma sintônica';
 
   @override
   String get kirnberger3Abbr => 'Kirnberger III';
@@ -573,7 +574,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get neidhardt1 => 'Neidhardt 1';
 
   @override
-  String get neidhardt1Desc => 'For a village, 1732';
+  String get neidhardt1Desc => 'Para uma aldeia, 1732';
 
   @override
   String get neidhardt1Abbr => 'Neidhardt 1';
@@ -582,7 +583,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get neidhardt2 => 'Neidhardt 2';
 
   @override
-  String get neidhardt2Desc => 'For a small town, 1732';
+  String get neidhardt2Desc => 'Para uma pequena cidade, 1732';
 
   @override
   String get neidhardt2Abbr => 'Neidhardt 2';
@@ -591,7 +592,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get neidhardt3 => 'Neidhardt 3';
 
   @override
-  String get neidhardt3Desc => 'For a big city, 1732';
+  String get neidhardt3Desc => 'Para uma grande cidade, 1732';
 
   @override
   String get neidhardt3Abbr => 'Neidhardt 3';
@@ -609,25 +610,25 @@ class AppLocalizationsPt extends AppLocalizations {
   String get young2Abbr => 'Young 2';
 
   @override
-  String get referenceFrequency => 'Reference frequency';
+  String get referenceFrequency => 'Frequência de referência';
 
   @override
   String get referenceNote => 'Nota de referência';
 
   @override
-  String get frequency => 'Frequency';
+  String get frequency => 'Frequência';
 
   @override
-  String get temperament => 'Temperament';
+  String get temperament => 'Temperamento';
 
   @override
-  String get rootNote => 'Key note';
+  String get rootNote => 'Nota fundamental';
 
   @override
-  String get testTuning => 'Test tuning';
+  String get testTuning => 'Testar afinação';
 
   @override
-  String get details => 'Details';
+  String get details => 'Detalhes';
 
   @override
   String pythagoreanComma(int num, int den) {
@@ -652,76 +653,76 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pythagoreanCommaDesc =>
-      'pC: Pythagorean Comma, 531441\\u2044524288\nsC: Syntonic Comma, 81\\u204480\nsch: Schisma, 32805\\u204432768';
+      'pC: Coma pitagórica, 531441⁄524288\nsC: Coma sintônica, 81⁄80\nsch: Cisma, 32805⁄32768';
 
   @override
-  String get circleOfFifths => 'Circle of fifths';
+  String get circleOfFifths => 'Ciclo das quintas';
 
   @override
-  String get setDefault => 'Reset to default';
+  String get setDefault => 'Redefinir para padrão';
 
   @override
-  String get acknowledged => 'Acknowledged';
+  String get acknowledged => 'Entendido';
 
   @override
-  String get blackNightMode => 'Black background in dark mode';
+  String get blackNightMode => 'Fundo preto no modo escuro';
 
   @override
-  String get systemColorAccents => 'Color accents from system';
+  String get systemColorAccents => 'Cores de destaque do sistema';
 
   @override
-  String get incorrectTemperament => 'Incompatible temperament!';
+  String get incorrectTemperament => 'Temperamento incompatível!';
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Armadura: um sustenido a mais ou um bemol a menos';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Armadura: um bemol a mais ou um sustenido a menos';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Clave';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Piano (sol e fá)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Clave de sol';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Tenor (sol oitavada)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Clave de fá';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Afinador cromático em pauta';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Mostrar a nota alvo na pauta em vez da lista de notas';
 
   @override
   String get ok => 'OK';
 
   @override
   String get newTemperamentRequiresAdaptingReferenceNote =>
-      'New temperament requires adapting the reference note!';
+      'Novo temperamento requer ajustar a nota de referência!';
 
   @override
   String get commaSeparator => ', ';
 
   @override
-  String get capture => 'Capture';
+  String get capture => 'Capturar';
 
   @override
   String captureDuration(int seconds) {
-    return 'Capture duration: $seconds s';
+    return 'Duração da captura: $seconds s';
   }
 
   @override
-  String get noCaptureDuration => 'Disable capturing';
+  String get noCaptureDuration => 'Desativar captura';
 
   @override
   String get saCarnatic => 'Sa';
@@ -760,7 +761,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get ni2Carnatic => 'Ni₂';
 
   @override
-  String get notationCarnatic => 'Carnatic';
+  String get notationCarnatic => 'Carnática';
 
   @override
   String get notationCarnaticDescription => 'Sa-Ri₁-Ri₂-…-Ni₂';
@@ -829,133 +830,133 @@ class AppLocalizationsPt extends AppLocalizations {
   String get zoByzantine => 'Ζω';
 
   @override
-  String get notationByzantine => 'Byzantine';
+  String get notationByzantine => 'Bizantina';
 
   @override
   String get notationByzantineDescription => 'Νη-Πα-Βου-…-Ζω';
 
   @override
-  String get extendedQuarterCommaMeanTone => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanTone => 'Mesotônico ¼ coma estendido';
 
   @override
-  String get extendedQuarterCommaMeanToneDesc => 'Pure major 3rds, 15 notes';
+  String get extendedQuarterCommaMeanToneDesc =>
+      'Terças maiores puras, 15 notas';
 
   @override
-  String get extendedQuarterCommaMeanToneAbbr => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanToneAbbr => 'Mesotônico ¼ coma estendido';
 
   @override
-  String get sensitivity => 'Sensitivity';
+  String get sensitivity => 'Sensibilidade';
 
   @override
-  String get deleteItems => 'Delete items';
+  String get deleteItems => 'Excluir itens';
 
   @override
-  String get databaseEmptyShare => 'There are no items to share.';
+  String get databaseEmptyShare => 'Não há itens para compartilhar.';
 
   @override
   String get audioRecordPermissionRationale =>
-      'Grant microphone access to start tuning.';
+      'Conceda acesso ao microfone para começar a afinar.';
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'A gravação de áudio não é compatível com essas configurações (erro $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Não foi possível acessar o microfone. Outro app pode estar usando-o.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Falha ao gravar do microfone (erro $error). Outro app pode estar usando-o.';
   }
 
   @override
   String writingWaveFile(String filename) {
-    return 'Writing wave file: $filename';
+    return 'Gravando arquivo WAV: $filename';
   }
 
   @override
-  String get failedWritingWaveFile => 'Did not write wave file.';
+  String get failedWritingWaveFile => 'Não foi possível gravar o arquivo WAV.';
 
   @override
-  String get instruments => 'Instruments';
+  String get instruments => 'Instrumentos';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'Editar';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Copiar';
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'Excluir';
 
   @override
-  String get temperaments => 'Temperaments';
+  String get temperaments => 'Temperamentos';
 
   @override
-  String get save => 'Save';
+  String get save => 'Salvar';
 
   @override
-  String get temperamentEditor => 'Edit temperament';
+  String get temperamentEditor => 'Editar temperamento';
 
   @override
-  String get noteNumber => 'Number of notes';
+  String get noteNumber => 'Número de notas';
 
   @override
   String get centStr => 'cent';
 
   @override
-  String get octaveOffset => 'Octave offset';
+  String get octaveOffset => 'Deslocamento de oitava';
 
   @override
-  String get ratio => 'ratio';
+  String get ratio => 'razão';
 
   @override
-  String get temperamentName => 'Temperament name';
+  String get temperamentName => 'Nome do temperamento';
 
   @override
-  String get temperamentAbbreviation => 'Abbreviation';
+  String get temperamentAbbreviation => 'Abreviação';
 
   @override
-  String get temperamentDescription => 'Description';
+  String get temperamentDescription => 'Descrição';
 
   @override
-  String get decreasingValueError =>
-      'Value must be greater than the previous one.';
+  String get decreasingValueError => 'O valor deve ser maior que o anterior.';
 
   @override
-  String get missingNoteName => 'Missing note name.';
+  String get missingNoteName => 'Nome da nota ausente.';
 
   @override
-  String get missingValue => 'Missing cent or ratio value.';
+  String get missingValue => 'Valor em cents ou razão ausente.';
 
   @override
-  String get duplicateNoteName => 'Duplicate note name.';
+  String get duplicateNoteName => 'Nome de nota duplicado.';
 
   @override
-  String get invalidValue => 'Invalid value.';
+  String get invalidValue => 'Valor inválido.';
 
   @override
   String maximumValueExceeded(int max) {
-    return 'Maximum value of $max exceeded.';
+    return 'Valor máximo de $max excedido.';
   }
 
   @override
-  String get edoTemperaments => 'Equal temperaments';
+  String get edoTemperaments => 'Temperamentos iguais';
 
   @override
-  String get otherTemperaments => 'Other temperaments';
+  String get otherTemperaments => 'Outros temperamentos';
 
   @override
-  String get customTemperaments => 'Custom temperaments';
+  String get customTemperaments => 'Temperamentos personalizados';
 
   @override
   String get searchTemperamentsHint =>
-      'Pesquisar temperamentos (ex: 19-EDO, Puro)...';
+      'Pesquisar temperamentos (ex. 19-EDO, Justa)...';
 
   @override
-  String get notationVietnamese => 'Vietnamese';
+  String get notationVietnamese => 'Vietnamita';
 
   @override
   String get notationVietnameseDescription => 'Hò-Xư-Y-…-Phan';
@@ -982,49 +983,49 @@ class AppLocalizationsPt extends AppLocalizations {
   String get bNoteVietnamese => 'Phan';
 
   @override
-  String get useDefault => 'Use default';
+  String get useDefault => 'Usar padrão';
 
   @override
-  String get detectFrequency => 'Detect frequency';
+  String get detectFrequency => 'Detectar frequência';
 
   @override
-  String get stretch => 'Stretch';
+  String get stretch => 'Estiramento';
 
   @override
-  String get stretchTuning => 'Stretch tuning';
+  String get stretchTuning => 'Afinação estendida';
 
   @override
-  String get noStretchTuning => 'No stretch tuning';
+  String get noStretchTuning => 'Sem afinação estendida';
 
   @override
-  String get stretchTuningOff => 'Stretch tuning is turned off.';
+  String get stretchTuningOff => 'A afinação estendida está desativada.';
 
   @override
   String get railsback => 'Railsback';
 
   @override
-  String get railsbackDescription => 'Railsback data (average)';
+  String get railsbackDescription => 'Dados Railsback (média)';
 
   @override
-  String get name => 'Name';
+  String get name => 'Nome';
 
   @override
-  String get description => 'Description';
+  String get description => 'Descrição';
 
   @override
-  String get stretchTuningEditor => 'Edit stretch tuning';
+  String get stretchTuningEditor => 'Editar afinação estendida';
 
   @override
-  String get stretchTuningInfo => 'Stretch tuning info';
+  String get stretchTuningInfo => 'Info de afinação estendida';
 
   @override
-  String get stretchedFrequency => 'Stretched frequency';
+  String get stretchedFrequency => 'Frequência estendida';
 
   @override
-  String get inputIsNoNumber => 'Input is no valid number.';
+  String get inputIsNoNumber => 'A entrada não é um número válido.';
 
   @override
-  String get valueMustBeLargerZero => 'Value must be larger than zero.';
+  String get valueMustBeLargerZero => 'O valor deve ser maior que zero.';
 
   @override
   String get centSymbol => '¢';
@@ -1044,11 +1045,11 @@ class AppLocalizationsPt extends AppLocalizations {
     String prev,
     String current,
   ) {
-    return 'Stretched frequencies must be strictly increasing (previous value: $prev Hz, this value: $current Hz).';
+    return 'As frequências estendidas devem ser estritamente crescentes (anterior: $prev Hz, atual: $current Hz).';
   }
 
   @override
-  String get octaveNotationScientific => 'Scientific';
+  String get octaveNotationScientific => 'Científica';
 
   @override
   String get octaveNotationScientificDescription => '… C¹ C² C³ C⁴ …';
@@ -1060,16 +1061,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get octaveNotationHelmholtzDescription => '… C, C c c\' …';
 
   @override
-  String get octaveNotationHelmholtzNumbered => 'Helmholtz numbered';
+  String get octaveNotationHelmholtzNumbered => 'Helmholtz numerada';
 
   @override
   String get octaveNotationHelmholtzNumberedDescription => '… C₁ C c c¹ …';
 
   @override
-  String get octaveRepresentation => 'Octave representation';
+  String get octaveRepresentation => 'Representação de oitava';
 
   @override
-  String get language => 'Language';
+  String get language => 'Idioma';
 
   @override
   String get english => 'English';
@@ -1078,7 +1079,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get german => 'Deutsch';
 
   @override
-  String get systemDefault => 'System default';
+  String get systemDefault => 'Padrão do sistema';
 
   @override
   String get french => 'Français';
@@ -1099,95 +1100,94 @@ class AppLocalizationsPt extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'DSP acústico avançado';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Motor de detecção de afinação';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Selecionar algoritmo principal de rastreamento (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Autocorrelação + Vocoder)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Algoritmo base combinando autocorrelação temporal e vocoder de fase FFT.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Vocoder + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      'Interpolação FFT complexa de 3 bins para evitar saltos de fase em notas agudas.';
 
   @override
-  String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
+  String get pitchAlgoMpm => 'MPM (Método de McLeod)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Função NSDF com seleção de primeiro pico para evitar erros de oitava.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Correspondência harmônica bidirecional com compensação de inarmonicidade.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Rastreamento probabilístico contínuo)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Rastreamento probabilístico multicandidato com suavização temporal.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Filtro de salto de oitava no ataque';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Suprime saltos transitórios de oitava causados pelo ataque.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Filtro mediano anti-jitter';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      'Aplica um filtro mediano de 3 pontos antes da média móvel.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Ponderação acústica';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'Aplica curva A para atenuar zumbido de 50/60 Hz e ruído ambiente.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Plana (Sem ponderação)';
 
   @override
   String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+      'Resposta em frequência linear sem filtragem.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'Ponderação A (Audição humana)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'Curva IEC 61672 A; atenua fortemente zumbidos graves (Recomendado).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'Ponderação C (Alto volume)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Curva padrão C para altos níveis de pressão sonora.';
 
   @override
-  String get instrumentTuner => 'Afinador de instrumentos';
+  String get instrumentTuner => 'Afinador de instrumento';
 
   @override
   String get scientificTuner => 'Afinador científico';
@@ -1196,7 +1196,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get selectInstrument => 'Selecionar instrumento';
 
   @override
-  String get referencePitchDialogTitle => 'Tom de referência A4 (Hz)';
+  String get referencePitchDialogTitle => 'Frequência de referência Lá4 (Hz)';
 
   @override
   String get unlock => 'Desbloquear';
@@ -1205,10 +1205,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get retry => 'Tentar novamente';
 
   @override
-  String get dismiss => 'Descartar';
+  String get dismiss => 'Fechar';
 
   @override
-  String get resetTo440hz => 'Redefinir para 440 Hz';
+  String get resetTo440hz => 'Redefinir 440 Hz';
 
   @override
   String get exportWav => 'Exportar WAV';
@@ -1223,7 +1223,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String exportFailed(String error) {
-    return 'Falha na exportação: $error';
+    return 'Falha ao exportar: $error';
   }
 
   @override
@@ -1231,7 +1231,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String lockedString(String note) {
-    return 'Corda travada: $note';
+    return 'Corda bloqueada: $note';
   }
 
   @override
@@ -1263,120 +1263,116 @@ class AppLocalizationsPt extends AppLocalizations {
       'Impede que a tela desligue durante a afinação';
 
   @override
-  String get toleranceDesc =>
-      'Limite para o indicador verde de precisão do tom';
+  String get toleranceDesc => 'Limite para o indicador verde de precisão';
 
   @override
   String get preferFlatDesc =>
-      'Exibir acidentes como bemol em vez de sustenido (♭)';
+      'Exibir acidentes como bemóis (♭) em vez de sustenidos';
 
   @override
-  String get chromaticAsStaffDesc =>
-      'Exibir pauta musical no modo de instrumento cromático';
+  String get chromaticAsStaffDesc => 'Exibir pauta musical no modo cromático';
 
   @override
-  String get sensitivityDesc =>
-      'Limite de ganho de entrada para detecção de tom';
+  String get sensitivityDesc => 'Limite de ganho de entrada para detecção';
 
   @override
   String get octaveJumpGateDesc =>
-      'Elimina ataques transitórios de duplicação harmônica';
+      'Elimina duplicações harmônicas transitórias no ataque';
 
   @override
-  String get medianFilterDesc => 'Filtra picos anômalos de tom em quadro único';
+  String get medianFilterDesc => 'Filtra picos anômalos de um único quadro';
 
   @override
   String get scientificModeDesc =>
-      'Ativar espectro FFT e visualizações de análise de correlação';
+      'Ativar visualizações de espectro FFT e autocorrelação';
 
   @override
-  String get numMovingAverageDesc =>
-      'Amostras da média móvel para remoção de valores atípicos';
+  String get numMovingAverageDesc => 'Amostras para o buffer de média móvel';
 
   @override
-  String get windowSizeDesc => 'Comprimento da amostra do buffer de análise';
+  String get windowSizeDesc => 'Comprimento do buffer de análise em amostras';
 
   @override
-  String get overlapDesc => 'Sobreposição consecutiva de quadros de análise';
+  String get overlapDesc =>
+      'Sobreposição entre janelas de análise consecutivas';
 
   @override
   String get pitchHistoryDurationDesc =>
-      'Janela de tempo exibida no gráfico de histórico de tom';
+      'Janela temporal exibida no histórico de afinação';
 
   @override
-  String get jumpToNewPitchDirect =>
-      'Pular diretamente para o novo resultado de tom';
+  String get jumpToNewPitchDirect => 'Saltar diretamente para o novo tom';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return 'Após $count resultados de tom semelhantes';
+    return 'Após $count resultados semelhantes';
   }
 
   @override
   String get audioCaptureDesc =>
-      'Capacidade do buffer de exportação WAV (0s desativa o botão)';
+      'Capacidade do buffer WAV (0 s desativa exportação)';
 
   @override
   String get audioCaptureDisabled => 'Desativado';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Permite que o afinador funcione sobre a tela de bloqueio';
+      'Permite manter o afinador ativo na tela de bloqueio';
 
   @override
   String get resetAllSettingsDesc => 'Restaurar parâmetros padrão de fábrica';
 
   @override
-  String get aboutTunerDesc => 'Especificações de versão e arquitetura';
+  String get aboutTunerDesc => 'Versão e especificações arquiteturais';
 
   @override
-  String get resetSettingsConfirmTitle => 'Redefinir Configurações';
+  String get resetSettingsConfirmTitle => 'Redefinir configurações';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Tem certeza de que deseja restaurar todas as configurações para os padrões de fábrica? Esta ação não pode ser desfeita.';
+      'Tem certeza de que deseja restaurar todas as configurações padrão? Isso não pode ser desfeito.';
 
   @override
   String get algorithmMpmDesc =>
-      'Alta precisão e supressão robusta de saltos de oitava para cordas.';
+      'Alta precisão e supressão robusta de saltos de oitava.';
 
   @override
   String get algorithmTwmDesc =>
-      'Correspondência espectral harmônica para sobretons ricos/inarmônicos.';
+      'Correspondência espectral harmônica para sobretons ricos.';
 
   @override
   String get algorithmClassicDesc =>
-      'Autocorrelação baseada em FFT com ajuste parabólico de picos.';
+      'Autocorrelação FFT com ajuste parabólico de pico.';
 
   @override
   String get algorithmJacobsenDesc =>
-      'Interpolação de vocoder de fase aprimorada de 3 bins complexos.';
+      'Interpolação complexa de 3 bins no phase vocoder.';
 
   @override
   String get algorithmPyinDesc =>
-      'Rastreamento de candidatos por caminho de Viterbi no tempo.';
+      'Rastreamento de caminho Viterbi entre quadros.';
 
   @override
   String get weightingNone => 'Nenhuma (Plana)';
 
   @override
   String get weightingNoneDesc =>
-      'Espectro de frequência de áudio linear bruto sem ponderação.';
+      'Espectro de frequência linear sem ponderação.';
 
   @override
   String get windowingTophatDesc =>
-      'Sem atenuação de janela (resolução de frequência máxima).';
+      'Sem atenuação de janela (máxima resolução de frequência).';
 
   @override
   String get windowingHammingDesc =>
-      'Supressão moderada de lóbulos laterais (-42 dB atenuação).';
+      'Supressão moderada de lóbulos laterais (-42 dB).';
 
   @override
   String get windowingHanningDesc =>
-      'Janela cos² suave com forte atenuação de lóbulos laterais.';
+      'Janela cos² suave com forte queda lateral.';
 
   @override
-  String get pureBlackOled => 'Preto Puro (OLED)';
+  String get pureBlackOled => 'Preto puro (OLED)';
 
   @override
   String get cancel => 'Cancelar';
@@ -1403,13 +1399,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get noStretchPointsDefined =>
-      'Nenhum ponto de estiramento definido.\nToque em + para adicionar.';
+      'Nenhum ponto definido.\nToque em + para adicionar.';
 
   @override
-  String get editStretchPoint => 'Editar ponto de estiramento';
+  String get editStretchPoint => 'Editar ponto';
 
   @override
-  String get addStretchPoint => 'Adicionar ponto de estiramento';
+  String get addStretchPoint => 'Adicionar ponto';
 
   @override
   String get frequencyHz => 'Frequência (Hz)';
@@ -1418,230 +1414,599 @@ class AppLocalizationsPt extends AppLocalizations {
   String get stretchCents => 'Estiramento (Cents)';
 
   @override
-  String get frequencyMustBeIncreasing => 'Deve ser > que a anterior';
+  String get frequencyMustBeIncreasing => 'Deve ser > anterior';
 
   @override
-  String get createNewStretchTuning => 'Criar nova afinação estendida';
+  String get createNewStretchTuning => 'Criar afinação estendida';
 
   @override
-  String get predefinedSection => 'PREDEFINIDO';
+  String get predefinedSection => 'PREDEFINIDOS';
 
   @override
-  String get customSection => 'PERSONALIZADO';
+  String get customSection => 'PERSONALIZADOS';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Pesquisar instrumentos...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Instrumentos personalizados';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Instrumentos predefinidos';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Novo instrumento';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Excluir instrumento';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Tem certeza de que deseja excluir \"$name\"?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty =>
+      'O nome do instrumento não pode estar vazio';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Adicionar corda';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Excluir corda';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Escolher ícone';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Duplicar';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => 'Violão 6 cordas (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => 'Violão 6 cordas (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => 'Violão 6 cordas (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => 'Violão 6 cordas (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => 'Banjo 5 cordas';
 
   @override
-  String get mandolin => 'Mandolin';
+  String get mandolin => 'Bandolim';
 
   @override
   String get viola => 'Viola';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Interface e aparência';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Espessura da linha da onda';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'Espessura do traço do gráfico: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'Sobre';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Versão, repositório, licença e avisos de terceiros';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Afinador cromático multiplataforma de alta precisão com algoritmos DSP acústicos e temperamentos históricos.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Versão';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Repositório do código-fonte';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Licença';
 
   @override
-  String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
+  String get licenseGpl => 'Licença Pública Geral GNU v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'Licença Pública Geral GNU v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Licenças de terceiros';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Licenças de software livre e avisos de direitos autorais';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Ver detalhes';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Sistema de notação';
 
   @override
   String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+      'Convenções de nomes de notas e estilos de oitava';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Notação de oitava';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Padrão (Regional)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Nomes regionais (C, D, E, F, G, A, B/H conforme o idioma)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Nomes latinos internacionais com B (nunca H)';
 
   @override
   String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+      'Sílabas de Dó fixo (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Notação carnática clássica Swara (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Notação hindustani clássica Swara com variantes Komal e Tivra';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Nomes litúrgicos bizantinos tradicionais (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Nomes tradicionais vietnamitas ngũ cung (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Científica (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Notação científica acústica com índice de oitava inteiro';
 
   @override
   String get octaveHelmholtz => 'Helmholtz (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Notação clássica de Helmholtz com apóstrofos e subíndices';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'Parâmetros do algoritmo MPM';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Clareza de corte';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Limiar da diferença quadrática normalizada para periodicidade';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Razão de limiar de pico';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'Fração do pico máximo para aceitação de sub-harmônicos';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'Parâmetros do algoritmo TWM';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Máx. harmônicos avaliados';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Número de picos harmônicos comparados à fundamental';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Inarmonicidade da corda (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Coeficiente de dispersão de cordas rígidas para pianos e cravos';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Limiar máx. de erro de incompatibilidade';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Limiar de rejeição para padrões espectrais incompatíveis';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Opções de exibição da pauta';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Mostrar nota alvo na pauta';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Exibir a nota de referência na pauta clássica';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Mostrar tom atual na pauta';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'Exibir a afinação medida em tempo real na pauta';
+
+  @override
+  String get information => 'Informações';
+
+  @override
+  String get importAndAnalyzeAudio => 'Importar e analisar áudio';
+
+  @override
+  String get importAudioTitle => 'Importar áudio para análise';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Selecione uma fonte de áudio para analisar offline:';
+
+  @override
+  String get sampleWhistleTitle => 'Áudio de assobio de exemplo (integrado)';
+
+  @override
+  String get sampleWhistleSubtitle => 'WAV de teste de alta clareza (18,5 s)';
+
+  @override
+  String get chooseAudioFileTitle =>
+      'Escolher arquivo de áudio do dispositivo...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'WAV padrão (.wav PCM sem compressão)';
+
+  @override
+  String get sampleWhistleFileName => 'Exemplo de assobio (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Decodificando e analisando áudio...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Aviso de decodificação de áudio';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Falha ao carregar áudio: $error\n\nSelecione um arquivo WAV padrão sem compressão (.wav) ou use o exemplo integrado.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'Instantâneo WAV salvo: $target ($bytes bytes)';
+  }
+
+  @override
+  String get noCapturedAudioToExport =>
+      'Nenhum áudio capturado disponível para exportar';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Falha ao salvar instantâneo WAV: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Análise de afinação de áudio';
+
+  @override
+  String get reanalyzeAudio => 'Reanalisar áudio';
+
+  @override
+  String get analyze => 'Analisar';
+
+  @override
+  String get changeAlgorithmWeighting => 'Alterar algoritmo / ponderação';
+
+  @override
+  String get openAnotherAudioFile => 'Abrir outro arquivo de áudio';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Falha ao reanalisar áudio: $error';
+  }
+
+  @override
+  String get playAction => 'Reproduzir';
+
+  @override
+  String get pauseAction => 'Pausar';
+
+  @override
+  String get muteAction => 'Silenciar';
+
+  @override
+  String get unmuteAction => 'Ativar som';
+
+  @override
+  String framesCount(int count) {
+    return '$count quadros';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count amostras';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Escala: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Afinador acústico de alta precisão';
+
+  @override
+  String get scaleIntervals => 'Intervalos da escala';
+
+  @override
+  String get noteColumn => 'Nota';
+
+  @override
+  String get centsColumn => 'Cents';
+
+  @override
+  String get ratioColumn => 'Razão';
+
+  @override
+  String get centsOffsetColumn => 'Desvio (cents)';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Intervalos dos graus (Cents)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Razões de frequência harmônicas';
+
+  @override
+  String get commaLegend =>
+      'PC = Coma pitagórica (531441/524288), SC = Coma sintônica (81/80), S = Cisma (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Tônica: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Quinta';
+
+  @override
+  String get modificationColumn => 'Modificação';
+
+  @override
+  String get offsetColumn => 'Desvio';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Quinta $index';
+  }
+
+  @override
+  String get closingGap => 'Lacuna de fechamento';
+
+  @override
+  String get closingFifthFC => 'F – C (fechamento)';
+
+  @override
+  String get importScl => 'Importar .scl';
+
+  @override
+  String get exportScl => 'Exportar .scl';
+
+  @override
+  String get exportSclTitle => 'Exportar Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'Novo temperamento personalizado';
+
+  @override
+  String get invalidSclFile => 'Arquivo Scala (.scl) inválido.';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Falha ao importar .scl: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Falha ao exportar .scl: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Excluir temperamento personalizado \"$name\"?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count passos por oitava';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Deve ser > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Editar nome da nota #$index';
+  }
+
+  @override
+  String get noteNameLabel => 'Nome da nota';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Digite o número de graus por oitava ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Por favor, digite um número';
+
+  @override
+  String get invalidInteger => 'Inteiro inválido';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Deve estar entre $min e $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile =>
+      'Arquivo de afinação estendida inválido.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Afinação estendida importada $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Falha ao importar afinações estendidas: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Falha ao exportar afinações estendidas: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings =>
+      'Exportar afinações estendidas personalizadas';
+
+  @override
+  String get importStretchTunings => 'Importar afinações estendidas';
+
+  @override
+  String get frequencyRequired => 'Frequência é obrigatória';
+
+  @override
+  String get mustBePositiveNumber => 'Deve ser um número positivo';
+
+  @override
+  String get mustBeMax50000Hz => 'Deve ser <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => 'Frequência já existe';
+
+  @override
+  String get stretchRequired => 'Estiramento é obrigatório';
+
+  @override
+  String get mustBeValidNumber => 'Deve ser um número válido';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => 'Deve estar entre -1200 e +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Oitava $octave';
+  }
+
+  @override
+  String get standardPresets => 'Predefinições padrão';
+
+  @override
+  String get preset440Concert => '440 Hz (Concerto)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Sinfônica)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Barroco)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Formato de número inválido';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'Frequência deve ser maior que zero';
+
+  @override
+  String get invalidInstrumentFile => 'Arquivo de instrumento inválido.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Falha ao importar instrumentos: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Falha ao exportar instrumentos: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Exportar instrumentos personalizados';
+
+  @override
+  String get importInstruments => 'Importar instrumentos';
+
+  @override
+  String get allSemitonesChromatic => 'Todos os semitons (Cromático)';
+
+  @override
+  String get customInstrumentDefaultName => 'Instrumento personalizado';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Pré-visualização de cordas ($count cordas)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Afinação da corda $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Acidente: ';
+
+  @override
+  String get naturalAccidental => 'Bequadro (♮)';
+
+  @override
+  String get sharpAccidental => 'Sustenido (♯)';
+
+  @override
+  String get flatAccidental => 'Bemol (♭)';
+
+  @override
+  String get octaveLabel => 'Oitava: ';
+
+  @override
+  String get selectClef => 'Selecionar clave';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Entrada de microfone silenciosa (verifique a chave de mudo).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Permissão do microfone negada permanentemente. Abra as Configurações.';
+
+  @override
+  String get temperamentEditorTitle => 'Editor de temperamento';
+
+  @override
+  String get numberOfNotesTitle => 'Número de notas';
+
+  @override
+  String get deleteLabel => 'Excluir';
+
+  @override
+  String get editLabel => 'Editar';
 }

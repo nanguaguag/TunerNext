@@ -92,16 +92,19 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     final text = _frequencyController.text.trim();
     final freq = double.tryParse(text);
 
+    final l10n = AppLocalizations.of(context);
     if (freq == null) {
       setState(() {
-        _errorMessage = 'Invalid number format';
+        _errorMessage = l10n?.invalidNumberFormat ?? 'Invalid number format';
       });
       return;
     }
 
     if (freq <= 0.0 || !freq.isFinite) {
       setState(() {
-        _errorMessage = 'Frequency must be greater than zero';
+        _errorMessage =
+            l10n?.frequencyMustBeGreaterThanZero ??
+            'Frequency must be greater than zero';
       });
       return;
     }
@@ -167,7 +170,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                   items: _octaveItems().map((oct) {
                     return DropdownMenuItem<int>(
                       value: oct,
-                      child: Text('Octave $oct'),
+                      child: Text(l10n?.octaveNumber(oct) ?? 'Octave $oct'),
                     );
                   }).toList(),
                   onChanged: (newOctave) {
@@ -237,7 +240,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
 
             // 4. Historical and Standard Presets
             Text(
-              'Standard Presets',
+              l10n?.standardPresets ?? 'Standard Presets',
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.outline,
               ),
@@ -247,10 +250,22 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
               spacing: 6,
               runSpacing: 4,
               children: [
-                _buildPresetButton(440.0, '440 Hz (Concert)'),
-                _buildPresetButton(442.0, '442 Hz (Symphony)'),
-                _buildPresetButton(415.0, '415 Hz (Baroque)'),
-                _buildPresetButton(432.0, '432 Hz (Verdi)'),
+                _buildPresetButton(
+                  440.0,
+                  l10n?.preset440Concert ?? '440 Hz (Concert)',
+                ),
+                _buildPresetButton(
+                  442.0,
+                  l10n?.preset442Symphony ?? '442 Hz (Symphony)',
+                ),
+                _buildPresetButton(
+                  415.0,
+                  l10n?.preset415Baroque ?? '415 Hz (Baroque)',
+                ),
+                _buildPresetButton(
+                  432.0,
+                  l10n?.preset432Verdi ?? '432 Hz (Verdi)',
+                ),
               ],
             ),
             const SizedBox(height: 12),

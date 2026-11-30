@@ -65,7 +65,14 @@ class TemperamentInfoDialog extends StatelessWidget {
                   ),
                   Chip(
                     label: Text(
-                      'Root: ${notePrintOptions.formatNote(temperament.rootNote, withOctave: false, preferFlat: preferFlat)}',
+                      l10n?.rootWithValue(
+                            notePrintOptions.formatNote(
+                              temperament.rootNote,
+                              withOctave: false,
+                              preferFlat: preferFlat,
+                            ),
+                          ) ??
+                          'Root: ${notePrintOptions.formatNote(temperament.rootNote, withOctave: false, preferFlat: preferFlat)}',
                     ),
                     visualDensity: VisualDensity.compact,
                   ),
@@ -94,7 +101,8 @@ class TemperamentInfoDialog extends StatelessWidget {
                 _buildCircleOfFifthsTable(context, circle, chain),
                 const SizedBox(height: 6),
                 Text(
-                  'PC = Pythagorean comma (531441/524288), SC = Syntonic comma (81/80), S = Schisma (32805/32768).',
+                  l10n?.commaLegend ??
+                      'PC = Pythagorean comma (531441/524288), SC = Syntonic comma (81/80), S = Schisma (32805/32768).',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -105,7 +113,7 @@ class TemperamentInfoDialog extends StatelessWidget {
               // Rational intervals if applicable
               if (rationals != null) ...[
                 Text(
-                  'Harmonic Frequency Ratios',
+                  l10n?.harmonicFrequencyRatios ?? 'Harmonic Frequency Ratios',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -131,7 +139,8 @@ class TemperamentInfoDialog extends StatelessWidget {
 
               // Scale Cents & Ratio Table
               Text(
-                'Scale Degree Intervals (Cents)',
+                l10n?.scaleDegreeIntervalsCents ??
+                    'Scale Degree Intervals (Cents)',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -154,8 +163,8 @@ class TemperamentInfoDialog extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: theme.colorScheme.surfaceContainerHighest,
                     ),
-                    children: const [
-                      Padding(
+                    children: [
+                      const Padding(
                         padding: EdgeInsets.all(6.0),
                         child: Text(
                           '#',
@@ -166,30 +175,30 @@ class TemperamentInfoDialog extends StatelessWidget {
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(6.0),
+                        padding: const EdgeInsets.all(6.0),
                         child: Text(
-                          'Note',
-                          style: TextStyle(
+                          l10n?.noteColumn ?? 'Note',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(6.0),
+                        padding: const EdgeInsets.all(6.0),
                         child: Text(
-                          'Cents',
-                          style: TextStyle(
+                          l10n?.centsColumn ?? 'Cents',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.all(6.0),
+                        padding: const EdgeInsets.all(6.0),
                         child: Text(
-                          'Ratio',
-                          style: TextStyle(
+                          l10n?.ratioColumn ?? 'Ratio',
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -275,6 +284,7 @@ class TemperamentInfoDialog extends StatelessWidget {
     ChainOfFifths? chain,
   ) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final rows = <(String step, FifthModification mod)>[];
 
     if (circle != null) {
@@ -290,13 +300,19 @@ class TemperamentInfoDialog extends StatelessWidget {
         ('G♯ – E♭', circle.gSharpEFlat),
         ('E♭ – B♭', circle.eFlatBFlat),
         ('B♭ – F', circle.bFlatF),
-        ('F – C (closing)', circle.fc),
+        (l10n?.closingFifthFC ?? 'F – C (closing)', circle.fc),
       ]);
     } else if (chain != null) {
       for (var i = 0; i < chain.fifths.length; i++) {
-        rows.add(('Fifth ${i + 1}', chain.fifths[i]));
+        rows.add((
+          l10n?.fifthIndex(i + 1) ?? 'Fifth ${i + 1}',
+          chain.fifths[i],
+        ));
       }
-      rows.add(('Closing gap', chain.getClosingCircleCorrection()));
+      rows.add((
+        l10n?.closingGap ?? 'Closing gap',
+        chain.getClosingCircleCorrection(),
+      ));
     }
 
     return Table(
@@ -315,26 +331,35 @@ class TemperamentInfoDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: theme.colorScheme.surfaceContainerHighest,
           ),
-          children: const [
+          children: [
             Padding(
-              padding: EdgeInsets.all(6.0),
+              padding: const EdgeInsets.all(6.0),
               child: Text(
-                'Fifth',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                l10n?.fifthColumn ?? 'Fifth',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(6.0),
+              padding: const EdgeInsets.all(6.0),
               child: Text(
-                'Modification',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                l10n?.modificationColumn ?? 'Modification',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
             Padding(
-              padding: EdgeInsets.all(6.0),
+              padding: const EdgeInsets.all(6.0),
               child: Text(
-                'Offset',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                l10n?.offsetColumn ?? 'Offset',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           ],

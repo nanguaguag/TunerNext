@@ -442,7 +442,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get doubleBassEadg => 'Контрабас';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Рівномірно-темперований стрій';
 
   @override
   String equalTemperamentX(int divisions) {
@@ -462,7 +462,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
@@ -481,37 +481,37 @@ class AppLocalizationsUk extends AppLocalizations {
   String get pureTuningAbbr => 'Чистий';
 
   @override
-  String get quarterCommaMeanTone => '¼ comma meantone';
+  String get quarterCommaMeanTone => 'Чвертькомова серединнотонова';
 
   @override
-  String get quarterCommaMeanToneDesc => 'Pure major 3rds';
+  String get quarterCommaMeanToneDesc => 'Чисті великі терції';
 
   @override
-  String get quarterCommaMeanToneAbbr => '¼ comma meantone';
+  String get quarterCommaMeanToneAbbr => 'Чвертькомова';
 
   @override
-  String get thirdCommaMeanTone => '⅓ comma meantone';
+  String get thirdCommaMeanTone => 'Третиннокомова серединнотонова';
 
   @override
-  String get thirdCommaMeanToneDesc => 'Pure minor 3rds';
+  String get thirdCommaMeanToneDesc => 'Чисті малі терції';
 
   @override
-  String get thirdCommaMeanToneAbbr => '⅓ comma meantone';
+  String get thirdCommaMeanToneAbbr => 'Третиннокомова';
 
   @override
-  String get fifthCommaMeanTone => '⅕ comma meantone';
+  String get fifthCommaMeanTone => 'П\'ятиннокомова серединнотонова';
 
   @override
-  String get fifthCommaMeanToneDesc => 'Pure diatonic semitones';
+  String get fifthCommaMeanToneDesc => 'Чисті діатонічні півтони';
 
   @override
-  String get fifthCommaMeanToneAbbr => '⅕ comma meantone';
+  String get fifthCommaMeanToneAbbr => 'П\'ятиннокомова';
 
   @override
   String get werckmeisterIii => 'Веркмейстер III';
 
   @override
-  String get werckmeisterIiiDesc => '¼ comma divisions';
+  String get werckmeisterIiiDesc => 'Поділи на ¼ коми';
 
   @override
   String get werckmeisterIiiAbbr => 'Веркмейстер III';
@@ -520,7 +520,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get werckmeisterIv => 'Веркмейстер IV';
 
   @override
-  String get werckmeisterIvDesc => '⅓ comma divisions';
+  String get werckmeisterIvDesc => 'Поділи на ⅓ коми';
 
   @override
   String get werckmeisterIvAbbr => 'Веркмейстер IV';
@@ -529,7 +529,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get werckmeisterV => 'Веркмейстер V';
 
   @override
-  String get werckmeisterVDesc => 'Other ¼ comma divisions';
+  String get werckmeisterVDesc => 'Інші поділи на ¼ коми';
 
   @override
   String get werckmeisterVAbbr => 'Веркмейстер V';
@@ -538,7 +538,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get werckmeisterVi => 'Веркмейстер VI';
 
   @override
-  String get werckmeisterViDesc => 'Septenarius';
+  String get werckmeisterViDesc => 'Септенарій';
 
   @override
   String get werckmeisterViAbbr => 'Веркмейстер VI';
@@ -547,7 +547,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get kirnberger1 => 'Кірнбергер I';
 
   @override
-  String get kirnberger1Desc => 'One syntonic comma';
+  String get kirnberger1Desc => 'Одна синтонічна кома';
 
   @override
   String get kirnberger1Abbr => 'Кірнбергер I';
@@ -556,7 +556,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get kirnberger2 => 'Кірнбергер II';
 
   @override
-  String get kirnberger2Desc => '½ syntonic comma divisions';
+  String get kirnberger2Desc => 'Поділи на ½ синтонічної коми';
 
   @override
   String get kirnberger2Abbr => 'Кірнбергер II';
@@ -565,7 +565,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get kirnberger3 => 'Кірнбергер III';
 
   @override
-  String get kirnberger3Desc => '¼ syntonic comma divisions';
+  String get kirnberger3Desc => 'Поділи на ¼ синтонічної коми';
 
   @override
   String get kirnberger3Abbr => 'Кірнбергер III';
@@ -574,7 +574,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get neidhardt1 => 'Нейдхардт 1';
 
   @override
-  String get neidhardt1Desc => 'For a village, 1732';
+  String get neidhardt1Desc => 'Для села, 1732';
 
   @override
   String get neidhardt1Abbr => 'Нейдхардт 1';
@@ -583,7 +583,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get neidhardt2 => 'Нейдхардт 2';
 
   @override
-  String get neidhardt2Desc => 'For a small town, 1732';
+  String get neidhardt2Desc => 'Для містечка, 1732';
 
   @override
   String get neidhardt2Abbr => 'Нейдхардт 2';
@@ -592,7 +592,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get neidhardt3 => 'Нейдхардт 3';
 
   @override
-  String get neidhardt3Desc => 'For a big city, 1732';
+  String get neidhardt3Desc => 'Для великого міста, 1732';
 
   @override
   String get neidhardt3Abbr => 'Нейдхардт 3';
@@ -675,36 +675,36 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Ключові знаки: на один дієз більше або на один бемоль менше';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Ключові знаки: на один бемоль більше або на один дієз менше';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Ключ';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Фортепіано (скрипковий і басовий)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Скрипковий ключ';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Теноровий ключ (октавний скрипковий)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Басовий ключ';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Хроматичний тюнер на нотоносці';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Показувати цільову ноту на нотоносці замість списку';
 
   @override
-  String get ok => 'ОК';
+  String get ok => 'OK';
 
   @override
   String get newTemperamentRequiresAdaptingReferenceNote =>
@@ -836,13 +836,14 @@ class AppLocalizationsUk extends AppLocalizations {
   String get notationByzantineDescription => 'Νη-Πα-Βου-…-Ζω';
 
   @override
-  String get extendedQuarterCommaMeanTone => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanTone =>
+      'Розширена ¼-комова серединнотонова';
 
   @override
-  String get extendedQuarterCommaMeanToneDesc => 'Pure major 3rds, 15 notes';
+  String get extendedQuarterCommaMeanToneDesc => 'Чисті великі терції, 15 нот';
 
   @override
-  String get extendedQuarterCommaMeanToneAbbr => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanToneAbbr => 'Розширена ¼-комова';
 
   @override
   String get sensitivity => 'Чутливість';
@@ -859,16 +860,16 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'Запис звуку не підтримується з цими налаштуваннями (помилка $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Немає доступу до мікрофона. Можливо, його використовує інший додаток.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Помилка запису з мікрофона (помилка $error). Можливо, його використовує інший додаток.';
   }
 
   @override
@@ -1100,92 +1101,90 @@ class AppLocalizationsUk extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'Розширений акустичний DSP';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Алгоритм визначення висоти тону';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Виберіть алгоритм відстеження частоти (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Автокореляція + Вокодер)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Базовий алгоритм: часова автокореляція та фазовий вокодер FFT.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Фазовий вокодер + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      'Комплексна 3-бінова інтерполяція FFT проти стрибків фази на високих нотах.';
 
   @override
-  String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
+  String get pitchAlgoMpm => 'MPM (Метод Маклеода)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Нормована різницева функція (NSDF) для уникнення октавних помилок.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Двонапрямне узгодження гармонік із компенсацією негармонічності.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Імовірнісне неперервне стеження)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Імовірнісне багатокритеріальне стеження з часовим згладжуванням.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Фільтр октавних стрибків при атаці';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Пригнічує короткочасні октавні стрибки під час атаки звуку.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Медіанний фільтр проти дрижання';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      'Застосовує 3-точковий зважений медіанний фільтр перед ковзним середнім.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Акустичне зважування';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'A-зважування послаблює гул мережі 50/60 Гц і фоновий шум.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Лінійне (Без зважування)';
 
   @override
-  String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+  String get acousticWeightingNoneDescription => 'Лінійна АЧХ без фільтрації.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'A-зважування (Людський слух)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'Крива IEC 61672 A; сильно пригнічує низькочастотний гул (Рекомендовано).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'C-зважування (Висока гучність)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Стандартна крива C для високого рівня звукового тиску.';
 
   @override
   String get instrumentTuner => 'Тюнер інструментів';
@@ -1194,10 +1193,10 @@ class AppLocalizationsUk extends AppLocalizations {
   String get scientificTuner => 'Науковий тюнер';
 
   @override
-  String get selectInstrument => 'Виберіть інструмент';
+  String get selectInstrument => 'Вибрати інструмент';
 
   @override
-  String get referencePitchDialogTitle => 'Еталонна висота A4 (Гц)';
+  String get referencePitchDialogTitle => 'Опорна частота A4 (Гц)';
 
   @override
   String get unlock => 'Розблокувати';
@@ -1206,13 +1205,13 @@ class AppLocalizationsUk extends AppLocalizations {
   String get retry => 'Повторити';
 
   @override
-  String get dismiss => 'Відхилити';
+  String get dismiss => 'Закрити';
 
   @override
-  String get resetTo440hz => 'Скинути до 440 Гц';
+  String get resetTo440hz => 'Скинути 440 Гц';
 
   @override
-  String get exportWav => 'Експорт WAV';
+  String get exportWav => 'Експортувати WAV';
 
   @override
   String recordingExported(String filename) {
@@ -1236,148 +1235,143 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get italian => 'Італійська';
+  String get italian => 'Italiano';
 
   @override
-  String get russian => 'Російська';
+  String get russian => 'Русский';
 
   @override
-  String get japanese => 'Японська';
+  String get japanese => '日本語';
 
   @override
-  String get portuguese => 'Португальська';
+  String get portuguese => 'Português';
 
   @override
-  String get czech => 'Чеська';
+  String get czech => 'Čeština';
 
   @override
-  String get swedish => 'Шведська';
+  String get swedish => 'Svenska';
 
   @override
-  String get spanish => 'Іспанська';
+  String get spanish => 'Español';
 
   @override
-  String get vietnamese => 'В\'єтнамська';
+  String get vietnamese => 'Tiếng Việt';
 
   @override
   String get keepScreenOnDesc =>
       'Запобігає вимкненню екрана під час налаштування';
 
   @override
-  String get toleranceDesc => 'Поріг допуску для зеленого індикатора точності';
+  String get toleranceDesc => 'Поріг точності для зеленого індикатора';
 
   @override
-  String get preferFlatDesc => 'Показувати бемолі замість дієзів (♭)';
+  String get preferFlatDesc =>
+      'Показувати альтерації як бемолі (♭) замість дієзів';
 
   @override
   String get chromaticAsStaffDesc =>
       'Показувати нотоносець у хроматичному режимі';
 
   @override
-  String get sensitivityDesc =>
-      'Поріг вхідної чутливості для розпізнавання висоти тону';
+  String get sensitivityDesc => 'Поріг вхідного сигналу для визначення тону';
 
   @override
   String get octaveJumpGateDesc =>
-      'Усуває перехідні сплески гармонічного подвоєння';
+      'Усуває перехідні октавні подвоєння при атаці';
 
   @override
-  String get medianFilterDesc =>
-      'Фільтрує аномальні поодинокі стрибки висоти тону';
+  String get medianFilterDesc => 'Фільтрує аномальні поодинокі сплески кадрів';
 
   @override
   String get scientificModeDesc =>
-      'Увімкнути спектр БПФ та перегляд аналізу кореляції';
+      'Увімкнути перегляд спектра FFT та автокореляції';
 
   @override
   String get numMovingAverageDesc =>
-      'Кількість вибірок ковзного середнього для згладжування викидів';
+      'Кількість відліків буфера ковзного середнього';
 
   @override
-  String get windowSizeDesc => 'Розмір буфера аналізу у вибірках';
+  String get windowSizeDesc => 'Розмір буфера аналізу у відліках';
 
   @override
   String get overlapDesc => 'Перекриття послідовних вікон аналізу';
 
   @override
   String get pitchHistoryDurationDesc =>
-      'Часове вікно, що відображається на графіку історії тону';
+      'Часове вікно на графіку історії висоти тону';
 
   @override
-  String get jumpToNewPitchDirect =>
-      'Одразу переходити до нової виявленої висоти тону';
+  String get jumpToNewPitchDirect => 'Миттєво переходити до нової висоти';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return 'Після $count подібних результатів висоти';
+    return 'Після $count схожих результатів';
   }
 
   @override
-  String get audioCaptureDesc =>
-      'Місткість буфера експорту WAV (0с вимикає кнопку експорту)';
+  String get audioCaptureDesc => 'Обсяг буфера WAV (0 с вимикає експорт)';
 
   @override
   String get audioCaptureDisabled => 'Вимкнено';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Дозволяє тюнеру працювати поверх екрана блокування';
+      'Дозволяє роботу тюнера на заблокованому екрані';
 
   @override
-  String get resetAllSettingsDesc =>
-      'Відновити заводські параметри за замовчуванням';
+  String get resetAllSettingsDesc => 'Відновити заводські параметри';
 
   @override
-  String get aboutTunerDesc => 'Версія та архітектурні характеристики';
+  String get aboutTunerDesc => 'Версія та технічні характеристики';
 
   @override
   String get resetSettingsConfirmTitle => 'Скинути налаштування';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Ви впевнені, що хочете скинути всі налаштування до заводських? Цю дію не можна скасувати.';
+      'Скинути всі налаштування до початкових значень? Цю дію неможливо скасувати.';
 
   @override
   String get algorithmMpmDesc =>
-      'Висока точність та надійне придушення октавних стрибків для струн.';
+      'Висока точність і надійне придушення октавних помилок.';
 
   @override
   String get algorithmTwmDesc =>
-      'Гармонічне узгодження спектра для багатих обертонів.';
+      'Гармонічне спектральне узгодження для багатих обертонів.';
 
   @override
   String get algorithmClassicDesc =>
-      'Автокореляція на основі БПФ з параболічною апроксимацією піків.';
+      'Автокореляція FFT з параболічною апроксимацією піка.';
 
   @override
   String get algorithmJacobsenDesc =>
-      'Покращена інтерполяція фазового вокодера на 3 комплексних бінах.';
+      'Комплексна 3-бінова інтерполяція фазового вокодера.';
 
   @override
   String get algorithmPyinDesc =>
-      'Відстеження кандидатів шляху Вітербі за часовими кадрами.';
+      'Ймовірнісне стеження шляхом Вітербі між кадрами.';
 
   @override
   String get weightingNone => 'Немає (Лінійна)';
 
   @override
-  String get weightingNoneDesc =>
-      'Необроблений лінійний спектр звукових частот.';
+  String get weightingNoneDesc => 'Незважений лінійний частотний спектр.';
 
   @override
   String get windowingTophatDesc =>
-      'Без віконного згасання (максимальна роздільна здатність за частотою).';
+      'Без згладжувального вікна (максимальна роздільна здатність).';
 
   @override
   String get windowingHammingDesc =>
-      'Помірне придушення бічних пелюсток (-42 дБ згасання).';
+      'Помірне придушення бічних пелюсток (-42 дБ).';
 
   @override
   String get windowingHanningDesc =>
-      'Гладке вікно cos² із сильним спадом бічних пелюсток.';
+      'Плавне вікно cos² із сильним спадом бічних пелюсток.';
 
   @override
-  String get pureBlackOled => 'Чистий чорний (OLED)';
+  String get pureBlackOled => 'Чисто-чорний (OLED)';
 
   @override
   String get cancel => 'Скасувати';
@@ -1389,260 +1383,625 @@ class AppLocalizationsUk extends AppLocalizations {
   String get actions => 'Дії';
 
   @override
-  String get searchStretchTuningsHint => 'Пошук розтягненого строю...';
+  String get searchStretchTuningsHint => 'Пошук розтягнутих строїв...';
 
   @override
-  String get deleteStretchTuning => 'Видалити розтягнений стрій';
+  String get deleteStretchTuning => 'Видалити розтягнутий стрій';
 
   @override
   String deleteStretchTuningConfirm(String name) {
-    return 'Ви впевнені, що хочете видалити \"$name\"?';
+    return 'Видалити «$name»?';
   }
 
   @override
-  String get newStretchTuning => 'Новий розтягнений стрій';
+  String get newStretchTuning => 'Новий розтягнутий стрій';
 
   @override
   String get noStretchPointsDefined =>
-      'Точки розтягування не визначені.\nНатисніть +, щоб додати.';
+      'Точок не задано.\nНатисніть +, щоб додати.';
 
   @override
-  String get editStretchPoint => 'Редагувати точку розтягування';
+  String get editStretchPoint => 'Редагувати точку';
 
   @override
-  String get addStretchPoint => 'Додати точку розтягування';
+  String get addStretchPoint => 'Додати точку';
 
   @override
   String get frequencyHz => 'Частота (Гц)';
 
   @override
-  String get stretchCents => 'Розтягування (Центи)';
+  String get stretchCents => 'Розтягнення (Центи)';
 
   @override
   String get frequencyMustBeIncreasing => 'Має бути > попередньої';
 
   @override
-  String get createNewStretchTuning => 'Створити розтягнений стрій';
+  String get createNewStretchTuning => 'Створити розтягнутий стрій';
 
   @override
   String get predefinedSection => 'СТАНДАРТНІ';
 
   @override
-  String get customSection => 'ВЛАСНІ';
+  String get customSection => 'КОРИСТУВАЦЬКІ';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Пошук інструментів...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Користувацькі інструменти';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Стандартні інструменти';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Новий інструмент';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Видалити інструмент';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Видалити «$name»?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty => 'Назва інструмента не може бути порожньою';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Додати струну';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Видалити струну';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Вибрати піктограму';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Дублювати';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => '6-струнна гітара (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => '6-струнна гітара (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => '6-струнна гітара (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => '6-струнна гітара (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => '5-струнне банджо';
 
   @override
-  String get mandolin => 'Mandolin';
+  String get mandolin => 'Мандоліна';
 
   @override
-  String get viola => 'Viola';
+  String get viola => 'Альт';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Інтерфейс і вигляд';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Товщина лінії хвилі';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'Товщина лінії графіка висоти: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'Про програму';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Версія, код, ліцензія та сторонні повідомлення';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Високоточний багатоплатформний хроматичний тюнер із передовими DSP-алгоритмами та історичними строями.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Версія';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Репозиторій коду';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Ліцензія';
 
   @override
   String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'GNU General Public License v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Сторонні ліцензії';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Ліцензії відкритого ПЗ та авторські права';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Детальніше';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Система нотації';
 
   @override
-  String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+  String get notationSettingsSummary => 'Конвенції назв нот і стилі октав';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Нотація октав';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Стандартна (Регіональна)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Регіональні назви нот (C, D, E, F, G, A, H/B залежно від мови)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Міжнародні латинські назви з B (без H)';
 
   @override
   String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+      'Фіксоване сольфеджіо (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Класична південноіндійська нотація Swara (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Класична північноіндійська нотація Swara з Komal і Tivra';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Традиційні візантійські літургійні назви (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Традиційні в\'єтнамські назви ngũ cung (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Наукова (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Наукова акустична нотація з цілочисельним індексом октави';
 
   @override
-  String get octaveHelmholtz => 'Helmholtz (c\', a\')';
+  String get octaveHelmholtz => 'Гельмгольца (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Класична система Гельмгольца зі штрихами та індексами';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'Параметри алгоритму MPM';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Поріг чіткості';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Поріг нормованої квадратичної різниці для періодичності';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Співвідношення порога піка';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'Частка максимуму для прийняття субгармонічних піків';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'Параметри алгоритму TWM';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Макс. оцінюваних гармонік';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Кількість гармонічних піків для порівняння з основним тоном';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Негармонічність струни (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Коефіцієнт дисперсії жорстких струн для піаніно та клавесинів';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Макс. поріг похибки невідповідності';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Поріг відхилення для невідповідних спектральних зразків';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Параметри нотоносця';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Показувати цільову ноту на нотоносці';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Показувати опорну ноту на класичному нотоносці';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Показувати поточну висоту на нотоносці';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'Показувати виміряну наживо висоту на нотоносці';
+
+  @override
+  String get information => 'Інформація';
+
+  @override
+  String get importAndAnalyzeAudio => 'Імпортувати та аналізувати аудіо';
+
+  @override
+  String get importAudioTitle => 'Імпорт аудіо для аналізу';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Виберіть джерело аудіо для офлайн-аналізу:';
+
+  @override
+  String get sampleWhistleTitle => 'Зразок свисту (вбудований)';
+
+  @override
+  String get sampleWhistleSubtitle => 'Чіткий тестовий WAV (18,5 с)';
+
+  @override
+  String get chooseAudioFileTitle => 'Вибрати аудіофайл із пристрою...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'Стандартний .wav (нестиснутий PCM)';
+
+  @override
+  String get sampleWhistleFileName => 'Зразок свисту (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Декодування та аналіз аудіо...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Повідомлення декодування аудіо';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Не вдалося завантажити аудіо: $error\n\nВиберіть стандартний нестиснутий WAV-файл (.wav) або вбудований зразок.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'Збережено WAV-знімок: $target ($bytes байтів)';
+  }
+
+  @override
+  String get noCapturedAudioToExport =>
+      'Ще немає захопленого аудіо для експорту';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Не вдалося зберегти WAV-знімок: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Аналіз висоти тону аудіо';
+
+  @override
+  String get reanalyzeAudio => 'Повторно аналізувати аудіо';
+
+  @override
+  String get analyze => 'Аналізувати';
+
+  @override
+  String get changeAlgorithmWeighting => 'Змінити алгоритм / зважування';
+
+  @override
+  String get openAnotherAudioFile => 'Відкрити інший аудіофайл';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Повторний аналіз не вдався: $error';
+  }
+
+  @override
+  String get playAction => 'Відтворити';
+
+  @override
+  String get pauseAction => 'Пауза';
+
+  @override
+  String get muteAction => 'Вимкнути звук';
+
+  @override
+  String get unmuteAction => 'Увімкнути звук';
+
+  @override
+  String framesCount(int count) {
+    return '$count кадрів';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count відліків';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Гама: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Високоточний акустичний тюнер';
+
+  @override
+  String get scaleIntervals => 'Інтервали гами';
+
+  @override
+  String get noteColumn => 'Нота';
+
+  @override
+  String get centsColumn => 'Центи';
+
+  @override
+  String get ratioColumn => 'Відношення';
+
+  @override
+  String get centsOffsetColumn => 'Відхилення (центи)';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Інтервали ступенів гами (Центи)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Гармонічні співвідношення частот';
+
+  @override
+  String get commaLegend =>
+      'PC = Піфагорова кома (531441/524288), SC = Синтонічна кома (81/80), S = Схізма (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Тоніка: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Квінта';
+
+  @override
+  String get modificationColumn => 'Модифікація';
+
+  @override
+  String get offsetColumn => 'Зсув';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Квінта $index';
+  }
+
+  @override
+  String get closingGap => 'Замикальна різниця';
+
+  @override
+  String get closingFifthFC => 'F – C (замикальна)';
+
+  @override
+  String get importScl => 'Імпортувати .scl';
+
+  @override
+  String get exportScl => 'Експортувати .scl';
+
+  @override
+  String get exportSclTitle => 'Експорт Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'Новий власний стрій';
+
+  @override
+  String get invalidSclFile => 'Недійсний файл Scala (.scl).';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Помилка імпорту .scl: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Помилка експорту .scl: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Видалити власний стрій «$name»?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count кроків на октаву';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Має бути > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Редагувати назву ноти #$index';
+  }
+
+  @override
+  String get noteNameLabel => 'Назва ноти';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Введіть кількість ступенів на октаву ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Введіть число';
+
+  @override
+  String get invalidInteger => 'Недійсне ціле число';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Має бути між $min та $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Недійсний файл розтягнутого строю.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Імпортований стрій $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Помилка імпорту розтягнутих строїв: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Помилка експорту розтягнутих строїв: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings =>
+      'Експортувати власні розтягнуті строї';
+
+  @override
+  String get importStretchTunings => 'Імпортувати розтягнуті строї';
+
+  @override
+  String get frequencyRequired => 'Частота обов\'язкова';
+
+  @override
+  String get mustBePositiveNumber => 'Має бути додатним числом';
+
+  @override
+  String get mustBeMax50000Hz => 'Має бути <= 50000 Гц';
+
+  @override
+  String get frequencyAlreadyExists => 'Така частота вже існує';
+
+  @override
+  String get stretchRequired => 'Розтягнення обов\'язкове';
+
+  @override
+  String get mustBeValidNumber => 'Має бути дійсним числом';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => 'Має бути від -1200 до +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Октава $octave';
+  }
+
+  @override
+  String get standardPresets => 'Стандартні пресети';
+
+  @override
+  String get preset440Concert => '440 Гц (Концертний)';
+
+  @override
+  String get preset442Symphony => '442 Гц (Симфонічний)';
+
+  @override
+  String get preset415Baroque => '415 Гц (Бароко)';
+
+  @override
+  String get preset432Verdi => '432 Гц (Верді)';
+
+  @override
+  String get invalidNumberFormat => 'Недійсний формат числа';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'Частота має бути більшою за нуль';
+
+  @override
+  String get invalidInstrumentFile => 'Недійсний файл інструмента.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Помилка імпорту інструментів: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Помилка експорту інструментів: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Експортувати власні інструменти';
+
+  @override
+  String get importInstruments => 'Імпортувати інструменти';
+
+  @override
+  String get allSemitonesChromatic => 'Усі півтони (Хроматичний)';
+
+  @override
+  String get customInstrumentDefaultName => 'Власний інструмент';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Огляд струн ($count струн)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Висота струни $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Знак альтерації: ';
+
+  @override
+  String get naturalAccidental => 'Бекар (♮)';
+
+  @override
+  String get sharpAccidental => 'Дієз (♯)';
+
+  @override
+  String get flatAccidental => 'Бемоль (♭)';
+
+  @override
+  String get octaveLabel => 'Октава: ';
+
+  @override
+  String get selectClef => 'Вибрати ключ';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Вхід мікрофона мовчить (перевірте апаратний перемикач).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Дозвіл на мікрофон відхилено назавжди. Відкрийте Налаштування.';
+
+  @override
+  String get temperamentEditorTitle => 'Редактор строю';
+
+  @override
+  String get numberOfNotesTitle => 'Кількість нот';
+
+  @override
+  String get deleteLabel => 'Видалити';
+
+  @override
+  String get editLabel => 'Редагувати';
 }

@@ -163,12 +163,13 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
       final parsed = InstrumentIO.stringToInstruments(content);
       if (!parsed.isOk || parsed.instruments.isEmpty) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               parsed.errors.isNotEmpty
                   ? parsed.errors.first
-                  : 'Invalid instrument file.',
+                  : (l10n?.invalidInstrumentFile ?? 'Invalid instrument file.'),
             ),
           ),
         );
@@ -194,26 +195,39 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
       }
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to import instruments: $e')),
+        SnackBar(
+          content: Text(
+            l10n?.failedToImportInstruments('$e') ??
+                'Failed to import instruments: $e',
+          ),
+        ),
       );
     }
   }
 
   Future<void> _exportInstruments() async {
     if (_customList.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
     try {
       final raw = InstrumentIO.instrumentsListToString(_customList);
       await FilePicker.saveFile(
         fileName: 'custom_instruments.txt',
         bytes: Uint8List.fromList(utf8.encode(raw)),
         mimeType: 'text/plain',
-        dialogTitle: 'Export Custom Instruments',
+        dialogTitle:
+            l10n?.exportCustomInstruments ?? 'Export Custom Instruments',
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export instruments: $e')),
+        SnackBar(
+          content: Text(
+            l10n?.failedToExportInstruments('$e') ??
+                'Failed to export instruments: $e',
+          ),
+        ),
       );
     }
   }
@@ -231,13 +245,14 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.file_open_outlined),
-            tooltip: 'Import instruments',
+            tooltip: l10n?.importInstruments ?? 'Import instruments',
             onPressed: _importInstruments,
           ),
           if (_customList.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.save_alt),
-              tooltip: 'Export custom instruments',
+              tooltip:
+                  l10n?.exportCustomInstruments ?? 'Export custom instruments',
               onPressed: _exportInstruments,
             ),
         ],
@@ -323,7 +338,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
         ? inst.stableId == selected.stableId
         : inst.name == selected.name;
     final stringsSubtitle = inst.isChromatic
-        ? 'All semitones (Chromatic)'
+        ? (l10n?.allSemitonesChromatic ?? 'All semitones (Chromatic)')
         : inst.strings.map((s) => s.name).join(' • ');
 
     return ListTile(

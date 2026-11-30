@@ -21,7 +21,7 @@ class AudioErrorBanner extends StatelessWidget {
     return switch (error) {
       PermissionDeniedError(:final isPermanentlyDenied) =>
         isPermanentlyDenied
-            ? (l10n?.audioRecordPermissionRationale ??
+            ? (l10n?.audioRecordPermissionPermanentRationale ??
                   'Microphone permission is permanently denied. Open Settings to grant access.')
             : (l10n?.audioRecordPermissionRationale ??
                   'Grant microphone access to start tuning.'),
@@ -121,7 +121,7 @@ class HardwareMutedBanner extends StatelessWidget {
           const SizedBox(width: 8.0),
           Expanded(
             child: Text(
-              l10n?.soundSourceMicrophoneUnavailable ??
+              l10n?.microphoneSilentMuted ??
                   'Microphone input is silent (check hardware mute switch).',
               maxLines: 2,
               overflow: TextOverflow.ellipsis,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// Modal dialog for altering the number of scale steps in a custom musical temperament.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.ui.temperaments.NumberOfNotesDialog`.
@@ -51,36 +53,45 @@ class _NumberOfNotesDialogState extends State<NumberOfNotesDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      title: const Text('Number of Notes'),
+      title: Text(l10n?.numberOfNotesTitle ?? 'Number of Notes'),
       content: Form(
         key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Enter the number of scale steps per octave (${widget.minNotes} – ${widget.maxNotes}):',
+              l10n?.enterNumberOfStepsPrompt(
+                    widget.minNotes,
+                    widget.maxNotes,
+                  ) ??
+                  'Enter the number of scale steps per octave (${widget.minNotes} – ${widget.maxNotes}):',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 16.0),
             TextFormField(
               controller: _controller,
-              decoration: const InputDecoration(
-                labelText: 'Number of notes',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: l10n?.noteNumber ?? 'Number of notes',
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
               autofocus: true,
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'Please enter a number';
+                  return l10n?.pleaseEnterNumber ?? 'Please enter a number';
                 }
                 final num = int.tryParse(val.trim());
                 if (num == null) {
-                  return 'Invalid integer';
+                  return l10n?.invalidInteger ?? 'Invalid integer';
                 }
                 if (num < widget.minNotes || num > widget.maxNotes) {
-                  return 'Must be between ${widget.minNotes} and ${widget.maxNotes}';
+                  return l10n?.mustBeBetweenRange(
+                        widget.minNotes,
+                        widget.maxNotes,
+                      ) ??
+                      'Must be between ${widget.minNotes} and ${widget.maxNotes}';
                 }
                 return null;
               },
@@ -92,9 +103,9 @@ class _NumberOfNotesDialogState extends State<NumberOfNotesDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n?.cancel ?? 'Cancel'),
         ),
-        FilledButton(onPressed: _submit, child: const Text('Done')),
+        FilledButton(onPressed: _submit, child: Text(l10n?.done ?? 'Done')),
       ],
     );
   }

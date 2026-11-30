@@ -1519,6 +1519,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
 
   @override
+  String get licenseGplShort => 'GNU General Public License v3.0';
+
+  @override
   String get thirdPartyLicenses => 'Third-Party Licenses';
 
   @override
@@ -1640,4 +1643,366 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showStaffCurrentNoteSummary =>
       'Display real-time measured singing/playing pitch on staff';
+
+  @override
+  String get information => 'Information';
+
+  @override
+  String get importAndAnalyzeAudio => 'Import & Analyze Audio';
+
+  @override
+  String get importAudioTitle => 'Import Audio for Analysis';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Select an audio source to analyze offline:';
+
+  @override
+  String get sampleWhistleTitle => 'Sample Whistle Audio (Built-in)';
+
+  @override
+  String get sampleWhistleSubtitle => 'High-clarity whistle test WAV (18.5s)';
+
+  @override
+  String get chooseAudioFileTitle => 'Choose Audio File from Device...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'Standard .wav (uncompressed PCM)';
+
+  @override
+  String get sampleWhistleFileName => 'Sample Whistle (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Decoding and analyzing audio...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Audio Decoding Notice';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Failed to load audio: $error\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'Saved WAV snapshot: $target ($bytes bytes)';
+  }
+
+  @override
+  String get noCapturedAudioToExport =>
+      'No captured audio available to export yet';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Failed to save WAV snapshot: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Audio Pitch Analysis';
+
+  @override
+  String get reanalyzeAudio => 'Re-analyze Audio';
+
+  @override
+  String get analyze => 'Analyze';
+
+  @override
+  String get changeAlgorithmWeighting => 'Change Algorithm / Weighting';
+
+  @override
+  String get openAnotherAudioFile => 'Open Another Audio File';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Failed to re-analyze audio: $error';
+  }
+
+  @override
+  String get playAction => 'Play';
+
+  @override
+  String get pauseAction => 'Pause';
+
+  @override
+  String get muteAction => 'Mute';
+
+  @override
+  String get unmuteAction => 'Unmute';
+
+  @override
+  String framesCount(int count) {
+    return '$count frames';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count samples';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Scale: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'High-Precision Acoustic Tuner';
+
+  @override
+  String get scaleIntervals => 'Scale Intervals';
+
+  @override
+  String get noteColumn => 'Note';
+
+  @override
+  String get centsColumn => 'Cents';
+
+  @override
+  String get ratioColumn => 'Ratio';
+
+  @override
+  String get centsOffsetColumn => 'Cents Offset';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Scale Degree Intervals (Cents)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Harmonic Frequency Ratios';
+
+  @override
+  String get commaLegend =>
+      'PC = Pythagorean comma (531441/524288), SC = Syntonic comma (81/80), S = Schisma (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Root: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Fifth';
+
+  @override
+  String get modificationColumn => 'Modification';
+
+  @override
+  String get offsetColumn => 'Offset';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Fifth $index';
+  }
+
+  @override
+  String get closingGap => 'Closing gap';
+
+  @override
+  String get closingFifthFC => 'F – C (closing)';
+
+  @override
+  String get importScl => 'Import .scl';
+
+  @override
+  String get exportScl => 'Export .scl';
+
+  @override
+  String get exportSclTitle => 'Export Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'New custom temperament';
+
+  @override
+  String get invalidSclFile => 'Invalid Scala (.scl) file.';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Failed to import .scl: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Failed to export .scl: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Delete custom temperament \"$name\"?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count steps per octave';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Must be > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Edit Note #$index Name';
+  }
+
+  @override
+  String get noteNameLabel => 'Note name';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Enter the number of scale steps per octave ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Please enter a number';
+
+  @override
+  String get invalidInteger => 'Invalid integer';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Must be between $min and $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Invalid stretch tuning file.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Imported Stretch $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Failed to import stretch tunings: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Failed to export stretch tunings: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings => 'Export Custom Stretch Tunings';
+
+  @override
+  String get importStretchTunings => 'Import stretch tunings';
+
+  @override
+  String get frequencyRequired => 'Frequency is required';
+
+  @override
+  String get mustBePositiveNumber => 'Must be a positive number';
+
+  @override
+  String get mustBeMax50000Hz => 'Must be <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => 'Frequency already exists';
+
+  @override
+  String get stretchRequired => 'Stretch is required';
+
+  @override
+  String get mustBeValidNumber => 'Must be a valid number';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => 'Must be between -1200 and +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Octave $octave';
+  }
+
+  @override
+  String get standardPresets => 'Standard Presets';
+
+  @override
+  String get preset440Concert => '440 Hz (Concert)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Symphony)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Baroque)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Invalid number format';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'Frequency must be greater than zero';
+
+  @override
+  String get invalidInstrumentFile => 'Invalid instrument file.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Failed to import instruments: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Failed to export instruments: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Export Custom Instruments';
+
+  @override
+  String get importInstruments => 'Import instruments';
+
+  @override
+  String get allSemitonesChromatic => 'All semitones (Chromatic)';
+
+  @override
+  String get customInstrumentDefaultName => 'Custom Instrument';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Strings Preview ($count Strings)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Pitch for String $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Accidental: ';
+
+  @override
+  String get naturalAccidental => 'Natural (♮)';
+
+  @override
+  String get sharpAccidental => 'Sharp (♯)';
+
+  @override
+  String get flatAccidental => 'Flat (♭)';
+
+  @override
+  String get octaveLabel => 'Octave: ';
+
+  @override
+  String get selectClef => 'Select clef';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Microphone input is silent (check hardware mute switch).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Microphone permission is permanently denied. Open Settings to grant access.';
+
+  @override
+  String get temperamentEditorTitle => 'Temperament Editor';
+
+  @override
+  String get numberOfNotesTitle => 'Number of Notes';
+
+  @override
+  String get deleteLabel => 'Delete';
+
+  @override
+  String get editLabel => 'Edit';
 }

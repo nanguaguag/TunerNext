@@ -169,25 +169,32 @@ class _StretchTuningOverviewScreenState
       final parsed = StretchTuningIO.parseStretchTunings(content);
       if (!parsed.isOk || parsed.stretchTunings.isEmpty) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
               parsed.errors.isNotEmpty
                   ? parsed.errors.first
-                  : 'Invalid stretch tuning file.',
+                  : (l10n?.invalidStretchTuningFile ??
+                        'Invalid stretch tuning file.'),
             ),
           ),
         );
         return;
       }
 
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       final baseId = DateTime.now().millisecondsSinceEpoch;
       final imported = List<StretchTuning>.generate(
         parsed.stretchTunings.length,
         (i) {
           final st = parsed.stretchTunings[i];
           return StretchTuning(
-            name: st.name.isNotEmpty ? st.name : 'Imported Stretch ${i + 1}',
+            name: st.name.isNotEmpty
+                ? st.name
+                : (l10n?.importedStretchName(i + 1) ??
+                      'Imported Stretch ${i + 1}'),
             description: st.description,
             unstretchedFrequencies: st.unstretchedFrequencies,
             stretchInCents: st.stretchInCents,
@@ -205,14 +212,21 @@ class _StretchTuningOverviewScreenState
       widget.onCustomStretchTuningsChanged?.call(_customTunings);
     } catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to import stretch tunings: $e')),
+        SnackBar(
+          content: Text(
+            l10n?.failedToImportStretchTunings('$e') ??
+                'Failed to import stretch tunings: $e',
+          ),
+        ),
       );
     }
   }
 
   Future<void> _exportStretchTunings() async {
     if (_customTunings.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
     try {
       final serialized = StretchTuningIO.stretchTuningsToString(
         _customTunings,
@@ -222,12 +236,18 @@ class _StretchTuningOverviewScreenState
         fileName: 'stretch_tunings.st',
         bytes: Uint8List.fromList(utf8.encode(serialized)),
         mimeType: 'text/plain',
-        dialogTitle: 'Export Custom Stretch Tunings',
+        dialogTitle:
+            l10n?.exportCustomStretchTunings ?? 'Export Custom Stretch Tunings',
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to export stretch tunings: $e')),
+        SnackBar(
+          content: Text(
+            l10n?.failedToExportStretchTunings('$e') ??
+                'Failed to export stretch tunings: $e',
+          ),
+        ),
       );
     }
   }
@@ -254,13 +274,15 @@ class _StretchTuningOverviewScreenState
         actions: [
           IconButton(
             icon: const Icon(Icons.file_open_outlined),
-            tooltip: 'Import stretch tunings',
+            tooltip: l10n?.importStretchTunings ?? 'Import stretch tunings',
             onPressed: _importStretchTunings,
           ),
           if (_customTunings.isNotEmpty)
             IconButton(
               icon: const Icon(Icons.save_alt),
-              tooltip: 'Export custom stretch tunings',
+              tooltip:
+                  l10n?.exportCustomStretchTunings ??
+                  'Export custom stretch tunings',
               onPressed: _exportStretchTunings,
             ),
         ],
@@ -379,12 +401,12 @@ class _StretchTuningOverviewScreenState
               children: [
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
-                  tooltip: 'Edit',
+                  tooltip: l10n?.editLabel ?? 'Edit',
                   onPressed: () => _onEdit(tuning),
                 ),
                 IconButton(
                   icon: const Icon(Icons.delete_outline),
-                  tooltip: 'Delete',
+                  tooltip: l10n?.deleteLabel ?? 'Delete',
                   onPressed: () => _onDelete(tuning),
                 ),
               ],

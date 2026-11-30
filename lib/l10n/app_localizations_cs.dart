@@ -177,7 +177,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get expert => 'Expert';
+  String get expert => 'Expertní';
 
   @override
   String get basic => 'Základ';
@@ -273,7 +273,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get notationRegional => 'Výchozí';
 
   @override
-  String get notationRegionalDescription => 'C-D-E-…-B';
+  String get notationRegionalDescription => 'C-D-E-…-H';
 
   @override
   String get notationSolfege => 'Solfège';
@@ -332,8 +332,8 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count items deleted',
-      one: '$count item deleted',
+      other: '$count položek smazáno',
+      one: '$count položka smazána',
     );
     return '$_temp0';
   }
@@ -357,8 +357,8 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Writing $count items to \\\"$filename\\\".',
-      one: 'Writing $count item to \\\"$filename\\\".',
+      other: 'Zápis $count položek do \"$filename\".',
+      one: 'Zápis $count položky do \"$filename\".',
     );
     return '$_temp0';
   }
@@ -383,8 +383,8 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count temperaments',
-      one: 'Loading $count temperament',
+      other: 'Načítání $count temperamentů',
+      one: 'Načítání $count temperamentu',
     );
     return '$_temp0';
   }
@@ -394,8 +394,8 @@ class AppLocalizationsCs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Loading $count stretch tunings',
-      one: 'Loading $count stretch tuning',
+      other: 'Načítání $count roztažených ladění',
+      one: 'Načítání $count roztaženého ladění',
     );
     return '$_temp0';
   }
@@ -442,7 +442,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get doubleBassEadg => 'Kontrabas';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Rovnoměrně temperované ladění';
 
   @override
   String equalTemperamentX(int divisions) {
@@ -462,7 +462,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
@@ -502,7 +502,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get fifthCommaMeanTone => '⅕-koma středotón';
 
   @override
-  String get fifthCommaMeanToneDesc => 'Pure diatonic semitones';
+  String get fifthCommaMeanToneDesc => 'Čisté diatonické půltóny';
 
   @override
   String get fifthCommaMeanToneAbbr => '⅕-koma středotón';
@@ -675,33 +675,33 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Předznamenání: o jeden křížek více nebo o jedno bé méně';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Předznamenání: o jedno bé více nebo o jeden křížek méně';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Notový klíč';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Klavír (houslový a basový klíč)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Houslový klíč';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Tenorový klíč (oktávový houslový)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Basový klíč';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Chromatická ladička jako notová osnova';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Zobrazit cílový tón v notové osnově místo seznamu not';
 
   @override
   String get ok => 'OK';
@@ -761,7 +761,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get ni2Carnatic => 'Ni₂';
 
   @override
-  String get notationCarnatic => 'Carnatic';
+  String get notationCarnatic => 'Karnatická';
 
   @override
   String get notationCarnaticDescription => 'Sa-Ri₁-Ri₂-…-Ni₂';
@@ -803,7 +803,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get ni2Hindustani => 'Ni₂';
 
   @override
-  String get notationHindustani => 'Hindustani';
+  String get notationHindustani => 'Hindustánská';
 
   @override
   String get notationHindustaniDescription => 'Sa-Re₁-Re₂-…-Ni₂';
@@ -830,132 +830,132 @@ class AppLocalizationsCs extends AppLocalizations {
   String get zoByzantine => 'Ζω';
 
   @override
-  String get notationByzantine => 'Byzantine';
+  String get notationByzantine => 'Byzantská';
 
   @override
   String get notationByzantineDescription => 'Νη-Πα-Βου-…-Ζω';
 
   @override
-  String get extendedQuarterCommaMeanTone => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanTone => 'Rozšířené ¼-koma středotónové';
 
   @override
-  String get extendedQuarterCommaMeanToneDesc => 'Pure major 3rds, 15 notes';
+  String get extendedQuarterCommaMeanToneDesc => 'Čisté velké tercie, 15 tónů';
 
   @override
-  String get extendedQuarterCommaMeanToneAbbr => 'Extended ¼ comma meantone';
+  String get extendedQuarterCommaMeanToneAbbr => 'Rozšířené ¼-koma';
 
   @override
-  String get sensitivity => 'Sensitivity';
+  String get sensitivity => 'Citlivost';
 
   @override
-  String get deleteItems => 'Delete items';
+  String get deleteItems => 'Smazat položky';
 
   @override
-  String get databaseEmptyShare => 'There are no items to share.';
+  String get databaseEmptyShare => 'Nejsou žádné položky ke sdílení.';
 
   @override
   String get audioRecordPermissionRationale =>
-      'Grant microphone access to start tuning.';
+      'Udělte přístup k mikrofonu pro zahájení ladění.';
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'Záznam zvuku není s tímto nastavením podporován (chyba $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Nelze získat přístup k mikrofonu. Možná jej používá jiná aplikace.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Nahrávání z mikrofonu selhalo (chyba $error). Možná jej používá jiná aplikace.';
   }
 
   @override
   String writingWaveFile(String filename) {
-    return 'Writing wave file: $filename';
+    return 'Zápis WAV souboru: $filename';
   }
 
   @override
-  String get failedWritingWaveFile => 'Did not write wave file.';
+  String get failedWritingWaveFile => 'Soubor WAV nebyl zapsán.';
 
   @override
-  String get instruments => 'Instruments';
+  String get instruments => 'Nástroje';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'Upravit';
 
   @override
-  String get copy => 'Copy';
+  String get copy => 'Kopírovat';
 
   @override
-  String get delete => 'Delete';
+  String get delete => 'Smazat';
 
   @override
-  String get temperaments => 'Temperaments';
+  String get temperaments => 'Temperamenty';
 
   @override
-  String get save => 'Save';
+  String get save => 'Uložit';
 
   @override
-  String get temperamentEditor => 'Edit temperament';
+  String get temperamentEditor => 'Upravit temperament';
 
   @override
-  String get noteNumber => 'Number of notes';
+  String get noteNumber => 'Počet tónů';
 
   @override
   String get centStr => 'cent';
 
   @override
-  String get octaveOffset => 'Octave offset';
+  String get octaveOffset => 'Oktávový posun';
 
   @override
-  String get ratio => 'ratio';
+  String get ratio => 'poměr';
 
   @override
-  String get temperamentName => 'Temperament name';
+  String get temperamentName => 'Název temperamentu';
 
   @override
-  String get temperamentAbbreviation => 'Abbreviation';
+  String get temperamentAbbreviation => 'Zkratka';
 
   @override
-  String get temperamentDescription => 'Description';
+  String get temperamentDescription => 'Popis';
 
   @override
-  String get decreasingValueError =>
-      'Value must be greater than the previous one.';
+  String get decreasingValueError => 'Hodnota musí být větší než předchozí.';
 
   @override
-  String get missingNoteName => 'Missing note name.';
+  String get missingNoteName => 'Chybí název tónu.';
 
   @override
-  String get missingValue => 'Missing cent or ratio value.';
+  String get missingValue => 'Chybí hodnota v centech nebo poměr.';
 
   @override
-  String get duplicateNoteName => 'Duplicate note name.';
+  String get duplicateNoteName => 'Duplicitní název tónu.';
 
   @override
-  String get invalidValue => 'Invalid value.';
+  String get invalidValue => 'Neplatná hodnota.';
 
   @override
   String maximumValueExceeded(int max) {
-    return 'Maximum value of $max exceeded.';
+    return 'Překročena maximální hodnota $max.';
   }
 
   @override
-  String get edoTemperaments => 'Equal temperaments';
+  String get edoTemperaments => 'Rovnoměrné temperamenty';
 
   @override
-  String get otherTemperaments => 'Other temperaments';
+  String get otherTemperaments => 'Ostatní temperamenty';
 
   @override
-  String get customTemperaments => 'Custom temperaments';
+  String get customTemperaments => 'Vlastní temperamenty';
 
   @override
-  String get searchTemperamentsHint => 'Hledat ladění (např. 19-EDO, Čisté)...';
+  String get searchTemperamentsHint =>
+      'Hledat temperamenty (např. 19-EDO, Čisté)...';
 
   @override
-  String get notationVietnamese => 'Vietnamese';
+  String get notationVietnamese => 'Vietnamská';
 
   @override
   String get notationVietnameseDescription => 'Hò-Xư-Y-…-Phan';
@@ -982,49 +982,49 @@ class AppLocalizationsCs extends AppLocalizations {
   String get bNoteVietnamese => 'Phan';
 
   @override
-  String get useDefault => 'Use default';
+  String get useDefault => 'Použít výchozí';
 
   @override
-  String get detectFrequency => 'Detect frequency';
+  String get detectFrequency => 'Detekovat frekvenci';
 
   @override
-  String get stretch => 'Stretch';
+  String get stretch => 'Roztažení';
 
   @override
-  String get stretchTuning => 'Stretch tuning';
+  String get stretchTuning => 'Roztažené ladění';
 
   @override
-  String get noStretchTuning => 'No stretch tuning';
+  String get noStretchTuning => 'Bez roztaženého ladění';
 
   @override
-  String get stretchTuningOff => 'Stretch tuning is turned off.';
+  String get stretchTuningOff => 'Roztažené ladění je vypnuto.';
 
   @override
   String get railsback => 'Railsback';
 
   @override
-  String get railsbackDescription => 'Railsback data (average)';
+  String get railsbackDescription => 'Railsbackova data (průměr)';
 
   @override
   String get name => 'Name';
 
   @override
-  String get description => 'Description';
+  String get description => 'Popis';
 
   @override
-  String get stretchTuningEditor => 'Edit stretch tuning';
+  String get stretchTuningEditor => 'Upravit roztažené ladění';
 
   @override
-  String get stretchTuningInfo => 'Stretch tuning info';
+  String get stretchTuningInfo => 'Info o roztaženém ladění';
 
   @override
-  String get stretchedFrequency => 'Stretched frequency';
+  String get stretchedFrequency => 'Roztažená frekvence';
 
   @override
-  String get inputIsNoNumber => 'Input is no valid number.';
+  String get inputIsNoNumber => 'Vstup není platné číslo.';
 
   @override
-  String get valueMustBeLargerZero => 'Value must be larger than zero.';
+  String get valueMustBeLargerZero => 'Hodnota musí být větší než nula.';
 
   @override
   String get centSymbol => '¢';
@@ -1044,11 +1044,11 @@ class AppLocalizationsCs extends AppLocalizations {
     String prev,
     String current,
   ) {
-    return 'Stretched frequencies must be strictly increasing (previous value: $prev Hz, this value: $current Hz).';
+    return 'Roztažené frekvence musí být ostře rostoucí (předchozí: $prev Hz, aktuální: $current Hz).';
   }
 
   @override
-  String get octaveNotationScientific => 'Scientific';
+  String get octaveNotationScientific => 'Vědecká';
 
   @override
   String get octaveNotationScientificDescription => '… C¹ C² C³ C⁴ …';
@@ -1060,16 +1060,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get octaveNotationHelmholtzDescription => '… C, C c c\' …';
 
   @override
-  String get octaveNotationHelmholtzNumbered => 'Helmholtz numbered';
+  String get octaveNotationHelmholtzNumbered => 'Helmholtzova číslovaná';
 
   @override
   String get octaveNotationHelmholtzNumberedDescription => '… C₁ C c c¹ …';
 
   @override
-  String get octaveRepresentation => 'Octave representation';
+  String get octaveRepresentation => 'Zápis oktáv';
 
   @override
-  String get language => 'Language';
+  String get language => 'Jazyk';
 
   @override
   String get english => 'English';
@@ -1078,7 +1078,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get german => 'Deutsch';
 
   @override
-  String get systemDefault => 'System default';
+  String get systemDefault => 'Výchozí systému';
 
   @override
   String get french => 'Français';
@@ -1099,92 +1099,91 @@ class AppLocalizationsCs extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'Pokročilé akustické DSP';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Algoritmus detekce výšky tónu';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Zvolte hlavní algoritmus sledování frekvence (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Autokorelace + Vokodér)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Základní algoritmus kombinující časovou autokorelaci a FFT fázový vokodér.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Vokodér + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      'Komplexní 3-bin FFT interpolace proti fázovým skokům na vysokých tónech.';
 
   @override
   String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Normalizovaná funkce čtverce rozdílů (NSDF) s potlačením oktávových chyb.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Obousměrné párování harmonických s kompenzací inharmonicity.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Pravděpodobnostní plynulé sledování)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Pravděpodobnostní sledování více kandidátů s časovým vyhlazením.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Brána oktávového skoku při nasazení';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Potlačuje přechodné oktávové skoky při nasazení tónu.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Mediánový filtr proti chvění';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      'Použije 3bodový vážený mediánový filtr před klouzavým průměrem.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Akustické vážení';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'Vážení A potlačuje brum sítě 50/60 Hz a hluk okolí.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Ploché (Bez vážení)';
 
   @override
   String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+      'Lineární frekvenční odezva bez filtrace.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'Vážení A (Lidský sluch)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'Křivka IEC 61672 A; silně potlačuje hluboký brum a šum (Doporučeno).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'Vážení C (Vysoká hlasitost)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Standardní křivka C pro vysoké hladiny akustického tlaku.';
 
   @override
   String get instrumentTuner => 'Ladička nástrojů';
@@ -1196,7 +1195,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get selectInstrument => 'Vybrat nástroj';
 
   @override
-  String get referencePitchDialogTitle => 'Referenční výška tónu A4 (Hz)';
+  String get referencePitchDialogTitle => 'Referenční výška A4 (Hz)';
 
   @override
   String get unlock => 'Odemknout';
@@ -1219,11 +1218,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get noRecordingData => 'Žádná data záznamu k exportu';
+  String get noRecordingData => 'Žádná audio data k exportu';
 
   @override
   String exportFailed(String error) {
-    return 'Export se nezdařil: $error';
+    return 'Export selhal: $error';
   }
 
   @override
@@ -1259,123 +1258,117 @@ class AppLocalizationsCs extends AppLocalizations {
   String get vietnamese => 'Vietnamština';
 
   @override
-  String get keepScreenOnDesc => 'Zabraňuje vypnutí obrazovky během ladění';
+  String get keepScreenOnDesc => 'Zabrání vypnutí obrazovky během ladění';
 
   @override
-  String get toleranceDesc =>
-      'Prahová hodnota pro zelený indikátor přesnosti ladění';
+  String get toleranceDesc => 'Prahová odchylka pro zelený indikátor přesnosti';
 
   @override
-  String get preferFlatDesc => 'Zobrazit posuvky jako béčka namísto křížků (♭)';
+  String get preferFlatDesc => 'Zobrazovat posuvky jako béčka (♭) místo křížků';
 
   @override
   String get chromaticAsStaffDesc =>
-      'Zobrazit notovou osnovu v chromatickém režimu';
+      'Zobrazovat notovou osnovu v chromatickém režimu';
 
   @override
-  String get sensitivityDesc =>
-      'Prahová hodnota vstupní citlivosti pro detekci tónu';
+  String get sensitivityDesc => 'Práh vstupního zesílení pro detekci tónu';
 
   @override
   String get octaveJumpGateDesc =>
-      'Eliminuje přechodové harmonické zdvojení při rozeznění';
+      'Odstraňuje přechodné zdvojení oktávy při nasazení';
 
   @override
-  String get medianFilterDesc =>
-      'Filtruje anomální jednosnímkové špičky výšky tónu';
+  String get medianFilterDesc => 'Filtruje anomální jednosnímkové špičky';
 
   @override
   String get scientificModeDesc =>
-      'Povolit zobrazení spektra FFT a korelační analýzy';
+      'Povolit zobrazení FFT spektra a autokorelace';
 
   @override
-  String get numMovingAverageDesc =>
-      'Vzorky klouzavého průměru pro vyhlazení odlehlých hodnot';
+  String get numMovingAverageDesc => 'Počet vzorků pro klouzavé průměrování';
 
   @override
-  String get windowSizeDesc => 'Délka vzorku analytické vyrovnávací paměti';
+  String get windowSizeDesc => 'Délka analytického okna ve vzorcích';
 
   @override
-  String get overlapDesc => 'Překrytí po sobě jdoucích analytických oken';
+  String get overlapDesc => 'Překrytí po sobě jdoucích oken analýzy';
 
   @override
   String get pitchHistoryDurationDesc =>
       'Časové okno zobrazené v historii výšky tónu';
 
   @override
-  String get jumpToNewPitchDirect =>
-      'Přejít přímo na novou zjištěnou výšku tónu';
+  String get jumpToNewPitchDirect => 'Okamžitě přejít na nový tón';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return 'Po $count podobných výsledcích výšky';
+    return 'Po $count shodných výsledcích';
   }
 
   @override
   String get audioCaptureDesc =>
-      'Kapacita vyrovnávací paměti exportu WAV (0s vypne tlačítko)';
+      'Kapacita WAV vyrovnávací paměti (0 s vypne export)';
 
   @override
-  String get audioCaptureDisabled => 'Zakázáno';
+  String get audioCaptureDisabled => 'Vypnuto';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Umožňuje ladičce běžet přes zamykací obrazovku';
+      'Umožní činnost ladičky i na uzamčené obrazovce';
 
   @override
-  String get resetAllSettingsDesc => 'Obnovit výchozí tovární nastavení';
+  String get resetAllSettingsDesc => 'Obnovit výchozí tovární parametry';
 
   @override
-  String get aboutTunerDesc => 'Specifikace verze a architektury';
+  String get aboutTunerDesc => 'Verze a technické specifikace';
 
   @override
   String get resetSettingsConfirmTitle => 'Obnovit nastavení';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Opravdu chcete obnovit všechna nastavení na tovární hodnoty? Tuto akci nelze vrátit zpět.';
+      'Opravdu chcete obnovit všechna nastavení na výchozí hodnoty? Tuto akci nelze vrátit.';
 
   @override
   String get algorithmMpmDesc =>
-      'Vysoká přesnost, robustní potlačení oktávových skoků pro struny.';
+      'Vysoká přesnost a spolehlivé potlačení oktávových chyb.';
 
   @override
   String get algorithmTwmDesc =>
-      'Harmonické spektrální přizpůsobení pro bohaté alikvotní tóny.';
+      'Harmonické spektrální párování pro bohaté alikvoty.';
 
   @override
   String get algorithmClassicDesc =>
-      'Autokorelace založená na FFT s parabolickým proložením špiček.';
+      'FFT autokorelace s parabolickým proložením maxima.';
 
   @override
   String get algorithmJacobsenDesc =>
-      'Vylepšená komplexní 3-binová fázová vokodérová interpolace.';
+      'Komplexní 3-bin interpolace fázového vokodéru.';
 
   @override
   String get algorithmPyinDesc =>
-      'Sledování kandidátů Viterbiho cesty v časových rámcích.';
+      'Viterbiho sledování pravděpodobnostní dráhy mezi snímky.';
 
   @override
-  String get weightingNone => 'Žádné (Lineární)';
+  String get weightingNone => 'Žádné (Ploché)';
 
   @override
-  String get weightingNoneDesc =>
-      'Nezatížené lineární zvukové frekvenční spektrum.';
+  String get weightingNoneDesc => 'Surové nevážené lineární spektrum.';
 
   @override
   String get windowingTophatDesc =>
-      'Bez okenního útlumu (nejvyšší frekvenční rozlišení).';
+      'Bez váhovacího okna (nejvyšší frekvenční rozlišení).';
 
   @override
   String get windowingHammingDesc =>
-      'Mírné potlačení postranních laloků (-42 dB útlum).';
+      'Střední potlačení postranních laloků (-42 dB).';
 
   @override
   String get windowingHanningDesc =>
-      'Hladké cos² okno se silným poklesem postranních laloků.';
+      'Hladké okno cos² se silným útlumem laloků.';
 
   @override
-  String get pureBlackOled => 'Čistá černá (OLED)';
+  String get pureBlackOled => 'Čistě černá (OLED)';
 
   @override
   String get cancel => 'Zrušit';
@@ -1394,7 +1387,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String deleteStretchTuningConfirm(String name) {
-    return 'Opravdu chcete smazat \"$name\"?';
+    return 'Opravdu smazat „$name“?';
   }
 
   @override
@@ -1402,13 +1395,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get noStretchPointsDefined =>
-      'Nejsou definovány žádné body roztažení.\nKlepnutím na + přidejte bod.';
+      'Žádné body nedefinovány.\nKlepnutím na + přidejte bod.';
 
   @override
-  String get editStretchPoint => 'Upravit bod roztažení';
+  String get editStretchPoint => 'Upravit bod';
 
   @override
-  String get addStretchPoint => 'Přidat bod roztažení';
+  String get addStretchPoint => 'Přidat bod';
 
   @override
   String get frequencyHz => 'Frekvence (Hz)';
@@ -1423,224 +1416,589 @@ class AppLocalizationsCs extends AppLocalizations {
   String get createNewStretchTuning => 'Vytvořit roztažené ladění';
 
   @override
-  String get predefinedSection => 'VÝCHOZÍ';
+  String get predefinedSection => 'PŘEDDEFINOVANÉ';
 
   @override
   String get customSection => 'VLASTNÍ';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Hledat nástroje...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Vlastní nástroje';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Předdefinované nástroje';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Nový nástroj';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Smazat nástroj';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Opravdu smazat „$name“?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty => 'Název nástroje nesmí být prázdný';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Přidat strunu';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Smazat strunu';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Vybrat ikonu';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Duplikovat';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => '6strunná kytara (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => '6strunná kytara (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => '6strunná kytara (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => '6strunná kytara (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => '5strunné banjo';
 
   @override
-  String get mandolin => 'Mandolin';
+  String get mandolin => 'Mandolína';
 
   @override
   String get viola => 'Viola';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Rozhraní a vzhled';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Tloušťka čáry průběhu';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'Tloušťka čáry křivky výšky tónu: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'O aplikaci';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Verze, repozitář, licence a oznámení třetích stran';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Vysoce přesná multiplatformní chromatická ladička s DSP algoritmy a historickými temperamenty.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Verze';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Zdrojový kód';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Licence';
 
   @override
   String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'GNU General Public License v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Licence třetích stran';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Open-source licence a autorská práva';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Zobrazit podrobnosti';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Notový systém';
 
   @override
-  String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+  String get notationSettingsSummary => 'Konvence názvů tónů a zápisu oktáv';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Zápis oktáv';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Standardní (Regionální)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Regionální názvy tónů (C, D, E, F, G, A, H/B podle jazyka)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Mezinárodní latinské názvy s B (nikdy H)';
 
   @override
   String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+      'Pevná solmizace (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Klasická jihoindická notace Swara (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Klasická severoindická notace Swara s variantami Komal a Tivra';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Tradiční byzantské liturgické názvy (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Tradiční vietnamské názvy ngũ cung (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Vědecká (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Vědecký akustický zápis s celočíselným indexem oktávy';
 
   @override
-  String get octaveHelmholtz => 'Helmholtz (c\', a\')';
+  String get octaveHelmholtz => 'Helmholtzova (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Klasický Helmholtzův zápis s čárkami a indexy';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'Parametry algoritmu MPM';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Práh čistoty';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Práh normalizované kvadratické diference pro periodicitu';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Poměr prahu špičky';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'Podíl maxima pro přijetí subharmonických špiček';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'Parametry algoritmu TWM';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Max. hodnocených harmonických';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Počet harmonických špiček porovnávaných se základním tónem';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Inharmonicita struny (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Disperzní koeficient tuhých strun pro klavíry a cembala';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Max. práh chyby neshody';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Práh zamítnutí neshodných spektrálních vzorů';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Možnosti zobrazení osnovy';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Zobrazit cílový tón v osnově';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Zobrazit referenční hlavičku noty v klasické osnově';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Zobrazit aktuální výšku v osnově';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'Zobrazit aktuálně naměřenou výšku v osnově';
+
+  @override
+  String get information => 'Informace';
+
+  @override
+  String get importAndAnalyzeAudio => 'Importovat a analyzovat zvuk';
+
+  @override
+  String get importAudioTitle => 'Importovat zvuk k analýze';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Vyberte zdroj zvuku pro offline analýzu:';
+
+  @override
+  String get sampleWhistleTitle => 'Ukázkové pískání (vestavěné)';
+
+  @override
+  String get sampleWhistleSubtitle => 'Čistá testovací WAV nahrávka (18,5 s)';
+
+  @override
+  String get chooseAudioFileTitle => 'Vybrat audio soubor ze zařízení...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'Standardní .wav (nekomprimované PCM)';
+
+  @override
+  String get sampleWhistleFileName => 'Ukázka pískání (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Dekódování a analýza zvuku...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Upozornění k dekódování zvuku';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Načtení zvuku selhalo: $error\n\nVyberte standardní nekomprimovaný soubor WAV (.wav) nebo vestavěnou ukázku.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'WAV snímek uložen: $target ($bytes bajtů)';
+  }
+
+  @override
+  String get noCapturedAudioToExport =>
+      'Zatím není zachycen žádný zvuk k exportu';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Uložení WAV snímku selhalo: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Analýza výšky zvuku';
+
+  @override
+  String get reanalyzeAudio => 'Znovu analyzovat zvuk';
+
+  @override
+  String get analyze => 'Analyzovat';
+
+  @override
+  String get changeAlgorithmWeighting => 'Změnit algoritmus / vážení';
+
+  @override
+  String get openAnotherAudioFile => 'Otevřít jiný audio soubor';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Opětovná analýza selhala: $error';
+  }
+
+  @override
+  String get playAction => 'Přehrát';
+
+  @override
+  String get pauseAction => 'Pozastavit';
+
+  @override
+  String get muteAction => 'Ztlumit';
+
+  @override
+  String get unmuteAction => 'Zrušit ztlumení';
+
+  @override
+  String framesCount(int count) {
+    return '$count snímků';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count vzorků';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Stupnice: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Vysoce přesná akustická ladička';
+
+  @override
+  String get scaleIntervals => 'Intervaly stupnice';
+
+  @override
+  String get noteColumn => 'Tón';
+
+  @override
+  String get centsColumn => 'Centy';
+
+  @override
+  String get ratioColumn => 'Poměr';
+
+  @override
+  String get centsOffsetColumn => 'Odchylka (centy)';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Intervaly stupňů (Centy)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Harmonické poměry frekvencí';
+
+  @override
+  String get commaLegend =>
+      'PC = Pythagorejské koma (531441/524288), SC = Syntonické koma (81/80), S = Schisma (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Základní tón: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Kvinta';
+
+  @override
+  String get modificationColumn => 'Úprava';
+
+  @override
+  String get offsetColumn => 'Odchylka';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Kvinta $index';
+  }
+
+  @override
+  String get closingGap => 'Uzavírací rozdíl';
+
+  @override
+  String get closingFifthFC => 'F – C (závěr)';
+
+  @override
+  String get importScl => 'Importovat .scl';
+
+  @override
+  String get exportScl => 'Exportovat .scl';
+
+  @override
+  String get exportSclTitle => 'Exportovat Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'Nový vlastní temperament';
+
+  @override
+  String get invalidSclFile => 'Neplatný soubor Scala (.scl).';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Import .scl selhal: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Export .scl selhal: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Smazat vlastní temperament „$name“?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count kroků na oktávu';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Musí být > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Upravit název tónu #$index';
+  }
+
+  @override
+  String get noteNameLabel => 'Název tónu';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Zadejte počet stupňů na oktávu ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Zadejte číslo';
+
+  @override
+  String get invalidInteger => 'Neplatné celé číslo';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Musí být mezi $min a $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Neplatný soubor roztaženého ladění.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Importované roztažení $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Import roztažených ladění selhal: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Export roztažených ladění selhal: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings =>
+      'Exportovat vlastní roztažená ladění';
+
+  @override
+  String get importStretchTunings => 'Importovat roztažená ladění';
+
+  @override
+  String get frequencyRequired => 'Frekvence je povinná';
+
+  @override
+  String get mustBePositiveNumber => 'Musí být kladné číslo';
+
+  @override
+  String get mustBeMax50000Hz => 'Musí být <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => 'Frekvence již existuje';
+
+  @override
+  String get stretchRequired => 'Roztažení je povinné';
+
+  @override
+  String get mustBeValidNumber => 'Musí být platné číslo';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => 'Musí být mezi -1200 a +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Oktáva $octave';
+  }
+
+  @override
+  String get standardPresets => 'Standardní předvolby';
+
+  @override
+  String get preset440Concert => '440 Hz (Komorní)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Symfonická)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Barokní)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Neplatný formát čísla';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'Frekvence musí být větší než nula';
+
+  @override
+  String get invalidInstrumentFile => 'Neplatný soubor nástroje.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Import nástrojů selhal: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Export nástrojů selhal: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Exportovat vlastní nástroje';
+
+  @override
+  String get importInstruments => 'Importovat nástroje';
+
+  @override
+  String get allSemitonesChromatic => 'Všechny půltóny (Chromaticky)';
+
+  @override
+  String get customInstrumentDefaultName => 'Vlastní nástroj';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Náhled strun ($count strun)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Výška struny $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Posuvka: ';
+
+  @override
+  String get naturalAccidental => 'Odrážka (♮)';
+
+  @override
+  String get sharpAccidental => 'Křížek (♯)';
+
+  @override
+  String get flatAccidental => 'Béčko (♭)';
+
+  @override
+  String get octaveLabel => 'Oktáva: ';
+
+  @override
+  String get selectClef => 'Vybrat klíč';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Vstup mikrofonu je zticha (zkontrolujte přepínač ztlumení).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Oprávnění k mikrofonu bylo trvale odepřeno. Otevřete Nastavení.';
+
+  @override
+  String get temperamentEditorTitle => 'Editor temperamentu';
+
+  @override
+  String get numberOfNotesTitle => 'Počet tónů';
+
+  @override
+  String get deleteLabel => 'Smazat';
+
+  @override
+  String get editLabel => 'Upravit';
 }

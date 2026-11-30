@@ -77,7 +77,7 @@ class InstrumentIconPicker extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n?.cancel ?? 'Cancel'),
         ),
       ],
     );

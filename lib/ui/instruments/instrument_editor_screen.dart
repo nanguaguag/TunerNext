@@ -246,7 +246,8 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
 
             // 2. Fretboard Strings Preview
             Text(
-              'Strings Preview (${_strings.length} Strings)',
+              l10n?.stringsPreviewCount(_strings.length) ??
+                  'Strings Preview (${_strings.length} Strings)',
               style: theme.textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -309,7 +310,11 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
             // 4. Note Pitch Adjuster for Selected String
             if (currentNote != null) ...[
               Text(
-                'Pitch for String ${_selectedStringIndex + 1}: ${currentNote.name}',
+                l10n?.pitchForString(
+                      _selectedStringIndex + 1,
+                      currentNote.name,
+                    ) ??
+                    'Pitch for String ${_selectedStringIndex + 1}: ${currentNote.name}',
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -347,9 +352,9 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                 runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('Accidental: '),
+                  Text(l10n?.accidentalLabel ?? 'Accidental: '),
                   ChoiceChip(
-                    label: const Text('Natural (♮)'),
+                    label: Text(l10n?.naturalAccidental ?? 'Natural (♮)'),
                     selected: currentNote.modifier == NoteModifier.none,
                     onSelected: (sel) {
                       if (sel) {
@@ -364,7 +369,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                     },
                   ),
                   ChoiceChip(
-                    label: const Text('Sharp (♯)'),
+                    label: Text(l10n?.sharpAccidental ?? 'Sharp (♯)'),
                     selected: currentNote.modifier == NoteModifier.sharp,
                     onSelected: (sel) {
                       if (sel) {
@@ -379,7 +384,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
                     },
                   ),
                   ChoiceChip(
-                    label: const Text('Flat (♭)'),
+                    label: Text(l10n?.flatAccidental ?? 'Flat (♭)'),
                     selected: currentNote.modifier == NoteModifier.flat,
                     onSelected: (sel) {
                       if (sel) {
@@ -400,7 +405,7 @@ class _InstrumentEditorScreenState extends State<InstrumentEditorScreen> {
               // Octave stepper
               Row(
                 children: [
-                  const Text('Octave: '),
+                  Text(l10n?.octaveLabel ?? 'Octave: '),
                   IconButton.filledTonal(
                     icon: const Icon(Icons.remove),
                     onPressed: currentNote.octave > 0

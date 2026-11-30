@@ -751,6 +751,7 @@
   "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
   "license": "License",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
+  "licenseGplShort": "GNU General Public License v3.0",
   "thirdPartyLicenses": "Third-Party Licenses",
   "thirdPartyLicensesSummary": "Open-source software licenses and copyright notices",
   "viewDetails": "View Details",
@@ -785,5 +786,296 @@
   "showStaffTargetNote": "Show target note on staff",
   "showStaffTargetNoteSummary": "Display reference pitch note head on the classical staff",
   "showStaffCurrentNote": "Show current pitch on staff",
-  "showStaffCurrentNoteSummary": "Display real-time measured singing/playing pitch on staff"
+  "showStaffCurrentNoteSummary": "Display real-time measured singing/playing pitch on staff",
+  "ok": "OK",
+  "information": "Information",
+  "importAndAnalyzeAudio": "Import & Analyze Audio",
+  "importAudioTitle": "Import Audio for Analysis",
+  "selectAudioSourcePrompt": "Select an audio source to analyze offline:",
+  "sampleWhistleTitle": "Sample Whistle Audio (Built-in)",
+  "sampleWhistleSubtitle": "High-clarity whistle test WAV (18.5s)",
+  "chooseAudioFileTitle": "Choose Audio File from Device...",
+  "chooseAudioFileSubtitle": "Standard .wav (uncompressed PCM)",
+  "sampleWhistleFileName": "Sample Whistle (WAV)",
+  "decodingAnalyzingAudio": "Decoding and analyzing audio...",
+  "audioDecodingNoticeTitle": "Audio Decoding Notice",
+  "failedToLoadAudio": "Failed to load audio: {error}\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.",
+  "@failedToLoadAudio": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "savedWavSnapshot": "Saved WAV snapshot: {target} ({bytes} bytes)",
+  "@savedWavSnapshot": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "noCapturedAudioToExport": "No captured audio available to export yet",
+  "failedToSaveWavSnapshot": "Failed to save WAV snapshot: {error}",
+  "@failedToSaveWavSnapshot": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "audioPitchAnalysis": "Audio Pitch Analysis",
+  "reanalyzeAudio": "Re-analyze Audio",
+  "analyze": "Analyze",
+  "changeAlgorithmWeighting": "Change Algorithm / Weighting",
+  "openAnotherAudioFile": "Open Another Audio File",
+  "failedToReanalyzeAudio": "Failed to re-analyze audio: {error}",
+  "@failedToReanalyzeAudio": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "playAction": "Play",
+  "pauseAction": "Pause",
+  "muteAction": "Mute",
+  "unmuteAction": "Unmute",
+  "framesCount": "{count} frames",
+  "@framesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "samplesCount": "{count} samples",
+  "@samplesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scalePrefix": "Scale: {sequence}",
+  "@scalePrefix": {
+    "placeholders": {
+      "sequence": {
+        "type": "String"
+      }
+    }
+  },
+  "highPrecisionAcousticTuner": "High-Precision Acoustic Tuner",
+  "scaleIntervals": "Scale Intervals",
+  "noteColumn": "Note",
+  "centsColumn": "Cents",
+  "ratioColumn": "Ratio",
+  "centsOffsetColumn": "Cents Offset",
+  "scaleDegreeIntervalsCents": "Scale Degree Intervals (Cents)",
+  "harmonicFrequencyRatios": "Harmonic Frequency Ratios",
+  "commaLegend": "PC = Pythagorean comma (531441/524288), SC = Syntonic comma (81/80), S = Schisma (32805/32768).",
+  "rootWithValue": "Root: {root}",
+  "@rootWithValue": {
+    "placeholders": {
+      "root": {
+        "type": "String"
+      }
+    }
+  },
+  "fifthColumn": "Fifth",
+  "modificationColumn": "Modification",
+  "offsetColumn": "Offset",
+  "fifthIndex": "Fifth {index}",
+  "@fifthIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "closingGap": "Closing gap",
+  "closingFifthFC": "F – C (closing)",
+  "importScl": "Import .scl",
+  "exportScl": "Export .scl",
+  "exportSclTitle": "Export Scala (.scl)",
+  "newCustomTemperament": "New custom temperament",
+  "invalidSclFile": "Invalid Scala (.scl) file.",
+  "failedToImportScl": "Failed to import .scl: {error}",
+  "@failedToImportScl": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToExportScl": "Failed to export .scl: {error}",
+  "@failedToExportScl": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCustomTemperamentConfirm": "Delete custom temperament \"{name}\"?",
+  "@deleteCustomTemperamentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsPerOctaveCount": "{count} steps per octave",
+  "@stepsPerOctaveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mustBeGreaterThanCents": "Must be > {cents} ¢",
+  "@mustBeGreaterThanCents": {
+    "placeholders": {
+      "cents": {
+        "type": "String"
+      }
+    }
+  },
+  "editNoteIndexName": "Edit Note #{index} Name",
+  "@editNoteIndexName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "noteNameLabel": "Note name",
+  "enterNumberOfStepsPrompt": "Enter the number of scale steps per octave ({min} – {max}):",
+  "@enterNumberOfStepsPrompt": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pleaseEnterNumber": "Please enter a number",
+  "invalidInteger": "Invalid integer",
+  "mustBeBetweenRange": "Must be between {min} and {max}",
+  "@mustBeBetweenRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "invalidStretchTuningFile": "Invalid stretch tuning file.",
+  "importedStretchName": "Imported Stretch {index}",
+  "@importedStretchName": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "failedToImportStretchTunings": "Failed to import stretch tunings: {error}",
+  "@failedToImportStretchTunings": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToExportStretchTunings": "Failed to export stretch tunings: {error}",
+  "@failedToExportStretchTunings": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCustomStretchTunings": "Export Custom Stretch Tunings",
+  "importStretchTunings": "Import stretch tunings",
+  "frequencyRequired": "Frequency is required",
+  "mustBePositiveNumber": "Must be a positive number",
+  "mustBeMax50000Hz": "Must be <= 50000 Hz",
+  "frequencyAlreadyExists": "Frequency already exists",
+  "stretchRequired": "Stretch is required",
+  "mustBeValidNumber": "Must be a valid number",
+  "mustBeBetweenPlusMinus1200": "Must be between -1200 and +1200 ¢",
+  "confirm": "Confirm",
+  "octaveNumber": "Octave {octave}",
+  "@octaveNumber": {
+    "placeholders": {
+      "octave": {
+        "type": "int"
+      }
+    }
+  },
+  "standardPresets": "Standard Presets",
+  "preset440Concert": "440 Hz (Concert)",
+  "preset442Symphony": "442 Hz (Symphony)",
+  "preset415Baroque": "415 Hz (Baroque)",
+  "preset432Verdi": "432 Hz (Verdi)",
+  "invalidNumberFormat": "Invalid number format",
+  "frequencyMustBeGreaterThanZero": "Frequency must be greater than zero",
+  "invalidInstrumentFile": "Invalid instrument file.",
+  "failedToImportInstruments": "Failed to import instruments: {error}",
+  "@failedToImportInstruments": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToExportInstruments": "Failed to export instruments: {error}",
+  "@failedToExportInstruments": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "exportCustomInstruments": "Export Custom Instruments",
+  "importInstruments": "Import instruments",
+  "allSemitonesChromatic": "All semitones (Chromatic)",
+  "customInstrumentDefaultName": "Custom Instrument",
+  "stringsPreviewCount": "Strings Preview ({count} Strings)",
+  "@stringsPreviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pitchForString": "Pitch for String {index}: {note}",
+  "@pitchForString": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "accidentalLabel": "Accidental: ",
+  "naturalAccidental": "Natural (♮)",
+  "sharpAccidental": "Sharp (♯)",
+  "flatAccidental": "Flat (♭)",
+  "octaveLabel": "Octave: ",
+  "selectClef": "Select clef",
+  "microphoneSilentMuted": "Microphone input is silent (check hardware mute switch).",
+  "audioRecordPermissionPermanentRationale": "Microphone permission is permanently denied. Open Settings to grant access.",
+  "temperamentEditorTitle": "Temperament Editor",
+  "numberOfNotesTitle": "Number of Notes",
+  "deleteLabel": "Delete",
+  "editLabel": "Edit"
 }

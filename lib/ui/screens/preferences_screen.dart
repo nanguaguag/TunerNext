@@ -82,9 +82,80 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     }
   }
 
+  String _localizedNotationLabel(String raw, AppLocalizations? l10n) {
+    switch (NotePrintOptions.parseNotationType(raw)) {
+      case NotationType.standard:
+        return l10n?.notationStandard ?? 'Standard (Regional)';
+      case NotationType.international:
+        return l10n?.notationInternational ?? 'International';
+      case NotationType.solfege:
+        return l10n?.notationSolfege ?? 'Solfège';
+      case NotationType.carnatic:
+        return l10n?.notationCarnatic ?? 'Carnatic';
+      case NotationType.hindustani:
+        return l10n?.notationHindustani ?? 'Hindustani';
+      case NotationType.byzantine:
+        return l10n?.notationByzantine ?? 'Byzantine';
+      case NotationType.vietnamese:
+        return l10n?.notationVietnamese ?? 'Vietnamese';
+    }
+  }
+
+  String _localizedOctaveLabel(String raw, AppLocalizations? l10n) {
+    switch (NotePrintOptions.parseOctaveNotation(raw)) {
+      case OctaveNotation.scientific:
+        return l10n?.octaveNotationScientific ?? 'Scientific';
+      case OctaveNotation.helmholtz:
+        return l10n?.octaveNotationHelmholtz ?? 'Helmholtz';
+      case OctaveNotation.helmholtzNumbered:
+        return l10n?.octaveNotationHelmholtzNumbered ?? 'Helmholtz numbered';
+    }
+  }
+
+  String _localizedPitchAlgoLabel(PitchAlgorithm algo, AppLocalizations? l10n) {
+    return switch (algo) {
+      PitchAlgorithm.mpm => l10n?.pitchAlgoMpm ?? 'MPM (McLeod Pitch Method)',
+      PitchAlgorithm.twm => l10n?.pitchAlgoTwm ?? 'TWM (Two-Way Mismatch)',
+      PitchAlgorithm.classic =>
+        l10n?.pitchAlgoClassic ?? 'Classic (Autocorrelation + Vocoder)',
+      PitchAlgorithm.hybridJacobsen =>
+        l10n?.pitchAlgoHybrid ?? 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)',
+      PitchAlgorithm.pyin =>
+        l10n?.pitchAlgoPyin ?? 'pYIN (Probabilistic Continuity Tracking)',
+    };
+  }
+
+  String _localizedWeightingLabel(
+    AcousticWeightingMode mode,
+    AppLocalizations? l10n,
+  ) {
+    return switch (mode) {
+      AcousticWeightingMode.none => l10n?.weightingNone ?? 'None (Flat)',
+      AcousticWeightingMode.aWeighting =>
+        l10n?.acousticWeightingA ?? 'A-Weighting',
+      AcousticWeightingMode.cWeighting =>
+        l10n?.acousticWeightingC ?? 'C-Weighting',
+    };
+  }
+
+  String _localizedWindowingLabel(
+    WindowingFunction func,
+    AppLocalizations? l10n,
+  ) {
+    return switch (func) {
+      WindowingFunction.hanning => l10n?.windowHann ?? 'Hann window',
+      WindowingFunction.hamming => l10n?.windowHamming ?? 'Hamming window',
+      WindowingFunction.tophat => l10n?.noWindow ?? 'No windowing function',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final printOptions = NotePrintOptions.fromPreferences(
+      _pref,
+      languageCode: Localizations.maybeLocaleOf(context)?.languageCode,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n?.settings ?? 'Settings')),
@@ -94,9 +165,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           PreferenceSection(title: l10n?.basic ?? 'Basic'),
           SimplePreference(
             title: l10n?.language ?? 'Language',
-            subtitle: _pref.language == null
-                ? (l10n?.systemDefault ?? 'System Default')
-                : _pref.language!,
+            subtitle: LanguageDialog.labelFor(_pref.language, l10n),
             icon: Icons.language,
             onTap: () {
               showDialog<void>(
@@ -111,7 +180,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           SimplePreference(
             title: l10n?.referenceFrequency ?? 'Reference Pitch',
             subtitle:
-                '${NotePrintOptions.fromPreferences(_pref).formatNote(_pref.referenceNote, preferFlat: _pref.preferFlat)} = ${_pref.referenceFrequency.toStringAsFixed(1)} Hz',
+                '${printOptions.formatNote(_pref.referenceNote, preferFlat: _pref.preferFlat)} = ${_pref.referenceFrequency.toStringAsFixed(1)} Hz',
             icon: Icons.music_note,
             onTap: () {
               showDialog<void>(
@@ -123,7 +192,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   detectedFrequencyListenable:
                       widget.detectedFrequencyListenable,
                   preferFlat: _pref.preferFlat,
-                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
+                  notePrintOptions: printOptions,
                   onConfirm: (n, f) {
                     _pref.setReferenceNote(n);
                     _pref.setReferenceFrequency(f);
@@ -148,7 +217,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   selectedTemperament: activeTemp,
                   customTemperaments: widget.customTemperaments,
                   rootNote: _pref.rootNote,
-                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
+                  notePrintOptions: printOptions,
                   preferFlat: _pref.preferFlat,
                   onSelectTemperament: (t) {
                     _pref.setTemperamentName(t.name);
@@ -165,7 +234,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SimplePreference(
             title: l10n?.rootNote ?? 'Root Note',
-            subtitle: NotePrintOptions.fromPreferences(_pref).formatNote(
+            subtitle: printOptions.formatNote(
               _pref.rootNote,
               withOctave: false,
               preferFlat: _pref.preferFlat,
@@ -182,7 +251,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 builder: (ctx) => RootNoteDialog(
                   initialRootNote: _pref.rootNote,
                   temperament: activeTemp,
-                  notePrintOptions: NotePrintOptions.fromPreferences(_pref),
+                  notePrintOptions: printOptions,
                   preferFlat: _pref.preferFlat,
                   onDone: (n) => _pref.setRootNote(n),
                 ),
@@ -213,7 +282,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SimplePreference(
             title: l10n?.notation ?? 'Notation',
-            subtitle: '${_pref.notationType}, ${_pref.octaveNotation}',
+            subtitle:
+                '${_localizedNotationLabel(_pref.notationType, l10n)}, ${_localizedOctaveLabel(_pref.octaveNotation, l10n)}',
             icon: Icons.queue_music,
             onTap: () {
               Navigator.of(context).push(
@@ -326,7 +396,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SimplePreference(
             title: l10n?.pitchAlgorithm ?? 'Pitch Algorithm',
-            subtitle: _pref.pitchAlgorithm.name.toUpperCase(),
+            subtitle: _localizedPitchAlgoLabel(_pref.pitchAlgorithm, l10n),
             icon: Icons.auto_graph,
             onTap: () {
               showDialog<void>(
@@ -340,7 +410,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SimplePreference(
             title: l10n?.acousticWeighting ?? 'Acoustic Weighting',
-            subtitle: _pref.acousticWeighting.name,
+            subtitle: _localizedWeightingLabel(_pref.acousticWeighting, l10n),
             icon: Icons.graphic_eq,
             onTap: () {
               showDialog<void>(
@@ -468,7 +538,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle:
                 l10n?.numMovingAverageDesc ??
                 'Taps for outlier-removing smoothing buffer',
-            valueLabel: '${_pref.numMovingAverage} frames',
+            valueLabel:
+                l10n?.framesCount(_pref.numMovingAverage) ??
+                '${_pref.numMovingAverage} frames',
             icon: Icons.timeline,
             value: _pref.numMovingAverage.toDouble(),
             min: 1.0,
@@ -507,7 +579,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           SliderPreference(
             title: l10n?.windowSize ?? 'FFT Window Size',
             subtitle: l10n?.windowSizeDesc ?? 'Analysis buffer sample length',
-            valueLabel: '${_pref.windowSize} samples',
+            valueLabel:
+                l10n?.samplesCount(_pref.windowSize) ??
+                '${_pref.windowSize} samples',
             icon: Icons.view_column,
             value: _pref.windowSizeExponent.toDouble(),
             min: 7.0,
@@ -517,7 +591,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SimplePreference(
             title: l10n?.windowingFunction ?? 'Windowing Function',
-            subtitle: _pref.windowingFunction.name,
+            subtitle: _localizedWindowingLabel(_pref.windowingFunction, l10n),
             icon: Icons.waves,
             onTap: () {
               showDialog<void>(

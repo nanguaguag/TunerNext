@@ -100,17 +100,19 @@ class _ModifyStretchTuningLineDialogState
               autofocus: true,
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'Frequency is required';
+                  return l10n?.frequencyRequired ?? 'Frequency is required';
                 }
                 final num = double.tryParse(val.trim());
                 if (num == null || !num.isFinite || num <= 0) {
-                  return 'Must be a positive number';
+                  return l10n?.mustBePositiveNumber ??
+                      'Must be a positive number';
                 }
                 if (num > 50000.0) {
-                  return 'Must be <= 50000 Hz';
+                  return l10n?.mustBeMax50000Hz ?? 'Must be <= 50000 Hz';
                 }
                 if (_isDuplicateFreq(num)) {
-                  return 'Frequency already exists';
+                  return l10n?.frequencyAlreadyExists ??
+                      'Frequency already exists';
                 }
                 return null;
               },
@@ -128,14 +130,15 @@ class _ModifyStretchTuningLineDialogState
               ),
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'Stretch is required';
+                  return l10n?.stretchRequired ?? 'Stretch is required';
                 }
                 final num = double.tryParse(val.trim());
                 if (num == null || !num.isFinite) {
-                  return 'Must be a valid number';
+                  return l10n?.mustBeValidNumber ?? 'Must be a valid number';
                 }
                 if (num.abs() > 1200.0) {
-                  return 'Must be between -1200 and +1200 ¢';
+                  return l10n?.mustBeBetweenPlusMinus1200 ??
+                      'Must be between -1200 and +1200 ¢';
                 }
                 return null;
               },

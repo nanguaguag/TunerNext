@@ -81,7 +81,7 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     final seedColor = useSystemColor ? systemAccentColor : null;
 
     return MaterialApp(
-      title: 'Tuner',
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx)?.appName ?? 'Tuner',
       debugShowCheckedModeBanner: false,
       theme: TunerTheme.light(seedColor: seedColor),
       darkTheme: TunerTheme.dark(pureBlack: pureBlack, seedColor: seedColor),
@@ -266,31 +266,47 @@ class TunerHomeScreen extends ConsumerWidget {
 
   void _openAudioAnalysis(BuildContext context, WidgetRef ref) async {
     final state = ref.read(tunerControllerProvider);
+    final outerL10n = AppLocalizations.of(context);
 
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) {
+        final l10n = AppLocalizations.of(ctx) ?? outerL10n;
         return AlertDialog(
-          title: const Text('Import Audio for Analysis'),
+          title: Text(l10n?.importAudioTitle ?? 'Import Audio for Analysis'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Select an audio source to analyze offline:'),
+              Text(
+                l10n?.selectAudioSourcePrompt ??
+                    'Select an audio source to analyze offline:',
+              ),
               const SizedBox(height: 12),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.music_note, color: Colors.blue),
-                title: const Text('Sample Whistle Audio (Built-in)'),
-                subtitle: const Text('High-clarity whistle test WAV (18.5s)'),
+                title: Text(
+                  l10n?.sampleWhistleTitle ?? 'Sample Whistle Audio (Built-in)',
+                ),
+                subtitle: Text(
+                  l10n?.sampleWhistleSubtitle ??
+                      'High-clarity whistle test WAV (18.5s)',
+                ),
                 onTap: () => Navigator.of(ctx).pop('builtin://whistle'),
               ),
               const Divider(),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.folder_open, color: Colors.orange),
-                title: const Text('Choose Audio File from Device...'),
-                subtitle: const Text('Standard .wav (uncompressed PCM)'),
+                title: Text(
+                  l10n?.chooseAudioFileTitle ??
+                      'Choose Audio File from Device...',
+                ),
+                subtitle: Text(
+                  l10n?.chooseAudioFileSubtitle ??
+                      'Standard .wav (uncompressed PCM)',
+                ),
                 onTap: () async {
                   final files = await FilePicker.pickFiles(
                     type: FileType.custom,
@@ -308,7 +324,7 @@ class TunerHomeScreen extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
+              child: Text(l10n?.cancel ?? 'Cancel'),
             ),
           ],
         );
@@ -316,20 +332,24 @@ class TunerHomeScreen extends ConsumerWidget {
     );
 
     if (choice == null || choice.isEmpty || !context.mounted) return;
+    final l10n = AppLocalizations.of(context) ?? outerL10n;
 
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const Center(
+      builder: (_) => Center(
         child: Card(
           child: Padding(
-            padding: EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 16),
-                Text('Decoding and analyzing audio...'),
+                const CircularProgressIndicator(),
+                const SizedBox(height: 16),
+                Text(
+                  l10n?.decodingAnalyzingAudio ??
+                      'Decoding and analyzing audio...',
+                ),
               ],
             ),
           ),
@@ -342,7 +362,7 @@ class TunerHomeScreen extends ConsumerWidget {
       final String fileName;
       if (choice == 'builtin://whistle') {
         decoded = await AudioFileLoader.loadDefaultTestWhistle();
-        fileName = 'Sample Whistle (WAV)';
+        fileName = l10n?.sampleWhistleFileName ?? 'Sample Whistle (WAV)';
       } else {
         decoded = await AudioFileLoader.loadFromFile(choice);
         fileName = choice.split('/').last;
@@ -415,20 +435,24 @@ class TunerHomeScreen extends ConsumerWidget {
       }
     } catch (e) {
       if (context.mounted) {
+        final errL10n = AppLocalizations.of(context) ?? l10n;
         Navigator.of(context).pop(); // dismiss loading
         showDialog<void>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Audio Decoding Notice'),
+            title: Text(
+              errL10n?.audioDecodingNoticeTitle ?? 'Audio Decoding Notice',
+            ),
             content: Text(
               e is FormatException
                   ? e.message
-                  : 'Failed to load audio: $e\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.',
+                  : (errL10n?.failedToLoadAudio('$e') ??
+                        'Failed to load audio: $e\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('OK'),
+                child: Text(errL10n?.ok ?? 'OK'),
               ),
             ],
           ),
@@ -502,6 +526,7 @@ class TunerHomeScreen extends ConsumerWidget {
             notifier.exportWavSnapshot(),
           );
           if (!context.mounted) return;
+          final exportL10n = AppLocalizations.of(context);
           switch (exportResult.status) {
             case WavExportStatus.saved:
               final target =
@@ -511,7 +536,11 @@ class TunerHomeScreen extends ConsumerWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Saved WAV snapshot: $target (${exportResult.byteCount} bytes)',
+                    exportL10n?.savedWavSnapshot(
+                          target,
+                          exportResult.byteCount,
+                        ) ??
+                        'Saved WAV snapshot: $target (${exportResult.byteCount} bytes)',
                   ),
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -521,8 +550,11 @@ class TunerHomeScreen extends ConsumerWidget {
               break;
             case WavExportStatus.empty:
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No captured audio available to export yet'),
+                SnackBar(
+                  content: Text(
+                    exportL10n?.noCapturedAudioToExport ??
+                        'No captured audio available to export yet',
+                  ),
                   behavior: SnackBarBehavior.floating,
                 ),
               );
@@ -531,7 +563,10 @@ class TunerHomeScreen extends ConsumerWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(
-                    'Failed to save WAV snapshot: ${exportResult.errorMessage ?? 'unknown error'}',
+                    exportL10n?.failedToSaveWavSnapshot(
+                          exportResult.errorMessage ?? 'unknown error',
+                        ) ??
+                        'Failed to save WAV snapshot: ${exportResult.errorMessage ?? 'unknown error'}',
                   ),
                   behavior: SnackBarBehavior.floating,
                 ),

@@ -24,7 +24,7 @@ class PitchAlgorithmDialog extends StatelessWidget {
         _buildOption(
           context,
           algorithm: PitchAlgorithm.mpm,
-          name: 'McLeod Pitch Method (MPM)',
+          name: l10n?.pitchAlgoMpm ?? 'MPM (McLeod Pitch Method)',
           desc:
               l10n?.algorithmMpmDesc ??
               'High precision, robust octave-jump suppression for strings.',
@@ -32,7 +32,7 @@ class PitchAlgorithmDialog extends StatelessWidget {
         _buildOption(
           context,
           algorithm: PitchAlgorithm.twm,
-          name: 'Two-Way Mismatch (TWM)',
+          name: l10n?.pitchAlgoTwm ?? 'TWM (Two-Way Mismatch)',
           desc:
               l10n?.algorithmTwmDesc ??
               'Harmonic spectral matching for rich/inharmonic overtones.',
@@ -40,7 +40,7 @@ class PitchAlgorithmDialog extends StatelessWidget {
         _buildOption(
           context,
           algorithm: PitchAlgorithm.classic,
-          name: 'Classic Autocorrelation',
+          name: l10n?.pitchAlgoClassic ?? 'Classic (Autocorrelation + Vocoder)',
           desc:
               l10n?.algorithmClassicDesc ??
               'FFT-based autocorrelation with parabolic peak fitting.',
@@ -48,7 +48,9 @@ class PitchAlgorithmDialog extends StatelessWidget {
         _buildOption(
           context,
           algorithm: PitchAlgorithm.hybridJacobsen,
-          name: 'Hybrid Jacobsen',
+          name:
+              l10n?.pitchAlgoHybrid ??
+              'Hybrid Jacobsen (Phase Vocoder + Jacobsen)',
           desc:
               l10n?.algorithmJacobsenDesc ??
               'Enhanced complex 3-bin phase vocoder interpolation.',
@@ -56,7 +58,8 @@ class PitchAlgorithmDialog extends StatelessWidget {
         _buildOption(
           context,
           algorithm: PitchAlgorithm.pyin,
-          name: 'pYIN (Probabilistic)',
+          name:
+              l10n?.pitchAlgoPyin ?? 'pYIN (Probabilistic Continuity Tracking)',
           desc:
               l10n?.algorithmPyinDesc ??
               'Viterbi path candidate tracking over time frames.',
@@ -187,7 +190,7 @@ class WindowingFunctionDialog extends StatelessWidget {
         _buildOption(
           context,
           func: WindowingFunction.hanning,
-          name: 'Hann (Hanning)',
+          name: l10n?.windowHann ?? 'Hann window',
           desc:
               l10n?.windowingHanningDesc ??
               'Smooth cosine taper with -31 dB side-lobe suppression.',
@@ -195,7 +198,7 @@ class WindowingFunctionDialog extends StatelessWidget {
         _buildOption(
           context,
           func: WindowingFunction.hamming,
-          name: 'Hamming',
+          name: l10n?.windowHamming ?? 'Hamming window',
           desc:
               l10n?.windowingHammingDesc ??
               'Optimized cosine window with -42 dB first side lobe.',
@@ -203,7 +206,7 @@ class WindowingFunctionDialog extends StatelessWidget {
         _buildOption(
           context,
           func: WindowingFunction.tophat,
-          name: 'Top-hat (Rectangular)',
+          name: l10n?.noWindow ?? 'No windowing function',
           desc:
               l10n?.windowingTophatDesc ??
               'Narrowest main lobe, no edge tapering.',
@@ -400,6 +403,16 @@ class LanguageDialog extends StatelessWidget {
     ('zh', '简体中文 (Chinese)'),
   ];
 
+  static String labelFor(String? code, AppLocalizations? l10n) {
+    if (code == null || code.isEmpty) {
+      return l10n?.systemDefault ?? 'System Default';
+    }
+    for (final entry in languages) {
+      if (entry.$1 == code) return entry.$2;
+    }
+    return code;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -415,13 +428,14 @@ class LanguageDialog extends StatelessWidget {
           itemBuilder: (context, index) {
             final l = languages[index];
             final isSelected = l.$1 == selectedLanguage;
+            final label = l.$1 == null ? (l10n?.systemDefault ?? l.$2) : l.$2;
 
             return ListTile(
               leading: isSelected
                   ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
                   : const Icon(Icons.radio_button_unchecked),
               title: Text(
-                l.$2,
+                label,
                 style: TextStyle(
                   fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
@@ -491,9 +505,9 @@ class AboutTunerDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'High-Precision Acoustic Tuner',
-            style: TextStyle(fontWeight: FontWeight.bold),
+          Text(
+            l10n?.highPrecisionAcousticTuner ?? 'High-Precision Acoustic Tuner',
+            style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8.0),
           Text(

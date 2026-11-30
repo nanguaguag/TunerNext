@@ -25,17 +25,36 @@ class NotePrintOptions {
   const NotePrintOptions({
     this.notationType = NotationType.standard,
     this.octaveNotation = OctaveNotation.scientific,
+    this.languageCode,
   });
 
   final NotationType notationType;
   final OctaveNotation octaveNotation;
 
+  /// Active ISO 639-1 language code used for [NotationType.standard] regional
+  /// note names (e.g. `de`/`cs`/`hu`/`uk`/`pl` H/B and `ro` do-re-mi-si).
+  final String? languageCode;
+
   /// Creates a [NotePrintOptions] instance from [AppPreferences].
-  factory NotePrintOptions.fromPreferences(AppPreferences prefs) {
+  factory NotePrintOptions.fromPreferences(
+    AppPreferences prefs, {
+    String? languageCode,
+  }) {
+    final resolvedLang = normalizeLanguageCode(languageCode ?? prefs.language);
     return NotePrintOptions(
       notationType: parseNotationType(prefs.notationType),
       octaveNotation: parseOctaveNotation(prefs.octaveNotation),
+      languageCode: resolvedLang,
     );
+  }
+
+  /// Normalizes a locale or language tag (`"de_DE"`, `"de-AT"`, `"DE"`) into a
+  /// lowercase primary ISO 639-1 language code.
+  static String? normalizeLanguageCode(String? code) {
+    if (code == null) return null;
+    final trimmed = code.trim();
+    if (trimmed.isEmpty) return null;
+    return trimmed.split(RegExp(r'[-_]')).first.toLowerCase();
   }
 
   static NotationType parseNotationType(String value) {
@@ -54,6 +73,43 @@ class NotePrintOptions {
     if (lower.contains('numbered')) return OctaveNotation.helmholtzNumbered;
     if (lower.contains('helmholtz')) return OctaveNotation.helmholtz;
     return OctaveNotation.scientific;
+  }
+
+  static const Map<BaseNote, String> _romanianNames = {
+    BaseNote.c: 'do',
+    BaseNote.d: 're',
+    BaseNote.e: 'mi',
+    BaseNote.f: 'fa',
+    BaseNote.g: 'sol',
+    BaseNote.a: 'la',
+    BaseNote.b: 'si',
+  };
+
+  /// Matches Kotlin `NotationType.Standard` regional note naming across locales:
+  /// - `de`, `cs`, `hu`, `uk`: `(B, none) -> H`, exact `(B, flat) -> B`, other `B+mod -> H+mod`
+  /// - `pl`: `B -> H` (retains modifier symbol, e.g. `H♭`, matching Kotlin `values-pl`)
+  /// - `ro`: lowercase `do-re-mi-fa-sol-la-si`
+  static String _formatStandardRegionalStem(
+    BaseNote base,
+    NoteModifier modifier,
+    String? lang,
+  ) {
+    if (lang == 'ro') {
+      final baseName = _romanianNames[base] ?? base.name.toUpperCase();
+      return '$baseName${modifier.symbol}';
+    }
+    if (base == BaseNote.b &&
+        (lang == 'de' ||
+            lang == 'cs' ||
+            lang == 'hu' ||
+            lang == 'uk' ||
+            lang == 'pl')) {
+      if (modifier == NoteModifier.flat && lang != 'pl') {
+        return 'B';
+      }
+      return 'H${modifier.symbol}';
+    }
+    return '${base.name.toUpperCase()}${modifier.symbol}';
   }
 
   static const Map<BaseNote, String> _solfegeNames = {
@@ -213,6 +269,12 @@ class NotePrintOptions {
             '${_vietnameseNames[effectiveBase] ?? effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
         break;
       case NotationType.standard:
+        stem = _formatStandardRegionalStem(
+          effectiveBase,
+          effectiveModifier,
+          normalizeLanguageCode(languageCode),
+        );
+        break;
       case NotationType.international:
         stem = '${effectiveBase.name.toUpperCase()}${effectiveModifier.symbol}';
         break;
@@ -273,10 +335,15 @@ class NotePrintOptions {
       other is NotePrintOptions &&
           runtimeType == other.runtimeType &&
           notationType == other.notationType &&
-          octaveNotation == other.octaveNotation;
+          octaveNotation == other.octaveNotation &&
+          normalizeLanguageCode(languageCode) ==
+              normalizeLanguageCode(other.languageCode);
 
   @override
-  int get hashCode => notationType.hashCode ^ octaveNotation.hashCode;
+  int get hashCode =>
+      notationType.hashCode ^
+      octaveNotation.hashCode ^
+      normalizeLanguageCode(languageCode).hashCode;
 }
 
 extension MusicalNotePrintExtension on MusicalNote {

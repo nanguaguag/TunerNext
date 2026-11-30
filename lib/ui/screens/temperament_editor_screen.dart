@@ -5,6 +5,7 @@ import '../../domain/scala/scala_note_helper.dart';
 import '../../domain/temperaments/custom_temperament.dart';
 import '../../domain/temperaments/note_names_edo_generator.dart';
 import '../../domain/temperaments/temperament.dart';
+import '../../l10n/app_localizations.dart';
 import '../temperaments/number_of_notes_dialog.dart';
 import '../temperaments/temperament_table_line.dart';
 
@@ -172,10 +173,11 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
   Widget build(BuildContext context) {
     final hasErr = _hasErrors();
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Temperament Editor'),
+        title: Text(l10n?.temperamentEditorTitle ?? 'Temperament Editor'),
         leading: IconButton(
           icon: const Icon(Icons.close),
           onPressed: () {
@@ -194,7 +196,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
                     Navigator.of(context).pop();
                   }
                 : null,
-            child: const Text('Save'),
+            child: Text(l10n?.save ?? 'Save'),
           ),
         ],
       ),
@@ -210,7 +212,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
             child: TextField(
               controller: _nameController,
               decoration: InputDecoration(
-                labelText: 'Temperament Name',
+                labelText: l10n?.temperamentName ?? 'Temperament Name',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear, size: 18),
                   onPressed: () => _nameController.clear(),
@@ -229,7 +231,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
             child: TextField(
               controller: _abbrController,
               decoration: InputDecoration(
-                labelText: 'Abbreviation',
+                labelText: l10n?.temperamentAbbreviation ?? 'Abbreviation',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear, size: 18),
                   onPressed: () => _abbrController.clear(),
@@ -248,7 +250,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
             child: TextField(
               controller: _descController,
               decoration: InputDecoration(
-                labelText: 'Description',
+                labelText: l10n?.temperamentDescription ?? 'Description',
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.clear, size: 18),
                   onPressed: () => _descController.clear(),
@@ -276,7 +278,8 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'NUMBER OF NOTES',
+                            (l10n?.noteNumber ?? 'NUMBER OF NOTES')
+                                .toUpperCase(),
                             style: theme.textTheme.labelSmall?.copyWith(
                               color: theme.colorScheme.primary,
                               fontWeight: FontWeight.bold,
@@ -284,7 +287,8 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
                           ),
                           const SizedBox(height: 4.0),
                           Text(
-                            '$_numberOfNotes steps per octave',
+                            l10n?.stepsPerOctaveCount(_numberOfNotes) ??
+                                '$_numberOfNotes steps per octave',
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                             ),
@@ -320,7 +324,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
                 Expanded(
                   flex: 3,
                   child: Text(
-                    'Note',
+                    l10n?.noteColumn ?? 'Note',
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -329,7 +333,7 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
                 Expanded(
                   flex: 4,
                   child: Text(
-                    'Cents Offset',
+                    l10n?.centsOffsetColumn ?? 'Cents Offset',
                     textAlign: TextAlign.end,
                     style: theme.textTheme.labelSmall?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -351,7 +355,10 @@ class _TemperamentEditorScreenState extends State<TemperamentEditorScreen> {
               cents: _cents[index],
               isOctaveLine: isOctave,
               errorMessage: isDecreasing
-                  ? 'Must be > ${prevCents.toStringAsFixed(2)} ¢'
+                  ? (l10n?.mustBeGreaterThanCents(
+                          prevCents.toStringAsFixed(2),
+                        ) ??
+                        'Must be > ${prevCents.toStringAsFixed(2)} ¢')
                   : null,
               onCentsChanged: (newVal) {
                 setState(() {

@@ -61,8 +61,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PitchAlgorithmDialog), findsOneWidget);
-      expect(find.text('Two-Way Mismatch (TWM)'), findsOneWidget);
-      await tester.tap(find.text('Two-Way Mismatch (TWM)'));
+      expect(find.text('TWM (Two-Way Mismatch)'), findsOneWidget);
+      await tester.tap(find.text('TWM (Two-Way Mismatch)'));
       await tester.pumpAndSettle();
 
       expect(pref.pitchAlgorithm, PitchAlgorithm.twm);

@@ -109,8 +109,11 @@ class TunerAppState {
   final Color? systemAccentColor;
 
   /// Active musical note notation and octave representation settings.
-  NotePrintOptions get notePrintOptions =>
-      NotePrintOptions.fromPreferences(preferences);
+  NotePrintOptions get notePrintOptions => NotePrintOptions.fromPreferences(
+    preferences,
+    languageCode:
+        preferences.language ?? PlatformDispatcher.instance.locale.languageCode,
+  );
 
   TunerAppState copyWith({
     AppPreferences? preferences,

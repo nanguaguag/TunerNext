@@ -16,6 +16,7 @@ import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../dsp/analysis/offline_audio_analyzer.dart';
+import '../../l10n/app_localizations.dart';
 import '../instruments/instruments_screen.dart';
 import '../instruments/string_with_info.dart';
 import '../instruments/strings.dart';
@@ -447,9 +448,15 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
         }
       } catch (e) {
         if (mounted) {
+          final l10n = AppLocalizations.of(context);
           setState(() => _isAnalyzing = false);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to re-analyze audio: $e')),
+            SnackBar(
+              content: Text(
+                l10n?.failedToReanalyzeAudio('$e') ??
+                    'Failed to re-analyze audio: $e',
+              ),
+            ),
           );
         }
       }
@@ -494,31 +501,44 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
 
         return StatefulBuilder(
           builder: (context, setDlgState) {
+            final l10n = AppLocalizations.of(context);
             return AlertDialog(
-              title: const Text('Re-analyze Audio'),
+              title: Text(l10n?.reanalyzeAudio ?? 'Re-analyze Audio'),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Pitch Algorithm:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    '${l10n?.pitchAlgorithm ?? 'Pitch Algorithm'}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   DropdownButton<PitchAlgorithm>(
                     value: tempAlgo,
                     isExpanded: true,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: PitchAlgorithm.mpm,
-                        child: Text('MPM (McLeod)'),
+                        child: Text(l10n?.pitchAlgoMpm ?? 'MPM (McLeod)'),
                       ),
                       DropdownMenuItem(
                         value: PitchAlgorithm.twm,
-                        child: Text('TWM (Two-Way Mismatch)'),
+                        child: Text(
+                          l10n?.pitchAlgoTwm ?? 'TWM (Two-Way Mismatch)',
+                        ),
                       ),
                       DropdownMenuItem(
                         value: PitchAlgorithm.classic,
-                        child: Text('Classic (Autocorrelation)'),
+                        child: Text(
+                          l10n?.pitchAlgoClassic ?? 'Classic (Autocorrelation)',
+                        ),
+                      ),
+                      DropdownMenuItem(
+                        value: PitchAlgorithm.hybridJacobsen,
+                        child: Text(l10n?.pitchAlgoHybrid ?? 'Hybrid Jacobsen'),
+                      ),
+                      DropdownMenuItem(
+                        value: PitchAlgorithm.pyin,
+                        child: Text(l10n?.pitchAlgoPyin ?? 'pYIN'),
                       ),
                     ],
                     onChanged: (val) {
@@ -526,25 +546,30 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  const Text(
-                    'Acoustic Weighting:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    '${l10n?.acousticWeighting ?? 'Acoustic Weighting'}:',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   DropdownButton<AcousticWeightingMode>(
                     value: tempWeight,
                     isExpanded: true,
-                    items: const [
+                    items: [
                       DropdownMenuItem(
                         value: AcousticWeightingMode.none,
-                        child: Text('None (Flat)'),
+                        child: Text(l10n?.weightingNone ?? 'None (Flat)'),
                       ),
                       DropdownMenuItem(
                         value: AcousticWeightingMode.cWeighting,
-                        child: Text('C-Weighting (Wide)'),
+                        child: Text(
+                          l10n?.acousticWeightingC ?? 'C-Weighting (Wide)',
+                        ),
                       ),
                       DropdownMenuItem(
                         value: AcousticWeightingMode.aWeighting,
-                        child: Text('A-Weighting (Speech/Noise Cut)'),
+                        child: Text(
+                          l10n?.acousticWeightingA ??
+                              'A-Weighting (Speech/Noise Cut)',
+                        ),
                       ),
                     ],
                     onChanged: (val) {
@@ -556,14 +581,14 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(l10n?.cancel ?? 'Cancel'),
                 ),
                 FilledButton(
                   onPressed: () {
                     Navigator.of(ctx).pop();
                     _reanalyze(tempAlgo, tempWeight);
                   },
-                  child: const Text('Analyze'),
+                  child: Text(l10n?.analyze ?? 'Analyze'),
                 ),
               ],
             );
@@ -576,6 +601,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final compactHeight = MediaQuery.sizeOf(context).height < 400;
     final outline = PlotWindowOutline(
       lineWidth: 1.0,
@@ -588,7 +614,10 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Audio Pitch Analysis', style: TextStyle(fontSize: 16)),
+            Text(
+              l10n?.audioPitchAnalysis ?? 'Audio Pitch Analysis',
+              style: const TextStyle(fontSize: 16),
+            ),
             Text(
               widget.fileName,
               style: theme.textTheme.bodySmall?.copyWith(
@@ -600,13 +629,15 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.tune),
-            tooltip: 'Change Algorithm / Weighting',
+            tooltip:
+                l10n?.changeAlgorithmWeighting ??
+                'Change Algorithm / Weighting',
             onPressed: _showConfigDialog,
           ),
           if (widget.onSelectNewFile != null)
             IconButton(
               icon: const Icon(Icons.file_open_outlined),
-              tooltip: 'Open Another Audio File',
+              tooltip: l10n?.openAnotherAudioFile ?? 'Open Another Audio File',
               onPressed: widget.onSelectNewFile,
             ),
         ],
@@ -761,7 +792,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                               icon: Icon(
                                 _isPlaying ? Icons.pause : Icons.play_arrow,
                               ),
-                              tooltip: _isPlaying ? 'Pause' : 'Play',
+                              tooltip: _isPlaying
+                                  ? (l10n?.pauseAction ?? 'Pause')
+                                  : (l10n?.playAction ?? 'Play'),
                               onPressed: _togglePlayback,
                             ),
                             const SizedBox(width: 8.0),
@@ -769,7 +802,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
                               icon: Icon(
                                 _isMuted ? Icons.volume_off : Icons.volume_up,
                               ),
-                              tooltip: _isMuted ? 'Unmute' : 'Mute',
+                              tooltip: _isMuted
+                                  ? (l10n?.unmuteAction ?? 'Unmute')
+                                  : (l10n?.muteAction ?? 'Mute'),
                               onPressed: _toggleMute,
                             ),
                           ],

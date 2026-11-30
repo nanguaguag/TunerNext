@@ -99,7 +99,9 @@ class AboutScreen extends StatelessWidget {
               showDialog<void>(
                 context: context,
                 builder: (ctx) => AlertDialog(
-                  title: const Text('GNU General Public License v3.0'),
+                  title: Text(
+                    l10n?.licenseGplShort ?? 'GNU General Public License v3.0',
+                  ),
                   content: const SingleChildScrollView(
                     child: Text(
                       'Tuner is free software: you can redistribute it and/or modify '

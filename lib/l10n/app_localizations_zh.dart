@@ -1347,7 +1347,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cancel => '取消';
 
   @override
-  String get confirm => '确定';
+  String get confirm => '确认';
 
   @override
   String get actions => '操作';
@@ -1485,6 +1485,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get licenseGpl => 'GNU 通用公共许可证第 3 版 (GPLv3)';
 
   @override
+  String get licenseGplShort => 'GNU 通用公共许可证 v3.0';
+
+  @override
   String get thirdPartyLicenses => '完整第三方依赖许可';
 
   @override
@@ -1590,4 +1593,362 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get showStaffCurrentNoteSummary => '在五线谱右侧以浮动连续音分偏移实时标示演奏/演唱音符';
+
+  @override
+  String get information => '信息';
+
+  @override
+  String get importAndAnalyzeAudio => '导入并分析音频';
+
+  @override
+  String get importAudioTitle => '导入音频进行分析';
+
+  @override
+  String get selectAudioSourcePrompt => '选择要离线分析的音频源：';
+
+  @override
+  String get sampleWhistleTitle => '内置示例口哨音频';
+
+  @override
+  String get sampleWhistleSubtitle => '高清晰度口哨测试 WAV（18.5 秒）';
+
+  @override
+  String get chooseAudioFileTitle => '从设备选择音频文件...';
+
+  @override
+  String get chooseAudioFileSubtitle => '标准 .wav（未压缩 PCM）';
+
+  @override
+  String get sampleWhistleFileName => '示例口哨 (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => '正在解码并分析音频...';
+
+  @override
+  String get audioDecodingNoticeTitle => '音频解码提示';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return '加载音频失败：$error\n\n请选择未压缩的标准 WAV (.wav) 文件，或使用内置示例口哨音频。';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return '已保存 WAV 快照：$target（$bytes 字节）';
+  }
+
+  @override
+  String get noCapturedAudioToExport => '暂无已捕获的可导出音频';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return '保存 WAV 快照失败：$error';
+  }
+
+  @override
+  String get audioPitchAnalysis => '音频音高分析';
+
+  @override
+  String get reanalyzeAudio => '重新分析音频';
+
+  @override
+  String get analyze => '分析';
+
+  @override
+  String get changeAlgorithmWeighting => '更改算法 / 计权';
+
+  @override
+  String get openAnotherAudioFile => '打开其他音频文件';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return '重新分析音频失败：$error';
+  }
+
+  @override
+  String get playAction => '播放';
+
+  @override
+  String get pauseAction => '暂停';
+
+  @override
+  String get muteAction => '静音';
+
+  @override
+  String get unmuteAction => '取消静音';
+
+  @override
+  String framesCount(int count) {
+    return '$count 帧';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count 采样点';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return '音阶：$sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => '高精度声学调音器';
+
+  @override
+  String get scaleIntervals => '音阶音程';
+
+  @override
+  String get noteColumn => '音符';
+
+  @override
+  String get centsColumn => '音分';
+
+  @override
+  String get ratioColumn => '音程比';
+
+  @override
+  String get centsOffsetColumn => '音分偏移';
+
+  @override
+  String get scaleDegreeIntervalsCents => '音阶各级音程（音分）';
+
+  @override
+  String get harmonicFrequencyRatios => '谐波频率比';
+
+  @override
+  String get commaLegend =>
+      'PC = 毕达哥拉斯音差 (531441/524288)，SC = 谐音音差 (81/80)，S = 裂音差 (32805/32768)。';
+
+  @override
+  String rootWithValue(String root) {
+    return '主音：$root';
+  }
+
+  @override
+  String get fifthColumn => '五度';
+
+  @override
+  String get modificationColumn => '微调';
+
+  @override
+  String get offsetColumn => '偏移';
+
+  @override
+  String fifthIndex(int index) {
+    return '第 $index 个五度';
+  }
+
+  @override
+  String get closingGap => '闭合差';
+
+  @override
+  String get closingFifthFC => 'F – C（闭合）';
+
+  @override
+  String get importScl => '导入 .scl';
+
+  @override
+  String get exportScl => '导出 .scl';
+
+  @override
+  String get exportSclTitle => '导出 Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => '新建自定义律制';
+
+  @override
+  String get invalidSclFile => '无效的 Scala (.scl) 文件。';
+
+  @override
+  String failedToImportScl(String error) {
+    return '导入 .scl 失败：$error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return '导出 .scl 失败：$error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return '确定要删除自定义律制“$name”吗？';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '每八度 $count 阶';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return '必须大于 $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return '编辑第 #$index 音名称';
+  }
+
+  @override
+  String get noteNameLabel => '音符名称';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return '请输入每八度的音阶阶数（$min – $max）：';
+  }
+
+  @override
+  String get pleaseEnterNumber => '请输入数字';
+
+  @override
+  String get invalidInteger => '无效整数';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return '必须介于 $min 与 $max 之间';
+  }
+
+  @override
+  String get invalidStretchTuningFile => '无效的延展调音文件。';
+
+  @override
+  String importedStretchName(int index) {
+    return '导入的延展调音 $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return '导入延展调音失败：$error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return '导出延展调音失败：$error';
+  }
+
+  @override
+  String get exportCustomStretchTunings => '导出自定义延展调音';
+
+  @override
+  String get importStretchTunings => '导入延展调音';
+
+  @override
+  String get frequencyRequired => '必须填写频率';
+
+  @override
+  String get mustBePositiveNumber => '必须为正数';
+
+  @override
+  String get mustBeMax50000Hz => '必须 <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => '该频率已存在';
+
+  @override
+  String get stretchRequired => '必须填写延展值';
+
+  @override
+  String get mustBeValidNumber => '必须是有效数字';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 => '必须介于 -1200 与 +1200 ¢ 之间';
+
+  @override
+  String octaveNumber(int octave) {
+    return '第 $octave 八度';
+  }
+
+  @override
+  String get standardPresets => '标准预设';
+
+  @override
+  String get preset440Concert => '440 Hz（音乐会标准）';
+
+  @override
+  String get preset442Symphony => '442 Hz（交响乐标准）';
+
+  @override
+  String get preset415Baroque => '415 Hz（巴洛克）';
+
+  @override
+  String get preset432Verdi => '432 Hz（威尔第）';
+
+  @override
+  String get invalidNumberFormat => '无效的数字格式';
+
+  @override
+  String get frequencyMustBeGreaterThanZero => '频率必须大于零';
+
+  @override
+  String get invalidInstrumentFile => '无效的乐器文件。';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return '导入乐器失败：$error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return '导出乐器失败：$error';
+  }
+
+  @override
+  String get exportCustomInstruments => '导出自定义乐器';
+
+  @override
+  String get importInstruments => '导入乐器';
+
+  @override
+  String get allSemitonesChromatic => '全半音阶（十二平均/半音模式）';
+
+  @override
+  String get customInstrumentDefaultName => '自定义乐器';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return '弦音预览（$count 根弦）';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return '第 $index 弦音高：$note';
+  }
+
+  @override
+  String get accidentalLabel => '变音记号：';
+
+  @override
+  String get naturalAccidental => '还原 (♮)';
+
+  @override
+  String get sharpAccidental => '升号 (♯)';
+
+  @override
+  String get flatAccidental => '降号 (♭)';
+
+  @override
+  String get octaveLabel => '八度：';
+
+  @override
+  String get selectClef => '选择谱号';
+
+  @override
+  String get microphoneSilentMuted => '麦克风输入静音（请检查硬件静音开关）。';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      '麦克风权限已被永久拒绝，请在系统设置中开启权限。';
+
+  @override
+  String get temperamentEditorTitle => '律制编辑器';
+
+  @override
+  String get numberOfNotesTitle => '音符数量';
+
+  @override
+  String get deleteLabel => '删除';
+
+  @override
+  String get editLabel => '编辑';
 }

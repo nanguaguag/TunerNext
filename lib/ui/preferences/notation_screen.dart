@@ -29,6 +29,7 @@ class _NotationScreenState extends State<NotationScreen> {
     String description,
     String sequence,
   ) {
+    final l10n = AppLocalizations.of(context);
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -40,7 +41,7 @@ class _NotationScreenState extends State<NotationScreen> {
             Text(description),
             const SizedBox(height: 12.0),
             Text(
-              'Scale: $sequence',
+              l10n?.scalePrefix(sequence) ?? 'Scale: $sequence',
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],
@@ -48,7 +49,7 @@ class _NotationScreenState extends State<NotationScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('OK'),
+            child: Text(l10n?.ok ?? 'OK'),
           ),
         ],
       ),
@@ -175,7 +176,7 @@ class _NotationScreenState extends State<NotationScreen> {
               subtitle: Text(opt.$3),
               trailing: IconButton(
                 icon: const Icon(Icons.info_outline, size: 22),
-                tooltip: 'Information',
+                tooltip: l10n?.information ?? 'Information',
                 onPressed: () => _showExplanationDialog(opt.$2, opt.$4, opt.$5),
               ),
               onTap: () {
@@ -212,7 +213,7 @@ class _NotationScreenState extends State<NotationScreen> {
               subtitle: Text(opt.$3),
               trailing: IconButton(
                 icon: const Icon(Icons.info_outline, size: 22),
-                tooltip: 'Information',
+                tooltip: l10n?.information ?? 'Information',
                 onPressed: () => _showExplanationDialog(opt.$2, opt.$4, opt.$5),
               ),
               onTap: () {

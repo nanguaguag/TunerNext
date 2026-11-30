@@ -441,7 +441,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get doubleBassEadg => 'Contrabas';
 
   @override
-  String get equalTemperament12 => 'Equal temperament';
+  String get equalTemperament12 => 'Temperament egal';
 
   @override
   String equalTemperamentX(int divisions) {
@@ -461,7 +461,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String equalTemperamentXAbbr(int divisions) {
-    return 'EDO $divisions';
+    return '$divisions-EDO';
   }
 
   @override
@@ -477,7 +477,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pureTuningDesc => 'Limită de 5, gamă asimetrică';
 
   @override
-  String get pureTuningAbbr => 'Just';
+  String get pureTuningAbbr => 'Pură';
 
   @override
   String get quarterCommaMeanTone => 'Ton mediu de ¼ comă';
@@ -674,33 +674,33 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get keySignatureSharp =>
-      'Key signature: one more sharp or one less flat';
+      'Armură: un diez în plus sau un bemol în minus';
 
   @override
   String get keySignatureFlat =>
-      'Key signature: one more flat or one less sharp';
+      'Armură: un bemol în plus sau un diez în minus';
 
   @override
-  String get staffClef => 'Clef';
+  String get staffClef => 'Cheie';
 
   @override
-  String get staffClefGrand => 'Piano (treble and bass)';
+  String get staffClefGrand => 'Pian (sol și fa)';
 
   @override
-  String get staffClefTreble => 'Treble';
+  String get staffClefTreble => 'Cheia sol';
 
   @override
-  String get staffClefTenor => 'Tenor (octave treble)';
+  String get staffClefTenor => 'Tenor (sol la octavă)';
 
   @override
-  String get staffClefBass => 'Bass';
+  String get staffClefBass => 'Cheia fa';
 
   @override
-  String get chromaticAsStaff => 'Chromatic tuner as note staff';
+  String get chromaticAsStaff => 'Acordor cromatic pe portativ';
 
   @override
   String get chromaticAsStaffSummary =>
-      'Show the target note on a staff instead of the list of all notes';
+      'Afișează nota țintă pe portativ în locul listei de note';
 
   @override
   String get ok => 'OK';
@@ -858,16 +858,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String soundSourceInvalidBufferSize(int error) {
-    return 'Recording audio is not supported with the current settings (error $error).';
+    return 'Înregistrarea audio nu este acceptată cu aceste setări (eroare $error).';
   }
 
   @override
   String get soundSourceMicrophoneUnavailable =>
-      'Cannot access the microphone. Another app might be using it.';
+      'Nu se poate accesa microfonul. Poate fi utilizat de altă aplicație.';
 
   @override
   String soundSourceReadFailed(int error) {
-    return 'Recording from the microphone failed (error $error). Another app might be using it.';
+    return 'Înregistrarea de la microfon a eșuat (eroare $error). Poate fi utilizată de altă aplicație.';
   }
 
   @override
@@ -1061,7 +1061,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get octaveNotationHelmholtzDescription => '… Do, Do do do\' …';
 
   @override
-  String get octaveNotationHelmholtzNumbered => 'Helmholtz numeric';
+  String get octaveNotationHelmholtzNumbered => 'Helmholtz numerotată';
 
   @override
   String get octaveNotationHelmholtzNumberedDescription => '… Do₁ Do do do¹ …';
@@ -1100,95 +1100,94 @@ class AppLocalizationsRo extends AppLocalizations {
   String get romanian => 'Română';
 
   @override
-  String get advancedAcousticDsp => 'Advanced Acoustic DSP';
+  String get advancedAcousticDsp => 'DSP acustic avansat';
 
   @override
-  String get pitchAlgorithm => 'Pitch Detection Engine';
+  String get pitchAlgorithm => 'Motor de detectare a înălțimii';
 
   @override
   String get pitchAlgorithmSummary =>
-      'Select core frequency tracking algorithm (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
+      'Selectează algoritmul principal (Classic, MPM, TWM, pYIN, Hybrid Jacobsen).';
 
   @override
-  String get pitchAlgoClassic => 'Classic (Autocorrelation + Vocoder)';
+  String get pitchAlgoClassic => 'Classic (Autocorelare + Vocoder)';
 
   @override
   String get pitchAlgoClassicDescription =>
-      'Baseline algorithm. Combines time-domain autocorrelation and FFT phase vocoder.';
+      'Algoritm de bază ce combină autocorelarea temporală și vocoderul de fază FFT.';
 
   @override
-  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Phase Vocoder + Jacobsen)';
+  String get pitchAlgoHybrid => 'Hybrid Jacobsen (Vocoder + Jacobsen)';
 
   @override
   String get pitchAlgoHybridDescription =>
-      'Uses 3-bin complex FFT interpolation to prevent integer bin phase jumps on high notes.';
+      'Interpolare FFT complexă pe 3 benzi pentru a evita salturile de fază pe note acute.';
 
   @override
-  String get pitchAlgoMpm => 'MPM (McLeod Pitch Method)';
+  String get pitchAlgoMpm => 'MPM (Metoda McLeod)';
 
   @override
   String get pitchAlgoMpmDescription =>
-      'Normalized Square Difference Function (NSDF) with first-peak selection to eliminate octave errors.';
+      'Funcție de diferență pătratică normalizată (NSDF) care previne erorile de octavă.';
 
   @override
   String get pitchAlgoTwm => 'TWM (Two-Way Mismatch)';
 
   @override
   String get pitchAlgoTwmDescription =>
-      'Bidirectional harmonic matching with inharmonicity compensation. Excels at missing fundamentals.';
+      'Potrivire armonică bidirecțională cu compensare a inarmonicității.';
 
   @override
-  String get pitchAlgoPyin => 'pYIN (Probabilistic Continuity Tracking)';
+  String get pitchAlgoPyin => 'pYIN (Urmărire probabilistică continuă)';
 
   @override
   String get pitchAlgoPyinDescription =>
-      'Probabilistic multi-candidate pitch tracking with temporal continuity smoothing.';
+      'Urmărire probabilistică multi-candidat cu netezire temporală.';
 
   @override
-  String get octaveJumpGate => 'Attack Octave Jump Gate';
+  String get octaveJumpGate => 'Filtru de salt de octavă la atac';
 
   @override
   String get octaveJumpGateSummary =>
-      'Suppresses transient octave jumping (such as violin bow-scratch overtones causing pitch indicators to fly off-screen on attack).';
+      'Suprimă salturile tranzitorii de octavă la atacul sunetului.';
 
   @override
-  String get medianFilter => 'Anti-Jitter Median Filter';
+  String get medianFilter => 'Filtru median anti-jitter';
 
   @override
   String get medianFilterSummary =>
-      'Applies a 3-tap weighted median filter before moving average to eliminate erratic single-sample jumps on high violin notes without adding latency.';
+      'Aplică un filtru median ponderat cu 3 eșantioane înaintea mediei mobile.';
 
   @override
-  String get acousticWeighting => 'Acoustic Weighting';
+  String get acousticWeighting => 'Ponderare acustică';
 
   @override
   String get acousticWeightingSummary =>
-      'Applies A-weighting matching the human ear to heavily attenuate 50Hz/60Hz mains hum and HVAC room noise.';
+      'Aplică curba A pentru a atenua brumul de 50/60 Hz și zgomotul ambiental.';
 
   @override
-  String get acousticWeightingNone => 'Flat (No weighting)';
+  String get acousticWeightingNone => 'Plană (Fără ponderare)';
 
   @override
   String get acousticWeightingNoneDescription =>
-      'Linear frequency response with no filtering.';
+      'Răspuns în frecvență liniar fără filtrare.';
 
   @override
-  String get acousticWeightingA =>
-      'A-Weighting (Human hearing, eliminates hum)';
+  String get acousticWeightingA => 'Ponderare A (Auz uman)';
 
   @override
   String get acousticWeightingADescription =>
-      'IEC 61672 A-weighting curve; heavily attenuates low-frequency hum and HVAC noise (Recommended).';
+      'Curba IEC 61672 A; atenuează puternic brumul grav (Recomandat).';
 
   @override
-  String get acousticWeightingC => 'C-Weighting (High volume)';
+  String get acousticWeightingC => 'Ponderare C (Volum ridicat)';
 
   @override
   String get acousticWeightingCDescription =>
-      'Standard C-weighting curve for high sound pressure levels.';
+      'Curba standard C pentru niveluri ridicate de presiune acustică.';
 
   @override
-  String get instrumentTuner => 'Acordor instrumente';
+  String get instrumentTuner => 'Acordor de instrumente';
 
   @override
   String get scientificTuner => 'Acordor științific';
@@ -1197,19 +1196,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String get selectInstrument => 'Selectează instrumentul';
 
   @override
-  String get referencePitchDialogTitle => 'Înălțime de referință A4 (Hz)';
+  String get referencePitchDialogTitle => 'Frecvență de referință La4 (Hz)';
 
   @override
-  String get unlock => 'Deblocare';
+  String get unlock => 'Deblochează';
 
   @override
   String get retry => 'Reîncearcă';
 
   @override
-  String get dismiss => 'Ignoră';
+  String get dismiss => 'Închide';
 
   @override
-  String get resetTo440hz => 'Resetează la 440 Hz';
+  String get resetTo440hz => 'Resetează 440 Hz';
 
   @override
   String get exportWav => 'Exportă WAV';
@@ -1220,7 +1219,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get noRecordingData => 'Nu există date de înregistrare pentru export';
+  String get noRecordingData => 'Nu există date de înregistrare de exportat';
 
   @override
   String exportFailed(String error) {
@@ -1228,7 +1227,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get restoreAutoDetection => 'Restaurează detectarea automată';
+  String get restoreAutoDetection => 'Restabilește detectarea automată';
 
   @override
   String lockedString(String note) {
@@ -1236,137 +1235,135 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get italian => 'Italiană';
+  String get italian => 'Italiano';
 
   @override
-  String get russian => 'Rusă';
+  String get russian => 'Русский';
 
   @override
-  String get japanese => 'Japoneză';
+  String get japanese => '日本語';
 
   @override
-  String get portuguese => 'Portugheză';
+  String get portuguese => 'Português';
 
   @override
-  String get czech => 'Cehă';
+  String get czech => 'Čeština';
 
   @override
-  String get swedish => 'Suedeză';
+  String get swedish => 'Svenska';
 
   @override
-  String get spanish => 'Spaniolă';
+  String get spanish => 'Español';
 
   @override
-  String get vietnamese => 'Vietnameză';
+  String get vietnamese => 'Tiếng Việt';
 
   @override
   String get keepScreenOnDesc =>
-      'Previne stingerea ecranului în timpul acordării';
+      'Împiedică oprirea ecranului în timpul acordării';
 
   @override
-  String get toleranceDesc =>
-      'Prag de toleranță pentru indicatorul verde de acordaj';
+  String get toleranceDesc => 'Prag de precizie pentru indicatorul verde';
 
   @override
   String get preferFlatDesc =>
-      'Afișează alterațiile ca bemol în loc de diez (♭)';
+      'Afișează alterațiile ca bemoli (♭) în loc de diezi';
 
   @override
-  String get chromaticAsStaffDesc => 'Afișează portativul în modul cromatic';
+  String get chromaticAsStaffDesc =>
+      'Afișează portativul muzical în modul cromatic';
 
   @override
-  String get sensitivityDesc =>
-      'Prag de sensibilitate la intrare pentru detecție';
+  String get sensitivityDesc => 'Prag de câștig la intrare pentru detectare';
 
   @override
   String get octaveJumpGateDesc =>
-      'Elimină atacurile tranzitorii de dublare armonică';
+      'Elimină dublările armonice tranzitorii la atac';
 
   @override
   String get medianFilterDesc =>
-      'Filtrează vârfurile anomale izolate de frecvență';
+      'Filtrează vârfurile anomale dintr-un singur cadru';
 
   @override
   String get scientificModeDesc =>
-      'Activează spectrul FFT și analizele de corelație';
+      'Activează vederile de spectru FFT și autocorelare';
 
   @override
   String get numMovingAverageDesc =>
-      'Puncte de medie mobilă pentru eliminarea valorilor aberante';
+      'Număr de cadre pentru tamponul mediei mobile';
 
   @override
-  String get windowSizeDesc => 'Dimensiunea eșantionului bufferului de analiză';
+  String get windowSizeDesc => 'Lungimea ferestrei de analiză în eșantioane';
 
   @override
-  String get overlapDesc => 'Suprapunerea cadrelor consecutive de analiză';
+  String get overlapDesc => 'Suprapunerea ferestrelor de analiză consecutive';
 
   @override
   String get pitchHistoryDurationDesc =>
-      'Fereastra de timp afișată pe graficul istoricului';
+      'Fereastra temporală afișată în graficul de istoric';
 
   @override
-  String get jumpToNewPitchDirect =>
-      'Trecere directă la noua frecvență detectată';
+  String get jumpToNewPitchDirect => 'Salt direct la noua înălțime';
 
   @override
   String jumpToNewPitchMultiple(int count) {
-    return 'După $count frecvențe similare';
+    return 'După $count rezultate similare';
   }
 
   @override
   String get audioCaptureDesc =>
-      'Capacitate buffer export WAV (0s dezactivează butonul)';
+      'Capacitatea tamponului WAV (0 s dezactivează exportul)';
 
   @override
   String get audioCaptureDisabled => 'Dezactivat';
 
   @override
   String get displayOnLockScreenDesc =>
-      'Permite acordorului să rămână activ pe ecranul blocat';
+      'Permite utilizarea acordorului pe ecranul blocat';
 
   @override
   String get resetAllSettingsDesc =>
       'Restabilește parametrii impliciți din fabrică';
 
   @override
-  String get aboutTunerDesc => 'Specificații despre versiune și arhitectură';
+  String get aboutTunerDesc => 'Versiune și specificații tehnice';
 
   @override
-  String get resetSettingsConfirmTitle => 'Resetare setări';
+  String get resetSettingsConfirmTitle => 'Resetează setările';
 
   @override
   String get resetSettingsConfirmMessage =>
-      'Sigur doriți să resetați toate setările la valorile din fabrică? Această acțiune este ireversibilă.';
+      'Sigur doriți să restabiliți toate setările implicite? Această acțiune este ireversibilă.';
 
   @override
   String get algorithmMpmDesc =>
-      'Precizie înaltă, suprimare robustă a salturilor de octavă.';
+      'Precizie ridicată și suprimare robustă a erorilor de octavă.';
 
   @override
   String get algorithmTwmDesc =>
-      'Potrivire spectrală armonică pentru armonice bogate/inarmonice.';
+      'Potrivire spectrală armonică pentru armonice complexe.';
 
   @override
   String get algorithmClassicDesc =>
-      'Autocorelație bazată pe FFT cu ajustare parabolică a vârfurilor.';
+      'Autocorelare FFT cu interpolare parabolică a vârfului.';
 
   @override
   String get algorithmJacobsenDesc =>
-      'Interpolare avansată vocoder de fază cu 3 bin-uri complexe.';
+      'Interpolare complexă pe 3 benzi pentru vocoderul de fază.';
 
   @override
   String get algorithmPyinDesc =>
-      'Urmărire a candidaților prin algoritmul Viterbi în timp.';
+      'Urmărire probabilistică Viterbi între cadre.';
 
   @override
-  String get weightingNone => 'Fără (Liniar)';
+  String get weightingNone => 'Fără (Plană)';
 
   @override
-  String get weightingNoneDesc => 'Spectru audio liniar neponderat.';
+  String get weightingNoneDesc => 'Spectru de frecvență liniar neponderat.';
 
   @override
   String get windowingTophatDesc =>
-      'Fără atenuare (rezoluție maximă în frecvență).';
+      'Fără fereastră de atenuare (rezoluție maximă).';
 
   @override
   String get windowingHammingDesc =>
@@ -1374,275 +1371,641 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get windowingHanningDesc =>
-      'Fereastră cos² lină cu atenuare puternică a lobilor.';
+      'Fereastră cos² lină cu atenuare laterală puternică.';
 
   @override
-  String get pureBlackOled => 'Negru Pur (OLED)';
+  String get pureBlackOled => 'Negru pur (OLED)';
 
   @override
-  String get cancel => 'Anulare';
+  String get cancel => 'Anulează';
 
   @override
-  String get confirm => 'Confirmare';
+  String get confirm => 'Confirmă';
 
   @override
   String get actions => 'Acțiuni';
 
   @override
-  String get searchStretchTuningsHint => 'Caută acordaje întinse...';
+  String get searchStretchTuningsHint => 'Caută acordaje extinse...';
 
   @override
-  String get deleteStretchTuning => 'Șterge acordajul întins';
+  String get deleteStretchTuning => 'Șterge acordajul extins';
 
   @override
   String deleteStretchTuningConfirm(String name) {
-    return 'Sigur doriți să ștergeți \"$name\"?';
+    return 'Sigur doriți să ștergeți „$name”?';
   }
 
   @override
-  String get newStretchTuning => 'Acordaj întins nou';
+  String get newStretchTuning => 'Acordaj extins nou';
 
   @override
   String get noStretchPointsDefined =>
-      'Niciun punct de întindere definit.\nApasă + pentru a adăuga.';
+      'Niciun punct definit.\nAtingeți + pentru a adăuga.';
 
   @override
-  String get editStretchPoint => 'Editează punctul de întindere';
+  String get editStretchPoint => 'Editează punctul';
 
   @override
-  String get addStretchPoint => 'Adaugă punct de întindere';
+  String get addStretchPoint => 'Adaugă punct';
 
   @override
   String get frequencyHz => 'Frecvență (Hz)';
 
   @override
-  String get stretchCents => 'Întindere (Cenți)';
+  String get stretchCents => 'Extindere (Cenți)';
 
   @override
-  String get frequencyMustBeIncreasing => 'Trebuie să fie > decât precedenta';
+  String get frequencyMustBeIncreasing => 'Trebuie să fie > anterior';
 
   @override
-  String get createNewStretchTuning => 'Creează acordaj întins';
+  String get createNewStretchTuning => 'Creează acordaj extins';
 
   @override
-  String get predefinedSection => 'PREDEFINIT';
+  String get predefinedSection => 'PREDEFINITE';
 
   @override
-  String get customSection => 'PERSONALIZAT';
+  String get customSection => 'PERSONALIZATE';
 
   @override
-  String get searchInstruments => 'Search instruments...';
+  String get searchInstruments => 'Caută instrumente...';
 
   @override
-  String get customInstruments => 'Custom Instruments';
+  String get customInstruments => 'Instrumente personalizate';
 
   @override
-  String get predefinedInstruments => 'Predefined Instruments';
+  String get predefinedInstruments => 'Instrumente predefinite';
 
   @override
-  String get newInstrument => 'New Instrument';
+  String get newInstrument => 'Instrument nou';
 
   @override
-  String get deleteInstrument => 'Delete Instrument';
+  String get deleteInstrument => 'Șterge instrumentul';
 
   @override
   String deleteInstrumentConfirm(String name) {
-    return 'Are you sure you want to delete \"$name\"?';
+    return 'Sigur doriți să ștergeți „$name”?';
   }
 
   @override
-  String get instrumentNameEmpty => 'Instrument name cannot be empty';
+  String get instrumentNameEmpty => 'Numele instrumentului nu poate fi gol';
 
   @override
-  String get addString => 'Add String';
+  String get addString => 'Adaugă coardă';
 
   @override
-  String get deleteString => 'Delete String';
+  String get deleteString => 'Șterge coardă';
 
   @override
-  String get selectIcon => 'Select Icon';
+  String get selectIcon => 'Selectează pictograma';
 
   @override
-  String get duplicate => 'Duplicate';
+  String get duplicate => 'Duplică';
 
   @override
-  String get guitarDropD => '6-string guitar (Drop D)';
+  String get guitarDropD => 'Chitară 6 corzi (Drop D)';
 
   @override
-  String get guitarDadgad => '6-string guitar (DADGAD)';
+  String get guitarDadgad => 'Chitară 6 corzi (DADGAD)';
 
   @override
-  String get guitarOpenD => '6-string guitar (Open D)';
+  String get guitarOpenD => 'Chitară 6 corzi (Open D)';
 
   @override
-  String get guitarOpenG => '6-string guitar (Open G)';
+  String get guitarOpenG => 'Chitară 6 corzi (Open G)';
 
   @override
-  String get banjo => '5-string banjo';
+  String get banjo => 'Banjo 5 corzi';
 
   @override
-  String get mandolin => 'Mandolin';
+  String get mandolin => 'Mandolină';
 
   @override
-  String get viola => 'Viola';
+  String get viola => 'Violă';
 
   @override
-  String get uiSection => 'UI & Appearance';
+  String get uiSection => 'Interfață și aspect';
 
   @override
-  String get waveformStrokeWidth => 'Waveform line thickness';
+  String get waveformStrokeWidth => 'Grosimea liniei undei';
 
   @override
   String waveformStrokeWidthSummary(String width) {
-    return 'Stroke width of the pitch trajectory graph: $width px';
+    return 'Grosimea liniei graficului de înălțime: $width px';
   }
 
   @override
-  String get aboutApp => 'About';
+  String get aboutApp => 'Despre';
 
   @override
   String get aboutAppSummary =>
-      'Version, repository, license, and third-party notices';
+      'Versiune, cod sursă, licență și notificări terțe';
 
   @override
   String get appDescription =>
-      'High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.';
+      'Acordor cromatic multiplatformă de înaltă precizie cu algoritmi DSP avansați și temperamente istorice.';
 
   @override
-  String get version => 'Version';
+  String get version => 'Versiune';
 
   @override
-  String get sourceCode => 'Source Code Repository';
+  String get sourceCode => 'Depozit cod sursă';
 
   @override
   String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
 
   @override
-  String get license => 'License';
+  String get license => 'Licență';
 
   @override
-  String get licenseGpl => 'GNU General Public License v3.0 (GPLv3)';
+  String get licenseGpl => 'Licență Publică Generală GNU v3.0 (GPLv3)';
 
   @override
-  String get thirdPartyLicenses => 'Third-Party Licenses';
+  String get licenseGplShort => 'Licență Publică Generală GNU v3.0';
+
+  @override
+  String get thirdPartyLicenses => 'Licențe terțe';
 
   @override
   String get thirdPartyLicensesSummary =>
-      'Open-source software licenses and copyright notices';
+      'Licențe open-source și notificări privind drepturile de autor';
 
   @override
-  String get viewDetails => 'View Details';
+  String get viewDetails => 'Vezi detalii';
 
   @override
-  String get notationSettings => 'Notation System';
+  String get notationSettings => 'Sistem de notație';
 
   @override
   String get notationSettingsSummary =>
-      'Note naming conventions and octave styles';
+      'Convenții ale numelor de note și stiluri de octavă';
 
   @override
-  String get octaveNotation => 'Octave notation';
+  String get octaveNotation => 'Notație octavă';
 
   @override
-  String get notationStandard => 'Standard (Regional)';
+  String get notationStandard => 'Standard (Regională)';
 
   @override
   String get notationStandardDesc =>
-      'Regional pitch names (C, D, E, F, G, A, B/H depending on language)';
+      'Nume regionale (do-re-mi-fa-sol-la-si sau C-D-E-...)';
 
   @override
   String get notationInternationalDesc =>
-      'Standard Latin pitch names with B (never H)';
+      'Nume latine internaționale cu B (niciodată H)';
 
   @override
-  String get notationSolfegeDesc =>
-      'Fixed-Do syllables (Do, Re, Mi, Fa, Sol, La, Si)';
+  String get notationSolfegeDesc => 'Silabe fixe (Do, Re, Mi, Fa, Sol, La, Si)';
 
   @override
   String get notationCarnaticDesc =>
-      'Classical South Indian Swara notation (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
+      'Notație carnatică clasică Swara (Sa, Ri, Ga, Ma, Pa, Dha, Ni)';
 
   @override
   String get notationHindustaniDesc =>
-      'Classical North Indian Swara notation with Komal and Tivra variants';
+      'Notație hindustană clasică Swara cu variante Komal și Tivra';
 
   @override
   String get notationByzantineDesc =>
-      'Traditional Eastern liturgical neume names (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
+      'Nume liturgice bizantine tradiționale (Ni, Pa, Vou, Gha, Dhi, Ke, Zo)';
 
   @override
   String get notationVietnameseDesc =>
-      'Traditional Vietnamese ngũ cung note names (Hò, Xự, Xang, Xê, Cống)';
+      'Nume tradiționale vietnameze ngũ cung (Hò, Xự, Xang, Xê, Cống)';
 
   @override
-  String get octaveScientific => 'Scientific (C4, A4)';
+  String get octaveScientific => 'Științifică (C4, A4)';
 
   @override
   String get octaveScientificDesc =>
-      'Acoustic scientific pitch notation with integer octave index';
+      'Notație științifică acustică cu indice întreg de octavă';
 
   @override
   String get octaveHelmholtz => 'Helmholtz (c\', a\')';
 
   @override
   String get octaveHelmholtzDesc =>
-      'Classical Helmholtz notation using sub-primes and primes';
+      'Notație clasică Helmholtz cu apostrofuri și indici';
 
   @override
-  String get mpmParams => 'MPM Algorithm Parameters';
+  String get mpmParams => 'Parametri algoritm MPM';
 
   @override
-  String get mpmCutoffClarity => 'Cutoff Clarity';
+  String get mpmCutoffClarity => 'Prag de claritate';
 
   @override
   String get mpmCutoffClaritySummary =>
-      'Normalized square difference threshold for periodicity detection';
+      'Pragul diferenței pătratice normalizate pentru periodicitate';
 
   @override
-  String get mpmPeakThresholdRatio => 'Peak Threshold Ratio';
+  String get mpmPeakThresholdRatio => 'Raport prag de vârf';
 
   @override
   String get mpmPeakThresholdRatioSummary =>
-      'Fraction of max peak used for sub-harmonic peak acceptance';
+      'Fracțiunea maximului pentru acceptarea vârfurilor subarmonice';
 
   @override
-  String get twmParams => 'TWM Algorithm Parameters';
+  String get twmParams => 'Parametri algoritm TWM';
 
   @override
-  String get twmMaxHarmonics => 'Max Evaluated Harmonics';
+  String get twmMaxHarmonics => 'Nr. max armonice evaluate';
 
   @override
   String get twmMaxHarmonicsSummary =>
-      'Number of harmonic peaks compared against the candidate fundamental';
+      'Numărul de vârfuri armonice comparate cu fundamentala';
 
   @override
-  String get twmInharmonicity => 'String Inharmonicity (B)';
+  String get twmInharmonicity => 'Inarmonicitatea corzii (B)';
 
   @override
   String get twmInharmonicitySummary =>
-      'Stiff string dispersion coefficient for acoustic pianos and harpsichords';
+      'Coeficientul de dispersie al corzilor rigide pentru piane și clavecine';
 
   @override
-  String get twmMaxMismatchError => 'Max Mismatch Error Threshold';
+  String get twmMaxMismatchError => 'Prag max. eroare de nepotrivire';
 
   @override
   String get twmMaxMismatchErrorSummary =>
-      'Rejection threshold for mismatched spectral peak patterns';
+      'Pragul de respingere pentru modele spectrale nepotrivite';
 
   @override
-  String get staffDisplaySettings => 'Staff Display Options';
+  String get staffDisplaySettings => 'Opțiuni afișare portativ';
 
   @override
-  String get showStaffTargetNote => 'Show target note on staff';
+  String get showStaffTargetNote => 'Arată nota țintă pe portativ';
 
   @override
   String get showStaffTargetNoteSummary =>
-      'Display reference pitch note head on the classical staff';
+      'Afișează nota de referință pe portativul clasic';
 
   @override
-  String get showStaffCurrentNote => 'Show current pitch on staff';
+  String get showStaffCurrentNote => 'Arată înălțimea curentă pe portativ';
 
   @override
   String get showStaffCurrentNoteSummary =>
-      'Display real-time measured singing/playing pitch on staff';
+      'Afișează înălțimea măsurată în timp real pe portativ';
+
+  @override
+  String get information => 'Informații';
+
+  @override
+  String get importAndAnalyzeAudio => 'Importă și analizează audio';
+
+  @override
+  String get importAudioTitle => 'Importă audio pentru analiză';
+
+  @override
+  String get selectAudioSourcePrompt =>
+      'Selectați o sursă audio pentru analiza offline:';
+
+  @override
+  String get sampleWhistleTitle => 'Audio fluierat eșantion (încorporat)';
+
+  @override
+  String get sampleWhistleSubtitle => 'Fișier WAV de test clar (18,5 s)';
+
+  @override
+  String get chooseAudioFileTitle => 'Alegeți fișier audio de pe dispozitiv...';
+
+  @override
+  String get chooseAudioFileSubtitle => 'WAV standard (.wav PCM necomprimat)';
+
+  @override
+  String get sampleWhistleFileName => 'Eșantion fluierat (WAV)';
+
+  @override
+  String get decodingAnalyzingAudio => 'Decodare și analiză audio...';
+
+  @override
+  String get audioDecodingNoticeTitle => 'Notificare decodare audio';
+
+  @override
+  String failedToLoadAudio(String error) {
+    return 'Încărcarea audio a eșuat: $error\n\nSelectați un fișier WAV standard necomprimat (.wav) sau eșantionul încorporat.';
+  }
+
+  @override
+  String savedWavSnapshot(String target, int bytes) {
+    return 'Instantaneu WAV salvat: $target ($bytes octeți)';
+  }
+
+  @override
+  String get noCapturedAudioToExport =>
+      'Nu există încă audio capturat pentru export';
+
+  @override
+  String failedToSaveWavSnapshot(String error) {
+    return 'Salvarea fișierului WAV a eșuat: $error';
+  }
+
+  @override
+  String get audioPitchAnalysis => 'Analiza înălțimii audio';
+
+  @override
+  String get reanalyzeAudio => 'Reanalizează audio';
+
+  @override
+  String get analyze => 'Analizează';
+
+  @override
+  String get changeAlgorithmWeighting => 'Schimbă algoritmul / ponderarea';
+
+  @override
+  String get openAnotherAudioFile => 'Deschide alt fișier audio';
+
+  @override
+  String failedToReanalyzeAudio(String error) {
+    return 'Reanalizarea audio a eșuat: $error';
+  }
+
+  @override
+  String get playAction => 'Redă';
+
+  @override
+  String get pauseAction => 'Pauză';
+
+  @override
+  String get muteAction => 'Dezactivează sunetul';
+
+  @override
+  String get unmuteAction => 'Activează sunetul';
+
+  @override
+  String framesCount(int count) {
+    return '$count cadre';
+  }
+
+  @override
+  String samplesCount(int count) {
+    return '$count eșantioane';
+  }
+
+  @override
+  String scalePrefix(String sequence) {
+    return 'Gamă: $sequence';
+  }
+
+  @override
+  String get highPrecisionAcousticTuner => 'Acordor acustic de înaltă precizie';
+
+  @override
+  String get scaleIntervals => 'Intervalele gamei';
+
+  @override
+  String get noteColumn => 'Notă';
+
+  @override
+  String get centsColumn => 'Cenți';
+
+  @override
+  String get ratioColumn => 'Raport';
+
+  @override
+  String get centsOffsetColumn => 'Deviație (cenți)';
+
+  @override
+  String get scaleDegreeIntervalsCents => 'Intervale trepte gamă (Cenți)';
+
+  @override
+  String get harmonicFrequencyRatios => 'Raporturi armonice de frecvență';
+
+  @override
+  String get commaLegend =>
+      'PC = Comă pitagoreică (531441/524288), SC = Comă sintonică (81/80), S = Schismă (32805/32768).';
+
+  @override
+  String rootWithValue(String root) {
+    return 'Tonică: $root';
+  }
+
+  @override
+  String get fifthColumn => 'Cvintă';
+
+  @override
+  String get modificationColumn => 'Modificare';
+
+  @override
+  String get offsetColumn => 'Deviație';
+
+  @override
+  String fifthIndex(int index) {
+    return 'Cvinta $index';
+  }
+
+  @override
+  String get closingGap => 'Eroare de închidere';
+
+  @override
+  String get closingFifthFC => 'F – C (închidere)';
+
+  @override
+  String get importScl => 'Importă .scl';
+
+  @override
+  String get exportScl => 'Exportă .scl';
+
+  @override
+  String get exportSclTitle => 'Exportă Scala (.scl)';
+
+  @override
+  String get newCustomTemperament => 'Temperament personalizat nou';
+
+  @override
+  String get invalidSclFile => 'Fișier Scala (.scl) invalid.';
+
+  @override
+  String failedToImportScl(String error) {
+    return 'Importul .scl a eșuat: $error';
+  }
+
+  @override
+  String failedToExportScl(String error) {
+    return 'Exportul .scl a eșuat: $error';
+  }
+
+  @override
+  String deleteCustomTemperamentConfirm(String name) {
+    return 'Ștergeți temperamentul personalizat „$name”?';
+  }
+
+  @override
+  String stepsPerOctaveCount(int count) {
+    return '$count trepte pe octavă';
+  }
+
+  @override
+  String mustBeGreaterThanCents(String cents) {
+    return 'Trebuie să fie > $cents ¢';
+  }
+
+  @override
+  String editNoteIndexName(int index) {
+    return 'Editează numele notei #$index';
+  }
+
+  @override
+  String get noteNameLabel => 'Nume notă';
+
+  @override
+  String enterNumberOfStepsPrompt(int min, int max) {
+    return 'Introduceți numărul de trepte pe octavă ($min – $max):';
+  }
+
+  @override
+  String get pleaseEnterNumber => 'Introduceți un număr';
+
+  @override
+  String get invalidInteger => 'Întreg invalid';
+
+  @override
+  String mustBeBetweenRange(int min, int max) {
+    return 'Trebuie să fie între $min și $max';
+  }
+
+  @override
+  String get invalidStretchTuningFile => 'Fișier de acordaj extins invalid.';
+
+  @override
+  String importedStretchName(int index) {
+    return 'Acordaj extins importat $index';
+  }
+
+  @override
+  String failedToImportStretchTunings(String error) {
+    return 'Importul acordajelor extinse a eșuat: $error';
+  }
+
+  @override
+  String failedToExportStretchTunings(String error) {
+    return 'Exportul acordajelor extinse a eșuat: $error';
+  }
+
+  @override
+  String get exportCustomStretchTunings =>
+      'Exportă acordajele extinse personalizate';
+
+  @override
+  String get importStretchTunings => 'Importă acordaje extinse';
+
+  @override
+  String get frequencyRequired => 'Frecvența este obligatorie';
+
+  @override
+  String get mustBePositiveNumber => 'Trebuie să fie un număr pozitiv';
+
+  @override
+  String get mustBeMax50000Hz => 'Trebuie să fie <= 50000 Hz';
+
+  @override
+  String get frequencyAlreadyExists => 'Frecvența există deja';
+
+  @override
+  String get stretchRequired => 'Extinderea este obligatorie';
+
+  @override
+  String get mustBeValidNumber => 'Trebuie să fie un număr valid';
+
+  @override
+  String get mustBeBetweenPlusMinus1200 =>
+      'Trebuie să fie între -1200 și +1200 ¢';
+
+  @override
+  String octaveNumber(int octave) {
+    return 'Octava $octave';
+  }
+
+  @override
+  String get standardPresets => 'Presetări standard';
+
+  @override
+  String get preset440Concert => '440 Hz (Concert)';
+
+  @override
+  String get preset442Symphony => '442 Hz (Simfonic)';
+
+  @override
+  String get preset415Baroque => '415 Hz (Baroc)';
+
+  @override
+  String get preset432Verdi => '432 Hz (Verdi)';
+
+  @override
+  String get invalidNumberFormat => 'Format numeric invalid';
+
+  @override
+  String get frequencyMustBeGreaterThanZero =>
+      'Frecvența trebuie să fie mai mare ca zero';
+
+  @override
+  String get invalidInstrumentFile => 'Fișier de instrument invalid.';
+
+  @override
+  String failedToImportInstruments(String error) {
+    return 'Importul instrumentelor a eșuat: $error';
+  }
+
+  @override
+  String failedToExportInstruments(String error) {
+    return 'Exportul instrumentelor a eșuat: $error';
+  }
+
+  @override
+  String get exportCustomInstruments => 'Exportă instrumentele personalizate';
+
+  @override
+  String get importInstruments => 'Importă instrumente';
+
+  @override
+  String get allSemitonesChromatic => 'Toate semitonurile (Cromatic)';
+
+  @override
+  String get customInstrumentDefaultName => 'Instrument personalizat';
+
+  @override
+  String stringsPreviewCount(int count) {
+    return 'Previzualizare corzi ($count corzi)';
+  }
+
+  @override
+  String pitchForString(int index, String note) {
+    return 'Înălțimea corzii $index: $note';
+  }
+
+  @override
+  String get accidentalLabel => 'Alterație: ';
+
+  @override
+  String get naturalAccidental => 'Becar (♮)';
+
+  @override
+  String get sharpAccidental => 'Diez (♯)';
+
+  @override
+  String get flatAccidental => 'Bemol (♭)';
+
+  @override
+  String get octaveLabel => 'Octavă: ';
+
+  @override
+  String get selectClef => 'Selectează cheia';
+
+  @override
+  String get microphoneSilentMuted =>
+      'Intrarea microfonului este mută (verificați comutatorul hardware).';
+
+  @override
+  String get audioRecordPermissionPermanentRationale =>
+      'Permisiunea pentru microfon a fost refuzată permanent. Deschideți Setările.';
+
+  @override
+  String get temperamentEditorTitle => 'Editor temperament';
+
+  @override
+  String get numberOfNotesTitle => 'Număr de note';
+
+  @override
+  String get deleteLabel => 'Șterge';
+
+  @override
+  String get editLabel => 'Editează';
 }
