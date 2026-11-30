@@ -46,6 +46,7 @@ class TunerAppState {
     this.frameSeq = 0,
     this.isAudioRunning = false,
     this.audioError,
+    this.isHardwareMuted = false,
     this.systemAccentColor,
   });
 
@@ -104,6 +105,7 @@ class TunerAppState {
   final int frameSeq;
   final bool isAudioRunning;
   final AudioSourceError? audioError;
+  final bool isHardwareMuted;
   final Color? systemAccentColor;
 
   /// Active musical note notation and octave representation settings.
@@ -144,6 +146,7 @@ class TunerAppState {
     bool? isAudioRunning,
     AudioSourceError? audioError,
     bool clearAudioError = false,
+    bool? isHardwareMuted,
     Color? systemAccentColor,
     bool clearSystemAccentColor = false,
   }) {
@@ -184,6 +187,7 @@ class TunerAppState {
       frameSeq: frameSeq ?? this.frameSeq,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,
       audioError: clearAudioError ? null : (audioError ?? this.audioError),
+      isHardwareMuted: isHardwareMuted ?? this.isHardwareMuted,
       systemAccentColor: clearSystemAccentColor
           ? null
           : (systemAccentColor ?? this.systemAccentColor),

@@ -45,6 +45,7 @@ class TunerController extends Notifier<TunerAppState> {
   late TargetNoteAutoDetection _targetDetector;
   StreamSubscription<AudioAnalysisResult>? _analysisSubscription;
   StreamSubscription<AudioSourceError?>? _errorSubscription;
+  StreamSubscription<bool>? _mutedSubscription;
   AppPreferences? _preferences;
 
   @override
@@ -65,6 +66,7 @@ class TunerController extends Notifier<TunerAppState> {
       _syncDisplayOnLockScreen(false);
       _analysisSubscription?.cancel();
       _errorSubscription?.cancel();
+      _mutedSubscription?.cancel();
       _audioCoordinator.dispose();
       _preferences?.removeListener(_onPreferencesChanged);
       _preferences = null;
@@ -274,6 +276,13 @@ class TunerController extends Notifier<TunerAppState> {
       );
     });
 
+    await _mutedSubscription?.cancel();
+    _mutedSubscription = _audioCoordinator.hardwareMutedStream.listen((
+      bool muted,
+    ) {
+      state = state.copyWith(isHardwareMuted: muted);
+    });
+
     await _audioCoordinator.start(
       preferences: state.preferences,
       forceMock: forceMock,
@@ -302,6 +311,10 @@ class TunerController extends Notifier<TunerAppState> {
     await _audioCoordinator.stop();
     await startAudioPipeline();
   }
+
+  /// Opens OS application settings for granting microphone permission when permanently denied.
+  Future<bool> openAudioSettings() =>
+      _audioCoordinator.openPermissionSettings();
 
   void _onAudioAnalysisResult(AudioAnalysisResult result) {
     double? detectedFreq;

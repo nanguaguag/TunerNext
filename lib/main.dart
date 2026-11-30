@@ -493,7 +493,9 @@ class TunerHomeScreen extends ConsumerWidget {
         windowSize: state.preferences.windowSize,
         overlap: state.preferences.overlapPercent / 100.0,
         audioError: state.audioError,
+        isHardwareMuted: state.isHardwareMuted,
         onRetryAudio: notifier.retryAudioPipeline,
+        onOpenAudioSettings: notifier.openAudioSettings,
         onOpenInstrumentList: () => _openInstruments(context, ref, state),
         onExportWav: () async {
           final exportResult = await WavExportHelper.exportWav(
@@ -575,7 +577,9 @@ class TunerHomeScreen extends ConsumerWidget {
       windowSize: state.preferences.windowSize,
       overlap: state.preferences.overlapPercent / 100.0,
       audioError: state.audioError,
+      isHardwareMuted: state.isHardwareMuted,
       onRetryAudio: notifier.retryAudioPipeline,
+      onOpenAudioSettings: notifier.openAudioSettings,
       onOpenScientificMode: () => notifier.setScientificMode(true),
       onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
       onOpenPreferences: () => _openPreferences(context, state),

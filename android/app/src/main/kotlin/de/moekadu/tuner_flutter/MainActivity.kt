@@ -1,9 +1,16 @@
 package de.moekadu.tuner_flutter
 
+import android.content.Context
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
@@ -43,5 +50,51 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "de.moekadu.tuner/audio_route",
+        ).setStreamHandler(
+            object : EventChannel.StreamHandler {
+                private var callback: AudioDeviceCallback? = null
+                private var audioManager: AudioManager? = null
+
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && events != null) {
+                        val manager = getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                        audioManager = manager
+                        val cb = object : AudioDeviceCallback() {
+                            private var initialized = false
+
+                            override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) {
+                                if (!initialized) {
+                                    initialized = true
+                                    return
+                                }
+                                if (addedDevices?.any { it.isSource } == true) {
+                                    events.success("added")
+                                }
+                            }
+
+                            override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) {
+                                if (removedDevices?.any { it.isSource } == true) {
+                                    events.success("removed")
+                                }
+                            }
+                        }
+                        callback = cb
+                        manager?.registerAudioDeviceCallback(cb, Handler(Looper.getMainLooper()))
+                    }
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && callback != null) {
+                        audioManager?.unregisterAudioDeviceCallback(callback)
+                    }
+                    callback = null
+                    audioManager = null
+                }
+            },
+        )
     }
 }

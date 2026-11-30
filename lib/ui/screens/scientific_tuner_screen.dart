@@ -69,7 +69,9 @@ class ScientificTunerScreen extends StatefulWidget {
     this.windowSize = 2048,
     this.overlap = 0.75,
     this.audioError,
+    this.isHardwareMuted = false,
     this.onRetryAudio,
+    this.onOpenAudioSettings,
     this.onNavigateUp,
     this.onOpenPreferences,
     this.onOpenInstrumentTunerMode,
@@ -124,7 +126,9 @@ class ScientificTunerScreen extends StatefulWidget {
   final int windowSize;
   final double overlap;
   final AudioSourceError? audioError;
+  final bool isHardwareMuted;
   final VoidCallback? onRetryAudio;
+  final VoidCallback? onOpenAudioSettings;
   final VoidCallback? onNavigateUp;
   final VoidCallback? onOpenPreferences;
   final VoidCallback? onOpenInstrumentTunerMode;
@@ -387,7 +391,10 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               AudioErrorBanner(
                 error: widget.audioError!,
                 onRetry: widget.onRetryAudio,
-              ),
+                onOpenSettings: widget.onOpenAudioSettings,
+              )
+            else if (widget.isHardwareMuted)
+              const HardwareMutedBanner(),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(

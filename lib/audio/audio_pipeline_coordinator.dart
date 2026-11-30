@@ -19,20 +19,32 @@ import 'wave_writer.dart';
 /// real-time telemetry distribution, and WAV recording buffers.
 class AudioPipelineCoordinator {
   AudioPipelineCoordinator({
-    this.sampleRate = AcousticConstants.defaultSampleRate,
+    int sampleRate = AcousticConstants.defaultSampleRate,
     this.audioSourceFactory,
-  }) : _waveRingBuffer = AudioRingBuffer(
+    PermissionService? permissionService,
+    this.silenceWatchdogSamples,
+  }) : _activeSampleRate = sampleRate,
+       _permissionService =
+           permissionService ?? const PluginPermissionService(),
+       _waveRingBuffer = AudioRingBuffer(
          capacity: sampleRate * 10,
        ); // 10s ring buffer
 
-  final int sampleRate;
+  int _activeSampleRate;
+  int get sampleRate => _activeSampleRate;
   final AudioSource Function(int sampleRate)? audioSourceFactory;
-  final AudioRingBuffer _waveRingBuffer;
+  final PermissionService _permissionService;
+
+  /// Number of consecutive exact-zero samples before raising the hardware-mute watchdog warning.
+  /// Defaults to 3 seconds at the active sample rate when null.
+  final int? silenceWatchdogSamples;
+  AudioRingBuffer _waveRingBuffer;
 
   AudioProcessingIsolate? _isolate;
   AudioSource? _audioSource;
   StreamSubscription<Float32List>? _sampleSubscription;
   StreamSubscription<AudioSourceState>? _sourceStateSubscription;
+  StreamSubscription<int>? _sampleRateSubscription;
   StreamSubscription<AudioAnalysisResult>? _resultSubscription;
   StreamSubscription<WorkerErrorMessage>? _workerErrorSubscription;
 
@@ -41,6 +53,9 @@ class AudioPipelineCoordinator {
   bool get isRunning => _isRunning;
   AudioSourceError? _lastError;
   AudioSourceError? get lastError => _lastError;
+  int _consecutiveZeroSamples = 0;
+  bool _isHardwareMuted = false;
+  bool get isHardwareMuted => _isHardwareMuted;
 
   int _waveWriterDuration = 1;
   PitchAlgorithm? _lastAlgorithm;
@@ -67,6 +82,48 @@ class AudioPipelineCoordinator {
   final StreamController<AudioSourceError?> _errorStreamController =
       StreamController<AudioSourceError?>.broadcast();
   Stream<AudioSourceError?> get errorStream => _errorStreamController.stream;
+
+  final StreamController<bool> _hardwareMutedController =
+      StreamController<bool>.broadcast();
+  Stream<bool> get hardwareMutedStream => _hardwareMutedController.stream;
+
+  Future<bool> openPermissionSettings() => _permissionService.openAppSettings();
+
+  void _setHardwareMuted(bool muted) {
+    if (_isHardwareMuted != muted) {
+      _isHardwareMuted = muted;
+      if (!_hardwareMutedController.isClosed) {
+        _hardwareMutedController.add(muted);
+      }
+    }
+  }
+
+  void _updateSilenceWatchdog(Float32List chunk) {
+    var allZero = true;
+    for (var i = 0; i < chunk.length; i++) {
+      if (chunk[i] != 0.0) {
+        allZero = false;
+        break;
+      }
+    }
+    if (allZero) {
+      _consecutiveZeroSamples += chunk.length;
+      final threshold = silenceWatchdogSamples ?? (_activeSampleRate * 3);
+      if (threshold > 0 && _consecutiveZeroSamples >= threshold) {
+        _setHardwareMuted(true);
+      }
+    } else {
+      _consecutiveZeroSamples = 0;
+      _setHardwareMuted(false);
+    }
+  }
+
+  void _applyNegotiatedSampleRate(int nextRate) {
+    if (nextRate <= 0 || nextRate == _activeSampleRate) return;
+    _activeSampleRate = nextRate;
+    _waveRingBuffer = AudioRingBuffer(capacity: nextRate * 10);
+    _isolate?.configure(sampleRate: nextRate);
+  }
 
   void _setError(AudioSourceError? error) {
     _lastError = error;
@@ -193,11 +250,25 @@ class AudioPipelineCoordinator {
       } else {
         _audioSource =
             audioSourceFactory?.call(sampleRate) ??
-            MicrophoneAudioSource(sampleRate: sampleRate);
+            MicrophoneAudioSource(
+              sampleRate: sampleRate,
+              removeDcOffset: true,
+              permissionService: _permissionService,
+            );
       }
+
+      if (_audioSource case final MicrophoneAudioSource micSource) {
+        _sampleRateSubscription = micSource.sampleRateStream.listen(
+          _applyNegotiatedSampleRate,
+        );
+      }
+
+      _consecutiveZeroSamples = 0;
+      _setHardwareMuted(false);
 
       _sampleSubscription = _audioSource!.sampleStream.listen(
         (Float32List chunk) {
+          _updateSilenceWatchdog(chunk);
           if (_waveWriterDuration > 0) {
             _waveRingBuffer.write(chunk);
           }
@@ -235,6 +306,9 @@ class AudioPipelineCoordinator {
       });
 
       await _audioSource!.start();
+      if (_audioSource != null) {
+        _applyNegotiatedSampleRate(_audioSource!.sampleRate);
+      }
 
       if (_audioSource?.state == AudioSourceState.recording) {
         _isRunning = true;
@@ -460,6 +534,8 @@ class AudioPipelineCoordinator {
   /// Gracefully stops audio capture and processing.
   Future<void> stop() async {
     _isRunning = false;
+    _consecutiveZeroSamples = 0;
+    _setHardwareMuted(false);
     _clearCachedPreferences();
 
     await _sampleSubscription?.cancel();
@@ -467,6 +543,9 @@ class AudioPipelineCoordinator {
 
     await _sourceStateSubscription?.cancel();
     _sourceStateSubscription = null;
+
+    await _sampleRateSubscription?.cancel();
+    _sampleRateSubscription = null;
 
     await _resultSubscription?.cancel();
     _resultSubscription = null;
@@ -491,5 +570,6 @@ class AudioPipelineCoordinator {
     await stop();
     await _analysisStreamController.close();
     await _errorStreamController.close();
+    await _hardwareMutedController.close();
   }
 }

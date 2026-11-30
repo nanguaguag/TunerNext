@@ -4,18 +4,27 @@ import '../../audio/audio_source_interface.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Compact non-overflowing banner surfacing microphone permission or hardware errors
-/// with a retry action.
+/// with retry and OS settings actions.
 class AudioErrorBanner extends StatelessWidget {
-  const AudioErrorBanner({super.key, required this.error, this.onRetry});
+  const AudioErrorBanner({
+    super.key,
+    required this.error,
+    this.onRetry,
+    this.onOpenSettings,
+  });
 
   final AudioSourceError error;
   final VoidCallback? onRetry;
+  final VoidCallback? onOpenSettings;
 
   String _resolveMessage(AppLocalizations? l10n) {
     return switch (error) {
-      PermissionDeniedError() =>
-        l10n?.audioRecordPermissionRationale ??
-            'Grant microphone access to start tuning.',
+      PermissionDeniedError(:final isPermanentlyDenied) =>
+        isPermanentlyDenied
+            ? (l10n?.audioRecordPermissionRationale ??
+                  'Microphone permission is permanently denied. Open Settings to grant access.')
+            : (l10n?.audioRecordPermissionRationale ??
+                  'Grant microphone access to start tuning.'),
       AudioReadFailedError(:final code) =>
         l10n?.soundSourceReadFailed(code) ?? 'Microphone read error ($code)',
       MicrophoneUnavailableError(:final message) =>
@@ -33,6 +42,10 @@ class AudioErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final showSettingsButton =
+        error is PermissionDeniedError &&
+        (error as PermissionDeniedError).isPermanentlyDenied &&
+        onOpenSettings != null;
 
     return Container(
       width: double.infinity,
@@ -56,6 +69,17 @@ class AudioErrorBanner extends StatelessWidget {
               ),
             ),
           ),
+          if (showSettingsButton)
+            TextButton(
+              onPressed: onOpenSettings,
+              style: TextButton.styleFrom(
+                foregroundColor: theme.colorScheme.onErrorContainer,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                minimumSize: const Size(0, 32),
+              ),
+              child: Text(l10n?.settings ?? 'Settings'),
+            ),
           if (onRetry != null)
             TextButton(
               onPressed: onRetry,
@@ -67,6 +91,45 @@ class AudioErrorBanner extends StatelessWidget {
               ),
               child: Text(l10n?.retry ?? 'Retry'),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Non-fatal banner shown when incoming audio consists solely of continuous digital zeros
+/// (hardware mute switch or silent virtual mic), automatically clearing once signal arrives.
+class HardwareMutedBanner extends StatelessWidget {
+  const HardwareMutedBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+
+    return Container(
+      width: double.infinity,
+      color: theme.colorScheme.secondaryContainer,
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
+      child: Row(
+        children: [
+          Icon(
+            Icons.volume_off_outlined,
+            size: 18.0,
+            color: theme.colorScheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 8.0),
+          Expanded(
+            child: Text(
+              l10n?.soundSourceMicrophoneUnavailable ??
+                  'Microphone input is silent (check hardware mute switch).',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSecondaryContainer,
+              ),
+            ),
+          ),
         ],
       ),
     );

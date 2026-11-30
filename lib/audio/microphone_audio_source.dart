@@ -3,16 +3,51 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:permission_handler/permission_handler.dart' as ph;
 import 'package:record/record.dart';
 
 import '../core/constants/acoustic_constants.dart';
 import 'audio_source_interface.dart';
 
+/// Abstraction over platform permission status and OS settings navigation.
+abstract class PermissionService {
+  Future<bool> isMicrophonePermanentlyDenied();
+  Future<bool> openAppSettings();
+}
+
+/// Default [PermissionService] backed by `permission_handler`.
+class PluginPermissionService implements PermissionService {
+  const PluginPermissionService();
+
+  @override
+  Future<bool> isMicrophonePermanentlyDenied() async {
+    try {
+      return await ph.Permission.microphone.isPermanentlyDenied;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> openAppSettings() async {
+    try {
+      return await ph.openAppSettings();
+    } catch (_) {
+      return false;
+    }
+  }
+}
+
 /// Converts raw 16-bit signed PCM little-endian byte chunks to normalized `Float32List` samples in `[-1.0, 1.0]`.
 ///
 /// Defensively handles unaligned byte offsets and uneven buffer lengths.
-Float32List pcm16BytesToFloat32(Uint8List chunk) {
+/// When [removeDcOffset] is `true`, subtracts the chunk mean before clamping.
+Float32List pcm16BytesToFloat32(
+  Uint8List chunk, {
+  bool removeDcOffset = false,
+}) {
   final sampleCount = chunk.lengthInBytes ~/ 2;
   if (sampleCount <= 0) return Float32List(0);
 
@@ -32,6 +67,19 @@ Float32List pcm16BytesToFloat32(Uint8List chunk) {
     for (var i = 0; i < sampleCount; i++) {
       final sampleInt16 = byteData.getInt16(i * 2, Endian.little);
       floatList[i] = (sampleInt16 * normFactor).clamp(-1.0, 1.0);
+    }
+  }
+
+  if (removeDcOffset && sampleCount > 0) {
+    var sum = 0.0;
+    for (var i = 0; i < sampleCount; i++) {
+      sum += floatList[i];
+    }
+    final mean = sum / sampleCount;
+    if (mean.abs() > 1e-7) {
+      for (var i = 0; i < sampleCount; i++) {
+        floatList[i] = (floatList[i] - mean).clamp(-1.0, 1.0);
+      }
     }
   }
 
@@ -59,8 +107,14 @@ abstract class MicrophoneDriver {
   Future<void> dispose();
 }
 
+/// Optional capability for drivers that can enumerate audio input devices for hot-plug detection.
+abstract interface class InputDeviceListingDriver {
+  Future<List<String>> listInputDeviceIds();
+}
+
 /// Production implementation of [MicrophoneDriver] powered by the cross-platform `record` plugin.
-class RecordPluginMicrophoneDriver implements MicrophoneDriver {
+class RecordPluginMicrophoneDriver
+    implements MicrophoneDriver, InputDeviceListingDriver {
   RecordPluginMicrophoneDriver({AudioRecorder? recorder})
     : _recorder = recorder ?? AudioRecorder();
 
@@ -122,6 +176,16 @@ class RecordPluginMicrophoneDriver implements MicrophoneDriver {
       await _recorder.dispose();
     } catch (_) {}
   }
+
+  @override
+  Future<List<String>> listInputDeviceIds() async {
+    try {
+      final devices = await _recorder.listInputDevices();
+      return devices.map((d) => d.id).toList();
+    } catch (_) {
+      return const [];
+    }
+  }
 }
 
 /// Real-time platform microphone audio source implementing [AudioSource].
@@ -133,24 +197,43 @@ class RecordPluginMicrophoneDriver implements MicrophoneDriver {
 /// - Dynamic permission check and structured error propagation.
 /// - Injectable [MicrophoneDriver] for deterministic unit and integration testing.
 class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
+  static const EventChannel _androidAudioRouteChannel = EventChannel(
+    'de.moekadu.tuner/audio_route',
+  );
+
   MicrophoneAudioSource({
     MicrophoneDriver? driver,
-    this.sampleRate = AcousticConstants.defaultSampleRate,
+    int sampleRate = AcousticConstants.defaultSampleRate,
+    this.fallbackSampleRates = const [48000, 44100, 22050],
     this.channelCount = 1,
     this.handleLifecycleEvents = true,
     this.platformOverride,
+    this.removeDcOffset = false,
+    PermissionService? permissionService,
+    Stream<void>? deviceChangeStream,
   }) : _driver = driver ?? RecordPluginMicrophoneDriver(),
+       _preferredSampleRate = sampleRate,
+       _negotiatedSampleRate = sampleRate,
+       _permissionService =
+           permissionService ?? const PluginPermissionService(),
+       _externalDeviceChangeStream = deviceChangeStream,
        assert(sampleRate > 0, 'Sample rate must be positive'),
        assert(channelCount == 1, 'Only mono audio is currently supported') {
     if (handleLifecycleEvents) {
       WidgetsBinding.instance.addObserver(this);
     }
+    _attachDeviceChangeMonitors();
   }
 
   final MicrophoneDriver _driver;
+  final int _preferredSampleRate;
+  int _negotiatedSampleRate;
+
+  /// Fallback sample rates tried in order if the preferred rate fails to open.
+  final List<int> fallbackSampleRates;
 
   @override
-  final int sampleRate;
+  int get sampleRate => _negotiatedSampleRate;
 
   @override
   final int channelCount;
@@ -161,17 +244,29 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   /// Optional platform override used in unit tests to verify desktop vs mobile lifecycle rules.
   final TargetPlatform? platformOverride;
 
+  /// Whether incoming 16-bit PCM chunks remove per-chunk DC bias upon conversion.
+  final bool removeDcOffset;
+
+  final PermissionService _permissionService;
+  final Stream<void>? _externalDeviceChangeStream;
+
   final StreamController<Float32List> _sampleController =
       StreamController<Float32List>.broadcast();
   final StreamController<AudioSourceState> _stateController =
       StreamController<AudioSourceState>.broadcast();
+  final StreamController<int> _sampleRateController =
+      StreamController<int>.broadcast();
 
   AudioSourceState _state = AudioSourceState.idle;
   AudioSourceError? _lastError;
   StreamSubscription<Uint8List>? _streamSubscription;
+  StreamSubscription<dynamic>? _deviceChangeSubscription;
+  Timer? _devicePollTimer;
+  List<String>? _lastDeviceIds;
   bool _wasRecordingBeforeSleep = false;
   bool _isDisposed = false;
   bool _isStarting = false;
+  bool _isRestartingForRoute = false;
   int? _leftoverByte;
 
   @override
@@ -180,11 +275,109 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   @override
   Stream<AudioSourceState> get stateStream => _stateController.stream;
 
+  /// Emits whenever sample rate negotiation changes the active stream rate.
+  Stream<int> get sampleRateStream => _sampleRateController.stream;
+
   @override
   AudioSourceState get state => _state;
 
   @override
   AudioSourceError? get lastError => _lastError;
+
+  void _attachDeviceChangeMonitors() {
+    if (_externalDeviceChangeStream != null) {
+      _deviceChangeSubscription = _externalDeviceChangeStream.listen((_) {
+        unawaited(restartForDeviceChange());
+      });
+      return;
+    }
+
+    if (!handleLifecycleEvents) return;
+
+    final platform = platformOverride ?? defaultTargetPlatform;
+    if (platform == TargetPlatform.android) {
+      try {
+        _deviceChangeSubscription = _androidAudioRouteChannel
+            .receiveBroadcastStream()
+            .listen((_) {
+              unawaited(restartForDeviceChange());
+            }, onError: (Object _) {});
+      } catch (_) {}
+    } else if (_driver is InputDeviceListingDriver) {
+      _devicePollTimer = Timer.periodic(
+        const Duration(milliseconds: 2500),
+        (_) => _pollInputDevices(),
+      );
+    }
+  }
+
+  Future<void> _pollInputDevices() async {
+    if (_isDisposed || _state != AudioSourceState.recording) return;
+    final driver = _driver;
+    if (driver is InputDeviceListingDriver) {
+      try {
+        final ids = await (driver as InputDeviceListingDriver)
+            .listInputDeviceIds();
+        if (_isDisposed || _state != AudioSourceState.recording) return;
+        final previous = _lastDeviceIds;
+        _lastDeviceIds = ids;
+        if (previous != null && !_listEquals(previous, ids)) {
+          await restartForDeviceChange();
+        }
+      } catch (_) {}
+    }
+  }
+
+  static bool _listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  /// Restarts the active microphone stream smoothly after an audio peripheral hot-plug.
+  Future<void> restartForDeviceChange() async {
+    if (_isDisposed ||
+        _isRestartingForRoute ||
+        _isStarting ||
+        _state != AudioSourceState.recording) {
+      return;
+    }
+    _isRestartingForRoute = true;
+    try {
+      await _streamSubscription?.cancel();
+      _streamSubscription = null;
+      _leftoverByte = null;
+      try {
+        await _driver.stop();
+      } catch (_) {}
+      if (!_isDisposed) {
+        await _openAndListenStream();
+      }
+    } catch (e) {
+      if (!_isDisposed) {
+        final sourceError = MicrophoneUnavailableError(e.toString());
+        _lastError = sourceError;
+        _changeState(AudioSourceState.error);
+        if (!_sampleController.isClosed) {
+          _sampleController.addError(sourceError);
+        }
+      }
+    } finally {
+      _isRestartingForRoute = false;
+    }
+  }
+
+  List<int> _candidateSampleRates() {
+    final candidates = <int>[_preferredSampleRate];
+    for (final rate in fallbackSampleRates) {
+      if (rate > 0 && !candidates.contains(rate)) {
+        candidates.add(rate);
+      }
+    }
+    return candidates;
+  }
 
   void _changeState(AudioSourceState newState) {
     if (_state != newState) {
@@ -214,7 +407,12 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
       if (_isDisposed) return;
 
       if (!hasPermission) {
-        const error = PermissionDeniedError(isPermanentlyDenied: false);
+        final isPermanentlyDenied = await _permissionService
+            .isMicrophonePermanentlyDenied();
+        if (_isDisposed) return;
+        final error = PermissionDeniedError(
+          isPermanentlyDenied: isPermanentlyDenied,
+        );
         _lastError = error;
         _changeState(AudioSourceState.error);
         if (!_sampleController.isClosed) {
@@ -223,64 +421,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
         return;
       }
 
-      await _streamSubscription?.cancel();
-      _streamSubscription = null;
-      if (_isDisposed) return;
-
-      final byteStream = await _driver.startStream(sampleRate);
-      if (_isDisposed) {
-        try {
-          await _driver.stop();
-        } catch (_) {}
-        return;
-      }
-
-      _lastError = null;
-      _leftoverByte = null;
-      _changeState(AudioSourceState.recording);
-
-      _streamSubscription = byteStream.listen(
-        (chunk) {
-          Uint8List alignedChunk;
-          if (_leftoverByte != null) {
-            alignedChunk = Uint8List(chunk.length + 1);
-            alignedChunk[0] = _leftoverByte!;
-            alignedChunk.setRange(1, alignedChunk.length, chunk);
-            _leftoverByte = null;
-          } else {
-            alignedChunk = chunk;
-          }
-
-          if (alignedChunk.length % 2 != 0) {
-            _leftoverByte = alignedChunk.last;
-            alignedChunk = Uint8List.sublistView(
-              alignedChunk,
-              0,
-              alignedChunk.length - 1,
-            );
-          }
-
-          final floatSamples = pcm16BytesToFloat32(alignedChunk);
-          if (floatSamples.isNotEmpty && !_sampleController.isClosed) {
-            _sampleController.add(floatSamples);
-          }
-        },
-        onError: (Object error) {
-          if (_isDisposed) return;
-          final sourceError = MicrophoneUnavailableError(error.toString());
-          _lastError = sourceError;
-          _changeState(AudioSourceState.error);
-          if (!_sampleController.isClosed) {
-            _sampleController.addError(sourceError);
-          }
-        },
-        onDone: () {
-          if (!_isDisposed && _state == AudioSourceState.recording) {
-            _changeState(AudioSourceState.idle);
-          }
-        },
-        cancelOnError: false,
-      );
+      await _openAndListenStream();
     } catch (e) {
       if (_isDisposed) return;
       final sourceError = MicrophoneUnavailableError(e.toString());
@@ -292,6 +433,101 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
     } finally {
       _isStarting = false;
     }
+  }
+
+  Future<void> _openAndListenStream() async {
+    await _streamSubscription?.cancel();
+    _streamSubscription = null;
+    if (_isDisposed) return;
+
+    Stream<Uint8List>? byteStream;
+    Object? lastStreamError;
+    var negotiatedRate = _preferredSampleRate;
+    for (final rate in _candidateSampleRates()) {
+      try {
+        byteStream = await _driver.startStream(rate);
+        negotiatedRate = rate;
+        break;
+      } catch (e) {
+        lastStreamError = e;
+      }
+    }
+    if (byteStream == null) {
+      throw lastStreamError ??
+          StateError('Failed to start microphone stream at any sample rate');
+    }
+
+    if (_negotiatedSampleRate != negotiatedRate) {
+      _negotiatedSampleRate = negotiatedRate;
+      if (!_sampleRateController.isClosed) {
+        _sampleRateController.add(negotiatedRate);
+      }
+    }
+
+    if (_driver case final InputDeviceListingDriver lister) {
+      try {
+        _lastDeviceIds = await lister.listInputDeviceIds();
+      } catch (_) {}
+    }
+
+    if (_isDisposed) {
+      try {
+        await _driver.stop();
+      } catch (_) {}
+      return;
+    }
+
+    _lastError = null;
+    _leftoverByte = null;
+    _changeState(AudioSourceState.recording);
+
+    _streamSubscription = byteStream.listen(
+      (chunk) {
+        Uint8List alignedChunk;
+        if (_leftoverByte != null) {
+          alignedChunk = Uint8List(chunk.length + 1);
+          alignedChunk[0] = _leftoverByte!;
+          alignedChunk.setRange(1, alignedChunk.length, chunk);
+          _leftoverByte = null;
+        } else {
+          alignedChunk = chunk;
+        }
+
+        if (alignedChunk.length % 2 != 0) {
+          _leftoverByte = alignedChunk.last;
+          alignedChunk = Uint8List.sublistView(
+            alignedChunk,
+            0,
+            alignedChunk.length - 1,
+          );
+        }
+
+        final floatSamples = pcm16BytesToFloat32(
+          alignedChunk,
+          removeDcOffset: removeDcOffset,
+        );
+        if (floatSamples.isNotEmpty && !_sampleController.isClosed) {
+          _sampleController.add(floatSamples);
+        }
+      },
+      onError: (Object error) {
+        if (_isDisposed) return;
+        final sourceError = MicrophoneUnavailableError(error.toString());
+        _lastError = sourceError;
+        _changeState(AudioSourceState.error);
+        if (!_sampleController.isClosed) {
+          _sampleController.addError(sourceError);
+        }
+      },
+      onDone: () {
+        if (!_isDisposed &&
+            !_isRestartingForRoute &&
+            _state == AudioSourceState.recording) {
+          _changeState(AudioSourceState.idle);
+        }
+      },
+      cancelOnError: false,
+    );
   }
 
   @override
@@ -361,6 +597,10 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
 
     await _streamSubscription?.cancel();
     _streamSubscription = null;
+    await _deviceChangeSubscription?.cancel();
+    _deviceChangeSubscription = null;
+    _devicePollTimer?.cancel();
+    _devicePollTimer = null;
 
     try {
       await _driver.stop();
@@ -369,6 +609,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
 
     await _sampleController.close();
     await _stateController.close();
+    await _sampleRateController.close();
   }
 
   /// Handles AppLifecycleState transitions to preserve privacy and battery.
