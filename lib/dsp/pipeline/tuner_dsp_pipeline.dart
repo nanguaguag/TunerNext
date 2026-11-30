@@ -103,6 +103,7 @@ class TunerDspPipeline {
     this.useSmoother = true,
     this.useSpectralRefinement = true,
     int smootherOrder = 3,
+    int numFaultyValues = 3,
     this.frequencyMin = 16.0,
     this.frequencyMax = 20000.0,
     this.silenceThresholdRms = 1e-4,
@@ -120,6 +121,7 @@ class TunerDspPipeline {
        _weighting = AcousticWeighting.fromMode(weightingMode),
        _windowingFunction = windowingFunction,
        _smootherOrder = smootherOrder,
+       _numFaultyValues = numFaultyValues < 1 ? 1 : numFaultyValues,
        _signalQuality = PitchSignalQuality(frameSize),
        _classicDetector = ClassicPitchDetector(frameSize: frameSize),
        _mpmDetector = McLeodPitchDetector(
@@ -134,7 +136,19 @@ class TunerDspPipeline {
        ),
        _medianFilter = PitchMedianFilter(),
        _octaveJumpGate = OctaveJumpGate(),
-       _smoother = CentsPitchSmoother(order: smootherOrder);
+       _smoother = _buildSmoother(
+         smootherOrder,
+         numFaultyValues < 1 ? 1 : numFaultyValues,
+       );
+
+  static CentsPitchSmoother _buildSmoother(int order, int numFaultyValues) {
+    final safeCount = numFaultyValues < 1 ? 1 : numFaultyValues;
+    return CentsPitchSmoother(
+      order: order,
+      minCandidateCount: safeCount,
+      confirmationSeconds: safeCount == 1 ? 0.0 : 0.02,
+    );
+  }
 
   /// Number of PCM samples required per analysis frame.
   int frameSize;
@@ -165,6 +179,9 @@ class TunerDspPipeline {
 
   /// Stationary smoothing strength; each order above one adds 10 ms time constant.
   int _smootherOrder;
+
+  /// Number of consistent observations required before jumping to a new pitch.
+  int _numFaultyValues;
 
   /// Minimum allowable frequency in Hertz.
   final double frequencyMin;
@@ -209,6 +226,7 @@ class TunerDspPipeline {
   AcousticWeighting get acousticWeighting => _weighting;
   WindowingFunction get windowingFunction => _windowingFunction;
   int get smootherOrder => _smootherOrder;
+  int get numFaultyValues => _numFaultyValues;
   McLeodPitchDetector get mpmDetector => _mpmDetector;
   TwoWayMismatchDetector get twmDetector => _twmDetector;
 
@@ -261,8 +279,18 @@ class TunerDspPipeline {
   /// Updates the smoothing buffer order atomically.
   void setSmootherOrder(int order) {
     if (_smootherOrder != order) {
-      final next = CentsPitchSmoother(order: order);
+      final next = _buildSmoother(order, _numFaultyValues);
       _smootherOrder = order;
+      _smoother = next;
+    }
+  }
+
+  /// Updates the number of similar observations required to jump to a new pitch.
+  void setNumFaultyValues(int count) {
+    final safeCount = count < 1 ? 1 : count;
+    if (_numFaultyValues != safeCount) {
+      final next = _buildSmoother(_smootherOrder, safeCount);
+      _numFaultyValues = safeCount;
       _smoother = next;
     }
   }

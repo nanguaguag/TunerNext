@@ -8,10 +8,12 @@ class CentsPitchSmoother {
     this.order = 3,
     this.outlierCents = 165,
     this.confirmationSeconds = 0.02,
+    this.minCandidateCount = 2,
     this.velocityTimeConstantSeconds = 0.02,
     this.motionScaleCentsPerSecond = 120,
   }) {
     if (order < 1 ||
+        minCandidateCount < 1 ||
         !outlierCents.isFinite ||
         outlierCents <= 0 ||
         !confirmationSeconds.isFinite ||
@@ -35,6 +37,9 @@ class CentsPitchSmoother {
 
   /// A new large jump must persist for 20 ms after the first observation.
   final double confirmationSeconds;
+
+  /// Minimum consecutive consistent outlier observations required before jumping.
+  final int minCandidateCount;
 
   /// Low-pass time constant of the signed pitch velocity estimate.
   final double velocityTimeConstantSeconds;
@@ -91,7 +96,8 @@ class CentsPitchSmoother {
         _candidateTime = 0;
         _candidateCount = 1;
       }
-      if (_candidateTime < confirmationSeconds || _candidateCount < 2) {
+      if (_candidateTime < confirmationSeconds ||
+          _candidateCount < minCandidateCount) {
         return this.frequency;
       }
       // Confirmed new segment: never average the old and new notes together.

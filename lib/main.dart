@@ -66,15 +66,25 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     final themeMode = ref.watch(
       tunerControllerProvider.select((s) => s.preferences.themeMode),
     );
+    final pureBlack = ref.watch(
+      tunerControllerProvider.select((s) => s.preferences.pureBlack),
+    );
+    final useSystemColor = ref.watch(
+      tunerControllerProvider.select((s) => s.preferences.useSystemColor),
+    );
+    final systemAccentColor = ref.watch(
+      tunerControllerProvider.select((s) => s.systemAccentColor),
+    );
     final language = ref.watch(
       tunerControllerProvider.select((s) => s.preferences.language),
     );
+    final seedColor = useSystemColor ? systemAccentColor : null;
 
     return MaterialApp(
       title: 'Tuner',
       debugShowCheckedModeBanner: false,
-      theme: TunerTheme.light(),
-      darkTheme: TunerTheme.dark(),
+      theme: TunerTheme.light(seedColor: seedColor),
+      darkTheme: TunerTheme.dark(pureBlack: pureBlack, seedColor: seedColor),
       themeMode: themeMode,
       locale: _resolveLocale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -108,6 +118,7 @@ class TunerHomeScreen extends ConsumerWidget {
               onSelectStretchTuning: liveNotifier.setCurrentStretchTuning,
               onCustomStretchTuningsChanged:
                   liveNotifier.setCustomStretchTunings,
+              onResetAllSettings: liveNotifier.resetAllSettings,
             );
           },
         ),
@@ -345,6 +356,7 @@ class TunerHomeScreen extends ConsumerWidget {
         windowingFunction: state.preferences.windowingFunction,
         sensitivity: state.preferences.sensitivity,
         smootherOrder: state.preferences.numMovingAverage,
+        numFaultyValues: state.preferences.pitchHistoryNumFaultyValues,
         mpmCutoffClarity: state.preferences.mpmCutoffClarity,
         mpmPeakThresholdRatio: state.preferences.mpmPeakThresholdRatio,
         twmMaxHarmonics: state.preferences.twmMaxHarmonics,

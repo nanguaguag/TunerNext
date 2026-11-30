@@ -50,6 +50,7 @@ class AudioPipelineCoordinator {
   int? _lastStride;
   int? _lastSensitivity;
   int? _lastSmootherOrder;
+  int? _lastNumFaultyValues;
   bool? _lastUseMedianFilter;
   bool? _lastUseOctaveJumpGate;
   double? _lastMpmCutoffClarity;
@@ -89,6 +90,7 @@ class AudioPipelineCoordinator {
     _lastStride = stride;
     _lastSensitivity = preferences.sensitivity;
     _lastSmootherOrder = preferences.numMovingAverage;
+    _lastNumFaultyValues = preferences.pitchHistoryNumFaultyValues;
     _lastUseMedianFilter = preferences.medianFilter;
     _lastUseOctaveJumpGate = preferences.octaveJumpGate;
     _lastMpmCutoffClarity = preferences.mpmCutoffClarity;
@@ -106,6 +108,7 @@ class AudioPipelineCoordinator {
     _lastStride = null;
     _lastSensitivity = null;
     _lastSmootherOrder = null;
+    _lastNumFaultyValues = null;
     _lastUseMedianFilter = null;
     _lastUseOctaveJumpGate = null;
     _lastMpmCutoffClarity = null;
@@ -145,6 +148,7 @@ class AudioPipelineCoordinator {
         algorithm: preferences.pitchAlgorithm,
         weightingMode: preferences.acousticWeighting,
         smootherOrder: preferences.numMovingAverage,
+        numFaultyValues: preferences.pitchHistoryNumFaultyValues,
         includeSpectrum: true,
         includeWaveformSnapshot: true,
         maxFps:
@@ -153,6 +157,7 @@ class AudioPipelineCoordinator {
       _isolate?.configure(
         sensitivity: preferences.sensitivity,
         smootherOrder: preferences.numMovingAverage,
+        numFaultyValues: preferences.pitchHistoryNumFaultyValues,
         useMedianFilter: preferences.medianFilter,
         useOctaveJumpGate: preferences.octaveJumpGate,
         mpmCutoffClarity: preferences.mpmCutoffClarity,
@@ -283,6 +288,10 @@ class AudioPipelineCoordinator {
     final smootherOrder = preferences.numMovingAverage != _lastSmootherOrder
         ? preferences.numMovingAverage
         : null;
+    final numFaultyValues =
+        preferences.pitchHistoryNumFaultyValues != _lastNumFaultyValues
+        ? preferences.pitchHistoryNumFaultyValues
+        : null;
     final useMedianFilter = preferences.medianFilter != _lastUseMedianFilter
         ? preferences.medianFilter
         : null;
@@ -316,6 +325,7 @@ class AudioPipelineCoordinator {
         changedStride == null &&
         sensitivity == null &&
         smootherOrder == null &&
+        numFaultyValues == null &&
         useMedianFilter == null &&
         useOctaveJumpGate == null &&
         mpmCutoff == null &&
@@ -336,6 +346,7 @@ class AudioPipelineCoordinator {
       stride: changedStride,
       sensitivity: sensitivity,
       smootherOrder: smootherOrder,
+      numFaultyValues: numFaultyValues,
       useMedianFilter: useMedianFilter,
       useOctaveJumpGate: useOctaveJumpGate,
       mpmCutoffClarity: mpmCutoff,

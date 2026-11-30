@@ -73,6 +73,8 @@ void main() {
     await openPreference('Appearance');
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     await openPreference('Pitch Algorithm');
     await tester.tap(find.text('Two-Way Mismatch (TWM)'));
     await tester.pumpAndSettle();

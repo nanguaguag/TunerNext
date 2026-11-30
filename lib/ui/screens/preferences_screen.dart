@@ -39,6 +39,7 @@ class PreferencesScreen extends StatefulWidget {
     this.onDeleteCustomTemperament,
     this.onSelectStretchTuning,
     this.onCustomStretchTuningsChanged,
+    this.onResetAllSettings,
   });
 
   final AppPreferences preferences;
@@ -52,6 +53,7 @@ class PreferencesScreen extends StatefulWidget {
   final ValueChanged<Temperament>? onDeleteCustomTemperament;
   final ValueChanged<StretchTuning>? onSelectStretchTuning;
   final ValueChanged<List<StretchTuning>>? onCustomStretchTuningsChanged;
+  final Future<void> Function()? onResetAllSettings;
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
@@ -252,7 +254,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 context: context,
                 builder: (ctx) => AppearanceDialog(
                   selectedMode: _pref.themeMode,
+                  pureBlack: _pref.pureBlack,
+                  useSystemColor: _pref.useSystemColor,
                   onSelected: (m) => _pref.setThemeMode(m),
+                  onPureBlackChanged: (v) => _pref.setPureBlack(v),
+                  onUseSystemColorChanged: (v) => _pref.setUseSystemColor(v),
                 ),
               );
             },
@@ -428,6 +434,20 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 double.parse(v.toStringAsFixed(2)),
               ),
             ),
+            SliderPreference(
+              title: l10n?.twmInharmonicity ?? 'String Inharmonicity (B)',
+              subtitle:
+                  l10n?.twmInharmonicitySummary ??
+                  'Stiff string dispersion coefficient for acoustic pianos and harpsichords',
+              valueLabel: _pref.twmInharmonicity.toStringAsFixed(4),
+              icon: Icons.piano,
+              value: _pref.twmInharmonicity.clamp(0.0, 0.005),
+              min: 0.0,
+              max: 0.005,
+              divisions: 50,
+              onChanged: (v) =>
+                  _pref.setTwmInharmonicity(double.parse(v.toStringAsFixed(4))),
+            ),
           ],
 
           const Divider(),
@@ -590,8 +610,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 context: context,
                 builder: (ctx) => ResetSettingsDialog(
                   onConfirm: () async {
-                    await _pref.resetToDefaults();
-                    setState(() {});
+                    if (widget.onResetAllSettings != null) {
+                      await widget.onResetAllSettings!();
+                    } else {
+                      await _pref.resetToDefaults();
+                    }
+                    if (mounted) {
+                      setState(() {});
+                    }
                   },
                 ),
               );

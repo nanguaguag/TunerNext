@@ -25,6 +25,7 @@ class ConfigureDspMessage extends MainToWorkerMessage {
     this.stride,
     this.sampleRate,
     this.smootherOrder,
+    this.numFaultyValues,
     this.sensitivity,
     this.useMedianFilter,
     this.useOctaveJumpGate,
@@ -45,6 +46,7 @@ class ConfigureDspMessage extends MainToWorkerMessage {
   final int? stride;
   final int? sampleRate;
   final int? smootherOrder;
+  final int? numFaultyValues;
   final int? sensitivity;
   final bool? useMedianFilter;
   final bool? useOctaveJumpGate;

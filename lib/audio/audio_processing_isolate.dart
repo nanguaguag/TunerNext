@@ -24,6 +24,7 @@ class _IsolateInitParams {
     required this.algorithm,
     required this.weightingMode,
     required this.smootherOrder,
+    required this.numFaultyValues,
     required this.includeWaveformSnapshot,
     required this.snapshotSize,
     required this.includeSpectrum,
@@ -37,6 +38,7 @@ class _IsolateInitParams {
   final PitchAlgorithm algorithm;
   final AcousticWeightingMode weightingMode;
   final int smootherOrder;
+  final int numFaultyValues;
   final bool includeWaveformSnapshot;
   final int snapshotSize;
   final bool includeSpectrum;
@@ -55,6 +57,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
   var currentAlgorithm = initParams.algorithm;
   var currentWeightingMode = initParams.weightingMode;
   var currentSmootherOrder = initParams.smootherOrder;
+  var currentNumFaultyValues = initParams.numFaultyValues;
   int? currentSensitivity;
   bool? currentUseMedianFilter;
   bool? currentUseOctaveJumpGate;
@@ -78,6 +81,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
     weightingMode: initParams.weightingMode,
     windowingFunction: currentWindowingFunction,
     smootherOrder: initParams.smootherOrder,
+    numFaultyValues: initParams.numFaultyValues,
   );
 
   var analysisBuffer = Float32List(currentWindowSize);
@@ -238,6 +242,11 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
             message.smootherOrder != currentSmootherOrder) {
           currentSmootherOrder = message.smootherOrder!;
           pipeline.setSmootherOrder(currentSmootherOrder);
+        }
+        if (message.numFaultyValues != null &&
+            message.numFaultyValues != currentNumFaultyValues) {
+          currentNumFaultyValues = message.numFaultyValues!;
+          pipeline.setNumFaultyValues(currentNumFaultyValues);
         }
         if (message.sensitivity != null &&
             message.sensitivity != currentSensitivity) {
@@ -447,6 +456,7 @@ class AudioProcessingIsolate {
     PitchAlgorithm algorithm = PitchAlgorithm.mpm,
     AcousticWeightingMode weightingMode = AcousticWeightingMode.none,
     int smootherOrder = 3,
+    int numFaultyValues = 3,
     bool includeWaveformSnapshot = true,
     int snapshotSize = 1024,
     bool includeSpectrum = false,
@@ -501,6 +511,7 @@ class AudioProcessingIsolate {
         algorithm: algorithm,
         weightingMode: weightingMode,
         smootherOrder: smootherOrder,
+        numFaultyValues: numFaultyValues,
         includeWaveformSnapshot: includeWaveformSnapshot,
         snapshotSize: snapshotSize,
         includeSpectrum: includeSpectrum,
@@ -604,6 +615,7 @@ class AudioProcessingIsolate {
     int? stride,
     int? sampleRate,
     int? smootherOrder,
+    int? numFaultyValues,
     int? sensitivity,
     bool? useMedianFilter,
     bool? useOctaveJumpGate,
@@ -626,6 +638,7 @@ class AudioProcessingIsolate {
         stride: stride,
         sampleRate: sampleRate,
         smootherOrder: smootherOrder,
+        numFaultyValues: numFaultyValues,
         sensitivity: sensitivity,
         useMedianFilter: useMedianFilter,
         useOctaveJumpGate: useOctaveJumpGate,

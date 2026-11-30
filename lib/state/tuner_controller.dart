@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -35,6 +36,9 @@ class TunerController extends Notifier<TunerAppState> {
   static const _kCurrentInstrumentIdKey = 'pref_current_instrument_id';
   static const _kCustomTemperamentsKey = 'pref_custom_temperaments_scl';
   static const _kCustomStretchTuningsKey = 'pref_custom_stretch_tunings_data';
+  static const MethodChannel platformChannel = MethodChannel(
+    'de.moekadu.tuner/platform',
+  );
 
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
@@ -58,6 +62,7 @@ class TunerController extends Notifier<TunerAppState> {
     );
     ref.onDispose(() {
       _syncKeepScreenOn(false);
+      _syncDisplayOnLockScreen(false);
       _analysisSubscription?.cancel();
       _errorSubscription?.cancel();
       _audioCoordinator.dispose();
@@ -127,6 +132,8 @@ class TunerController extends Notifier<TunerAppState> {
 
     preferences.addListener(_onPreferencesChanged);
     _syncKeepScreenOn(preferences.keepScreenOn);
+    _syncDisplayOnLockScreen(preferences.displayOnLockScreen);
+    unawaited(_loadSystemAccentColor());
 
     loadCustomInstruments();
     loadCustomTemperaments();
@@ -139,6 +146,7 @@ class TunerController extends Notifier<TunerAppState> {
 
   void _onPreferencesChanged() {
     _syncKeepScreenOn(state.preferences.keepScreenOn);
+    _syncDisplayOnLockScreen(state.preferences.displayOnLockScreen);
     final temp = PredefinedTemperaments.findByNameOrCustom(
       state.preferences.temperamentName,
       state.customTemperaments,
@@ -179,6 +187,78 @@ class TunerController extends Notifier<TunerAppState> {
     } catch (_) {
       // Graceful fallback for test or unsupported environments.
     }
+  }
+
+  void _syncDisplayOnLockScreen(bool enable) {
+    try {
+      platformChannel
+          .invokeMethod<void>('setDisplayOnLockScreen', {'enabled': enable})
+          .catchError((Object _) {});
+    } catch (_) {
+      // Graceful fallback for desktop/test environments.
+    }
+  }
+
+  Future<void> _loadSystemAccentColor() async {
+    try {
+      final argb = await platformChannel.invokeMethod<int>(
+        'getSystemAccentColor',
+      );
+      if (argb != null) {
+        state = state.copyWith(systemAccentColor: Color(argb));
+      }
+    } catch (_) {
+      // Graceful fallback for non-Android 12+ or test environments.
+    }
+  }
+
+  /// Resets all preferences, active temperament/root/reference/instrument, and custom lists.
+  Future<void> resetAllSettings() async {
+    await state.preferences.resetToDefaults();
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.remove(_kCustomInstrumentsKey);
+      await sp.remove(_kCurrentInstrumentIdKey);
+      await sp.remove(_kCustomTemperamentsKey);
+      await sp.remove(_kCustomStretchTuningsKey);
+    } catch (_) {}
+
+    const defaultInstrument = PredefinedInstruments.guitarStandard;
+    final defaultTemp = PredefinedTemperaments.edo12(
+      rootNote: state.preferences.rootNote,
+    );
+    final defaultStretch = PredefinedStretchTunings.noStretch();
+    _rebuildPitchConverter(
+      state.preferences.referenceFrequency,
+      state.preferences.referenceNote,
+      state.preferences.toleranceInCents,
+      defaultTemp,
+      defaultStretch,
+      defaultInstrument,
+      state.preferences.preferFlat,
+    );
+    _audioCoordinator.reconfigure(state.preferences);
+    _syncKeepScreenOn(state.preferences.keepScreenOn);
+    _syncDisplayOnLockScreen(state.preferences.displayOnLockScreen);
+
+    final tNote = _defaultTargetFor(
+      defaultInstrument,
+      state.preferences.referenceNote,
+    );
+    state = state.copyWith(
+      currentInstrument: defaultInstrument,
+      customInstruments: const [],
+      currentTemperament: defaultTemp,
+      customTemperaments: const [],
+      currentStretchTuning: defaultStretch,
+      customStretchTunings: const [],
+      preferFlat: state.preferences.preferFlat,
+      referenceFrequency: state.preferences.referenceFrequency,
+      referenceNote: state.preferences.referenceNote,
+      rootNote: state.preferences.rootNote,
+      targetNote: tNote,
+      targetFrequency: _pitchConverter.noteToFrequency(tNote),
+    );
   }
 
   /// Starts the platform microphone or mock audio source and connects the Isolate pipeline.

@@ -15,6 +15,8 @@ class AppPreferences extends ChangeNotifier {
 
   // --- Keys ---
   static const _kThemeMode = 'pref_theme_mode';
+  static const _kPureBlack = 'pref_pure_black';
+  static const _kUseSystemColor = 'pref_use_system_color';
   static const _kLanguage = 'pref_language';
   static const _kKeepScreenOn = 'pref_keep_screen_on';
   static const _kReferenceFrequency = 'pref_reference_frequency';
@@ -68,6 +70,8 @@ class AppPreferences extends ChangeNotifier {
 
   // --- Properties ---
   ThemeMode themeMode = ThemeMode.system;
+  bool pureBlack = false;
+  bool useSystemColor = true;
   String? language; // null = system default
   bool keepScreenOn = true;
   double referenceFrequency = 440.0;
@@ -115,6 +119,8 @@ class AppPreferences extends ChangeNotifier {
 
   void _loadFromDefaults() {
     themeMode = ThemeMode.system;
+    pureBlack = false;
+    useSystemColor = true;
     language = null;
     keepScreenOn = true;
     referenceFrequency = 440.0;
@@ -168,6 +174,8 @@ class AppPreferences extends ChangeNotifier {
       themeMode = ThemeMode.system;
     }
 
+    pureBlack = prefs.getBool(_kPureBlack) ?? false;
+    useSystemColor = prefs.getBool(_kUseSystemColor) ?? true;
     language = prefs.getString(_kLanguage);
     keepScreenOn = prefs.getBool(_kKeepScreenOn) ?? true;
     referenceFrequency = prefs.getDouble(_kReferenceFrequency) ?? 440.0;
@@ -308,6 +316,8 @@ class AppPreferences extends ChangeNotifier {
         ? 'light'
         : (themeMode == ThemeMode.dark ? 'dark' : 'system');
     await prefs.setString(_kThemeMode, themeStr);
+    await prefs.setBool(_kPureBlack, pureBlack);
+    await prefs.setBool(_kUseSystemColor, useSystemColor);
 
     if (language != null) {
       await prefs.setString(_kLanguage, language!);
@@ -410,6 +420,22 @@ class AppPreferences extends ChangeNotifier {
   void setThemeMode(ThemeMode mode) {
     if (themeMode != mode) {
       themeMode = mode;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setPureBlack(bool value) {
+    if (pureBlack != value) {
+      pureBlack = value;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setUseSystemColor(bool value) {
+    if (useSystemColor != value) {
+      useSystemColor = value;
       notifyListeners();
       save();
     }

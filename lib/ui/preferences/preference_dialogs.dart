@@ -240,56 +240,118 @@ class WindowingFunctionDialog extends StatelessWidget {
   }
 }
 
-/// Modal dialog for selecting theme mode.
-class AppearanceDialog extends StatelessWidget {
+/// Modal dialog for selecting theme mode, pure black OLED dark background, and system dynamic colors.
+class AppearanceDialog extends StatefulWidget {
   const AppearanceDialog({
     super.key,
     required this.selectedMode,
     required this.onSelected,
+    this.pureBlack = false,
+    this.useSystemColor = true,
+    this.onPureBlackChanged,
+    this.onUseSystemColorChanged,
   });
 
   final ThemeMode selectedMode;
   final ValueChanged<ThemeMode> onSelected;
+  final bool pureBlack;
+  final bool useSystemColor;
+  final ValueChanged<bool>? onPureBlackChanged;
+  final ValueChanged<bool>? onUseSystemColorChanged;
+
+  @override
+  State<AppearanceDialog> createState() => _AppearanceDialogState();
+}
+
+class _AppearanceDialogState extends State<AppearanceDialog> {
+  late ThemeMode _mode;
+  late bool _pureBlack;
+  late bool _useSystemColor;
+
+  @override
+  void initState() {
+    super.initState();
+    _mode = widget.selectedMode;
+    _pureBlack = widget.pureBlack;
+    _useSystemColor = widget.useSystemColor;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
 
-    return SimpleDialog(
+    return AlertDialog(
+      icon: const Icon(Icons.brightness_6),
       title: Text(l10n?.appearance ?? 'Appearance'),
-      children: [
-        _buildOption(
-          context,
-          mode: ThemeMode.system,
-          name: l10n?.systemAppearanceShort ?? 'System Default',
-          icon: Icons.brightness_auto,
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _buildModeOption(
+              theme,
+              mode: ThemeMode.system,
+              name: l10n?.systemAppearanceShort ?? 'System Default',
+              icon: Icons.brightness_auto,
+            ),
+            _buildModeOption(
+              theme,
+              mode: ThemeMode.light,
+              name: l10n?.lightAppearanceShort ?? 'Light',
+              icon: Icons.light_mode,
+            ),
+            _buildModeOption(
+              theme,
+              mode: ThemeMode.dark,
+              name: l10n?.darkAppearanceShort ?? 'Dark',
+              icon: Icons.dark_mode,
+            ),
+            const Divider(),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _pureBlack,
+              title: Text(
+                l10n?.blackNightMode ?? 'Black background in dark mode',
+              ),
+              onChanged: (v) {
+                if (v == null) return;
+                setState(() => _pureBlack = v);
+                widget.onPureBlackChanged?.call(v);
+              },
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _useSystemColor,
+              title: Text(
+                l10n?.systemColorAccents ?? 'Color accents from system',
+              ),
+              onChanged: (v) {
+                if (v == null) return;
+                setState(() => _useSystemColor = v);
+                widget.onUseSystemColorChanged?.call(v);
+              },
+            ),
+          ],
         ),
-        _buildOption(
-          context,
-          mode: ThemeMode.light,
-          name: l10n?.lightAppearanceShort ?? 'Light',
-          icon: Icons.light_mode,
-        ),
-        _buildOption(
-          context,
-          mode: ThemeMode.dark,
-          name: l10n?.darkAppearanceShort ?? 'Dark',
-          icon: Icons.dark_mode,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n?.done ?? 'Done'),
         ),
       ],
     );
   }
 
-  Widget _buildOption(
-    BuildContext context, {
+  Widget _buildModeOption(
+    ThemeData theme, {
     required ThemeMode mode,
     required String name,
     required IconData icon,
   }) {
-    final isSelected = mode == selectedMode;
-    final theme = Theme.of(context);
-
+    final isSelected = mode == _mode;
     return ListTile(
+      contentPadding: EdgeInsets.zero,
       leading: isSelected
           ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
           : Icon(icon),
@@ -300,8 +362,8 @@ class AppearanceDialog extends StatelessWidget {
         ),
       ),
       onTap: () {
-        onSelected(mode);
-        Navigator.of(context).pop();
+        setState(() => _mode = mode);
+        widget.onSelected(mode);
       },
     );
   }

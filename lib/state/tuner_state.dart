@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color;
 
 import '../audio/audio_source_interface.dart';
 import '../data/preferences/app_preferences.dart';
@@ -45,6 +46,7 @@ class TunerAppState {
     this.frameSeq = 0,
     this.isAudioRunning = false,
     this.audioError,
+    this.systemAccentColor,
   });
 
   factory TunerAppState.initial({AppPreferences? preferences}) {
@@ -102,6 +104,7 @@ class TunerAppState {
   final int frameSeq;
   final bool isAudioRunning;
   final AudioSourceError? audioError;
+  final Color? systemAccentColor;
 
   /// Active musical note notation and octave representation settings.
   NotePrintOptions get notePrintOptions =>
@@ -141,6 +144,8 @@ class TunerAppState {
     bool? isAudioRunning,
     AudioSourceError? audioError,
     bool clearAudioError = false,
+    Color? systemAccentColor,
+    bool clearSystemAccentColor = false,
   }) {
     return TunerAppState(
       preferences: preferences ?? this.preferences,
@@ -179,6 +184,9 @@ class TunerAppState {
       frameSeq: frameSeq ?? this.frameSeq,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,
       audioError: clearAudioError ? null : (audioError ?? this.audioError),
+      systemAccentColor: clearSystemAccentColor
+          ? null
+          : (systemAccentColor ?? this.systemAccentColor),
     );
   }
 }

@@ -8,9 +8,9 @@ class TunerTheme {
   static const _primaryColor = Color(0xFF1976D2); // Material Blue 700
 
   /// Light Material 3 theme.
-  static ThemeData light() {
+  static ThemeData light({Color? seedColor}) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: _primaryColor,
+      seedColor: seedColor ?? _primaryColor,
       brightness: Brightness.light,
     );
 
@@ -32,9 +32,9 @@ class TunerTheme {
   }
 
   /// Dark Material 3 theme.
-  static ThemeData dark({bool pureBlack = false}) {
+  static ThemeData dark({bool pureBlack = false, Color? seedColor}) {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: _primaryColor,
+      seedColor: seedColor ?? _primaryColor,
       brightness: Brightness.dark,
     );
 
