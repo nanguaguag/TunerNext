@@ -1,6 +1,25 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
-## 2026-11-30 白盒审计修复交接：切片 A–E 已完成，待做切片 F + 剩余清单（本节优先于下方全部历史记录）
+## 2026-11-30 白盒审计修复（Task A–C）与延后清单（Task D）全量清零收官
+
+### 最终状态（以代码与测试实况为准）
+- **分支**: `feature/rollback`，Kotlin 基线 `/Users/huzongyao/flutterProjects/Tuner`（`feature/advanced-pitch-algorithms`）保持 **100% 只读未改动**，本地仅保留未跟踪 `docs/flower_dance.m4a`（已从 `git add` 排除）。
+- **本阶段完成提交链路**:
+  - `4564f0f` Task B：白盒调用链核实表与死代码/屏蔽文件清理
+  - `85dedd8` Slice F1：空壳设置接线（`numFaultyValues` / `twmInharmonicity` UI / OLED / 动态取色 / 锁屏 / 全量重置）
+  - `940ddd0` Slice F2：`OfflineAudioAnalyzer` Isolate 化、离线屏双时钟/律制/乐器修复与 `AudioFileLoader` 加固
+  - `8b81b4a` Slice F3：外设热插拔、采样率多级协商、权限引导、去直流与全零静音看门狗
+  - `f621e41` Slice F4：16 语种 580 词条真本地化与德/捷/匈/乌/波/罗地域 `H/B` 记谱
+  - `1b5ab4e` Slice F5：文档实况矩阵与迁移追踪同步（0 虚构路径）
+  - `3b57c60` Task D1：`PitchAlgorithm.pyin` FFT YIN + CMNDF + Beta(2,18) + Viterbi HMM 全接入
+  - `8b9dfeb` Task D2–D3：`Harmonics`、`InharmonicityDetector` 与频谱实时泛音标注全链路接线
+  - `98b8a70` Task D4：`OscilloscopePlot` 实时示波器与 `ShareHelper`（Android `FileProvider` + 桌面降级保存）全 UI 接入
+- **功能矩阵覆盖度**: `85 / 85 VERIFIED (100%)`（`0 PARTIAL`、`0 DEFERRED`；[deferred_features_backlog.md](deferred_features_backlog.md) 全部 8 项均已清零关闭）。
+- **三道门禁最终实况**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**692/692** 全部通过)。
+
+---
+
+## 2026-11-30 白盒审计修复交接：切片 A–E 已完成，待做切片 F + 剩余清单（已归档，全部完成）
 
 ### 当前状态（以代码为准）
 - 分支 `feature/rollback`，HEAD `57a901d`（切片 E），已推送 `origin/feature/rollback`。工作区仅有未跟踪的 `docs/flower_dance.m4a`（**禁止 `git add`**）。

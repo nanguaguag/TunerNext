@@ -1,45 +1,47 @@
-# Tuner Flutter 待实现与增强功能清单 (Deferred Features Backlog)
+# Tuner Flutter 待实现与增强功能清单 (Deferred Features Backlog — 已清零关闭)
 
-> **定位**: 记录白盒审计及分切片重构过程中识别出的**尚待实现或故意延后的独立功能特性**，待 Slices A–F 全量既有缺陷清零、代码结构整洁稳定后统一设计并高质量补全。
+> **状态更新 (2026-11-30)**: 随着 Slices A–F 全量修复完成及 Task D (D1–D4) 收官，本清单全部 **8/8 项**已完整实现、接入主调用链并通过三道门禁（**692/692** 全量测试通过、`flutter analyze` 零问题、`dart format` 零变更）。
 
 ---
 
 ## 一、底层 DSP 与高级音高算法
 
-1. **`PitchAlgorithm.pyin` — 完整概率 YIN 与 Viterbi HMM 解码**
-   - **现状**: `TunerDspPipeline` 当前明确回退至 `McLeodPitchDetector`（已在 `docs/whitebox_audit_report_2026-11-28.md` 诚实标注）。
-   - **目标实现**: 实现 CMNDF（累计均值归一化差分函数）+ Beta 先验概率分布候选生成 + 状态转移矩阵与 Viterbi / HMM 全局最优路径解码，显著提升揉弦、颤音与弱泛音长音的连续性。
+1. **`PitchAlgorithm.pyin` — 完整概率 YIN 与 Viterbi HMM 解码** — **[DONE (`3b57c60`)]**
+   - 实现文件：[pyin_pitch_detector.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pitch/pyin_pitch_detector.dart)、[tuner_dsp_pipeline.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pipeline/tuner_dsp_pipeline.dart)。
+   - 验证测试：[pyin_pitch_detector_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/unit/pyin_pitch_detector_test.dart)（FFT YIN 对标 $O(N^2)$ 参考精度 `1e-3`、CMNDF/Beta 先验候选、连续流式 Viterbi 抗倍频跳转、噪声拒绝）。
 
-2. **`InharmonicityDetector` — 钢琴与粗弦非谐性系数 $B$ 自动估测器**
-   - **现状**: `TwoWayMismatchDetector` 的候选公式 $f_n = n f_0 \sqrt{1 + B n^2}$ 与 `AppPreferences.twmInharmonicity` 参数在数学上已修正就绪（UI 滑块将在 Slice F 接入），但缺少从实测泛音偏移自动反推 $B$ 的在线估测模块。
-   - **目标实现**: 利用 TWM 匹配泛音序列通过加权线性回归自动拟合非谐性系数 $B$，并在检测到大琴弦拉伸响应时主动辅助大钢琴/巴松管低音定音。
+2. **`InharmonicityDetector` — 钢琴与粗弦非谐性系数 $B$ 自动估测器** — **[DONE (`8b9dfeb`)]**
+   - 实现文件：[inharmonicity_detector.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pitch/inharmonicity_detector.dart)、[tuner_dsp_pipeline.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pipeline/tuner_dsp_pipeline.dart)。
+   - 验证测试：[harmonics_and_inharmonicity_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/unit/harmonics_and_inharmonicity_test.dart)（1:1 Kotlin `computeInharmonicity` 与加权线性回归精准反推 $B = 4 \times 10^{-4}$ / $5 \times 10^{-4}$）。
 
-3. **`Harmonics` — 实时谐波峰追踪并驱动频谱泛音标注**
-   - **现状**: `TunerAppState.harmonicFrequencies` 已在状态与 `FrequencyPlot` 接口中预留，但 `AudioProcessingIsolate` 与 `TunerController` 尚未向该字段填充实时谐波坐标。
-   - **目标实现**: 在 Worker Isolate 低开销地输出已匹配的前 $K$ 阶有效谐波频率列表并在科学频谱图中叠加交互式标注。
+3. **`Harmonics` — 实时谐波峰追踪并驱动频谱泛音标注** — **[DONE (`8b9dfeb`)]**
+   - 实现文件：[harmonics.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pitch/harmonics.dart)、[pitch_signal_quality.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/filters/pitch_signal_quality.dart)、[audio_messages.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_messages.dart)、[tuner_controller.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/state/tuner_controller.dart)、[spectrum_plot.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/plot/spectrum_plot.dart)。
+   - 验证测试：[harmonics_and_inharmonicity_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/unit/harmonics_and_inharmonicity_test.dart)。
 
 ---
 
 ## 二、音频硬件驱动与平台增强
 
-4. **音频外设热插拔监听与采样率自适应协商 (`AUDIO-05` / `AUD-P1-7`)**
-   - **现状**: 蓝牙耳机/USB 声卡/有线耳麦插拔切换时，尚无统一的路由变更重协商机制，也缺少非 44.1 kHz 设备自动回退协商链（`[48000, 44100, 22050]`）。
-   - **目标实现**: 接入平台音频路由事件监听并在设备切换时平滑重建 `AudioRecorder` 与自适应更新采样率。
+4. **音频外设热插拔监听与采样率自适应协商 (`AUDIO-05` / `AUD-P1-7`)** — **[DONE (`8b81b4a`, Slice F3)]**
+   - 实现文件：[microphone_audio_source.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/microphone_audio_source.dart)、[audio_pipeline_coordinator.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_pipeline_coordinator.dart)、[MainActivity.kt](file:///Users/huzongyao/flutterProjects/tuner_flutter/android/app/src/main/kotlin/de/moekadu/tuner_flutter/MainActivity.kt)。
+   - 验证测试：[slice_f3_audio_platform_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/regression/slice_f3_audio_platform_test.dart)。
 
-5. **全静音麦克风看门狗与显式系统权限引导 (`PLAT-02`)**
-   - **现状**: 已通过 Slice A 捕获录音开启失败与流中断错误并在 UI 展示重连横幅，但“麦克风权限已授但硬件静音开关打开 / 连续全零帧”尚无超时告警；`pubspec.yaml` 中 `permission_handler` 仍未介入主动引导跳转系统设置页。
-   - **目标实现**: 增加连续零样本看门狗提示，并在永久拒绝权限时调起 `openAppSettings()`。
+5. **全静音麦克风看门狗与显式系统权限引导 (`PLAT-02`)** — **[DONE (`8b81b4a`, Slice F3)]**
+   - 实现文件：[audio_pipeline_coordinator.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_pipeline_coordinator.dart)、[audio_error_banner.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/common/audio_error_banner.dart) (`HardwareMutedBanner`)。
+   - 验证测试：[slice_f3_audio_platform_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/regression/slice_f3_audio_platform_test.dart)。
 
-6. **`OfflineAudioAnalyzer` 后台 Isolate 异步化 (`AUD-P1-3`)**
-   - **现状**: 切片 B 已修正 `getFrameAt` 最近帧匹配与复用缓冲分配；整文件批量 FFT 仍将在切片 F 中迁入 `Isolate.run` 以免长音频解析短暂卡顿 UI。
+6. **`OfflineAudioAnalyzer` 后台 Isolate 异步化 (`AUD-P1-3`)** — **[DONE (`940ddd0`, Slice F2)]**
+   - 实现文件：[offline_audio_analyzer.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/analysis/offline_audio_analyzer.dart)、[audio_analysis_screen.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/screens/audio_analysis_screen.dart)。
+   - 验证测试：[slice_f2_offline_analysis_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/regression/slice_f2_offline_analysis_test.dart)。
 
 ---
 
 ## 三、科学示波可视化与系统分享
 
-7. **可选独立时域示波器卡片 (`UI-07` — `oscilloscope_plot.dart`)**
-   - **现状**: Kotlin 上游基线 `ScientificTuner` 为四格布局（频谱图、自相关图、音高历史、五线谱），当前均已对齐存在；作为扩展增强项，后续可为科学页提供可切换的实时时域PCM示波图 (`oscilloscope_plot.dart`)。
+7. **独立时域示波器卡片 (`UI-07` — `oscilloscope_plot.dart`)** — **[DONE (`98b8a70`, Task D4)]**
+   - 实现文件：[oscilloscope_plot.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/plot/oscilloscope_plot.dart)、[scientific_tuner_screen.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/screens/scientific_tuner_screen.dart)、[main.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/main.dart)。
+   - 验证测试：[oscilloscope_plot_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/widget/oscilloscope_plot_test.dart)。
 
-8. **系统原生分享面板接入 (`share_plus`)**
-   - **现状**: 切片 C 已修复 `WaveWriter` 多声道 `fact` 块样本数并打通基于 `FilePicker.saveFile` 的真实 `.wav` 文件落盘保存。
-   - **目标实现**: 评估引入系统分享面板以便一键将导出的 `.wav`、`.scl` 或自定义乐器配置发送至第三方应用。
+8. **系统原生分享面板接入 (`PLAT-03` — `ShareHelper`)** — **[DONE (`98b8a70`, Task D4)]**
+   - 实现文件：[share_helper.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/core/share/share_helper.dart)、[MainActivity.kt](file:///Users/huzongyao/flutterProjects/tuner_flutter/android/app/src/main/kotlin/de/moekadu/tuner_flutter/MainActivity.kt) (`FileProvider` + `Intent.ACTION_SEND`)、[AndroidManifest.xml](file:///Users/huzongyao/flutterProjects/tuner_flutter/android/app/src/main/AndroidManifest.xml)、[file_paths.xml](file:///Users/huzongyao/flutterProjects/tuner_flutter/android/app/src/main/res/xml/file_paths.xml)，接入 `.wav`/`.scl`/`.st`/`.txt` 导出旁分享入口。
+   - 验证测试：[share_helper_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/unit/share_helper_test.dart)、[oscilloscope_plot_test.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/test/widget/oscilloscope_plot_test.dart)。

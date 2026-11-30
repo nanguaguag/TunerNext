@@ -1,7 +1,7 @@
 # Tuner Kotlin -> Flutter 功能对标与迁移验证矩阵 (Ground Truth)
 
-> **基线分支**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) | Flutter `feature/rollback` (Slice F5 文档实况同步)
-> **实测状态**: `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**669/669** 全部通过)。
+> **基线分支**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) | Flutter `feature/rollback` (Task A–D 全量收官)
+> **实测状态**: `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**692/692** 全部通过)。
 > **审计说明**: 本表所有 `lib/` 与 `test/` 路径均经脚本核实存在且可调用；延后项 (`DEFERRED` / `PARTIAL`) 严格对应 `docs/deferred_features_backlog.md`，严禁虚构路径或提前标绿。
 
 ---
@@ -28,14 +28,14 @@
 | **UI-02** | 音分偏差读数与表盘 | `InstrumentTuner.kt`: 平滑音分读数、音名显示与状态指示。 | `lib/ui/widgets/tuning_indicator_banner.dart` | 100% | THEORY-08 | `test/regression/slice_c_ui_and_wiring_test.dart`, `test/widget/instrument_tuner_screen_test.dart` | `VERIFIED` |
 | **UI-03** | 三态调准与升降偏好栏 | 准音/偏低/偏高三态色阶指示与快捷栏（A4/律制/升降号/延展）。 | `lib/ui/widgets/tuning_indicator_banner.dart`, `lib/ui/common/quick_settings_bar.dart` | 100% | UI-02, PREF-14 | `test/widget/quick_settings_bar_test.dart`, `test/widget/prefer_flat_sync_test.dart` | `VERIFIED` |
 | **UI-04** | 对数音高历史曲线 | `PitchHistory.kt`: 半音网格背景、实时平滑曲线、手势缩放与平移。 | `lib/ui/tuning/pitch_history.dart`, `lib/ui/tuning/pitch_history_state.dart` | 100% | DSP-14..16 | `test/widget/pitch_history_test.dart`, `test/regression/pitch_history_interaction_animation_test.dart` | `VERIFIED` |
-| **UI-05** | 实时 FFT 功率谱图 | `FrequencyPlot.kt`: 0–Nyquist 功率谱与频率缩放、谐波标记渲染。 | `lib/ui/plot/spectrum_plot.dart`, `lib/ui/screens/scientific_tuner_screen.dart` | 85% | DSP-01, DSP-06 | `test/widget/frequency_plot_test.dart`, `test/regression/spectrum_correlation_fidelity_test.dart` | `PARTIAL`（频谱图已完成；实时 `Harmonics` 提取接入待 Task D3） |
+| **UI-05** | 实时 FFT 功率谱图 | `FrequencyPlot.kt`: 0–Nyquist 功率谱与频率缩放、谐波标记渲染。 | `lib/ui/plot/spectrum_plot.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/dsp/pitch/harmonics.dart`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart` | 100% | DSP-01, DSP-06 | `test/widget/frequency_plot_test.dart`, `test/regression/spectrum_correlation_fidelity_test.dart`, `test/unit/harmonics_and_inharmonicity_test.dart` | `VERIFIED` |
 | **UI-06** | 归一化自相关波形图 | `CorrelationPlot.kt`: 0–20ms 自相关波形、零基线与实时缩放。 | `lib/ui/plot/autocorrelation_plot.dart`, `lib/ui/screens/scientific_tuner_screen.dart` | 100% | DSP-03, DSP-04 | `test/widget/correlation_plot_test.dart`, `test/regression/spectrum_correlation_fidelity_test.dart` | `VERIFIED` |
-| **UI-07** | 时域示波器原始波形 | `ScientificTuner.kt`: 实时绘制音频采样的时域振幅波形组件。 | `lib/state/tuner_state.dart` (`waveformSnapshot` 已保留) | 15% | AUDIO-07 | 无独立控件测试 | `DEFERRED`（`OscilloscopePlot` 待 Task D4 实现） |
+| **UI-07** | 时域示波器原始波形 | `ScientificTuner.kt`: 实时绘制音频采样的时域振幅波形组件。 | `lib/ui/plot/oscilloscope_plot.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/state/tuner_state.dart` | 100% | AUDIO-07 | `test/widget/oscilloscope_plot_test.dart` | `VERIFIED` |
 | **UI-08** | Gonville 矢量五线谱 | `NoteStaff.kt`: SVG Path 解析 Gonville 谱号/升降号、调号与双音符显示。 | `lib/ui/staff/note_staff.dart`, `lib/ui/staff/note_staff_painter.dart`, `lib/ui/staff/staff_models.dart`, `lib/ui/staff/svg_path_parser.dart` | 100% | THEORY-01 | `test/widget/note_staff_test.dart`, `test/widget/staff_dual_notes_test.dart`, `test/regression/slice_d_staff_engine_test.dart` | `VERIFIED` |
 | **UI-09** | 手动锁定目标琴弦 | 点击琴弦进入手动固定频率模式，禁用自动跳转。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/ui/instruments/strings.dart` | 100% | UI-01 | `test/widget/instrument_tuner_screen_test.dart` | `VERIFIED` |
 | **UI-10** | 自动/锁定模式切换 | 解锁按钮或再次点击恢复全音域自动琴弦追踪。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/domain/instruments/target_note_auto_detection.dart` | 100% | UI-09 | `test/widget/instrument_tuner_screen_test.dart` | `VERIFIED` |
 | **UI-11** | 历史曲线时窗与交互缩放 | 设置页时长滑块 (0.5–10s) 及手势缩放/平移并支持回到最新锚点。 | `lib/ui/tuning/pitch_history.dart`, `lib/ui/plot/gesture_based_viewport.dart` | 100% | UI-04, PREF-11 | `test/regression/pitch_viewport_follow_test.dart`, `test/widget/pitch_history_test.dart` | `VERIFIED` |
-| **UI-12** | WAV 录音导出与离线分析 | `WaveWriter.kt`: 16-bit PCM WAV 写出；扩展支持离线音频导入与分时分析。 | `lib/audio/wave_writer.dart`, `lib/audio/wav_export_helper.dart`, `lib/dsp/analysis/offline_audio_analyzer.dart`, `lib/ui/screens/audio_analysis_screen.dart`, `lib/audio/audio_file_loader.dart` | 90% | AUDIO-07 | `test/unit/wave_writer_test.dart`, `test/regression/slice_f2_offline_analysis_test.dart`, `test/widget/audio_analysis_screen_test.dart` | `PARTIAL`（WAV 导出与 Isolate 离线分析已完整完成；系统分享面板待 Task D4） |
+| **UI-12** | WAV 录音导出与离线分析 | `WaveWriter.kt`: 16-bit PCM WAV 写出；扩展支持离线音频导入与分时分析。 | `lib/audio/wave_writer.dart`, `lib/audio/wav_export_helper.dart`, `lib/core/share/share_helper.dart`, `lib/dsp/analysis/offline_audio_analyzer.dart`, `lib/ui/screens/audio_analysis_screen.dart`, `lib/audio/audio_file_loader.dart` | 100% | AUDIO-07 | `test/unit/wave_writer_test.dart`, `test/unit/share_helper_test.dart`, `test/regression/slice_f2_offline_analysis_test.dart`, `test/widget/audio_analysis_screen_test.dart` | `VERIFIED` |
 
 ---
 
@@ -98,12 +98,12 @@
 | **DSP-09** | 帧间 Phase Vocoder | 相邻帧相位旋转折叠高精度频率修正。 | `lib/dsp/pitch/accurate_spectrum_peak.dart`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart` | 100% | DSP-08 | `test/unit/accurate_spectrum_peak_test.dart`, `test/regression/slice_b_dsp_fixes_test.dart` | `VERIFIED` |
 | **DSP-10** | McLeod Pitch Method (MPM) | NSDF 首峰阈值比率筛选，强力消除八度倍频。 | `lib/dsp/pitch/mcleod_pitch_method.dart` | 100% | DSP-03, DSP-04 | `test/unit/mcleod_pitch_method_test.dart` | `VERIFIED` |
 | **DSP-11** | Two-Way Mismatch (TWM) | 双向谐波匹配与非谐性 `B` 补偿，支持缺基频测量。 | `lib/dsp/pitch/two_way_mismatch.dart` | 100% | DSP-01, DSP-05 | `test/unit/two_way_mismatch_test.dart` | `VERIFIED` |
-| **DSP-12** | Probabilistic YIN (pYIN) | CMNDF 候选概率观测 + Viterbi HMM 路径解码。 | `lib/domain/models/dsp_enums.dart` (仅枚举占位；管道暂回落 MPM) | 10% | DSP-04 | 无 pYIN 独立单测 | `DEFERRED`（待 Task D1 实现 `PyinPitchDetector`） |
+| **DSP-12** | Probabilistic YIN (pYIN) | CMNDF 候选概率观测 + Viterbi HMM 路径解码。 | `lib/dsp/pitch/pyin_pitch_detector.dart`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart` | 100% | DSP-04 | `test/unit/pyin_pitch_detector_test.dart` | `VERIFIED` |
 | **DSP-13** | 双层静音与噪声门限 | 时域 RMS 与自相关峰值比静音门限（含高音谐波优化）。 | `lib/dsp/pipeline/tuner_dsp_pipeline.dart`, `lib/dsp/filters/pitch_signal_quality.dart` | 100% | DSP-05 | `test/regression/acoustic_noise_gate_test.dart`, `test/regression/high_pitch_harmonics_test.dart` | `VERIFIED` |
 | **DSP-14** | 三阶时域中值滤波 | 3-tap 滑动中值滤除孤立单帧异常跳变。 | `lib/dsp/filters/pitch_temporal_filter.dart` | 100% | 无 | `test/unit/pitch_temporal_filter_test.dart` | `VERIFIED` |
 | **DSP-15** | 八度跳变门控 (Jump Gate) | 抑制瞬态泛音倍频跳转，持续两帧确认切换。 | `lib/dsp/filters/pitch_temporal_filter.dart` | 100% | 无 | `test/unit/pitch_temporal_filter_test.dart`, `test/regression/whistle_audio_pipeline_test.dart` | `VERIFIED` |
 | **DSP-16** | 音高轨迹平滑与稳定性计数 | 加权移动平均 + 音高确认计数 (`numFaultyValues`) 与离群重置。 | `lib/dsp/filters/cents_pitch_smoother.dart`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart` | 100% | PREF-12 | `test/unit/cents_pitch_smoother_test.dart`, `test/regression/outlier_smoother_resilience_test.dart`, `test/regression/slice_f1_shell_settings_test.dart` | `VERIFIED` |
-| **DSP-17** | 琴弦非谐性系数自动估算 | 分析高次谐波偏移自动拟合刚度系数 $B$。 | 手动 `twmInharmonicity` 参数已支持，自动拟合未实现 | 15% | DSP-11 | `test/unit/two_way_mismatch_test.dart` | `DEFERRED`（`InharmonicityDetector` 待 Task D2 实现） |
+| **DSP-17** | 琴弦非谐性系数自动估算 | 分析高次谐波偏移自动拟合刚度系数 $B$。 | `lib/dsp/pitch/inharmonicity_detector.dart`, `lib/dsp/pitch/harmonics.dart`, `lib/dsp/pipeline/tuner_dsp_pipeline.dart` | 100% | DSP-11 | `test/unit/two_way_mismatch_test.dart`, `test/unit/harmonics_and_inharmonicity_test.dart` | `VERIFIED` |
 
 ---
 
@@ -143,7 +143,7 @@
 | **I18N-03** | 辅助功能与语义标签 | 核心控件 Tooltip 与语义描述全本地化。 | 各 UI 组件 `Tooltip` 与 `AppLocalizations` | 100% | I18N-01 | `test/widget/quick_settings_bar_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `VERIFIED` |
 | **PLAT-01** | 屏幕常亮与锁屏活跃 | `WakelockPlus` + Android `setShowWhenLocked` / `FLAG_SHOW_WHEN_LOCKED`。 | `lib/state/tuner_controller.dart`, `lib/ui/screens/instrument_tuner_screen.dart` | 100% | `wakelock_plus` | `test/regression/slice_f1_shell_settings_test.dart` | `VERIFIED` |
 | **PLAT-02** | 静音看门狗与硬件诊断 | 连续全零数字样本触发 `HardwareMutedBanner`，信号恢复自动清除。 | `lib/audio/audio_pipeline_coordinator.dart`, `lib/ui/common/audio_error_banner.dart` | 100% | AUDIO-01,02 | `test/regression/slice_f3_audio_platform_test.dart` | `VERIFIED` |
-| **PLAT-03** | 系统原生分享面板 | 通过系统 Share Sheet 分享 WAV / `.scl` / 乐器导出文件。 | 暂通过 `FilePicker.saveFile` 导出，原生分享未接 | 20% | UI-12 | 无 | `DEFERRED`（待 Task D4 实现） |
+| **PLAT-03** | 系统原生分享面板 | 通过系统 Share Sheet 分享 WAV / `.scl` / `.st` / 乐器导出文件。 | `lib/core/share/share_helper.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/ui/dialogs/temperament_dialog.dart`, `lib/ui/instruments/instruments_screen.dart`, `lib/ui/screens/stretch_tuning_overview_screen.dart` | 100% | UI-12 | `test/unit/share_helper_test.dart`, `test/widget/oscilloscope_plot_test.dart` | `VERIFIED` |
 | **PLAT-04** | 横竖屏与响应式布局 | 横竖屏切换保持状态不中断，紧凑高度防溢出与缩放裁剪。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/ui/screens/scientific_tuner_screen.dart` | 100% | Riverpod | `test/widget/tuner_app_test.dart`, `test/regression/slice_c_ui_and_wiring_test.dart` | `VERIFIED` |
 
 ---
@@ -151,7 +151,7 @@
 ## 汇总统计 (Empirical Totals)
 
 - **功能总项**: **85** 项
-- **`VERIFIED`（已实现、接入主路径且有自动化测试）**: **79** 项
-- **`PARTIAL`（主体已可用，剩余子特性登记延后）**: **2** 项（`UI-05` 实时谐波标注、`UI-12` 原生分享面板）
-- **`DEFERRED`（明确登记延后于 `docs/deferred_features_backlog.md`）**: **4** 项（`UI-07` 时域示波器、`DSP-12` pYIN HMM、`DSP-17` 自动非谐性估算、`PLAT-03` 系统分享面板）
-- **自动化测试实况**: **669/669** 全部通过，`flutter analyze` 零问题，`dart format` 零变更。
+- **`VERIFIED`（已实现、接入主路径且有自动化测试）**: **85** 项 (100%)
+- **`PARTIAL`**: **0** 项
+- **`DEFERRED`**: **0** 项（[deferred_features_backlog.md](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/deferred_features_backlog.md) 全部 8 项均已清零关闭）
+- **自动化测试实况**: **692/692** 全部通过，`flutter analyze` 零问题，`dart format` 零变更。
