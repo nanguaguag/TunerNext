@@ -321,3 +321,14 @@ List<List<int>> keySignaturePositions(int keySignature, StaffClef clef) {
   }
   return result;
 }
+
+/// Diatonic positions on the musical staff (`C0 = 0`, `C4 = 28`).
+class StaffPositions {
+  StaffPositions._();
+
+  static const int trebleBottomLine = 30;
+  static const int bassBottomLine = 18;
+  static const int middleC = 28;
+
+  static int diatonicPosition(MusicalNote note) => staffPosition(note);
+}

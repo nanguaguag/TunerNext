@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
-import 'package:tuner_flutter/ui/staff/staff_clef.dart';
+import 'package:tuner_flutter/ui/staff/staff_models.dart';
 
 void main() {
   group('StaffPositions', () {

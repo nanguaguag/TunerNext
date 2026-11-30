@@ -1,18 +1,16 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tuner_flutter/domain/models/musical_note.dart';
-import 'package:tuner_flutter/ui/plot/line_coordinates.dart';
-import 'package:tuner_flutter/ui/tuning/correlation_plot.dart';
+import 'package:tuner_flutter/ui/plot/autocorrelation_plot.dart';
 
 void main() {
-  group('CorrelationPlot Widget Tests', () {
-    testWidgets('renders CorrelationPlot with waveform and zero line', (
+  group('AutocorrelationPlot Widget Tests', () {
+    testWidgets('renders AutocorrelationPlot with waveform and zero line', (
       tester,
     ) async {
-      final corrData = LineCoordinates.create(
-        [0.0, 0.001, 0.002, 0.00227, 0.003, 0.004],
-        [1.0, 0.7, 0.2, 0.9, 0.3, 0.1],
-      );
+      final corr = Float32List(1024);
+      corr[0] = 1.0;
+      corr[100] = 0.9;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -20,10 +18,10 @@ void main() {
             body: SizedBox(
               width: 400,
               height: 250,
-              child: CorrelationPlot(
-                correlationPlotData: corrData,
-                correlationPlotDataYZeroPosition: 0.5,
-                targetNote: const MusicalNote(base: BaseNote.a, octave: 4),
+              child: AutocorrelationPlot(
+                correlation: corr,
+                zeroPositionNormalized: 0.5,
+                sampleRate: 44100,
                 targetFrequency: 440.0,
                 currentFrequency: 440.0,
               ),
@@ -32,22 +30,22 @@ void main() {
         ),
       );
 
-      expect(find.byType(CorrelationPlot), findsOneWidget);
+      expect(find.byType(AutocorrelationPlot), findsOneWidget);
+      expect(find.text('τ = 2.27 ms'), findsOneWidget);
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
-    testWidgets('tap resets viewport gesture', (tester) async {
-      final corrData = LineCoordinates.create([0.0, 0.005], [1.0, 0.0]);
-
+    testWidgets('tap resets viewport gesture and tolerates null correlation', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: SizedBox(
               width: 400,
               height: 250,
-              child: CorrelationPlot(
-                correlationPlotData: corrData,
-                targetNote: const MusicalNote(base: BaseNote.a, octave: 4),
+              child: AutocorrelationPlot(
+                correlation: null,
                 targetFrequency: 440.0,
               ),
             ),
@@ -55,9 +53,9 @@ void main() {
         ),
       );
 
-      await tester.tap(find.byType(CorrelationPlot));
+      await tester.tap(find.byType(AutocorrelationPlot));
       await tester.pump();
-      expect(find.byType(CorrelationPlot), findsOneWidget);
+      expect(find.byType(AutocorrelationPlot), findsOneWidget);
     });
   });
 }

@@ -47,6 +47,33 @@
 - **AUDIO-05/06 & PLAT-02**: 无外设热插拔监听；`pcm16BytesToFloat32` 无去直流；无静音麦克风检测且 `permission_handler` 零使用。
 - **文档虚构路径**: `docs/feature_matrix.md` 引用了 29 个不存在的 `.dart` 文件路径。
 
+### 2.3 调用链核实表（2026-11-30 复核与处置决议）
+
+> 基于 `92aa94c`（切片 A–E 完成后）对 `lib/` 与 `docs/feature_matrix.md` 逐项 `grep` 与调用链复核，明确每项当前真实状态及处置结论：
+
+| 核实对象 | 初始审计结论 | 切片 A–E 后真实调用链核实 | 处置决策与结果 |
+|---|---|---|---|
+| `lib/domain/instruments/target_note_auto_detection.dart` | 不可达死文件 | 已接入 `TunerController._targetDetector` 与 `InstrumentTunerScreen._targetDetector` | **保留（已接入）** |
+| `lib/domain/instruments/sorted_and_distinct_instrument_strings.dart` | 不可达死文件 | 由 `TargetNoteAutoDetection` 消费 | **保留（已接入）** |
+| `lib/domain/scala/scala_parser.dart`, `scala_serializer.dart`, `scala_scale.dart`, `scala_note_helper.dart` | 不可达死文件 | 已接入 `TunerController`（导入/导出/持久化）与 `TemperamentDialog` / `TemperamentEditorScreen` | **保留（已接入）** |
+| `lib/domain/scala/keyboard_mapping.dart` | 不可达死文件 | 由 `ScalaParser` / `ScalaSerializer` 接入调用链，覆盖 `.kbm` 解析与序列化单测 | **保留（领域已接入，`.kbm` 独立 UI 导入延后）** |
+| `lib/domain/temperaments/custom_temperament.dart` | 不可达死文件 | 已接入 `TunerController`、`TemperamentDialog`、`TemperamentEditorScreen` | **保留（已接入）** |
+| `lib/ui/screens/temperament_editor_screen.dart`, `number_of_notes_dialog.dart`, `temperament_table_line.dart` | 不可达死文件 | 已接入 `TemperamentDialog` 创建/编辑自定义律制 | **保留（已接入）** |
+| `lib/dsp/pitch/accurate_spectrum_peak.dart`, `lib/dsp/fft/frequency_spectrum.dart` | 不可达死文件 | 已在切片 B 接入 `TunerDspPipeline._refineWithJacobsen`（`hybridJacobsen` 路径） | **保留（已接入）** |
+| `lib/audio/ring_buffer.dart` | 不可达死文件 | 仅 1 行 `export 'audio_ring_buffer.dart';`，全仓零引用 | **已删除** |
+| `lib/dsp/filters/outlier_removing_smoother.dart` | 不可达死文件 | 已被 `CentsPitchSmoother` 取代，全仓无生产引用 | **已删除**（含孤立单测） |
+| `lib/ui/common/tuner_scaffold.dart` | 不可达死文件 | 主屏/科学屏各自实现定制 `Scaffold`，全仓无生产引用 | **已删除**（含孤立单测） |
+| `lib/ui/staff/staff_clef.dart` | 不可达死文件 | 仅封装 `StaffPositions` 常量/方法，与 `staff_models.dart` 重复 | **已合并至 `staff_models.dart` 并删除原文件** |
+| `lib/ui/tuning/frequency_plot.dart` (514行), `correlation_plot.dart` (475行) | 被屏蔽文件 | `AudioPipelineCoordinator` 恒定输出原始频谱/自相关缓冲，`SpectrumPlot`/`AutocorrelationPlot` 完全屏蔽二者的实时分支；`TunerController` 每帧仍浪费构建 `LineCoordinates` | **已删除（989 行）**；统一由 `SpectrumPlot`（补齐 `harmonicFrequencies`）与 `AutocorrelationPlot` 渲染，移除 `TunerController` 冗余转换 |
+| `UI-07` 时域示波器 (`oscilloscope_plot.dart`) | 声称 VERIFIED 实缺失 | 磁盘无此文件，科学页无独立时域波形卡片 | **登记延后**（`deferred_features_backlog.md`，将在 Slices A–F 清零后实现） |
+| `UI-12 / PLAT-03` 导出与分享 (`share_helper.dart`) | 声称 VERIFIED 实缺失 | WAV 落盘已于切片 C 由 `WavExportHelper` 实现；`share_plus` 原生分享未引入 | **WAV 导出已接入；原生分享登记延后**（将在 Slices A–F 清零后实现） |
+| `PREF-04` 调式主音 (`root_note_dialog.dart`) | 声称 VERIFIED 实缺失 | 已于切片 E 实现 `lib/ui/dialogs/root_note_dialog.dart` 并接入设置/律制弹窗 | **已接入** |
+| `PREF-06 / DSP-08,09,12` (`pYIN`, `Inharmonicity`) | 声称 VERIFIED 实缺失 | `hybridJacobsen` 已于切片 B 接入；`pYIN` HMM 与 `InharmonicityDetector` 仍未实现 | **登记延后**（将在 Slices A–F 清零后实现） |
+| `PREF-07/11/14/17/20` 等空壳设置 | 6 项无效 | `windowingFunction`（DSP 已通）、`pitchHistoryDuration`/`toleranceInCents`（切片 C）、`stretchTuning`（切片 E）、`chromaticAsStaff`（切片 D）已接入；`pitchHistoryNumFaultyValues`/`displayOnLockScreen`/`twmInharmonicity` UI/Pure Black OLED/动态取色/完整重置仍未接线 | **纳入切片 F1 修复** |
+| `I18N-01 / I18N-02` | 大面积未译/缺 H/B | 经脚本统计 477 词条中 `it/ja/pt/ru/vi` 与英文相同 404 条，其余 9 语种相同 206–293 条；`NotationType.standard` 仍无德/捷/匈/波 `H/B` | **纳入切片 F4 修复** |
+| `AUDIO-05/06 & PLAT-02` | 缺热插拔/看门狗/权限 | `permission_handler` 零使用、无热插拔/采样率回退、无全静音看门狗、`pcm16BytesToFloat32` 无去直流选项 | **纳入切片 F3 修复** |
+| `docs/feature_matrix.md` 虚构路径 | 引用 29 个不存在路径 | 经脚本扫描 58 个 `lib/*.dart` 引用中仍有 **23 个路径不存在** | **纳入切片 F5 重写剔除** |
+
 ---
 
 ## 三、分切片修复追踪清单 (Checklist)

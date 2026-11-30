@@ -8,8 +8,6 @@ import 'package:tuner_flutter/ui/plot/autocorrelation_plot.dart';
 import 'package:tuner_flutter/ui/plot/spectrum_plot.dart';
 import 'package:tuner_flutter/ui/screens/scientific_tuner_screen.dart';
 import 'package:tuner_flutter/ui/staff/note_staff.dart';
-import 'package:tuner_flutter/ui/tuning/correlation_plot.dart';
-import 'package:tuner_flutter/ui/tuning/frequency_plot.dart';
 import 'package:tuner_flutter/ui/tuning/pitch_history.dart';
 
 void main() {
@@ -42,12 +40,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Scientific Tuner'), findsOneWidget);
-      expect(find.text('Spectrum'), findsOneWidget);
-      expect(find.text('Autocorrelation'), findsOneWidget);
+      expect(find.text('Frequency Spectrum (FFT)'), findsOneWidget);
+      expect(find.text('Autocorrelation R_xx(τ)'), findsOneWidget);
       expect(find.text('Pitch History'), findsOneWidget);
 
-      expect(find.byType(FrequencyPlot), findsOneWidget);
-      expect(find.byType(CorrelationPlot), findsOneWidget);
+      expect(find.byType(SpectrumPlot), findsOneWidget);
+      expect(find.byType(AutocorrelationPlot), findsOneWidget);
       expect(find.byType(PitchHistory), findsOneWidget);
       expect(find.byType(NoteStaff), findsOneWidget);
       expect(find.byType(QuickSettingsBar), findsOneWidget);
@@ -86,8 +84,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Scientific Tuner'), findsOneWidget);
-      expect(find.text('Spectrum'), findsOneWidget);
-      expect(find.text('Autocorrelation'), findsOneWidget);
+      expect(find.text('Frequency Spectrum (FFT)'), findsOneWidget);
+      expect(find.text('Autocorrelation R_xx(τ)'), findsOneWidget);
       expect(find.text('Pitch History'), findsOneWidget);
       expect(find.byType(NoteStaff), findsOneWidget);
     });

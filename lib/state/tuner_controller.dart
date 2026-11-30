@@ -252,30 +252,9 @@ class TunerController extends Notifier<TunerAppState> {
       stateParam = _pitchConverter.determineTuningState(centsDev);
     }
 
-    LineCoordinates? freqData;
-    LineCoordinates? corrData;
-    var corrZero = 0.5;
-    if (state.preferences.scientificMode) {
-      if (result.spectrumAmplitudes != null) {
-        freqData = AudioPipelineCoordinator.convertSpectrumToLineCoordinates(
-          result.spectrumAmplitudes,
-          sampleRate: _audioCoordinator.sampleRate,
-          windowSize: state.preferences.windowSize,
-        );
-      }
-      if (result.correlationValues != null && result.correlationTimes != null) {
-        corrData = AudioPipelineCoordinator.convertCorrelationToLineCoordinates(
-          result.correlationValues,
-          result.correlationTimes,
-        );
-        corrZero = result.correlationZeroPosition;
-      } else if (result.waveformSnapshot != null) {
-        corrData = AudioPipelineCoordinator.convertWaveformToLineCoordinates(
-          result.waveformSnapshot,
-          sampleRate: _audioCoordinator.sampleRate,
-        );
-      }
-    }
+    final corrZero = state.preferences.scientificMode
+        ? result.correlationZeroPosition
+        : 0.5;
 
     state = state.copyWith(
       currentFrequency: detectedFreq,
@@ -289,8 +268,6 @@ class TunerController extends Notifier<TunerAppState> {
       spectrumAmplitudes: result.spectrumAmplitudes,
       correlationValues: result.correlationValues,
       waveformSnapshot: result.waveformSnapshot,
-      frequencyPlotData: freqData,
-      correlationPlotData: corrData,
       correlationPlotDataYZeroPosition: corrZero,
       sampleRate: _audioCoordinator.sampleRate,
       frameSeq: state.frameSeq + 1,

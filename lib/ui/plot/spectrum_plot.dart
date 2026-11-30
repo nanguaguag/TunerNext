@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ class SpectrumPlot extends StatefulWidget {
     this.maxFrequency = 4000.0,
     this.currentFrequency,
     this.targetFrequency,
+    this.harmonicFrequencies,
     this.title = 'Frequency Spectrum (FFT)',
     this.lineWidth = 1.8,
     this.gestureBasedViewPort,
@@ -27,6 +29,7 @@ class SpectrumPlot extends StatefulWidget {
   final double maxFrequency;
   final double? currentFrequency;
   final double? targetFrequency;
+  final List<double>? harmonicFrequencies;
   final String title;
   final double lineWidth;
   final GestureBasedViewPort? gestureBasedViewPort;
@@ -96,42 +99,58 @@ class _SpectrumPlotState extends State<SpectrumPlot> {
       math.min(_nyquist, activeVp.right),
     );
 
+    final compactHeight = MediaQuery.sizeOf(context).height < 400;
+
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: compactHeight ? 1.4 : 10.0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        widget.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                if (widget.currentFrequency != null &&
-                    widget.currentFrequency! > 0) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    '${widget.currentFrequency!.toStringAsFixed(1)} Hz',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: tunerColors.inTune,
-                      fontWeight: FontWeight.bold,
+                  if (widget.currentFrequency != null &&
+                      widget.currentFrequency! > 0) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '${widget.currentFrequency!.toStringAsFixed(1)} Hz',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: tunerColors.inTune,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const Divider(height: 1),
@@ -233,6 +252,7 @@ class _SpectrumPlotState extends State<SpectrumPlot> {
                     maxFrequency: maxFreq,
                     currentFrequency: widget.currentFrequency,
                     targetFrequency: widget.targetFrequency,
+                    harmonicFrequencies: widget.harmonicFrequencies,
                     lineWidth: widget.lineWidth,
                     lineColor: theme.colorScheme.primary,
                     gridColor: theme.colorScheme.outlineVariant.withValues(
@@ -263,6 +283,7 @@ class _SpectrumPainter extends CustomPainter {
     required this.maxFrequency,
     required this.currentFrequency,
     required this.targetFrequency,
+    required this.harmonicFrequencies,
     required this.lineWidth,
     required this.lineColor,
     required this.gridColor,
@@ -278,6 +299,7 @@ class _SpectrumPainter extends CustomPainter {
   final double maxFrequency;
   final double? currentFrequency;
   final double? targetFrequency;
+  final List<double>? harmonicFrequencies;
   final double lineWidth;
   final Color lineColor;
   final Color gridColor;
@@ -368,8 +390,24 @@ class _SpectrumPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(plotClip);
 
-    // Draw harmonics for detected base frequency
-    if (currentFrequency != null && currentFrequency! > 0) {
+    // Draw explicit harmonic frequencies (when provided) or integer multiples of f0
+    final explicitHarmonics = harmonicFrequencies;
+    if (explicitHarmonics != null && explicitHarmonics.isNotEmpty) {
+      final harmonicPaint = Paint()
+        ..color = harmonicColor
+        ..strokeWidth = 1.0
+        ..style = PaintingStyle.stroke;
+      for (final fh in explicitHarmonics) {
+        if (!fh.isFinite || fh < minFrequency || fh > maxFrequency) continue;
+        final hX = freqToX(fh);
+        _drawDashedLine(
+          canvas,
+          Offset(hX, topPadding),
+          Offset(hX, baselineY),
+          harmonicPaint,
+        );
+      }
+    } else if (currentFrequency != null && currentFrequency! > 0) {
       final f0 = currentFrequency!;
       final harmonicPaint = Paint()
         ..color = harmonicColor
@@ -389,7 +427,10 @@ class _SpectrumPainter extends CustomPainter {
           );
         }
       }
+    }
 
+    if (currentFrequency != null && currentFrequency! > 0) {
+      final f0 = currentFrequency!;
       if (f0 >= minFrequency && f0 <= maxFrequency) {
         final f0X = freqToX(f0);
         final f0Paint = Paint()
@@ -505,6 +546,7 @@ class _SpectrumPainter extends CustomPainter {
         oldDelegate.maxFrequency != maxFrequency ||
         oldDelegate.currentFrequency != currentFrequency ||
         oldDelegate.targetFrequency != targetFrequency ||
+        !listEquals(oldDelegate.harmonicFrequencies, harmonicFrequencies) ||
         oldDelegate.lineWidth != lineWidth ||
         oldDelegate.lineColor != lineColor;
   }

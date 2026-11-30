@@ -108,41 +108,57 @@ class _AutocorrelationPlotState extends State<AutocorrelationPlot> {
         ? 1000.0 / widget.currentFrequency!
         : null;
 
+    final compactHeight = MediaQuery.sizeOf(context).height < 400;
+
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.bold,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: compactHeight ? 1.4 : 10.0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        widget.title,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                if (currentLagMs != null) ...[
-                  const SizedBox(width: 8),
-                  Text(
-                    'τ = ${currentLagMs.toStringAsFixed(2)} ms',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: tunerColors.inTune,
-                      fontWeight: FontWeight.bold,
+                  if (currentLagMs != null) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          'τ = ${currentLagMs.toStringAsFixed(2)} ms',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: tunerColors.inTune,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           const Divider(height: 1),

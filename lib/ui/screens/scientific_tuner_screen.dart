@@ -21,8 +21,6 @@ import '../plot/plot_window_outline.dart';
 import '../plot/spectrum_plot.dart';
 import '../staff/note_staff.dart';
 import '../staff/staff_models.dart';
-import '../tuning/correlation_plot.dart';
-import '../tuning/frequency_plot.dart';
 import '../tuning/pitch_history.dart';
 import '../tuning/pitch_history_state.dart';
 
@@ -320,10 +318,6 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     final theme = Theme.of(context);
     final orientation = MediaQuery.of(context).orientation;
 
-    final freqData = widget.frequencyPlotData ?? LineCoordinates(const []);
-
-    final corrData = widget.correlationPlotData ?? LineCoordinates(const []);
-
     final outline = PlotWindowOutline(
       lineWidth: 1.0,
       cornerRadius: 8.0,
@@ -401,8 +395,8 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
                   vertical: 8.0,
                 ),
                 child: orientation == Orientation.landscape
-                    ? _buildLandscapeLayout(freqData, corrData, outline)
-                    : _buildPortraitLayout(freqData, corrData, outline),
+                    ? _buildLandscapeLayout(outline)
+                    : _buildPortraitLayout(outline),
               ),
             ),
           ],
@@ -412,92 +406,42 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
   }
 
   Widget _buildSpectrumWidget({
-    required LineCoordinates freqData,
-    required PlotWindowOutline outline,
     required AppLocalizations? l10n,
     required bool hasFreq,
     required double? currentFreq,
   }) {
-    if (widget.spectrumAmplitudes != null) {
-      return SpectrumPlot(
-        spectrum: widget.spectrumAmplitudes,
-        sampleRate: widget.sampleRate,
-        maxFrequency: 4000.0,
-        currentFrequency: hasFreq ? currentFreq : null,
-        targetFrequency: widget.targetFrequency,
-        lineWidth: widget.waveformStrokeWidth,
-        gestureBasedViewPort: _freqViewPort,
-        title: l10n?.spectrum ?? 'Frequency Spectrum (FFT)',
-      );
-    }
-
-    return _buildSectionCard(
-      title: l10n?.spectrum ?? 'Spectrum',
-      subtitle: hasFreq ? '${currentFreq!.toStringAsFixed(1)} Hz' : null,
-      outline: outline,
-      child: FrequencyPlot(
-        frequencyPlotData: freqData,
-        targetNote: widget.targetNote,
-        targetFrequency: widget.targetFrequency,
-        gestureBasedViewPort: _freqViewPort,
-        currentFrequency: widget.currentFrequency,
-        harmonicFrequencies: widget.harmonicFrequencies,
-        plotWindowOutline: outline,
-        lineWidth: widget.waveformStrokeWidth,
-      ),
+    return SpectrumPlot(
+      spectrum: widget.spectrumAmplitudes,
+      sampleRate: widget.sampleRate,
+      maxFrequency: 4000.0,
+      currentFrequency: hasFreq ? currentFreq : null,
+      targetFrequency: widget.targetFrequency,
+      harmonicFrequencies: widget.harmonicFrequencies,
+      lineWidth: widget.waveformStrokeWidth,
+      gestureBasedViewPort: _freqViewPort,
+      title: l10n?.spectrum ?? 'Frequency Spectrum (FFT)',
     );
   }
 
-  Widget _buildAutocorrelationWidget({
-    required LineCoordinates corrData,
-    required PlotWindowOutline outline,
-    required AppLocalizations? l10n,
-    required double? currentLagMs,
-  }) {
-    if (widget.correlationValues != null) {
-      return AutocorrelationPlot(
-        correlation: widget.correlationValues,
-        zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
-        sampleRate: widget.sampleRate,
-        maxLagMs: 25.0,
-        currentFrequency: widget.currentFrequency,
-        targetFrequency: widget.targetFrequency,
-        lineWidth: widget.waveformStrokeWidth,
-        gestureBasedViewPort: _corrViewPort,
-        title: l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)',
-      );
-    }
-
-    return _buildSectionCard(
-      title: l10n?.autocorrelation ?? 'Autocorrelation',
-      subtitle: currentLagMs != null
-          ? 'τ = ${currentLagMs.toStringAsFixed(2)} ms'
-          : null,
-      outline: outline,
-      child: CorrelationPlot(
-        correlationPlotData: corrData,
-        correlationPlotDataYZeroPosition:
-            widget.correlationPlotDataYZeroPosition,
-        targetNote: widget.targetNote,
-        targetFrequency: widget.targetFrequency,
-        gestureBasedViewPort: _corrViewPort,
-        currentFrequency: widget.currentFrequency,
-        plotWindowOutline: outline,
-        lineWidth: widget.waveformStrokeWidth,
-      ),
+  Widget _buildAutocorrelationWidget({required AppLocalizations? l10n}) {
+    return AutocorrelationPlot(
+      correlation: widget.correlationValues,
+      zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
+      sampleRate: widget.sampleRate,
+      maxLagMs: 25.0,
+      currentFrequency: widget.currentFrequency,
+      targetFrequency: widget.targetFrequency,
+      lineWidth: widget.waveformStrokeWidth,
+      gestureBasedViewPort: _corrViewPort,
+      title: l10n?.autocorrelation ?? 'Autocorrelation R_xx(τ)',
     );
   }
 
-  Widget _buildPortraitLayout(
-    LineCoordinates freqData,
-    LineCoordinates corrData,
-    PlotWindowOutline outline,
-  ) {
+  Widget _buildPortraitLayout(PlotWindowOutline outline) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currentFreq = widget.currentFrequency;
     final hasFreq = currentFreq != null && currentFreq > 0;
-    final currentLagMs = hasFreq ? 1000.0 / currentFreq : null;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -506,8 +450,6 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         Expanded(
           flex: 25,
           child: _buildSpectrumWidget(
-            freqData: freqData,
-            outline: outline,
             l10n: l10n,
             hasFreq: hasFreq,
             currentFreq: currentFreq,
@@ -516,15 +458,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         const SizedBox(height: 6.0),
 
         // 2. Autocorrelation section (~25%)
-        Expanded(
-          flex: 25,
-          child: _buildAutocorrelationWidget(
-            corrData: corrData,
-            outline: outline,
-            l10n: l10n,
-            currentLagMs: currentLagMs,
-          ),
-        ),
+        Expanded(flex: 25, child: _buildAutocorrelationWidget(l10n: l10n)),
         const SizedBox(height: 6.0),
 
         // 3. Pitch History section (~25%)
@@ -593,16 +527,11 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     );
   }
 
-  Widget _buildLandscapeLayout(
-    LineCoordinates freqData,
-    LineCoordinates corrData,
-    PlotWindowOutline outline,
-  ) {
+  Widget _buildLandscapeLayout(PlotWindowOutline outline) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currentFreq = widget.currentFrequency;
     final hasFreq = currentFreq != null && currentFreq > 0;
-    final currentLagMs = hasFreq ? 1000.0 / currentFreq : null;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -614,22 +543,13 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
             children: [
               Expanded(
                 child: _buildSpectrumWidget(
-                  freqData: freqData,
-                  outline: outline,
                   l10n: l10n,
                   hasFreq: hasFreq,
                   currentFreq: currentFreq,
                 ),
               ),
               const SizedBox(height: 6.0),
-              Expanded(
-                child: _buildAutocorrelationWidget(
-                  corrData: corrData,
-                  outline: outline,
-                  l10n: l10n,
-                  currentLagMs: currentLagMs,
-                ),
-              ),
+              Expanded(child: _buildAutocorrelationWidget(l10n: l10n)),
             ],
           ),
         ),
