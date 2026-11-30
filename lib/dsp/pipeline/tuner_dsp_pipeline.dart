@@ -10,6 +10,8 @@ import '../filters/pitch_temporal_filter.dart';
 import '../filters/pitch_signal_quality.dart';
 import '../pitch/accurate_spectrum_peak.dart';
 import '../pitch/classic_pitch_detector.dart';
+import '../pitch/harmonics.dart';
+import '../pitch/inharmonicity_detector.dart';
 import '../pitch/mcleod_pitch_method.dart';
 import '../pitch/pitch_detector_interface.dart';
 import '../pitch/pyin_pitch_detector.dart';
@@ -25,6 +27,8 @@ class TunerPipelineResult {
     required this.isSilence,
     required this.algorithm,
     required this.executionTime,
+    this.harmonicFrequencies = const [],
+    this.estimatedInharmonicity = 0.0,
   });
 
   /// Raw instantaneous frequency in Hertz detected by the underlying engine.
@@ -47,6 +51,12 @@ class TunerPipelineResult {
 
   /// Wall-clock execution latency for processing the frame.
   final Duration executionTime;
+
+  /// Spectral harmonic peak frequencies (Hz) extracted for this frame.
+  final List<double> harmonicFrequencies;
+
+  /// Auto-estimated Fletcher string stiffness coefficient $B \ge 0$.
+  final double estimatedInharmonicity;
 
   /// Silent / unvoiced result constant.
   static const silence = TunerPipelineResult(
@@ -221,6 +231,9 @@ class TunerDspPipeline {
   McLeodPitchDetector _mpmDetector;
   TwoWayMismatchDetector _twmDetector;
   final PyinPitchDetector _pyinDetector;
+  final Harmonics _harmonics = Harmonics();
+  final InharmonicityDetector _inharmonicityDetector = InharmonicityDetector();
+  FrequencySpectrum? _harmonicsSpectrum;
   FFT? _jacobsenFft;
   FrequencySpectrum? _jacobsenSpectrum;
   final PitchMedianFilter _medianFilter;
@@ -257,6 +270,7 @@ class TunerDspPipeline {
     );
     _jacobsenFft = null;
     _jacobsenSpectrum = null;
+    _harmonicsSpectrum = null;
     reset();
   }
 
@@ -697,6 +711,29 @@ class TunerDspPipeline {
       observationFrequency: detection.frequency,
     );
 
+    final specLen = frameSize ~/ 2 + 1;
+    final df = sampleRate / frameSize;
+    if (_harmonicsSpectrum == null ||
+        _harmonicsSpectrum!.spectrum.length != specLen * 2 ||
+        (_harmonicsSpectrum!.df - df).abs() > 1e-9) {
+      _harmonicsSpectrum = FrequencySpectrum(specLen, df);
+    }
+    final harmonicsSpec = _harmonicsSpectrum!;
+    _signalQuality.copyLastHannSpectrumTo(harmonicsSpec);
+    final baseFreq = smoothed > 0 ? smoothed : detection.frequency;
+    findHarmonics(
+      outHarmonics: _harmonics,
+      baseFrequency: baseFreq,
+      frequencyMin: frequencyMin,
+      frequencyMax: math.min(frequencyMax, sampleRate * 0.45),
+      spectrum: harmonicsSpec,
+    );
+    final harmonicFreqs = _harmonics.toSortedFrequencies();
+    final estimatedB = _inharmonicityDetector.computeStiffnessFactorB(
+      _harmonics,
+      weighting: _weighting,
+    );
+
     return TunerPipelineResult(
       rawFrequency: detection.frequency,
       smoothedFrequency: smoothed,
@@ -705,6 +742,8 @@ class TunerDspPipeline {
       isSilence: false,
       algorithm: algorithm,
       executionTime: stopwatch.elapsed,
+      harmonicFrequencies: harmonicFreqs,
+      estimatedInharmonicity: estimatedB,
     );
   }
 

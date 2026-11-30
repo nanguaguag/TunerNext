@@ -106,6 +106,8 @@ class AudioAnalysisResult extends WorkerToMainMessage {
     this.correlationValues,
     this.correlationTimes,
     this.correlationZeroPosition = 0.5,
+    this.harmonicFrequencies,
+    this.estimatedInharmonicity = 0.0,
     this.timestampMicros,
   });
 
@@ -117,6 +119,8 @@ class AudioAnalysisResult extends WorkerToMainMessage {
     Float32List? correlationValues,
     Float32List? correlationTimes,
     double correlationZeroPosition = 0.5,
+    List<double>? harmonicFrequencies,
+    double? estimatedInharmonicity,
     int? timestampMicros,
   }) {
     return AudioAnalysisResult(
@@ -132,6 +136,10 @@ class AudioAnalysisResult extends WorkerToMainMessage {
       correlationValues: correlationValues,
       correlationTimes: correlationTimes,
       correlationZeroPosition: correlationZeroPosition,
+      harmonicFrequencies:
+          harmonicFrequencies ?? pipelineResult.harmonicFrequencies,
+      estimatedInharmonicity:
+          estimatedInharmonicity ?? pipelineResult.estimatedInharmonicity,
       timestampMicros: timestampMicros,
     );
   }
@@ -171,6 +179,12 @@ class AudioAnalysisResult extends WorkerToMainMessage {
 
   /// The normalized Y-position of 0.0 correlation baseline.
   final double correlationZeroPosition;
+
+  /// Detected harmonic peak frequencies (Hz) for spectrum overlay markers.
+  final List<double>? harmonicFrequencies;
+
+  /// Auto-estimated Fletcher string stiffness coefficient $B \ge 0$.
+  final double estimatedInharmonicity;
 
   /// Timestamp in microseconds when this frame was analyzed.
   final int? timestampMicros;

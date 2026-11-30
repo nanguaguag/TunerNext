@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../../domain/models/dsp_enums.dart';
 import '../fft/fft.dart';
+import '../fft/frequency_spectrum.dart';
 import '../pitch/polynomial_fit.dart';
 import '../windowing/windowing.dart';
 import 'acoustic_weighting.dart';
@@ -81,6 +82,16 @@ class PitchSignalQuality {
       sumLogPower += math.log(math.max(re * re + im * im, floor));
     }
     return (math.exp(sumLogPower / (end - 1)) / meanPower).clamp(0.0, 1.0);
+  }
+
+  /// Copies the last computed Hann complex & squared-amplitude spectrum into [target].
+  /// Assumes [spectralFlatness] has already been called for the current prepared frame.
+  void copyLastHannSpectrumTo(FrequencySpectrum target) {
+    final len = math.min(target.spectrum.length, _spectrum.length);
+    for (var i = 0; i < len; i++) {
+      target.spectrum[i] = _spectrum[i];
+    }
+    target.computeAmplitudeSpectrumSquared();
   }
 
   /// Exact overlap-energy NSDF near the proposed period, in O(N).

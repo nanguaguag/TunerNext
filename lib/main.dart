@@ -503,6 +503,7 @@ class TunerHomeScreen extends ConsumerWidget {
         correlationPlotDataYZeroPosition:
             state.correlationPlotDataYZeroPosition,
         harmonicFrequencies: state.harmonicFrequencies,
+        estimatedInharmonicity: state.estimatedInharmonicity,
         waveWriterDuration: state.preferences.waveWriterDuration,
         currentInstrument: state.currentInstrument,
         waveformStrokeWidth: state.preferences.waveformStrokeWidth,

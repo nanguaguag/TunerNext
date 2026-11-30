@@ -51,6 +51,7 @@ class ScientificTunerScreen extends StatefulWidget {
     this.correlationValues,
     this.frequencyPlotData,
     this.harmonicFrequencies,
+    this.estimatedInharmonicity = 0.0,
     this.correlationPlotData,
     this.correlationPlotDataYZeroPosition = 0.5,
     this.pitchHistoryState,
@@ -109,6 +110,7 @@ class ScientificTunerScreen extends StatefulWidget {
   final Float32List? correlationValues;
   final LineCoordinates? frequencyPlotData;
   final List<double>? harmonicFrequencies;
+  final double estimatedInharmonicity;
   final LineCoordinates? correlationPlotData;
   final double correlationPlotDataYZeroPosition;
   final PitchHistoryState? pitchHistoryState;
@@ -426,7 +428,9 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       harmonicFrequencies: widget.harmonicFrequencies,
       lineWidth: widget.waveformStrokeWidth,
       gestureBasedViewPort: _freqViewPort,
-      title: l10n?.spectrum ?? 'Frequency Spectrum (FFT)',
+      title: widget.estimatedInharmonicity > 1e-6
+          ? '${l10n?.spectrum ?? 'Frequency Spectrum (FFT)'}  ·  B=${widget.estimatedInharmonicity.toStringAsExponential(1)}'
+          : (l10n?.spectrum ?? 'Frequency Spectrum (FFT)'),
     );
   }
 

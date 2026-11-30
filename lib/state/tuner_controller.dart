@@ -316,6 +316,11 @@ class TunerController extends Notifier<TunerAppState> {
   Future<bool> openAudioSettings() =>
       _audioCoordinator.openPermissionSettings();
 
+  /// Applies a synthetic [AudioAnalysisResult] frame in unit tests.
+  @visibleForTesting
+  void debugApplyAnalysisResult(AudioAnalysisResult result) =>
+      _onAudioAnalysisResult(result);
+
   void _onAudioAnalysisResult(AudioAnalysisResult result) {
     double? detectedFreq;
     MusicalNote? detectedNote;
@@ -362,6 +367,12 @@ class TunerController extends Notifier<TunerAppState> {
       correlationValues: result.correlationValues,
       waveformSnapshot: result.waveformSnapshot,
       correlationPlotDataYZeroPosition: corrZero,
+      harmonicFrequencies: detectedFreq != null
+          ? (result.harmonicFrequencies ?? const [])
+          : const [],
+      estimatedInharmonicity: detectedFreq != null
+          ? result.estimatedInharmonicity
+          : 0.0,
       sampleRate: _audioCoordinator.sampleRate,
       frameSeq: state.frameSeq + 1,
       isAudioRunning: _audioCoordinator.isRunning,

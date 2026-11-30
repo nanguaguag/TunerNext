@@ -42,6 +42,7 @@ class TunerAppState {
     this.correlationPlotData,
     this.correlationPlotDataYZeroPosition = 0.5,
     this.harmonicFrequencies,
+    this.estimatedInharmonicity = 0.0,
     this.sampleRate = 44100,
     this.frameSeq = 0,
     this.isAudioRunning = false,
@@ -101,6 +102,7 @@ class TunerAppState {
   final LineCoordinates? correlationPlotData;
   final double correlationPlotDataYZeroPosition;
   final List<double>? harmonicFrequencies;
+  final double estimatedInharmonicity;
   final int sampleRate;
   final int frameSeq;
   final bool isAudioRunning;
@@ -144,6 +146,7 @@ class TunerAppState {
     LineCoordinates? correlationPlotData,
     double? correlationPlotDataYZeroPosition,
     List<double>? harmonicFrequencies,
+    double? estimatedInharmonicity,
     int? sampleRate,
     int? frameSeq,
     bool? isAudioRunning,
@@ -186,6 +189,8 @@ class TunerAppState {
           correlationPlotDataYZeroPosition ??
           this.correlationPlotDataYZeroPosition,
       harmonicFrequencies: harmonicFrequencies ?? this.harmonicFrequencies,
+      estimatedInharmonicity:
+          estimatedInharmonicity ?? this.estimatedInharmonicity,
       sampleRate: sampleRate ?? this.sampleRate,
       frameSeq: frameSeq ?? this.frameSeq,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,
