@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/services.dart'
+    show MethodChannel, MissingPluginException, PlatformException, rootBundle;
 
 /// Represents decoded uncompressed single-channel float audio data.
 class DecodedAudio {
@@ -27,6 +29,26 @@ class AudioFileLoader {
 
   /// Maximum file size permitted for offline loading (100 MB) to guard against OOM.
   static const int maxFileSizeBytes = 100 * 1024 * 1024;
+
+  /// Audio file extensions selectable and decodable across supported platforms.
+  static const List<String> supportedExtensions = [
+    'wav',
+    'mp3',
+    'aac',
+    'm4a',
+    'flac',
+    'ogg',
+    'opus',
+    'aiff',
+    'aif',
+    'caf',
+    'mp4',
+    'webm',
+  ];
+
+  static const MethodChannel _platformChannel = MethodChannel(
+    'de.moekadu.tuner/platform',
+  );
 
   /// Decodes raw standard RIFF/WAVE binary bytes into [DecodedAudio].
   /// Supports 8/16/24/32-bit PCM and 32-bit IEEE float WAV (mono or stereo),
@@ -298,27 +320,45 @@ class AudioFileLoader {
     return decodeWavBytes(bytes);
   }
 
-  /// Loads the built-in test whistle audio sample seamlessly across all platforms.
-  static Future<DecodedAudio> loadDefaultTestWhistle() async {
-    try {
-      return await loadFromAsset('assets/audio/test_music.wav');
-    } catch (_) {
-      // Fallback for standalone test runners or dev paths
-      final candidates = ['assets/audio/test_music.wav', 'docs/test_music.m4a'];
-      for (final p in candidates) {
-        if (File(p).existsSync()) {
-          return await loadFromFile(p);
-        }
-      }
-      rethrow;
+  /// Converts little-endian 16-bit mono PCM bytes returned by native platform
+  /// decoders into normalized [DecodedAudio].
+  @visibleForTesting
+  static DecodedAudio pcm16BytesToDecodedAudio(
+    Uint8List pcm16Bytes,
+    int sampleRate,
+  ) {
+    if (sampleRate <= 0) {
+      throw FormatException('Invalid sample rate from decoder: $sampleRate');
     }
+    final sampleCount = pcm16Bytes.lengthInBytes ~/ 2;
+    if (sampleCount == 0) {
+      throw const FormatException('Decoded audio contains zero samples.');
+    }
+    final byteData = ByteData.sublistView(pcm16Bytes);
+    final samples = Float32List(sampleCount);
+    for (var i = 0; i < sampleCount; i++) {
+      samples[i] = (byteData.getInt16(i * 2, Endian.little) / 32768.0).clamp(
+        -1.0,
+        1.0,
+      );
+    }
+    final durationSec = samples.length / sampleRate;
+    return DecodedAudio(
+      samples: samples,
+      sampleRate: sampleRate,
+      duration: Duration(milliseconds: (durationSec * 1000).round()),
+    );
   }
 
   /// Loads and decodes an audio file from local storage at [path].
-  /// Supports direct WAV loading, and transcode fallback (via macOS `afconvert` or `ffmpeg`) for m4a/mp3.
+  ///
+  /// Uses direct RIFF/RF64 decoding for WAV files, native OS media decoders
+  /// (`AVFoundation` on macOS/iOS, `MediaExtractor`+`MediaCodec` on Android)
+  /// for AAC/M4A/MP3/FLAC/OGG, and system CLI transcoding fallback on host tools.
   static Future<DecodedAudio> loadFromFile(
     String path, {
     int maxBytes = maxFileSizeBytes,
+    Future<Map<Object?, Object?>?> Function(String path)? nativeDecoderOverride,
   }) async {
     final file = File(path);
     if (!await file.exists()) {
@@ -333,24 +373,15 @@ class AudioFileLoader {
       );
     }
 
-    final lower = path.toLowerCase();
-    if (lower.endsWith('.wav')) {
-      final bytes = await file.readAsBytes();
-      return decodeWavBytes(bytes);
-    }
-
     // Inspect magic bytes in case a WAV file was saved without .wav extension.
+    bool hasWavSignature = false;
     final raf = await file.open();
     try {
       final header = await raf.read(12);
       if (header.length == 12) {
         final riff = String.fromCharCodes(header.sublist(0, 4));
         final wave = String.fromCharCodes(header.sublist(8, 12));
-        if ((riff == 'RIFF' || riff == 'RF64') && wave == 'WAVE') {
-          await raf.close();
-          final bytes = await file.readAsBytes();
-          return decodeWavBytes(bytes);
-        }
+        hasWavSignature = (riff == 'RIFF' || riff == 'RF64') && wave == 'WAVE';
       }
     } finally {
       try {
@@ -358,14 +389,44 @@ class AudioFileLoader {
       } catch (_) {}
     }
 
-    // For m4a, mp3, aac, flac: try converting via /usr/bin/afconvert or ffmpeg
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.wav') || hasWavSignature) {
+      final bytes = await file.readAsBytes();
+      return decodeWavBytes(bytes);
+    }
+
+    // 1. Try native platform decoder (AVFoundation on macOS/iOS, MediaCodec on Android)
+    try {
+      final nativeResult = nativeDecoderOverride != null
+          ? await nativeDecoderOverride(path)
+          : await _platformChannel.invokeMapMethod<Object?, Object?>(
+              'decodeAudioFile',
+              {'path': path},
+            );
+      if (nativeResult != null) {
+        final sr = nativeResult['sampleRate'];
+        final pcmBytes = nativeResult['pcm16Bytes'];
+        if (sr is int && pcmBytes is Uint8List) {
+          return pcm16BytesToDecodedAudio(pcmBytes, sr);
+        }
+      }
+    } on MissingPluginException {
+      // Host VM tests / desktop targets without native channel fall through below.
+    } on PlatformException catch (e) {
+      if (e.code != 'UNIMPLEMENTED') {
+        throw FormatException(
+          e.message ?? 'Native audio decoding failed: ${e.code}',
+        );
+      }
+    }
+
+    // 2. Fallback transcoding for m4a, aac, mp3, flac, ogg via system tools
     final tempDir = Directory.systemTemp;
     final tempWavPath =
-        '${tempDir.path}/tuner_transcode_${DateTime.now().millisecondsSinceEpoch}.wav';
+        '${tempDir.path}/tuner_transcode_${DateTime.now().microsecondsSinceEpoch}.wav';
 
     ProcessResult? result;
     if (Platform.isMacOS) {
-      // Try absolute path /usr/bin/afconvert first
       const afconvertPath = '/usr/bin/afconvert';
       final exe = File(afconvertPath).existsSync()
           ? afconvertPath
@@ -385,7 +446,6 @@ class AudioFileLoader {
     }
 
     if (result == null || result.exitCode != 0) {
-      // Try ffmpeg fallback if available
       try {
         result = await Process.run('ffmpeg', [
           '-y',
@@ -393,8 +453,8 @@ class AudioFileLoader {
           path,
           '-ac',
           '1',
-          '-ar',
-          '44100',
+          '-f',
+          'wav',
           tempWavPath,
         ]);
       } catch (_) {}
@@ -413,7 +473,7 @@ class AudioFileLoader {
     }
 
     throw FormatException(
-      'Cannot decode non-WAV audio format without system converter (afconvert/ffmpeg): $path. Please select a standard .wav file.',
+      'Unable to decode audio file: $path. Supported formats include WAV, AAC, M4A, MP3, FLAC, and OGG.',
     );
   }
 }

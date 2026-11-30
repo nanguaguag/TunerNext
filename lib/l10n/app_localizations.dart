@@ -3021,18 +3021,6 @@ abstract class AppLocalizations {
   /// **'Select an audio source to analyze offline:'**
   String get selectAudioSourcePrompt;
 
-  /// No description provided for @sampleWhistleTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample Whistle Audio (Built-in)'**
-  String get sampleWhistleTitle;
-
-  /// No description provided for @sampleWhistleSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'High-clarity whistle test WAV (18.5s)'**
-  String get sampleWhistleSubtitle;
-
   /// No description provided for @chooseAudioFileTitle.
   ///
   /// In en, this message translates to:
@@ -3042,14 +3030,8 @@ abstract class AppLocalizations {
   /// No description provided for @chooseAudioFileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Standard .wav (uncompressed PCM)'**
+  /// **'WAV, AAC, M4A, MP3, FLAC, OGG'**
   String get chooseAudioFileSubtitle;
-
-  /// No description provided for @sampleWhistleFileName.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample Whistle (WAV)'**
-  String get sampleWhistleFileName;
 
   /// No description provided for @decodingAnalyzingAudio.
   ///
@@ -3066,7 +3048,7 @@ abstract class AppLocalizations {
   /// No description provided for @failedToLoadAudio.
   ///
   /// In en, this message translates to:
-  /// **'Failed to load audio: {error}\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.'**
+  /// **'Failed to load audio: {error}\n\nSupported formats: WAV, AAC, M4A, MP3, FLAC, OGG.'**
   String failedToLoadAudio(String error);
 
   /// No description provided for @savedWavSnapshot.

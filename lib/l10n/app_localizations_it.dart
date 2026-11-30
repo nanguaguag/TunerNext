@@ -1664,19 +1664,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Seleziona una sorgente audio da analizzare offline:';
 
   @override
-  String get sampleWhistleTitle => 'Audio fischietto di esempio (integrato)';
-
-  @override
-  String get sampleWhistleSubtitle => 'WAV di prova ad alta chiarezza (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Scegli file audio dal dispositivo...';
 
   @override
-  String get chooseAudioFileSubtitle => 'WAV standard (.wav PCM non compresso)';
-
-  @override
-  String get sampleWhistleFileName => 'Esempio fischietto (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Decodifica e analisi audio in corso...';
@@ -1686,7 +1677,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Caricamento audio non riuscito: $error\n\nSeleziona un file WAV standard non compresso (.wav) o l\'esempio integrato.';
+    return 'Caricamento audio non riuscito: $error\n\nFormati supportati: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

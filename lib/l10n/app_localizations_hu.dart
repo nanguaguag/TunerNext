@@ -1656,19 +1656,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Válasszon offline elemzendő hangforrást:';
 
   @override
-  String get sampleWhistleTitle => 'Beépített füttyminta';
-
-  @override
-  String get sampleWhistleSubtitle => 'Tiszta teszt WAV hang (18,5 mp)';
-
-  @override
   String get chooseAudioFileTitle => 'Hangfájl választása az eszközről...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Szabványos .wav (tömörítetlen PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Füttyminta (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Hang dekódolása és elemzése...';
@@ -1678,7 +1669,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Hang betöltése sikertelen: $error\n\nVálasszon tömörítetlen szabványos WAV (.wav) fájlt vagy a beépített mintát.';
+    return 'Hang betöltése sikertelen: $error\n\nTámogatott formátumok: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

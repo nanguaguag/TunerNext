@@ -1655,19 +1655,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get selectAudioSourcePrompt => 'Välj en ljudkälla för offlineanalys:';
 
   @override
-  String get sampleWhistleTitle => 'Inbyggt visslingsljud';
-
-  @override
-  String get sampleWhistleSubtitle => 'Tydlig test-WAV (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Välj ljudfil från enheten...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Standard-.wav (okomprimerad PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Visslingsexempel (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Avkodar och analyserar ljud...';
@@ -1677,7 +1668,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Kunde inte läsa in ljud: $error\n\nVälj en okomprimerad standard-WAV (.wav) eller det inbyggda exemplet.';
+    return 'Kunde inte läsa in ljud: $error\n\nFormat som stöds: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

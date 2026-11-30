@@ -1663,20 +1663,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Selecciona una fuente de audio para analizar sin conexión:';
 
   @override
-  String get sampleWhistleTitle => 'Audio de silbido de ejemplo (integrado)';
-
-  @override
-  String get sampleWhistleSubtitle => 'WAV de prueba de alta claridad (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle =>
       'Elegir archivo de audio del dispositivo...';
 
   @override
-  String get chooseAudioFileSubtitle => 'WAV estándar (.wav PCM sin comprimir)';
-
-  @override
-  String get sampleWhistleFileName => 'Silbido de ejemplo (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Decodificando y analizando audio...';
@@ -1686,7 +1677,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Error al cargar el audio: $error\n\nSelecciona un archivo WAV estándar sin comprimir (.wav) o el ejemplo integrado.';
+    return 'Error al cargar el audio: $error\n\nFormatos compatibles: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

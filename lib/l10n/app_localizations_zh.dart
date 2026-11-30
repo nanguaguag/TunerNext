@@ -1607,19 +1607,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get selectAudioSourcePrompt => '选择要离线分析的音频源：';
 
   @override
-  String get sampleWhistleTitle => '内置示例口哨音频';
-
-  @override
-  String get sampleWhistleSubtitle => '高清晰度口哨测试 WAV（18.5 秒）';
-
-  @override
   String get chooseAudioFileTitle => '从设备选择音频文件...';
 
   @override
-  String get chooseAudioFileSubtitle => '标准 .wav（未压缩 PCM）';
-
-  @override
-  String get sampleWhistleFileName => '示例口哨 (WAV)';
+  String get chooseAudioFileSubtitle => '支持 WAV、AAC、M4A、MP3、FLAC、OGG';
 
   @override
   String get decodingAnalyzingAudio => '正在解码并分析音频...';
@@ -1629,7 +1620,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return '加载音频失败：$error\n\n请选择未压缩的标准 WAV (.wav) 文件，或使用内置示例口哨音频。';
+    return '加载音频失败：$error\n\n支持格式：WAV、AAC、M4A、MP3、FLAC、OGG 等常见音频。';
   }
 
   @override

@@ -1651,20 +1651,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chọn nguồn âm thanh để phân tích ngoại tuyến:';
 
   @override
-  String get sampleWhistleTitle => 'Âm thanh huýt sáo mẫu (Tích hợp)';
-
-  @override
-  String get sampleWhistleSubtitle =>
-      'WAV kiểm thử huýt sáo rõ nét (18,5 giây)';
-
-  @override
   String get chooseAudioFileTitle => 'Chọn tệp âm thanh từ thiết bị...';
 
   @override
-  String get chooseAudioFileSubtitle => 'WAV chuẩn (.wav PCM không nén)';
-
-  @override
-  String get sampleWhistleFileName => 'Mẫu huýt sáo (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Đang giải mã và phân tích âm thanh...';
@@ -1674,7 +1664,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Không thể tải âm thanh: $error\n\nVui lòng chọn tệp WAV chuẩn không nén (.wav) hoặc dùng mẫu tích hợp.';
+    return 'Không thể tải âm thanh: $error\n\nĐịnh dạng hỗ trợ: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

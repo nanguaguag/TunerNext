@@ -125,9 +125,6 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   late PitchAlgorithm _selectedAlgorithm;
   late AcousticWeightingMode _selectedWeighting;
 
-  bool _isBundledWhistlePath(String path) =>
-      path == 'builtin://whistle' || path == 'assets/audio/test_music.wav';
-
   void _rebuildDetectors() {
     _pitchConverter = FrequencyToNoteConverter(
       referenceFrequency: widget.referenceFrequency,
@@ -203,11 +200,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
     try {
       final path = widget.audioPath!;
       await _audioPlayer?.setVolume(_isMuted ? 0.0 : 1.0);
-      if (_isBundledWhistlePath(path)) {
-        await _audioPlayer?.setSource(AssetSource('audio/test_music.wav'));
-      } else {
-        await _audioPlayer?.setSource(DeviceFileSource(path));
-      }
+      await _audioPlayer?.setSource(DeviceFileSource(path));
       if (mounted) {
         _playerSourceReady = true;
       }
@@ -338,9 +331,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
       final path = widget.audioPath!;
       _audioPlayer?.setVolume(_isMuted ? 0.0 : 1.0).catchError((Object _) {});
       final seekPos = Duration(milliseconds: (_currentTime * 1000).round());
-      final Source source = _isBundledWhistlePath(path)
-          ? AssetSource('audio/test_music.wav')
-          : DeviceFileSource(path);
+      final Source source = DeviceFileSource(path);
       _playbackTimer?.cancel();
       _audioPlayer?.play(source, position: seekPos).catchError((Object _) {
         if (mounted && _isPlaying) {

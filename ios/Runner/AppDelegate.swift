@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -83,9 +84,133 @@ import UIKit
             )
           )
         }
+      case "decodeAudioFile":
+        guard
+          let args = call.arguments as? [String: Any],
+          let path = args["path"] as? String,
+          !path.isEmpty
+        else {
+          result(
+            FlutterError(
+              code: "INVALID_ARGS",
+              message: "Audio file path is required",
+              details: nil
+            )
+          )
+          return
+        }
+        DispatchQueue.global(qos: .userInitiated).async {
+          do {
+            let (sampleRate, pcmData) = try Self.decodeAudioFileToMonoPcm16(
+              path: path
+            )
+            DispatchQueue.main.async {
+              result([
+                "sampleRate": sampleRate,
+                "pcm16Bytes": FlutterStandardTypedData(bytes: pcmData),
+              ])
+            }
+          } catch {
+            DispatchQueue.main.async {
+              result(
+                FlutterError(
+                  code: "DECODE_ERROR",
+                  message: error.localizedDescription,
+                  details: nil
+                )
+              )
+            }
+          }
+        }
       default:
         result(FlutterMethodNotImplemented)
       }
     }
+  }
+
+  private static func decodeAudioFileToMonoPcm16(path: String) throws -> (Int, Data) {
+    let url = URL(fileURLWithPath: path)
+    let asset = AVURLAsset(url: url)
+    guard let track = asset.tracks(withMediaType: .audio).first else {
+      throw NSError(
+        domain: "TunerAudioDecoder",
+        code: -1,
+        userInfo: [NSLocalizedDescriptionKey: "No audio track found in file"]
+      )
+    }
+
+    var sampleRate = 44100.0
+    if let desc = track.formatDescriptions.first {
+      let audioDesc = desc as! CMAudioFormatDescription
+      if let asbd = CMAudioFormatDescriptionGetStreamBasicDescription(audioDesc) {
+        if asbd.pointee.mSampleRate > 0 {
+          sampleRate = asbd.pointee.mSampleRate
+        }
+      }
+    }
+
+    let reader = try AVAssetReader(asset: asset)
+    let outputSettings: [String: Any] = [
+      AVFormatIDKey: kAudioFormatLinearPCM,
+      AVSampleRateKey: sampleRate,
+      AVNumberOfChannelsKey: 1,
+      AVLinearPCMBitDepthKey: 16,
+      AVLinearPCMIsFloatKey: false,
+      AVLinearPCMIsBigEndianKey: false,
+      AVLinearPCMIsNonInterleaved: false,
+    ]
+    let output = AVAssetReaderAudioMixOutput(
+      audioTracks: [track],
+      audioSettings: outputSettings
+    )
+    output.alwaysCopiesSampleData = false
+    guard reader.canAdd(output) else {
+      throw NSError(
+        domain: "TunerAudioDecoder",
+        code: -2,
+        userInfo: [NSLocalizedDescriptionKey: "Cannot attach AVAssetReader audio mix output"]
+      )
+    }
+    reader.add(output)
+    guard reader.startReading() else {
+      throw reader.error ?? NSError(
+        domain: "TunerAudioDecoder",
+        code: -3,
+        userInfo: [NSLocalizedDescriptionKey: "Failed to start AVAssetReader"]
+      )
+    }
+
+    var pcmData = Data()
+    let maxPcmBytes = 128 * 1024 * 1024
+    while reader.status == .reading, pcmData.count < maxPcmBytes {
+      guard let sampleBuffer = output.copyNextSampleBuffer() else { break }
+      if let blockBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) {
+        let len = CMBlockBufferGetDataLength(blockBuffer)
+        if len > 0 {
+          var chunk = Data(count: len)
+          let copyStatus = chunk.withUnsafeMutableBytes { ptr in
+            CMBlockBufferCopyDataBytes(
+              blockBuffer,
+              atOffset: 0,
+              dataLength: len,
+              destination: ptr.baseAddress!
+            )
+          }
+          if copyStatus == noErr {
+            pcmData.append(chunk)
+          }
+        }
+      }
+      CMSampleBufferInvalidate(sampleBuffer)
+    }
+
+    if reader.status == .failed {
+      throw reader.error ?? NSError(
+        domain: "TunerAudioDecoder",
+        code: -4,
+        userInfo: [NSLocalizedDescriptionKey: "AVAssetReader failed during decoding"]
+      )
+    }
+    return (Int(sampleRate.rounded()), pcmData)
   }
 }

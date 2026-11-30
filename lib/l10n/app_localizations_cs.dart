@@ -1653,19 +1653,10 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vyberte zdroj zvuku pro offline analýzu:';
 
   @override
-  String get sampleWhistleTitle => 'Ukázkové pískání (vestavěné)';
-
-  @override
-  String get sampleWhistleSubtitle => 'Čistá testovací WAV nahrávka (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Vybrat audio soubor ze zařízení...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Standardní .wav (nekomprimované PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Ukázka pískání (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Dekódování a analýza zvuku...';
@@ -1675,7 +1666,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Načtení zvuku selhalo: $error\n\nVyberte standardní nekomprimovaný soubor WAV (.wav) nebo vestavěnou ukázku.';
+    return 'Nepodařilo se načíst zvuk: $error\n\nPodporované formáty: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

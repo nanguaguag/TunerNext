@@ -1658,19 +1658,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Select an audio source to analyze offline:';
 
   @override
-  String get sampleWhistleTitle => 'Sample Whistle Audio (Built-in)';
-
-  @override
-  String get sampleWhistleSubtitle => 'High-clarity whistle test WAV (18.5s)';
-
-  @override
   String get chooseAudioFileTitle => 'Choose Audio File from Device...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Standard .wav (uncompressed PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Sample Whistle (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Decoding and analyzing audio...';
@@ -1680,7 +1671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Failed to load audio: $error\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.';
+    return 'Failed to load audio: $error\n\nSupported formats: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

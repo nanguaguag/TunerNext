@@ -1656,19 +1656,10 @@ class AppLocalizationsUk extends AppLocalizations {
       'Виберіть джерело аудіо для офлайн-аналізу:';
 
   @override
-  String get sampleWhistleTitle => 'Зразок свисту (вбудований)';
-
-  @override
-  String get sampleWhistleSubtitle => 'Чіткий тестовий WAV (18,5 с)';
-
-  @override
   String get chooseAudioFileTitle => 'Вибрати аудіофайл із пристрою...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Стандартний .wav (нестиснутий PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Зразок свисту (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Декодування та аналіз аудіо...';
@@ -1678,7 +1669,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Не вдалося завантажити аудіо: $error\n\nВиберіть стандартний нестиснутий WAV-файл (.wav) або вбудований зразок.';
+    return 'Не вдалося завантажити аудіо: $error\n\nПідтримувані формати: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

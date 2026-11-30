@@ -1656,20 +1656,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Выберите источник аудио для офлайн-анализа:';
 
   @override
-  String get sampleWhistleTitle => 'Образец свиста (встроенный)';
-
-  @override
-  String get sampleWhistleSubtitle =>
-      'Тестовый WAV-файл высокой чёткости (18,5 с)';
-
-  @override
   String get chooseAudioFileTitle => 'Выбрать аудиофайл на устройстве...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Стандартный .wav (несжатый PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Образец свиста (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Декодирование и анализ аудио...';
@@ -1679,7 +1669,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Не удалось загрузить аудио: $error\n\nВыберите стандартный несжатый файл WAV (.wav) или встроенный образец.';
+    return 'Не удалось загрузить аудио: $error\n\nПоддерживаемые форматы: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

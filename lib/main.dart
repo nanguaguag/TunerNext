@@ -268,71 +268,18 @@ class TunerHomeScreen extends ConsumerWidget {
   void _openAudioAnalysis(BuildContext context, WidgetRef ref) async {
     final state = ref.read(tunerControllerProvider);
     final outerL10n = AppLocalizations.of(context);
-
-    final choice = await showDialog<String>(
-      context: context,
-      builder: (ctx) {
-        final l10n = AppLocalizations.of(ctx) ?? outerL10n;
-        return AlertDialog(
-          title: Text(l10n?.importAudioTitle ?? 'Import Audio for Analysis'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n?.selectAudioSourcePrompt ??
-                    'Select an audio source to analyze offline:',
-              ),
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.music_note, color: Colors.blue),
-                title: Text(
-                  l10n?.sampleWhistleTitle ?? 'Sample Whistle Audio (Built-in)',
-                ),
-                subtitle: Text(
-                  l10n?.sampleWhistleSubtitle ??
-                      'High-clarity whistle test WAV (18.5s)',
-                ),
-                onTap: () => Navigator.of(ctx).pop('builtin://whistle'),
-              ),
-              const Divider(),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.folder_open, color: Colors.orange),
-                title: Text(
-                  l10n?.chooseAudioFileTitle ??
-                      'Choose Audio File from Device...',
-                ),
-                subtitle: Text(
-                  l10n?.chooseAudioFileSubtitle ??
-                      'Standard .wav (uncompressed PCM)',
-                ),
-                onTap: () async {
-                  final files = await FilePicker.pickFiles(
-                    type: FileType.custom,
-                    allowedExtensions: ['wav', 'm4a', 'mp3', 'aac', 'flac'],
-                  );
-                  if (files.isNotEmpty && files.first.path != null) {
-                    if (ctx.mounted) {
-                      Navigator.of(ctx).pop(files.first.path);
-                    }
-                  }
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: Text(l10n?.cancel ?? 'Cancel'),
-            ),
-          ],
-        );
-      },
+    final files = await FilePicker.pickFiles(
+      dialogTitle: outerL10n?.importAudioTitle ?? 'Import Audio for Analysis',
+      type: FileType.custom,
+      allowedExtensions: AudioFileLoader.supportedExtensions,
     );
-
-    if (choice == null || choice.isEmpty || !context.mounted) return;
+    if (files.isEmpty ||
+        files.first.path == null ||
+        files.first.path!.isEmpty) {
+      return;
+    }
+    final choice = files.first.path!;
+    if (!context.mounted) return;
     final l10n = AppLocalizations.of(context) ?? outerL10n;
 
     showDialog<void>(
@@ -359,15 +306,8 @@ class TunerHomeScreen extends ConsumerWidget {
     );
 
     try {
-      final DecodedAudio decoded;
-      final String fileName;
-      if (choice == 'builtin://whistle') {
-        decoded = await AudioFileLoader.loadDefaultTestWhistle();
-        fileName = l10n?.sampleWhistleFileName ?? 'Sample Whistle (WAV)';
-      } else {
-        decoded = await AudioFileLoader.loadFromFile(choice);
-        fileName = choice.split('/').last;
-      }
+      final decoded = await AudioFileLoader.loadFromFile(choice);
+      final fileName = choice.split(RegExp(r'[/\\]')).last;
 
       final stride =
           (state.preferences.windowSize *
@@ -448,7 +388,7 @@ class TunerHomeScreen extends ConsumerWidget {
               e is FormatException
                   ? e.message
                   : (errL10n?.failedToLoadAudio('$e') ??
-                        'Failed to load audio: $e\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.'),
+                        'Failed to load audio: $e'),
             ),
             actions: [
               TextButton(

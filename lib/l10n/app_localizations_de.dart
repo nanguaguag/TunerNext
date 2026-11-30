@@ -1664,19 +1664,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Audioquelle für die Offline-Analyse wählen:';
 
   @override
-  String get sampleWhistleTitle => 'Beispiel-Pfeifton (Integriert)';
-
-  @override
-  String get sampleWhistleSubtitle => 'Klarer Test-Pfeifton als WAV (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Audiodatei vom Gerät wählen...';
 
   @override
-  String get chooseAudioFileSubtitle => 'Standard-.wav (unkomprimiertes PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Beispiel-Pfeifton (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Audio wird dekodiert und analysiert...';
@@ -1686,7 +1677,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Audio konnte nicht geladen werden: $error\n\nBitte wählen Sie eine unkomprimierte Standard-WAV-Datei (.wav) oder den integrierten Beispiel-Pfeifton.';
+    return 'Audio konnte nicht geladen werden: $error\n\nUnterstützte Formate: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

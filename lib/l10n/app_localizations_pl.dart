@@ -1655,20 +1655,10 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wybierz źródło dźwięku do analizy offline:';
 
   @override
-  String get sampleWhistleTitle => 'Przykładowe nagranie gwizdu (wbudowane)';
-
-  @override
-  String get sampleWhistleSubtitle => 'Wyraźny testowy plik WAV (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Wybierz plik audio z urządzenia...';
 
   @override
-  String get chooseAudioFileSubtitle =>
-      'Standardowy .wav (nieskompresowany PCM)';
-
-  @override
-  String get sampleWhistleFileName => 'Przykładowy gwizd (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Dekodowanie i analiza dźwięku...';
@@ -1678,7 +1668,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Nie udało się wczytać dźwięku: $error\n\nWybierz standardowy nieskompresowany plik WAV (.wav) lub wbudowany przykład.';
+    return 'Nie udało się wczytać dźwięku: $error\n\nObsługiwane formaty: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

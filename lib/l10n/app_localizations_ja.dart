@@ -1607,19 +1607,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get selectAudioSourcePrompt => 'オフライン解析するオーディオソースを選択してください：';
 
   @override
-  String get sampleWhistleTitle => 'サンプル口笛オーディオ（内蔵）';
-
-  @override
-  String get sampleWhistleSubtitle => '高明瞭テスト用口笛 WAV（18.5秒）';
-
-  @override
   String get chooseAudioFileTitle => '端末からオーディオファイルを選択...';
 
   @override
-  String get chooseAudioFileSubtitle => '標準 .wav（非圧縮 PCM）';
-
-  @override
-  String get sampleWhistleFileName => 'サンプル口笛 (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'オーディオをデコードして解析中...';
@@ -1629,7 +1620,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'オーディオの読み込みに失敗しました: $error\n\n非圧縮の標準 WAV (.wav) ファイル、または内蔵サンプルをご選択ください。';
+    return 'オーディオの読み込みに失敗しました: $error\n\n対応形式: WAV、AAC、M4A、MP3、FLAC、OGG。';
   }
 
   @override

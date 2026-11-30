@@ -1659,20 +1659,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Selecione uma fonte de áudio para analisar offline:';
 
   @override
-  String get sampleWhistleTitle => 'Áudio de assobio de exemplo (integrado)';
-
-  @override
-  String get sampleWhistleSubtitle => 'WAV de teste de alta clareza (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle =>
       'Escolher arquivo de áudio do dispositivo...';
 
   @override
-  String get chooseAudioFileSubtitle => 'WAV padrão (.wav PCM sem compressão)';
-
-  @override
-  String get sampleWhistleFileName => 'Exemplo de assobio (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Decodificando e analisando áudio...';
@@ -1682,7 +1673,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Falha ao carregar áudio: $error\n\nSelecione um arquivo WAV padrão sem compressão (.wav) ou use o exemplo integrado.';
+    return 'Falha ao carregar áudio: $error\n\nFormatos compatíveis: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override

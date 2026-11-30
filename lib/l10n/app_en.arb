@@ -791,14 +791,11 @@
   "importAndAnalyzeAudio": "Import & Analyze Audio",
   "importAudioTitle": "Import Audio for Analysis",
   "selectAudioSourcePrompt": "Select an audio source to analyze offline:",
-  "sampleWhistleTitle": "Sample Whistle Audio (Built-in)",
-  "sampleWhistleSubtitle": "High-clarity whistle test WAV (18.5s)",
   "chooseAudioFileTitle": "Choose Audio File from Device...",
-  "chooseAudioFileSubtitle": "Standard .wav (uncompressed PCM)",
-  "sampleWhistleFileName": "Sample Whistle (WAV)",
+  "chooseAudioFileSubtitle": "WAV, AAC, M4A, MP3, FLAC, OGG",
   "decodingAnalyzingAudio": "Decoding and analyzing audio...",
   "audioDecodingNoticeTitle": "Audio Decoding Notice",
-  "failedToLoadAudio": "Failed to load audio: {error}\n\nPlease select an uncompressed standard WAV (.wav) file, or use the built-in whistle sample.",
+  "failedToLoadAudio": "Failed to load audio: {error}\n\nSupported formats: WAV, AAC, M4A, MP3, FLAC, OGG.",
   "@failedToLoadAudio": {
     "placeholders": {
       "error": {

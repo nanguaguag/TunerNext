@@ -4,7 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.MediaCodec
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -14,7 +18,11 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.roundToInt
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -92,6 +100,36 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "decodeAudioFile" -> {
+                    val path = call.argument<String>("path")
+                    if (path.isNullOrBlank()) {
+                        result.error("INVALID_ARGS", "Audio file path is required", null)
+                        return@setMethodCallHandler
+                    }
+                    val mainHandler = Handler(Looper.getMainLooper())
+                    Thread {
+                        try {
+                            val decoded = decodeAudioFileToMonoPcm16(path)
+                            mainHandler.post {
+                                result.success(
+                                    mapOf(
+                                        "sampleRate" to decoded.first,
+                                        "pcm16Bytes" to decoded.second,
+                                    ),
+                                )
+                            }
+                        } catch (e: Exception) {
+                            mainHandler.post {
+                                result.error(
+                                    "DECODE_ERROR",
+                                    e.localizedMessage ?: "Failed to decode audio file",
+                                    null,
+                                )
+                            }
+                        }
+                    }.start()
+                }
+
                 else -> result.notImplemented()
             }
         }
@@ -141,5 +179,174 @@ class MainActivity : FlutterActivity() {
                 }
             },
         )
+    }
+
+    private fun decodeAudioFileToMonoPcm16(path: String): Pair<Int, ByteArray> {
+        val extractor = MediaExtractor()
+        var codec: MediaCodec? = null
+        try {
+            extractor.setDataSource(path)
+            var trackIndex = -1
+            var trackFormat: MediaFormat? = null
+            for (i in 0 until extractor.trackCount) {
+                val fmt = extractor.getTrackFormat(i)
+                val mime = fmt.getString(MediaFormat.KEY_MIME) ?: ""
+                if (mime.startsWith("audio/")) {
+                    trackIndex = i
+                    trackFormat = fmt
+                    break
+                }
+            }
+            if (trackIndex < 0 || trackFormat == null) {
+                throw IllegalArgumentException("No audio track found in file")
+            }
+            val mime = trackFormat.getString(MediaFormat.KEY_MIME)
+                ?: throw IllegalArgumentException("Missing audio MIME type")
+            extractor.selectTrack(trackIndex)
+
+            var outSampleRate = if (trackFormat.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                trackFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+            } else {
+                44100
+            }
+            var outChannels = if (trackFormat.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                trackFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+            } else {
+                1
+            }
+            var pcmEncoding = AudioFormat.ENCODING_PCM_16BIT
+
+            codec = MediaCodec.createDecoderByType(mime)
+            codec.configure(trackFormat, null, null, 0)
+            codec.start()
+
+            val info = MediaCodec.BufferInfo()
+            val outStream = ByteArrayOutputStream()
+            val maxPcmBytes = 128 * 1024 * 1024
+            var inputDone = false
+            var outputDone = false
+            val timeoutUs = 10_000L
+
+            while (!outputDone && outStream.size() < maxPcmBytes) {
+                if (!inputDone) {
+                    val inIdx = codec.dequeueInputBuffer(timeoutUs)
+                    if (inIdx >= 0) {
+                        val inBuf = codec.getInputBuffer(inIdx)
+                        if (inBuf != null) {
+                            val sampleSize = extractor.readSampleData(inBuf, 0)
+                            if (sampleSize < 0) {
+                                codec.queueInputBuffer(
+                                    inIdx,
+                                    0,
+                                    0,
+                                    0L,
+                                    MediaCodec.BUFFER_FLAG_END_OF_STREAM,
+                                )
+                                inputDone = true
+                            } else {
+                                codec.queueInputBuffer(
+                                    inIdx,
+                                    0,
+                                    sampleSize,
+                                    extractor.sampleTime,
+                                    0,
+                                )
+                                extractor.advance()
+                            }
+                        }
+                    }
+                }
+
+                val outIdx = codec.dequeueOutputBuffer(info, timeoutUs)
+                when {
+                    outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                        val fmt = codec.outputFormat
+                        if (fmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                            outSampleRate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        }
+                        if (fmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                            outChannels = fmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT).coerceAtLeast(1)
+                        }
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                            fmt.containsKey(MediaFormat.KEY_PCM_ENCODING)
+                        ) {
+                            pcmEncoding = fmt.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                        }
+                    }
+
+                    outIdx >= 0 -> {
+                        val outBuf = codec.getOutputBuffer(outIdx)
+                        if (outBuf != null && info.size > 0) {
+                            outBuf.position(info.offset)
+                            outBuf.limit(info.offset + info.size)
+                            val chunk = ByteArray(info.size)
+                            outBuf.get(chunk)
+                            appendMonoPcm16(
+                                chunk = chunk,
+                                channels = outChannels,
+                                encoding = pcmEncoding,
+                                out = outStream,
+                            )
+                        }
+                        codec.releaseOutputBuffer(outIdx, false)
+                        if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                            outputDone = true
+                        }
+                    }
+                }
+            }
+            return Pair(outSampleRate, outStream.toByteArray())
+        } finally {
+            try {
+                codec?.stop()
+            } catch (_: Exception) {}
+            try {
+                codec?.release()
+            } catch (_: Exception) {}
+            try {
+                extractor.release()
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun appendMonoPcm16(
+        chunk: ByteArray,
+        channels: Int,
+        encoding: Int,
+        out: ByteArrayOutputStream,
+    ) {
+        if (encoding == AudioFormat.ENCODING_PCM_FLOAT) {
+            val floatBuf = ByteBuffer.wrap(chunk).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+            val frameCount = floatBuf.remaining() / channels
+            val outBytes = ByteArray(frameCount * 2)
+            val outShort = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+            for (f in 0 until frameCount) {
+                var sum = 0f
+                for (c in 0 until channels) {
+                    sum += floatBuf.get()
+                }
+                val s = ((sum / channels).coerceIn(-1f, 1f) * 32767f).roundToInt().toShort()
+                outShort.putShort(s)
+            }
+            out.write(outBytes)
+            return
+        }
+
+        val shortBuf = ByteBuffer.wrap(chunk).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+        if (channels == 1) {
+            out.write(chunk)
+            return
+        }
+        val frameCount = shortBuf.remaining() / channels
+        val outBytes = ByteArray(frameCount * 2)
+        val outShort = ByteBuffer.wrap(outBytes).order(ByteOrder.LITTLE_ENDIAN)
+        for (f in 0 until frameCount) {
+            var sum = 0
+            for (c in 0 until channels) {
+                sum += shortBuf.get().toInt()
+            }
+            outShort.putShort((sum / channels).coerceIn(-32768, 32767).toShort())
+        }
+        out.write(outBytes)
     }
 }

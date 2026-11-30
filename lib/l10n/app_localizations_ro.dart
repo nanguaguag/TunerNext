@@ -1659,19 +1659,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Selectați o sursă audio pentru analiza offline:';
 
   @override
-  String get sampleWhistleTitle => 'Audio fluierat eșantion (încorporat)';
-
-  @override
-  String get sampleWhistleSubtitle => 'Fișier WAV de test clar (18,5 s)';
-
-  @override
   String get chooseAudioFileTitle => 'Alegeți fișier audio de pe dispozitiv...';
 
   @override
-  String get chooseAudioFileSubtitle => 'WAV standard (.wav PCM necomprimat)';
-
-  @override
-  String get sampleWhistleFileName => 'Eșantion fluierat (WAV)';
+  String get chooseAudioFileSubtitle => 'WAV, AAC, M4A, MP3, FLAC, OGG';
 
   @override
   String get decodingAnalyzingAudio => 'Decodare și analiză audio...';
@@ -1681,7 +1672,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String failedToLoadAudio(String error) {
-    return 'Încărcarea audio a eșuat: $error\n\nSelectați un fișier WAV standard necomprimat (.wav) sau eșantionul încorporat.';
+    return 'Încărcarea audio a eșuat: $error\n\nFormate acceptate: WAV, AAC, M4A, MP3, FLAC, OGG.';
   }
 
   @override
