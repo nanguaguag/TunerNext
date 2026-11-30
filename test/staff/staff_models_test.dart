@@ -4,6 +4,7 @@
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
+import 'package:tuner_flutter/ui/staff/note_staff_painter.dart';
 import 'package:tuner_flutter/ui/staff/staff_models.dart';
 
 void main() {
@@ -177,6 +178,24 @@ void main() {
         expect(
           keySignaturePositions(7, StaffClef.treble).single,
           equals([38, 35, 39, 36, 33, 37, 34]), // F#, C#, G#, D#, A#, E#, B#
+        );
+
+        // Gonville flat belly centers at +164.8/308 staff spaces rather than +1.0
+        expect(
+          NoteStaffPainter.accidentalBaselineOffsetInSpaces('\uE100'),
+          closeTo(164.8 / 308.0, 1e-6),
+        );
+        expect(
+          NoteStaffPainter.accidentalBaselineOffsetInSpaces('\uE105'),
+          closeTo(164.8 / 308.0, 1e-6),
+        );
+        expect(
+          NoteStaffPainter.accidentalBaselineOffsetInSpaces('\uE10C'),
+          equals(1.0),
+        );
+        expect(
+          NoteStaffPainter.accidentalBaselineOffsetInSpaces('\uE107'),
+          equals(1.0),
         );
       },
     );

@@ -535,10 +535,12 @@ class NoteStaffPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
 
+    var usedGonville = true;
     // If primary glyph cannot be displayed (zero width or layout failure), fall back to standard Unicode
     if ((textPainter.width <= 0.0 || textPainter.didExceedMaxLines) &&
         fallbackSymbol.isNotEmpty &&
         fallbackSymbol != symbol) {
+      usedGonville = false;
       textPainter = TextPainter(
         text: TextSpan(
           text: fallbackSymbol,
@@ -557,11 +559,32 @@ class NoteStaffPainter extends CustomPainter {
       )..layout();
     }
 
-    final baselineY = noteY + staffSpace;
+    final centerOffsetInSpaces = accidentalBaselineOffsetInSpaces(
+      symbol,
+      usedGonville: usedGonville,
+    );
+    final baselineY = noteY + centerOffsetInSpaces * staffSpace;
     final top =
         baselineY -
         textPainter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
     textPainter.paint(canvas, Offset(rightX - textPainter.width, top));
+  }
+
+  /// Vertical offset (in staff spaces) from the accidental's visual note-center
+  /// eye/belly down to its alphabetic text baseline.
+  ///
+  /// Gonville sharps/naturals center at +308 units (`1.0 * staffSpace`) above
+  /// baseline, whereas flat/double-flat/triple-flat bellies (`\uE100..\uE106`)
+  /// center at +164.8 units (`0.535 * staffSpace`).
+  @visibleForTesting
+  static double accidentalBaselineOffsetInSpaces(
+    String symbol, {
+    bool usedGonville = true,
+  }) {
+    if (usedGonville && RegExp(r'[\uE100-\uE106]').hasMatch(symbol)) {
+      return 164.8 / 308.0;
+    }
+    return 1.0;
   }
 
   void _drawOctaveClefMark({
