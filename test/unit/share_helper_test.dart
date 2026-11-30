@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -144,6 +145,28 @@ void main() {
         );
         expect(res.status, ShareStatus.failed);
         expect(res.errorMessage, 'No chooser activity');
+      },
+    );
+
+    test(
+      'macOS DebugProfile and Release entitlements enable user-selected read-write for file export',
+      () {
+        for (final path in [
+          'macos/Runner/DebugProfile.entitlements',
+          'macos/Runner/Release.entitlements',
+        ]) {
+          final content = File(path).readAsStringSync();
+          expect(
+            content,
+            contains('com.apple.security.files.user-selected.read-write'),
+            reason: '$path must declare user-selected.read-write',
+          );
+          expect(
+            content,
+            isNot(contains('com.apple.security.files.user-selected.read-only')),
+            reason: '$path must not lock file picker to read-only',
+          );
+        }
       },
     );
   });
