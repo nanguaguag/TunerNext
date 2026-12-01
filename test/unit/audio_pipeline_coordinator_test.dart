@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tuner_flutter/audio/audio_messages.dart';
 import 'package:tuner_flutter/audio/audio_pipeline_coordinator.dart';
 import 'package:tuner_flutter/audio/audio_source_interface.dart';
 import 'package:tuner_flutter/audio/microphone_audio_source.dart';
@@ -275,6 +276,47 @@ void main() {
 
         await sub.cancel();
         await coordinator.dispose();
+      },
+    );
+
+    test(
+      'separates GUI cadence and scientific plots from DSP frames',
+      () async {
+        final coordinator = AudioPipelineCoordinator(sampleRate: 44100);
+        final prefs = AppPreferences()
+          ..windowSizeExponent = 8
+          ..overlapPercent = 75;
+        final raw = <AudioAnalysisResult>[];
+        final ui = <AudioAnalysisResult>[];
+        final rawSub = coordinator.analysisStream.listen(raw.add);
+        final uiSub = coordinator.uiAnalysisStream.listen(ui.add);
+
+        try {
+          await coordinator.start(preferences: prefs, forceMock: true);
+          await Future<void>.delayed(const Duration(milliseconds: 180));
+          expect(raw.length, greaterThanOrEqualTo(30));
+          expect(ui, isNotEmpty);
+          expect(ui.length, lessThan(raw.length));
+          expect(
+            raw.every((frame) => frame.spectrumAmplitudes == null),
+            isTrue,
+          );
+          expect(raw.every((frame) => frame.correlationValues == null), isTrue);
+
+          final scientificFrame = coordinator.uiAnalysisStream.firstWhere(
+            (frame) =>
+                frame.spectrumAmplitudes != null &&
+                frame.correlationValues != null &&
+                frame.waveformSnapshot != null,
+          );
+          prefs.scientificMode = true;
+          coordinator.reconfigure(prefs);
+          await scientificFrame.timeout(const Duration(seconds: 3));
+        } finally {
+          await rawSub.cancel();
+          await uiSub.cancel();
+          await coordinator.dispose();
+        }
       },
     );
   });

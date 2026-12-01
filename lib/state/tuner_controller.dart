@@ -354,7 +354,7 @@ class TunerController extends Notifier<TunerAppState> {
     );
 
     await _analysisSubscription?.cancel();
-    _analysisSubscription = _audioCoordinator.analysisStream.listen(
+    _analysisSubscription = _audioCoordinator.uiAnalysisStream.listen(
       (AudioAnalysisResult result) {
         _onAudioAnalysisResult(result);
       },

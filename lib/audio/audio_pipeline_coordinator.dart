@@ -50,11 +50,13 @@ class AudioPipelineCoordinator {
   StreamSubscription<AudioSourceState>? _sourceStateSubscription;
   StreamSubscription<int>? _sampleRateSubscription;
   StreamSubscription<AudioAnalysisResult>? _resultSubscription;
+  StreamSubscription<AudioAnalysisResult>? _uiResultSubscription;
   StreamSubscription<WorkerErrorMessage>? _workerErrorSubscription;
 
   bool _isRunning = false;
   bool _isStarting = false;
   bool get isRunning => _isRunning;
+  int get droppedAnalysisSamples => _isolate?.droppedSampleCount ?? 0;
   AudioSourceError? _lastError;
   AudioSourceError? get lastError => _lastError;
   int _consecutiveZeroSamples = 0;
@@ -72,6 +74,7 @@ class AudioPipelineCoordinator {
   int? _lastNumFaultyValues;
   bool? _lastUseMedianFilter;
   bool? _lastUseOctaveJumpGate;
+  bool? _lastScientificMode;
   double? _lastMpmCutoffClarity;
   double? _lastMpmPeakThresholdRatio;
   int? _lastTwmMaxHarmonics;
@@ -82,6 +85,11 @@ class AudioPipelineCoordinator {
       StreamController<AudioAnalysisResult>.broadcast();
   Stream<AudioAnalysisResult> get analysisStream =>
       _analysisStreamController.stream;
+
+  final StreamController<AudioAnalysisResult> _uiAnalysisStreamController =
+      StreamController<AudioAnalysisResult>.broadcast();
+  Stream<AudioAnalysisResult> get uiAnalysisStream =>
+      _uiAnalysisStreamController.stream;
 
   final StreamController<AudioSourceError?> _errorStreamController =
       StreamController<AudioSourceError?>.broadcast();
@@ -125,11 +133,13 @@ class AudioPipelineCoordinator {
   void _applyNegotiatedSampleRate(int nextRate) {
     if (nextRate <= 0) return;
     if (nextRate == _activeSampleRate) {
+      _isolate?.clearPendingSamples();
       _isolate?.reset();
       return;
     }
     _activeSampleRate = nextRate;
     _waveRingBuffer = AudioRingBuffer(capacity: nextRate * 10);
+    _isolate?.clearPendingSamples();
     _isolate?.configure(sampleRate: nextRate);
   }
 
@@ -183,6 +193,7 @@ class AudioPipelineCoordinator {
     _lastNumFaultyValues = preferences.pitchHistoryNumFaultyValues;
     _lastUseMedianFilter = preferences.medianFilter;
     _lastUseOctaveJumpGate = preferences.octaveJumpGate;
+    _lastScientificMode = preferences.scientificMode;
     _lastMpmCutoffClarity = preferences.mpmCutoffClarity;
     _lastMpmPeakThresholdRatio = preferences.mpmPeakThresholdRatio;
     _lastTwmMaxHarmonics = preferences.twmMaxHarmonics;
@@ -201,6 +212,7 @@ class AudioPipelineCoordinator {
     _lastNumFaultyValues = null;
     _lastUseMedianFilter = null;
     _lastUseOctaveJumpGate = null;
+    _lastScientificMode = null;
     _lastMpmCutoffClarity = null;
     _lastMpmPeakThresholdRatio = null;
     _lastTwmMaxHarmonics = null;
@@ -240,10 +252,9 @@ class AudioPipelineCoordinator {
         weightingMode: preferences.acousticWeighting,
         smootherOrder: preferences.numMovingAverage,
         numFaultyValues: preferences.pitchHistoryNumFaultyValues,
-        includeSpectrum: true,
-        includeWaveformSnapshot: true,
-        maxFps:
-            null, // Audio analysis frames must not be dropped to ensure continuous pitch tracking
+        includeSpectrum: preferences.scientificMode,
+        includeWaveformSnapshot: preferences.scientificMode,
+        maxFps: 30,
       );
       _isolate?.configure(
         sensitivity: preferences.sensitivity,
@@ -256,17 +267,22 @@ class AudioPipelineCoordinator {
         twmMaxHarmonics: preferences.twmMaxHarmonics,
         twmInharmonicity: preferences.twmInharmonicity,
         twmMaxMismatchError: preferences.twmMaxMismatchError,
-        includeSpectrum: true,
-        includeWaveformSnapshot: true,
+        includeSpectrum: preferences.scientificMode,
+        includeWaveformSnapshot: preferences.scientificMode,
       );
 
-      // 2. Connect isolate results -> telemetry broadcast (unthrottled for 100% audio window coverage)
+      // 2. Keep all DSP frames for telemetry and watchdogs; render at UI cadence.
       _resultSubscription = _isolate!.unthrottledResultStream.listen((
         AudioAnalysisResult result,
       ) {
         _lastAnalysisAt = DateTime.now();
         if (!_analysisStreamController.isClosed) {
           _analysisStreamController.add(result);
+        }
+      });
+      _uiResultSubscription = _isolate!.throttledResultStream.listen((result) {
+        if (!_uiAnalysisStreamController.isClosed) {
+          _uiAnalysisStreamController.add(result);
         }
       });
 
@@ -428,6 +444,8 @@ class AudioPipelineCoordinator {
         preferences.twmMaxMismatchError != _lastTwmMaxMismatchError
         ? preferences.twmMaxMismatchError
         : null;
+    final scientificModeChanged =
+        preferences.scientificMode != _lastScientificMode;
 
     if (algorithm == null &&
         weighting == null &&
@@ -443,7 +461,8 @@ class AudioPipelineCoordinator {
         mpmPeakRatio == null &&
         twmMaxHarmonics == null &&
         twmInharmonicity == null &&
-        twmMaxMismatch == null) {
+        twmMaxMismatch == null &&
+        !scientificModeChanged) {
       return;
     }
 
@@ -465,6 +484,12 @@ class AudioPipelineCoordinator {
       twmMaxHarmonics: twmMaxHarmonics,
       twmInharmonicity: twmInharmonicity,
       twmMaxMismatchError: twmMaxMismatch,
+      includeSpectrum: scientificModeChanged
+          ? preferences.scientificMode
+          : null,
+      includeWaveformSnapshot: scientificModeChanged
+          ? preferences.scientificMode
+          : null,
     );
   }
 
@@ -583,6 +608,8 @@ class AudioPipelineCoordinator {
 
     await _resultSubscription?.cancel();
     _resultSubscription = null;
+    await _uiResultSubscription?.cancel();
+    _uiResultSubscription = null;
 
     await _workerErrorSubscription?.cancel();
     _workerErrorSubscription = null;
@@ -603,6 +630,7 @@ class AudioPipelineCoordinator {
   Future<void> dispose() async {
     await stop();
     await _analysisStreamController.close();
+    await _uiAnalysisStreamController.close();
     await _errorStreamController.close();
     await _hardwareMutedController.close();
   }

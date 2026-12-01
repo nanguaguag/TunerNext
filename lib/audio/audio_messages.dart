@@ -80,6 +80,11 @@ class WorkerReadyMessage extends WorkerToMainMessage {
   const WorkerReadyMessage();
 }
 
+/// Confirms that the worker has consumed one PCM chunk from its input port.
+class AudioDataProcessedMessage extends WorkerToMainMessage {
+  const AudioDataProcessedMessage();
+}
+
 /// Diagnostic or unrecoverable error message from worker isolate.
 class WorkerErrorMessage extends WorkerToMainMessage {
   const WorkerErrorMessage(this.error, [this.stackTrace]);

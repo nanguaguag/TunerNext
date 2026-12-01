@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -213,6 +214,8 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
         initParams.toMainSendPort.send(
           WorkerErrorMessage(e.toString(), st.toString()),
         );
+      } finally {
+        initParams.toMainSendPort.send(const AudioDataProcessedMessage());
       }
     } else if (message is ConfigureDspMessage) {
       try {
@@ -414,6 +417,14 @@ class AudioProcessingIsolate {
   bool _isInitialized = false;
   bool _isStarting = false;
   bool _isDisposed = false;
+  final Queue<Float32List> _pendingAudio = Queue<Float32List>();
+  bool _audioInFlight = false;
+  int _pendingSampleCount = 0;
+  int _droppedSampleCount = 0;
+  int _maxPendingSamples = AcousticConstants.defaultSampleRate * 3;
+
+  int get pendingSampleCount => _pendingSampleCount;
+  int get droppedSampleCount => _droppedSampleCount;
 
   int _throttleIntervalMicros = 0;
   int _lastEmitTimestampMicros = 0;
@@ -461,6 +472,11 @@ class AudioProcessingIsolate {
     }
 
     _isStarting = true;
+    _maxPendingSamples = sampleRate * 3;
+    _pendingAudio.clear();
+    _pendingSampleCount = 0;
+    _droppedSampleCount = 0;
+    _audioInFlight = false;
     _lastEmitTimestampMicros = 0;
     _lastThrottledIsSilence = null;
     setThrottleFps(maxFps);
@@ -538,6 +554,9 @@ class AudioProcessingIsolate {
           }
         } else if (message is AudioAnalysisResult) {
           _dispatchResult(message);
+        } else if (message is AudioDataProcessedMessage) {
+          _audioInFlight = false;
+          _sendNextAudioChunk();
         } else if (message is WorkerErrorMessage) {
           if (!_errorController.isClosed) {
             _errorController.add(message);
@@ -597,8 +616,42 @@ class AudioProcessingIsolate {
 
   /// Sends a chunk of PCM audio samples to the background worker isolate.
   void postSamples(Float32List samples) {
-    if (!_isInitialized || _isDisposed) return;
-    _toWorkerPort?.send(AudioDataMessage(samples));
+    if (!_isInitialized || _isDisposed || samples.isEmpty) return;
+    if (samples.length > _maxPendingSamples) {
+      final discarded = samples.length - _maxPendingSamples;
+      _droppedSampleCount += discarded;
+      samples = Float32List.fromList(samples.sublist(discarded));
+    }
+    if (!_audioInFlight && _pendingAudio.isEmpty) {
+      _audioInFlight = true;
+      _toWorkerPort?.send(AudioDataMessage(samples));
+      return;
+    }
+    _pendingAudio.addLast(samples);
+    _pendingSampleCount += samples.length;
+    while (_pendingSampleCount > _maxPendingSamples &&
+        _pendingAudio.length > 1) {
+      final discarded = _pendingAudio.removeFirst();
+      _pendingSampleCount -= discarded.length;
+      _droppedSampleCount += discarded.length;
+    }
+  }
+
+  void _sendNextAudioChunk() {
+    if (_pendingAudio.isEmpty || _isDisposed || !_isInitialized) return;
+    final next = _pendingAudio.removeFirst();
+    _pendingSampleCount -= next.length;
+    _audioInFlight = true;
+    _toWorkerPort?.send(AudioDataMessage(next));
+  }
+
+  /// Drops queued PCM when a new device or sample rate starts a fresh segment.
+  void clearPendingSamples() {
+    for (final chunk in _pendingAudio) {
+      _droppedSampleCount += chunk.length;
+    }
+    _pendingAudio.clear();
+    _pendingSampleCount = 0;
   }
 
   /// Updates DSP analysis and engine parameters on the background worker isolate.
@@ -624,6 +677,10 @@ class AudioProcessingIsolate {
     bool? includeSpectrum,
   }) {
     if (!_isInitialized || _isDisposed) return;
+    if (sampleRate != null && sampleRate > 0) {
+      clearPendingSamples();
+      _maxPendingSamples = sampleRate * 3;
+    }
     _toWorkerPort?.send(
       ConfigureDspMessage(
         algorithm: algorithm,
@@ -652,6 +709,7 @@ class AudioProcessingIsolate {
   /// Resets internal sliding window buffers and temporal filters on the worker isolate.
   void reset() {
     if (!_isInitialized || _isDisposed) return;
+    clearPendingSamples();
     _toWorkerPort?.send(const ResetDspMessage());
   }
 
@@ -660,6 +718,7 @@ class AudioProcessingIsolate {
     if (_isDisposed) return;
     _isDisposed = true;
     _isInitialized = false;
+    clearPendingSamples();
 
     if (_readyCompleter != null && !_readyCompleter!.isCompleted) {
       _readyCompleter!.complete();

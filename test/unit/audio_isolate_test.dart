@@ -103,6 +103,27 @@ void main() {
     });
 
     test(
+      'PCM input backlog stays bounded and reports discarded samples',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(sampleRate: 44100, windowSize: 512, stride: 512);
+        try {
+          isolate.postSamples(Float32List(1024));
+          for (var i = 0; i < 4; i++) {
+            isolate.postSamples(Float32List(44100));
+          }
+          expect(isolate.pendingSampleCount, lessThanOrEqualTo(44100 * 3));
+          expect(isolate.droppedSampleCount, 44100);
+          isolate.clearPendingSamples();
+          expect(isolate.pendingSampleCount, 0);
+          expect(isolate.droppedSampleCount, 44100 * 4);
+        } finally {
+          await isolate.dispose();
+        }
+      },
+    );
+
+    test(
       'Sustained input keeps worker responsive without stream errors',
       () async {
         final isolate = AudioProcessingIsolate();
