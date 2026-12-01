@@ -7,6 +7,28 @@ import 'package:tuner_flutter/ui/screens/preferences_screen.dart';
 
 void main() {
   group('Reference Note & Frequency Parity Tests', () {
+    testWidgets('confirming without edits preserves reference precision', (
+      tester,
+    ) async {
+      double? submittedFrequency;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ReferenceNoteDialog(
+              initialNote: const MusicalNote(base: BaseNote.a, octave: 4),
+              initialFrequency: 440.045,
+              onConfirm: (_, frequency) => submittedFrequency = frequency,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('440.045'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(submittedFrequency, 440.045);
+    });
+
     testWidgets('Preferences screen displays G4 without duplicate octave G44', (
       tester,
     ) async {

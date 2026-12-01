@@ -65,7 +65,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     _selectedNote = widget.initialNote;
     _selectedOctave = widget.initialNote.octave;
     _frequencyController = TextEditingController(
-      text: widget.initialFrequency.toStringAsFixed(1),
+      text: widget.initialFrequency.toString(),
     );
   }
 
