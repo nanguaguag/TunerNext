@@ -888,11 +888,12 @@ class TunerController extends Notifier<TunerAppState> {
     final isPredefined =
         current.stableId == PredefinedStretchTunings.idNoStretch ||
         current.stableId == PredefinedStretchTunings.idRailsback;
-    final stillExists = tunings.any((t) => t.stableId == current.stableId);
-
-    StretchTuning nextActive = current;
-    if (!isPredefined && !stillExists) {
-      nextActive = PredefinedStretchTunings.noStretch();
+    final nextActive = isPredefined
+        ? current
+        : tunings.where((t) => t.stableId == current.stableId).firstOrNull ??
+              PredefinedStretchTunings.noStretch();
+    final activeChanged = !identical(nextActive, current);
+    if (activeChanged) {
       state.preferences.setStretchTuningName(nextActive.name);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
@@ -902,9 +903,15 @@ class TunerController extends Notifier<TunerAppState> {
         nextActive,
       );
     }
+    final targetNote =
+        state.targetNote ??
+        _defaultTargetFor(state.currentInstrument, state.referenceNote);
     state = state.copyWith(
       customStretchTunings: List<StretchTuning>.unmodifiable(tunings),
       currentStretchTuning: nextActive,
+      targetFrequency: activeChanged
+          ? _pitchConverter.noteToFrequency(targetNote)
+          : state.targetFrequency,
     );
     _saveCustomStretchTunings(tunings);
   }

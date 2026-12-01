@@ -6,6 +6,7 @@ import 'package:tuner_flutter/domain/instruments/instrument.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
 import 'package:tuner_flutter/domain/stretch_tuning/predefined_stretch_tunings.dart';
+import 'package:tuner_flutter/domain/stretch_tuning/stretch_tuning.dart';
 import 'package:tuner_flutter/domain/temperaments/predefined_temperament.dart';
 import 'package:tuner_flutter/state/tuner_controller.dart';
 
@@ -148,6 +149,40 @@ void main() {
         container.read(tunerControllerProvider).currentStretchTuning.name,
         railsback.name,
       );
+    });
+
+    test('updating the active custom stretch curve refreshes the target', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(tunerControllerProvider.notifier);
+      final original = StretchTuning(
+        name: 'Original',
+        unstretchedFrequencies: const [80.0, 440.0],
+        stretchInCents: const [0.0, 3.0],
+        stableId: 1001,
+      );
+      final updated = StretchTuning(
+        name: 'Updated',
+        unstretchedFrequencies: const [80.0, 440.0],
+        stretchInCents: const [0.0, 13.0],
+        stableId: 1001,
+      );
+
+      notifier.setCustomStretchTunings([original]);
+      notifier.setCurrentStretchTuning(original);
+      final previousTarget = container
+          .read(tunerControllerProvider)
+          .targetFrequency;
+      notifier.setCustomStretchTunings([updated]);
+      final state = container.read(tunerControllerProvider);
+      expect(state.currentStretchTuning, same(updated));
+      expect(state.preferences.stretchTuningName, 'Updated');
+      expect(state.targetFrequency, isNot(previousTarget));
+
+      notifier.setCustomStretchTunings([]);
+      final resetState = container.read(tunerControllerProvider);
+      expect(resetState.currentStretchTuning.name, 'No Stretch Tuning');
+      expect(resetState.targetFrequency, closeTo(82.4068892282, 1e-8));
     });
   });
 }
