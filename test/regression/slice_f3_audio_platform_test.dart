@@ -80,6 +80,39 @@ void main() {
   });
 
   group('Slice F3: Hot-plug, sample rate negotiation, permission, watchdog', () {
+    test(
+      'raw constant PCM remains in WAV capture and is not digitally muted',
+      () async {
+        final driver = _NegotiatingFakeDriver(supportedRates: const {44100});
+        final coordinator = AudioPipelineCoordinator(
+          sampleRate: 44100,
+          silenceWatchdogSamples: 1000,
+          audioSourceFactory: (rate) => MicrophoneAudioSource(
+            driver: driver,
+            sampleRate: rate,
+            handleLifecycleEvents: false,
+          ),
+        );
+        addTearDown(coordinator.dispose);
+        await coordinator.start(preferences: AppPreferences());
+
+        final data = ByteData(2400);
+        for (var offset = 0; offset < data.lengthInBytes; offset += 2) {
+          data.setInt16(offset, 1000, Endian.little);
+        }
+        driver.streamController.add(data.buffer.asUint8List());
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+
+        expect(coordinator.isHardwareMuted, isFalse);
+        final wav = coordinator.exportWavSnapshot();
+        expect(wav, isNotNull);
+        expect(
+          ByteData.sublistView(wav!).getFloat32(wav.length - 4, Endian.little),
+          closeTo(1000 / 32768, 1e-7),
+        );
+      },
+    );
+
     test('pcm16BytesToFloat32 removes DC offset when removeDcOffset=true', () {
       // Constant +0.5 DC offset (+16384 in int16) plus +/- 0.25 AC
       final bd = ByteData(8)

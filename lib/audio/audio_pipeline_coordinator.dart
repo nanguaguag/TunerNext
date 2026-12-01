@@ -287,7 +287,7 @@ class AudioPipelineCoordinator {
             audioSourceFactory?.call(sampleRate) ??
             MicrophoneAudioSource(
               sampleRate: sampleRate,
-              removeDcOffset: true,
+              removeDcOffset: false,
               permissionService: _permissionService,
             );
       }
