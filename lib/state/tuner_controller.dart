@@ -814,6 +814,41 @@ class TunerController extends Notifier<TunerAppState> {
     }
   }
 
+  /// Replaces the editable list after a batch delete or undo in one state write.
+  void replaceCustomInstruments(List<Instrument> instruments) {
+    final selected = state.currentInstrument;
+    final stillAvailable =
+        selected.isPredefined ||
+        instruments.any((item) => item.stableId == selected.stableId);
+    final next = stillAvailable
+        ? selected
+        : PredefinedInstruments.guitarStandard;
+    if (!stillAvailable) {
+      _rebuildPitchConverter(
+        state.preferences.referenceFrequency,
+        state.preferences.referenceNote,
+        state.preferences.toleranceInCents,
+        state.currentTemperament,
+        state.currentStretchTuning,
+        next,
+        state.preferFlat,
+      );
+    }
+    final target = stillAvailable
+        ? state.targetNote
+        : _defaultTargetFor(next, state.referenceNote);
+    state = state.copyWith(
+      customInstruments: List<Instrument>.unmodifiable(instruments),
+      currentInstrument: next,
+      targetNote: target,
+      targetFrequency: target == null
+          ? null
+          : _pitchConverter.noteToFrequency(target),
+    );
+    _saveCustomInstruments();
+    if (!stillAvailable) _saveCurrentInstrumentId(next.stableId);
+  }
+
   void setCurrentTemperament(Temperament temperament) {
     state.preferences.setTemperamentName(temperament.name);
     _activeTemperamentId = temperament.stableId;

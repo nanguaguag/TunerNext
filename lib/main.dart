@@ -293,6 +293,9 @@ class TunerHomeScreen extends ConsumerWidget {
                 .read(tunerControllerProvider.notifier)
                 .deleteCustomInstrument(inst);
           },
+          onCustomInstrumentsChanged: (instruments) => ref
+              .read(tunerControllerProvider.notifier)
+              .replaceCustomInstruments(instruments),
         ),
       ),
     );

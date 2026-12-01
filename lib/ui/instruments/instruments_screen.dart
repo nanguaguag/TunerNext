@@ -32,6 +32,8 @@ class InstrumentsScreen extends StatefulWidget {
     this.onAddCustomInstrument,
     this.onUpdateCustomInstrument,
     this.onDeleteCustomInstrument,
+    this.onCustomInstrumentsChanged,
+    this.onShareSelectedInstruments,
   });
 
   final Instrument selectedInstrument;
@@ -40,6 +42,8 @@ class InstrumentsScreen extends StatefulWidget {
   final ValueChanged<Instrument>? onAddCustomInstrument;
   final ValueChanged<Instrument>? onUpdateCustomInstrument;
   final ValueChanged<Instrument>? onDeleteCustomInstrument;
+  final ValueChanged<List<Instrument>>? onCustomInstrumentsChanged;
+  final Future<void> Function(List<Instrument>)? onShareSelectedInstruments;
 
   @override
   State<InstrumentsScreen> createState() => _InstrumentsScreenState();
@@ -48,6 +52,7 @@ class InstrumentsScreen extends StatefulWidget {
 class _InstrumentsScreenState extends State<InstrumentsScreen> {
   late List<Instrument> _customList;
   String _searchQuery = '';
+  final Set<int> _selectedIds = {};
 
   @override
   void initState() {
@@ -136,10 +141,7 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop();
-              setState(() {
-                _customList.removeWhere((i) => i.stableId == inst.stableId);
-              });
-              widget.onDeleteCustomInstrument?.call(inst);
+              _deleteInstruments([inst]);
             },
             child: Text(
               l10n?.delete ?? 'Delete',
@@ -147,6 +149,66 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _toggleSelection(Instrument instrument) {
+    setState(() {
+      if (!_selectedIds.add(instrument.stableId)) {
+        _selectedIds.remove(instrument.stableId);
+      }
+    });
+  }
+
+  void _deleteSelected() {
+    final selected = _customList
+        .where((item) => _selectedIds.contains(item.stableId))
+        .toList();
+    if (selected.isNotEmpty) _deleteInstruments(selected);
+  }
+
+  void _deleteInstruments(List<Instrument> instruments) {
+    final removed = instruments.map((item) => item.stableId).toSet();
+    final before = List<Instrument>.from(_customList);
+    setState(() {
+      _customList.removeWhere((item) => removed.contains(item.stableId));
+      _selectedIds.clear();
+    });
+    if (widget.onCustomInstrumentsChanged != null) {
+      widget.onCustomInstrumentsChanged!(_customList);
+    } else {
+      for (final item in instruments) {
+        widget.onDeleteCustomInstrument?.call(item);
+      }
+    }
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.itemsDeleted(instruments.length) ??
+              '${instruments.length} items deleted',
+        ),
+        action: SnackBarAction(
+          label: l10n?.undo ?? 'Undo',
+          onPressed: () {
+            if (!mounted) return;
+            setState(() => _customList = before);
+            if (widget.onCustomInstrumentsChanged != null) {
+              widget.onCustomInstrumentsChanged!(before);
+            } else {
+              for (final item in instruments) {
+                widget.onAddCustomInstrument?.call(item);
+              }
+            }
+            if (instruments.any(
+              (item) => item.stableId == widget.selectedInstrument.stableId,
+            )) {
+              widget.onSelectInstrument(widget.selectedInstrument);
+            }
+          },
+        ),
       ),
     );
   }
@@ -233,10 +295,15 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     }
   }
 
-  Future<void> _shareInstruments() async {
-    if (_customList.isEmpty) return;
+  Future<void> _shareInstruments([List<Instrument>? selected]) async {
+    final instruments = selected ?? _customList;
+    if (instruments.isEmpty) return;
+    if (selected != null && widget.onShareSelectedInstruments != null) {
+      await widget.onShareSelectedInstruments!(instruments);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
-    final raw = InstrumentIO.instrumentsListToString(_customList);
+    final raw = InstrumentIO.instrumentsListToString(instruments);
     final result = await ShareHelper.shareText(
       content: raw,
       fileName: 'custom_instruments.txt',
@@ -260,30 +327,64 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
     final l10n = AppLocalizations.of(context);
     final predefined = _getFilteredPredefined(l10n);
     final custom = _getFilteredCustom(l10n);
+    final selectedCustom = _customList
+        .where((item) => _selectedIds.contains(item.stableId))
+        .toList();
+    final selectedAll = [
+      ..._customList,
+      ..._allPredefined,
+    ].where((item) => _selectedIds.contains(item.stableId)).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n?.instruments ?? 'Instruments'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.file_open_outlined),
-            tooltip: l10n?.importInstruments ?? 'Import instruments',
-            onPressed: _importInstruments,
-          ),
-          if (_customList.isNotEmpty) ...[
-            IconButton(
-              icon: const Icon(Icons.save_alt),
-              tooltip:
-                  l10n?.exportCustomInstruments ?? 'Export custom instruments',
-              onPressed: _exportInstruments,
-            ),
-            IconButton(
-              icon: const Icon(Icons.share_outlined),
-              tooltip: l10n?.shareFile ?? 'Share',
-              onPressed: _shareInstruments,
-            ),
-          ],
-        ],
+        title: Text(
+          _selectedIds.isEmpty
+              ? (l10n?.instruments ?? 'Instruments')
+              : '${_selectedIds.length}',
+        ),
+        leading: _selectedIds.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(_selectedIds.clear),
+              ),
+        actions: _selectedIds.isNotEmpty
+            ? [
+                IconButton(
+                  key: const ValueKey('share_selected_instruments'),
+                  icon: const Icon(Icons.share_outlined),
+                  tooltip: l10n?.shareFile ?? 'Share',
+                  onPressed: () => _shareInstruments(selectedAll),
+                ),
+                if (selectedCustom.isNotEmpty)
+                  IconButton(
+                    key: const ValueKey('delete_selected_instruments'),
+                    icon: const Icon(Icons.delete_outline),
+                    tooltip: l10n?.delete ?? 'Delete',
+                    onPressed: _deleteSelected,
+                  ),
+              ]
+            : [
+                IconButton(
+                  icon: const Icon(Icons.file_open_outlined),
+                  tooltip: l10n?.importInstruments ?? 'Import instruments',
+                  onPressed: _importInstruments,
+                ),
+                if (_customList.isNotEmpty) ...[
+                  IconButton(
+                    icon: const Icon(Icons.save_alt),
+                    tooltip:
+                        l10n?.exportCustomInstruments ??
+                        'Export custom instruments',
+                    onPressed: _exportInstruments,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.share_outlined),
+                    tooltip: l10n?.shareFile ?? 'Share',
+                    onPressed: _shareInstruments,
+                  ),
+                ],
+              ],
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n?.newInstrument ?? 'New Instrument',
@@ -388,55 +489,66 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isCustom) ...[
-            IconButton(
-              icon: const Icon(Icons.edit_outlined, size: 20),
-              tooltip: l10n?.editInstrument ?? 'Edit',
-              onPressed: () => _openEditor(instrumentToEdit: inst),
+      trailing: _selectedIds.isNotEmpty
+          ? Checkbox(
+              value: _selectedIds.contains(inst.stableId),
+              onChanged: (_) => _toggleSelection(inst),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (isCustom) ...[
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    tooltip: l10n?.editInstrument ?? 'Edit',
+                    onPressed: () => _openEditor(instrumentToEdit: inst),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.copy_outlined, size: 20),
+                    tooltip: l10n?.duplicate ?? 'Duplicate',
+                    onPressed: () => _openEditor(
+                      instrumentToEdit: inst.copyWith(
+                        name: '${inst.name} (${l10n?.duplicate ?? 'Copy'})',
+                        stableId: DateTime.now().millisecondsSinceEpoch,
+                      ),
+                      isDuplicate: true,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    tooltip: l10n?.delete ?? 'Delete',
+                    onPressed: () => _confirmDelete(inst),
+                  ),
+                ] else if (!inst.isChromatic) ...[
+                  IconButton(
+                    icon: const Icon(Icons.copy_outlined, size: 20),
+                    tooltip: l10n?.duplicate ?? 'Duplicate',
+                    onPressed: () => _openEditor(
+                      instrumentToEdit: inst.copyWith(
+                        name:
+                            '$displayName (${l10n?.customInstruments ?? 'Custom'})',
+                        stableId: DateTime.now().millisecondsSinceEpoch,
+                      ),
+                      isDuplicate: true,
+                    ),
+                  ),
+                ],
+                if (isSelected)
+                  Icon(
+                    Icons.check_circle,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+              ],
             ),
-            IconButton(
-              icon: const Icon(Icons.copy_outlined, size: 20),
-              tooltip: l10n?.duplicate ?? 'Duplicate',
-              onPressed: () => _openEditor(
-                instrumentToEdit: inst.copyWith(
-                  name: '${inst.name} (${l10n?.duplicate ?? 'Copy'})',
-                  stableId: DateTime.now().millisecondsSinceEpoch,
-                ),
-                isDuplicate: true,
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline, size: 20),
-              tooltip: l10n?.delete ?? 'Delete',
-              onPressed: () => _confirmDelete(inst),
-            ),
-          ] else if (!inst.isChromatic) ...[
-            IconButton(
-              icon: const Icon(Icons.copy_outlined, size: 20),
-              tooltip: l10n?.duplicate ?? 'Duplicate',
-              onPressed: () => _openEditor(
-                instrumentToEdit: inst.copyWith(
-                  name: '$displayName (${l10n?.customInstruments ?? 'Custom'})',
-                  stableId: DateTime.now().millisecondsSinceEpoch,
-                ),
-                isDuplicate: true,
-              ),
-            ),
-          ],
-          if (isSelected)
-            Icon(
-              Icons.check_circle,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-        ],
-      ),
       onTap: () {
+        if (_selectedIds.isNotEmpty) {
+          _toggleSelection(inst);
+          return;
+        }
         widget.onSelectInstrument(inst);
         Navigator.of(context).pop();
       },
+      onLongPress: () => _toggleSelection(inst),
     );
   }
 }
