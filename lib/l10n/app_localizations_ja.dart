@@ -682,6 +682,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get staffClef => '音部記号';
 
   @override
+  String get staffTargetShort => '目標';
+
+  @override
+  String get staffCurrentShort => '現在';
+
+  @override
+  String get staffDeviationShort => '偏差';
+
+  @override
   String get staffClefGrand => 'ピアノ（ト音＋ヘ音記号）';
 
   @override

@@ -686,6 +686,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get staffClef => 'Clé';
 
   @override
+  String get staffTargetShort => 'Cible';
+
+  @override
+  String get staffCurrentShort => 'Actuelle';
+
+  @override
+  String get staffDeviationShort => 'Écart';
+
+  @override
   String get staffClefGrand => 'Piano (sol et fa)';
 
   @override

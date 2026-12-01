@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/core/theme/tuner_theme.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
+import 'package:tuner_flutter/l10n/app_localizations.dart';
 import 'package:tuner_flutter/ui/staff/note_staff.dart';
+import 'package:tuner_flutter/ui/staff/note_staff_painter.dart';
 import 'package:tuner_flutter/ui/staff/staff_models.dart';
 
 void main() {
@@ -39,6 +41,57 @@ void main() {
   }
 
   group('NoteStaff Widget Tests', () {
+    testWidgets(
+      'Chinese clef menu and dynamic pitch semantics follow text scale',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('zh'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: MediaQuery(
+                data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
+                child: SizedBox(
+                  width: 400,
+                  height: 250,
+                  child: NoteStaff(
+                    targetNote: const MusicalNote(base: BaseNote.a, octave: 4),
+                    currentNote: const MusicalNote(base: BaseNote.a, octave: 4),
+                    currentNoteDeviation: 12.5,
+                    onStaffClefChanged: (_) {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('大谱表 (高低音谱表)'), findsOneWidget);
+        expect(
+          find.bySemanticsLabel(RegExp(r'目标: A4.*当前: A4.*偏差: \+12\.5¢')),
+          findsOneWidget,
+        );
+        final paintedStaff = tester.widget<CustomPaint>(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomPaint && widget.painter is NoteStaffPainter,
+          ),
+        );
+        final painter = paintedStaff.painter! as NoteStaffPainter;
+        expect(painter.targetLabel, '目标');
+        expect(painter.textScaler.scale(13), 26);
+
+        await tester.tap(find.byType(PopupMenuButton<StaffClef>));
+        await tester.pumpAndSettle();
+        expect(find.text('低音谱号 (F 谱号)'), findsOneWidget);
+        expect(find.text('Bass Clef'), findsNothing);
+        semantics.dispose();
+      },
+    );
+
     testWidgets('Renders NoteStaff in Grand Staff mode with A4', (
       tester,
     ) async {

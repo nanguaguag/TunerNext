@@ -685,6 +685,15 @@ class AppLocalizationsUk extends AppLocalizations {
   String get staffClef => 'Ключ';
 
   @override
+  String get staffTargetShort => 'Ціль';
+
+  @override
+  String get staffCurrentShort => 'Поточна';
+
+  @override
+  String get staffDeviationShort => 'Відхилення';
+
+  @override
   String get staffClefGrand => 'Фортепіано (скрипковий і басовий)';
 
   @override

@@ -685,6 +685,15 @@ class AppLocalizationsSv extends AppLocalizations {
   String get staffClef => 'Klav';
 
   @override
+  String get staffTargetShort => 'Mål';
+
+  @override
+  String get staffCurrentShort => 'Aktuell';
+
+  @override
+  String get staffDeviationShort => 'Avvikelse';
+
+  @override
   String get staffClefGrand => 'Piano (g- och f-klav)';
 
   @override

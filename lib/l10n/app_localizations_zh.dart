@@ -682,6 +682,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get staffClef => '谱号';
 
   @override
+  String get staffTargetShort => '目标';
+
+  @override
+  String get staffCurrentShort => '当前';
+
+  @override
+  String get staffDeviationShort => '偏差';
+
+  @override
   String get staffClefGrand => '大谱表 (高低音谱表)';
 
   @override

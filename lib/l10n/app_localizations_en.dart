@@ -684,6 +684,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get staffClef => 'Clef';
 
   @override
+  String get staffTargetShort => 'Target';
+
+  @override
+  String get staffCurrentShort => 'Current';
+
+  @override
+  String get staffDeviationShort => 'Deviation';
+
+  @override
   String get staffClefGrand => 'Piano (treble and bass)';
 
   @override

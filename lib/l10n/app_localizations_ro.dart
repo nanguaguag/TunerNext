@@ -684,6 +684,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get staffClef => 'Cheie';
 
   @override
+  String get staffTargetShort => 'Țintă';
+
+  @override
+  String get staffCurrentShort => 'Actuală';
+
+  @override
+  String get staffDeviationShort => 'Abatere';
+
+  @override
   String get staffClefGrand => 'Pian (sol și fa)';
 
   @override

@@ -685,6 +685,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get staffClef => 'Clave';
 
   @override
+  String get staffTargetShort => 'Alvo';
+
+  @override
+  String get staffCurrentShort => 'Atual';
+
+  @override
+  String get staffDeviationShort => 'Desvio';
+
+  @override
   String get staffClefGrand => 'Piano (sol e fá)';
 
   @override

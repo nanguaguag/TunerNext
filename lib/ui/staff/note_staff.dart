@@ -66,33 +66,68 @@ class NoteStaff extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tunerColors = TunerColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final target = targetNote ?? (currentNote == null ? note : null);
+    final current = currentNote;
+    final effectiveKeySignature = temperamentSize == 12 ? keySignature : null;
+    String formatted(MusicalNote value) {
+      final spelled = spellNote(
+        value,
+        preferFlat: preferFlat,
+        keySignature: effectiveKeySignature,
+      ).note;
+      return notePrintOptions?.formatNote(spelled, preserveSpelling: true) ??
+          spelled.name;
+    }
+
+    final semanticsParts = <String>[];
+    if (showTargetNote && !isChromatic && target != null) {
+      semanticsParts.add(
+        '${l10n?.staffTargetShort ?? 'Target'}: ${formatted(target)}',
+      );
+    }
+    if (showCurrentNote && current != null) {
+      final deviation = currentNoteDeviation ?? centsDeviation;
+      final sign = deviation > 0 ? '+' : '';
+      semanticsParts.add(
+        '${l10n?.staffCurrentShort ?? 'Current'}: ${formatted(current)}, '
+        '${l10n?.staffDeviationShort ?? 'Deviation'}: '
+        '$sign${deviation.toStringAsFixed(1)}¢',
+      );
+    }
 
     return GestureDetector(
       onTap: onTap,
       child: Stack(
         children: [
-          CustomPaint(
-            size: Size.infinite,
-            painter: NoteStaffPainter(
-              note: note,
-              targetNote: targetNote,
-              currentNote: currentNote,
-              centsDeviation: centsDeviation,
-              currentNoteDeviation: currentNoteDeviation,
-              tuningState: tuningState,
-              showTargetNote: showTargetNote,
-              showCurrentNote: showCurrentNote,
-              isChromatic: isChromatic,
-              preferFlat: preferFlat,
-              notePrintOptions: notePrintOptions,
-              temperamentSize: temperamentSize,
-              staffClef: _staffClef,
-              keySignature: keySignature,
-              staffColor: theme.colorScheme.onSurface,
-              inTuneColor: tunerColors.positive,
-              outOfTuneColor: tunerColors.negative,
-              unknownTuningColor: theme.colorScheme.primary,
-              borderColor: theme.colorScheme.outlineVariant,
+          Semantics(
+            label: semanticsParts.join(', '),
+            child: CustomPaint(
+              size: Size.infinite,
+              painter: NoteStaffPainter(
+                note: note,
+                targetNote: targetNote,
+                currentNote: currentNote,
+                centsDeviation: centsDeviation,
+                currentNoteDeviation: currentNoteDeviation,
+                tuningState: tuningState,
+                showTargetNote: showTargetNote,
+                showCurrentNote: showCurrentNote,
+                isChromatic: isChromatic,
+                preferFlat: preferFlat,
+                notePrintOptions: notePrintOptions,
+                temperamentSize: temperamentSize,
+                staffClef: _staffClef,
+                keySignature: keySignature,
+                staffColor: theme.colorScheme.onSurface,
+                inTuneColor: tunerColors.positive,
+                outOfTuneColor: tunerColors.negative,
+                unknownTuningColor: theme.colorScheme.primary,
+                borderColor: theme.colorScheme.outlineVariant,
+                targetLabel: l10n?.staffTargetShort ?? 'Target',
+                textScaler: MediaQuery.textScalerOf(context),
+                textDirection: Directionality.of(context),
+              ),
             ),
           ),
 
@@ -203,6 +238,15 @@ class _ClefSelectorButton extends StatelessWidget {
   final StaffClef currentClef;
   final ValueChanged<StaffClef> onSelected;
 
+  String _localizedClef(StaffClef clef, AppLocalizations? l10n) {
+    return switch (clef) {
+      StaffClef.grand => l10n?.staffClefGrand ?? clef.displayName,
+      StaffClef.treble => l10n?.staffClefTreble ?? clef.displayName,
+      StaffClef.tenor => l10n?.staffClefTenor ?? clef.displayName,
+      StaffClef.bass => l10n?.staffClefBass ?? clef.displayName,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -229,7 +273,7 @@ class _ClefSelectorButton extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Text(
-              currentClef.displayName,
+              _localizedClef(currentClef, l10n),
               style: theme.textTheme.labelSmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 fontWeight: FontWeight.bold,
@@ -251,7 +295,7 @@ class _ClefSelectorButton extends StatelessWidget {
                 size: 20,
               ),
               const SizedBox(width: 10),
-              Text(clef.displayName),
+              Text(_localizedClef(clef, l10n)),
             ],
           ),
         );

@@ -1254,6 +1254,24 @@ abstract class AppLocalizations {
   /// **'Clef'**
   String get staffClef;
 
+  /// No description provided for @staffTargetShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Target'**
+  String get staffTargetShort;
+
+  /// No description provided for @staffCurrentShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Current'**
+  String get staffCurrentShort;
+
+  /// No description provided for @staffDeviationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Deviation'**
+  String get staffDeviationShort;
+
   /// No description provided for @staffClefGrand.
   ///
   /// In en, this message translates to:

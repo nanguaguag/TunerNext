@@ -685,6 +685,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get staffClef => 'Klucz';
 
   @override
+  String get staffTargetShort => 'Cel';
+
+  @override
+  String get staffCurrentShort => 'Bieżąca';
+
+  @override
+  String get staffDeviationShort => 'Odchylenie';
+
+  @override
   String get staffClefGrand => 'Fortepian (wiolinowy i basowy)';
 
   @override

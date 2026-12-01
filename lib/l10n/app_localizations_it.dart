@@ -686,6 +686,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get staffClef => 'Chiave';
 
   @override
+  String get staffTargetShort => 'Obiettivo';
+
+  @override
+  String get staffCurrentShort => 'Attuale';
+
+  @override
+  String get staffDeviationShort => 'Scostamento';
+
+  @override
   String get staffClefGrand => 'Pianoforte (violino e basso)';
 
   @override

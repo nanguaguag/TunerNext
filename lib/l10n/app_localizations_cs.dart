@@ -685,6 +685,15 @@ class AppLocalizationsCs extends AppLocalizations {
   String get staffClef => 'Notový klíč';
 
   @override
+  String get staffTargetShort => 'Cíl';
+
+  @override
+  String get staffCurrentShort => 'Aktuální';
+
+  @override
+  String get staffDeviationShort => 'Odchylka';
+
+  @override
   String get staffClefGrand => 'Klavír (houslový a basový klíč)';
 
   @override

@@ -685,6 +685,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get staffClef => 'Kulcs';
 
   @override
+  String get staffTargetShort => 'Cél';
+
+  @override
+  String get staffCurrentShort => 'Aktuális';
+
+  @override
+  String get staffDeviationShort => 'Eltérés';
+
+  @override
   String get staffClefGrand => 'Zongora (violin és basszus)';
 
   @override

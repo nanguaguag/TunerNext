@@ -684,6 +684,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get staffClef => 'Ключ';
 
   @override
+  String get staffTargetShort => 'Цель';
+
+  @override
+  String get staffCurrentShort => 'Текущая';
+
+  @override
+  String get staffDeviationShort => 'Отклонение';
+
+  @override
   String get staffClefGrand => 'Фортепиано (скрипичный и басовый)';
 
   @override

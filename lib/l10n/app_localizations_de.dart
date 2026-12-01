@@ -685,6 +685,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get staffClef => 'Notenschlüssel';
 
   @override
+  String get staffTargetShort => 'Ziel';
+
+  @override
+  String get staffCurrentShort => 'Aktuell';
+
+  @override
+  String get staffDeviationShort => 'Abweichung';
+
+  @override
   String get staffClefGrand => 'Klavier (Violin- und Bassschlüssel)';
 
   @override

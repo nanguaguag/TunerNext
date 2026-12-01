@@ -685,6 +685,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get staffClef => 'Khóa nhạc';
 
   @override
+  String get staffTargetShort => 'Mục tiêu';
+
+  @override
+  String get staffCurrentShort => 'Hiện tại';
+
+  @override
+  String get staffDeviationShort => 'Độ lệch';
+
+  @override
   String get staffClefGrand => 'Piano (khóa Sol và Fa)';
 
   @override

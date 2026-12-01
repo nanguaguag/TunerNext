@@ -53,6 +53,9 @@ class NoteStaffPainter extends CustomPainter {
     required this.unknownTuningColor,
     Color? targetNoteColor,
     required this.borderColor,
+    this.targetLabel = 'Target',
+    this.textScaler = TextScaler.noScaling,
+    this.textDirection = TextDirection.ltr,
     this.borderRadius = 8.0,
     this.borderWidth = 1.0,
   }) : _effectiveTargetNote = targetNote ?? (currentNote == null ? note : null),
@@ -84,6 +87,9 @@ class NoteStaffPainter extends CustomPainter {
   final Color unknownTuningColor;
   final Color _targetNoteColor;
   final Color borderColor;
+  final String targetLabel;
+  final TextScaler textScaler;
+  final TextDirection textDirection;
   final double borderRadius;
   final double borderWidth;
 
@@ -370,7 +376,7 @@ class NoteStaffPainter extends CustomPainter {
           ) ??
           spelledTarget.note.name;
       final labelText = shouldDrawCurrent
-          ? 'Target: $formattedTarget'
+          ? '$targetLabel: $formattedTarget'
           : formattedTarget;
       _drawNoteLabel(
         canvas: canvas,
@@ -492,11 +498,14 @@ class NoteStaffPainter extends CustomPainter {
         text: text,
         style: TextStyle(
           color: color,
-          fontSize: 13.0,
+          fontSize: math.min(
+            textScaler.scale(13.0),
+            math.max(9.0, size.height * 0.22),
+          ),
           fontWeight: FontWeight.bold,
         ),
       ),
-      textDirection: TextDirection.ltr,
+      textDirection: textDirection,
     )..layout();
 
     final top = (y - 0.5 * textPainter.height)
@@ -678,6 +687,9 @@ class NoteStaffPainter extends CustomPainter {
         oldDelegate.unknownTuningColor != unknownTuningColor ||
         oldDelegate._targetNoteColor != _targetNoteColor ||
         oldDelegate.borderColor != borderColor ||
+        oldDelegate.targetLabel != targetLabel ||
+        oldDelegate.textScaler != textScaler ||
+        oldDelegate.textDirection != textDirection ||
         oldDelegate.borderRadius != borderRadius ||
         oldDelegate.borderWidth != borderWidth;
   }
