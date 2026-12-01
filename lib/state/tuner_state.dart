@@ -12,6 +12,7 @@ import '../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../domain/stretch_tuning/stretch_tuning.dart';
 import '../domain/temperaments/predefined_temperament.dart';
 import '../domain/temperaments/temperament.dart';
+import '../domain/tuning/frequency_to_note_converter.dart';
 import '../ui/plot/line_coordinates.dart';
 
 /// Immutable state bundle representing the entire active state of the Tuner application.
@@ -64,6 +65,12 @@ class TunerAppState {
     final initialTargetNote = defaultInstrument.strings.isNotEmpty
         ? defaultInstrument.strings.first
         : prefs.referenceNote;
+    final initialTargetFrequency = FrequencyToNoteConverter(
+      referenceFrequency: prefs.referenceFrequency,
+      referenceNote: prefs.referenceNote,
+      temperament: initialTemp,
+      stretchTuning: initialStretch,
+    ).noteToFrequency(initialTargetNote);
     return TunerAppState(
       preferences: prefs,
       currentInstrument: defaultInstrument,
@@ -74,7 +81,7 @@ class TunerAppState {
       referenceNote: prefs.referenceNote,
       rootNote: prefs.rootNote,
       targetNote: initialTargetNote,
-      targetFrequency: prefs.referenceFrequency,
+      targetFrequency: initialTargetFrequency,
     );
   }
 

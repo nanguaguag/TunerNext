@@ -33,6 +33,8 @@ void main() {
       );
       expect(state.preferFlat, false);
       expect(state.preferences.scientificMode, false);
+      expect(state.targetNote, const MusicalNote(base: BaseNote.e, octave: 2));
+      expect(state.targetFrequency, closeTo(82.4068892282, 1e-8));
     });
 
     test('toggling scientific mode and preferFlat', () {
