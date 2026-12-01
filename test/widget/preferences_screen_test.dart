@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tuner_flutter/data/preferences/app_preferences.dart';
 import 'package:tuner_flutter/domain/models/dsp_enums.dart';
+import 'package:tuner_flutter/domain/scala/scala_scale.dart';
+import 'package:tuner_flutter/domain/temperaments/custom_temperament.dart';
 import 'package:tuner_flutter/ui/preferences/preference_dialogs.dart';
 import 'package:tuner_flutter/ui/screens/about_screen.dart';
 import 'package:tuner_flutter/ui/screens/preferences_screen.dart';
@@ -11,6 +13,42 @@ void main() {
   group('PreferencesScreen Widget Tests', () {
     setUp(() {
       SharedPreferences.setMockInitialValues({});
+    });
+
+    testWidgets('temperament selection forwards the selected stable ID', (
+      tester,
+    ) async {
+      CustomTemperament scale(int id, String description) =>
+          CustomTemperament.fromScalaScale(
+            ScalaScale(
+              name: 'Duplicate',
+              description: description,
+              intervals: [
+                ScalaPitchInterval.fromCents(600),
+                ScalaPitchInterval.fromCents(1200),
+              ],
+            ),
+            stableId: id,
+          );
+      final first = scale(-101, 'First curve');
+      final second = scale(-102, 'Second curve');
+      int? selectedId;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PreferencesScreen(
+            preferences: AppPreferences(),
+            customTemperaments: [first, second],
+            selectedTemperament: second,
+            onSelectTemperament: (value) => selectedId = value.stableId,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Temperament').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Duplicate').first);
+      await tester.pumpAndSettle();
+      expect(selectedId, -101);
     });
 
     testWidgets('renders all preference categories and toggles switches', (

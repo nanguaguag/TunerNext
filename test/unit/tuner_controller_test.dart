@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tuner_flutter/data/preferences/app_preferences.dart';
 import 'package:tuner_flutter/domain/instruments/instrument.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
+import 'package:tuner_flutter/domain/scala/scala_scale.dart';
 import 'package:tuner_flutter/domain/stretch_tuning/predefined_stretch_tunings.dart';
 import 'package:tuner_flutter/domain/stretch_tuning/stretch_tuning.dart';
+import 'package:tuner_flutter/domain/temperaments/custom_temperament.dart';
 import 'package:tuner_flutter/domain/temperaments/predefined_temperament.dart';
 import 'package:tuner_flutter/state/tuner_controller.dart';
 
@@ -196,6 +199,70 @@ void main() {
       final resetState = container.read(tunerControllerProvider);
       expect(resetState.currentStretchTuning.name, 'No Stretch Tuning');
       expect(resetState.targetFrequency, closeTo(82.4068892282, 1e-8));
+    });
+
+    test('duplicate tuning names restore by stable ID after restart', () async {
+      final prefs = AppPreferences();
+      final firstContainer = ProviderContainer();
+      addTearDown(firstContainer.dispose);
+      final notifier = firstContainer.read(tunerControllerProvider.notifier);
+      notifier.initializeWithPreferences(prefs, startAudio: false);
+
+      CustomTemperament scale(int id, double firstInterval) =>
+          CustomTemperament.fromScalaScale(
+            ScalaScale(
+              name: 'Duplicate',
+              intervals: [
+                ScalaPitchInterval.fromCents(firstInterval),
+                ScalaPitchInterval.fromCents(1200),
+              ],
+            ),
+            stableId: id,
+          );
+      notifier.addCustomTemperament(scale(-101, 500));
+      notifier.addCustomTemperament(scale(-102, 600));
+
+      StretchTuning curve(int id, double cents) => StretchTuning(
+        name: 'Same Curve',
+        unstretchedFrequencies: const [80, 440],
+        stretchInCents: [0, cents],
+        stableId: id,
+      );
+      final firstCurve = curve(101, 3);
+      final secondCurve = curve(102, 13);
+      notifier.setCustomStretchTunings([firstCurve, secondCurve]);
+      notifier.setCurrentStretchTuning(secondCurve);
+      await Future<void>.delayed(Duration.zero);
+
+      final stored = await SharedPreferences.getInstance();
+      expect(stored.getInt('pref_current_temperament_id'), -102);
+      expect(stored.getInt('pref_current_stretch_tuning_id'), 102);
+      expect(
+        stored.getString('pref_custom_temperaments_scl'),
+        contains('stableId=-102'),
+      );
+
+      final restoredPrefs = AppPreferences();
+      await restoredPrefs.load();
+      final restarted = ProviderContainer();
+      addTearDown(restarted.dispose);
+      final restartedNotifier = restarted.read(
+        tunerControllerProvider.notifier,
+      );
+      restartedNotifier.initializeWithPreferences(
+        restoredPrefs,
+        startAudio: false,
+      );
+      await restartedNotifier.loadCustomTemperaments();
+      await restartedNotifier.loadCustomStretchTunings();
+      var restored = restarted.read(tunerControllerProvider);
+      expect(restored.currentTemperament.stableId, -102);
+      expect(restored.currentStretchTuning.stableId, 102);
+
+      restartedNotifier.setReferenceFrequency(442);
+      restored = restarted.read(tunerControllerProvider);
+      expect(restored.currentTemperament.stableId, -102);
+      expect(restored.currentStretchTuning.stableId, 102);
     });
   });
 }

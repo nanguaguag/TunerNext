@@ -10,6 +10,7 @@ class ScalaSerializer {
   String serializeScl(
     ScalaScale scale, {
     bool includeNoteAnnotations = true,
+    bool includeStableId = false,
     int centsDecimals = 3,
   }) {
     final buffer = StringBuffer();
@@ -33,6 +34,9 @@ class ScalaSerializer {
       buffer.writeln(
         '! description=${scale.description.replaceAll("\n", " ")}',
       );
+    }
+    if (includeStableId && scale.stableId != null) {
+      buffer.writeln('! stableId=${scale.stableId}');
     }
     buffer.writeln('!');
 

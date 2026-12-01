@@ -296,6 +296,8 @@ void main() {
           stored.getString('pref_custom_stretch_tunings_data'),
           isNotEmpty,
         );
+        expect(stored.getInt('pref_current_temperament_id'), isNull);
+        expect(stored.getInt('pref_current_stretch_tuning_id'), isNull);
 
         final restarted = ProviderContainer();
         addTearDown(restarted.dispose);

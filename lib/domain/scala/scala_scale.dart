@@ -97,6 +97,7 @@ class ScalaScale extends Equatable {
     this.abbreviation = '',
     this.description = '',
     this.version = '',
+    this.stableId,
     required this.intervals,
     this.rootNote = const MusicalNote(base: BaseNote.c, octave: 4),
   });
@@ -112,6 +113,7 @@ class ScalaScale extends Equatable {
 
   /// Application version or exporter tag (from `! version=...`).
   final String version;
+  final int? stableId;
 
   /// List of intervals defining the scale degrees within the period (excluding root unison).
   ///
@@ -195,6 +197,7 @@ class ScalaScale extends Equatable {
     String? abbreviation,
     String? description,
     String? version,
+    int? stableId,
     List<ScalaPitchInterval>? intervals,
     MusicalNote? rootNote,
   }) {
@@ -203,6 +206,7 @@ class ScalaScale extends Equatable {
       abbreviation: abbreviation ?? this.abbreviation,
       description: description ?? this.description,
       version: version ?? this.version,
+      stableId: stableId ?? this.stableId,
       intervals: intervals ?? this.intervals,
       rootNote: rootNote ?? this.rootNote,
     );
@@ -214,6 +218,7 @@ class ScalaScale extends Equatable {
     abbreviation,
     description,
     version,
+    stableId,
     intervals,
     rootNote,
   ];

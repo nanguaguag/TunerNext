@@ -35,7 +35,9 @@ class TunerController extends Notifier<TunerAppState> {
   static const _kCustomInstrumentsKey = 'pref_custom_instruments_data';
   static const _kCurrentInstrumentIdKey = 'pref_current_instrument_id';
   static const _kCustomTemperamentsKey = 'pref_custom_temperaments_scl';
+  static const _kCurrentTemperamentIdKey = 'pref_current_temperament_id';
   static const _kCustomStretchTuningsKey = 'pref_custom_stretch_tunings_data';
+  static const _kCurrentStretchTuningIdKey = 'pref_current_stretch_tuning_id';
   static const MethodChannel platformChannel = MethodChannel(
     'de.moekadu.tuner/platform',
   );
@@ -47,6 +49,9 @@ class TunerController extends Notifier<TunerAppState> {
   StreamSubscription<AudioSourceError?>? _errorSubscription;
   StreamSubscription<bool>? _mutedSubscription;
   AppPreferences? _preferences;
+  int? _activeTemperamentId;
+  int? _activeStretchTuningId;
+  bool _isResettingSettings = false;
 
   @override
   TunerAppState build() {
@@ -123,6 +128,8 @@ class TunerController extends Notifier<TunerAppState> {
       _preferences!.removeListener(_onPreferencesChanged);
     }
     _preferences = preferences;
+    _activeTemperamentId = null;
+    _activeStretchTuningId = null;
 
     state = TunerAppState.initial(preferences: preferences);
     _rebuildPitchConverter(
@@ -149,15 +156,27 @@ class TunerController extends Notifier<TunerAppState> {
   void _onPreferencesChanged() {
     _syncKeepScreenOn(state.preferences.keepScreenOn);
     _syncDisplayOnLockScreen(state.preferences.displayOnLockScreen);
-    final temp = PredefinedTemperaments.findByNameOrCustom(
-      state.preferences.temperamentName,
-      state.customTemperaments,
-      rootNote: state.preferences.rootNote,
-    );
-    final stretch = PredefinedStretchTunings.findByName(
-      state.preferences.stretchTuningName,
-      customStretchTunings: state.customStretchTunings,
-    );
+    if (state.preferences.temperamentName != state.currentTemperament.name) {
+      _activeTemperamentId = null;
+    }
+    if (state.preferences.stretchTuningName !=
+        state.currentStretchTuning.name) {
+      _activeStretchTuningId = null;
+    }
+    final temp = _resolveActiveTemperament(state.customTemperaments);
+    final stretch = _resolveActiveStretchTuning(state.customStretchTunings);
+    if (_activeTemperamentId == null) {
+      _activeTemperamentId = temp.stableId;
+      if (!_isResettingSettings) {
+        _saveActiveId(_kCurrentTemperamentIdKey, temp.stableId);
+      }
+    }
+    if (_activeStretchTuningId == null) {
+      _activeStretchTuningId = stretch.stableId;
+      if (!_isResettingSettings) {
+        _saveActiveId(_kCurrentStretchTuningIdKey, stretch.stableId);
+      }
+    }
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
@@ -181,6 +200,47 @@ class TunerController extends Notifier<TunerAppState> {
       rootNote: state.preferences.rootNote,
       targetFrequency: _pitchConverter.noteToFrequency(tNote),
     );
+  }
+
+  Temperament _resolveActiveTemperament(List<Temperament> custom) {
+    final id = _activeTemperamentId;
+    if (id != null) {
+      for (final temperament in [
+        ...custom,
+        ...PredefinedTemperaments.getAll(rootNote: state.preferences.rootNote),
+      ]) {
+        if (temperament.stableId == id) {
+          return temperament.withRootNote(state.preferences.rootNote);
+        }
+      }
+    }
+    return PredefinedTemperaments.findByNameOrCustom(
+      state.preferences.temperamentName,
+      custom,
+      rootNote: state.preferences.rootNote,
+    );
+  }
+
+  StretchTuning _resolveActiveStretchTuning(List<StretchTuning> custom) {
+    final id = _activeStretchTuningId;
+    if (id != null) {
+      for (final tuning in [...custom, ...PredefinedStretchTunings.all]) {
+        if (tuning.stableId == id) return tuning;
+      }
+    }
+    return PredefinedStretchTunings.findByName(
+      state.preferences.stretchTuningName,
+      customStretchTunings: custom,
+    );
+  }
+
+  Future<void> _saveActiveId(String key, int id) async {
+    try {
+      final sp = await SharedPreferences.getInstance();
+      await sp.setInt(key, id);
+    } catch (e) {
+      debugPrint('Error saving active tuning ID: $e');
+    }
   }
 
   void _syncKeepScreenOn(bool enable) {
@@ -216,10 +276,21 @@ class TunerController extends Notifier<TunerAppState> {
 
   /// Resets preferences and active selections while preserving user-created assets.
   Future<void> resetAllSettings() async {
-    await state.preferences.resetToDefaults();
+    _activeTemperamentId = null;
+    _activeStretchTuningId = null;
+    _isResettingSettings = true;
+    try {
+      await state.preferences.resetToDefaults();
+    } finally {
+      _isResettingSettings = false;
+      _activeTemperamentId = null;
+      _activeStretchTuningId = null;
+    }
     try {
       final sp = await SharedPreferences.getInstance();
       await sp.remove(_kCurrentInstrumentIdKey);
+      await sp.remove(_kCurrentTemperamentIdKey);
+      await sp.remove(_kCurrentStretchTuningIdKey);
     } catch (_) {}
 
     const defaultInstrument = PredefinedInstruments.guitarStandard;
@@ -430,6 +501,7 @@ class TunerController extends Notifier<TunerAppState> {
   Future<void> loadCustomTemperaments() async {
     try {
       final sp = await SharedPreferences.getInstance();
+      _activeTemperamentId = sp.getInt(_kCurrentTemperamentIdKey);
       final raw = sp.getString(_kCustomTemperamentsKey);
       if (raw == null || raw.trim().isEmpty) return;
 
@@ -442,16 +514,12 @@ class TunerController extends Notifier<TunerAppState> {
         loaded.add(
           CustomTemperament.fromScalaScale(
             parsed.scales[i],
-            stableId: -(baseId + i + 100),
+            stableId: parsed.scales[i].stableId ?? -(baseId + i + 100),
           ),
         );
       }
 
-      final active = PredefinedTemperaments.findByNameOrCustom(
-        state.preferences.temperamentName,
-        loaded,
-        rootNote: state.preferences.rootNote,
-      );
+      final active = _resolveActiveTemperament(loaded);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
         state.preferences.referenceNote,
@@ -467,6 +535,9 @@ class TunerController extends Notifier<TunerAppState> {
         currentTemperament: active,
         targetFrequency: _pitchConverter.noteToFrequency(tNote),
       );
+      if (parsed.scales.any((scale) => scale.stableId == null)) {
+        await _saveCustomTemperaments(loaded);
+      }
     } catch (e) {
       debugPrint('Error loading custom temperaments: $e');
     }
@@ -485,7 +556,9 @@ class TunerController extends Notifier<TunerAppState> {
         final t = customList[i];
         if (t is CustomTemperament) {
           if (i > 0) buffer.writeln('!');
-          buffer.write(serializer.serializeScl(t.toScalaScale()));
+          buffer.write(
+            serializer.serializeScl(t.toScalaScale(), includeStableId: true),
+          );
         }
       }
       await sp.setString(_kCustomTemperamentsKey, buffer.toString());
@@ -497,6 +570,7 @@ class TunerController extends Notifier<TunerAppState> {
   Future<void> loadCustomStretchTunings() async {
     try {
       final sp = await SharedPreferences.getInstance();
+      _activeStretchTuningId = sp.getInt(_kCurrentStretchTuningIdKey);
       final raw = sp.getString(_kCustomStretchTuningsKey);
       if (raw == null || raw.trim().isEmpty) return;
 
@@ -519,10 +593,7 @@ class TunerController extends Notifier<TunerAppState> {
         },
       );
 
-      final active = PredefinedStretchTunings.findByName(
-        state.preferences.stretchTuningName,
-        customStretchTunings: loaded,
-      );
+      final active = _resolveActiveStretchTuning(loaded);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
         state.preferences.referenceNote,
@@ -538,6 +609,11 @@ class TunerController extends Notifier<TunerAppState> {
         currentStretchTuning: active,
         targetFrequency: _pitchConverter.noteToFrequency(tNote),
       );
+      if (parsed.stretchTunings.any(
+        (tuning) => tuning.stableId == StretchTuning.noStableId,
+      )) {
+        await _saveCustomStretchTunings(loaded);
+      }
     } catch (e) {
       debugPrint('Error loading custom stretch tunings: $e');
     }
@@ -734,6 +810,8 @@ class TunerController extends Notifier<TunerAppState> {
 
   void setCurrentTemperament(Temperament temperament) {
     state.preferences.setTemperamentName(temperament.name);
+    _activeTemperamentId = temperament.stableId;
+    _saveActiveId(_kCurrentTemperamentIdKey, temperament.stableId);
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
@@ -772,6 +850,8 @@ class TunerController extends Notifier<TunerAppState> {
     final list = List<Temperament>.from(state.customTemperaments)
       ..add(temperament);
     state.preferences.setTemperamentName(temperament.name);
+    _activeTemperamentId = temperament.stableId;
+    _saveActiveId(_kCurrentTemperamentIdKey, temperament.stableId);
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
@@ -796,6 +876,8 @@ class TunerController extends Notifier<TunerAppState> {
     final isCurrent = state.currentTemperament.stableId == temperament.stableId;
     if (isCurrent) {
       state.preferences.setTemperamentName(temperament.name);
+      _activeTemperamentId = temperament.stableId;
+      _saveActiveId(_kCurrentTemperamentIdKey, temperament.stableId);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
         state.preferences.referenceNote,
@@ -823,6 +905,8 @@ class TunerController extends Notifier<TunerAppState> {
         : state.currentTemperament;
     if (isCurrent) {
       state.preferences.setTemperamentName(fallback.name);
+      _activeTemperamentId = fallback.stableId;
+      _saveActiveId(_kCurrentTemperamentIdKey, fallback.stableId);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
         state.preferences.referenceNote,
@@ -861,6 +945,8 @@ class TunerController extends Notifier<TunerAppState> {
 
   void setCurrentStretchTuning(StretchTuning stretchTuning) {
     state.preferences.setStretchTuningName(stretchTuning.name);
+    _activeStretchTuningId = stretchTuning.stableId;
+    _saveActiveId(_kCurrentStretchTuningIdKey, stretchTuning.stableId);
     _rebuildPitchConverter(
       state.preferences.referenceFrequency,
       state.preferences.referenceNote,
@@ -889,6 +975,8 @@ class TunerController extends Notifier<TunerAppState> {
     final activeChanged = !identical(nextActive, current);
     if (activeChanged) {
       state.preferences.setStretchTuningName(nextActive.name);
+      _activeStretchTuningId = nextActive.stableId;
+      _saveActiveId(_kCurrentStretchTuningIdKey, nextActive.stableId);
       _rebuildPitchConverter(
         state.preferences.referenceFrequency,
         state.preferences.referenceNote,

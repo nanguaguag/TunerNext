@@ -173,6 +173,7 @@ class CustomTemperament extends Temperament {
       name: name,
       abbreviation: abbreviation,
       description: description,
+      stableId: stableId,
       intervals: intervals,
       rootNote: rootNote,
     );

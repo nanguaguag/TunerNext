@@ -60,6 +60,7 @@ class ScalaParser {
   static const String _versionKey = 'version';
   static const String _abbreviationKey = 'abbreviation';
   static const String _descriptionKey = 'description';
+  static const String _stableIdKey = 'stableId';
 
   /// Parses a Scala (.scl) file string, potentially containing one or multiple scale definitions.
   ScalaParseResult parseScl(String content) {
@@ -80,6 +81,7 @@ class ScalaParser {
     String? version;
     String? abbreviation;
     String? explicitDescription;
+    int? stableId;
     String? scaleName;
     int numberOfNotes = -1;
     final currentIntervals = <ScalaPitchInterval>[];
@@ -104,6 +106,9 @@ class ScalaParser {
               break;
             case _descriptionKey:
               explicitDescription = commentMetadata.value;
+              break;
+            case _stableIdKey:
+              stableId = int.tryParse(commentMetadata.value);
               break;
           }
         }
@@ -183,6 +188,7 @@ class ScalaParser {
             abbreviation: abbreviation ?? '',
             description: explicitDescription ?? scaleName,
             version: version ?? '',
+            stableId: stableId,
             intervals: List.unmodifiable(currentIntervals),
           ),
         );
@@ -191,6 +197,7 @@ class ScalaParser {
         scaleName = null;
         abbreviation = null;
         explicitDescription = null;
+        stableId = null;
         numberOfNotes = -1;
         currentIntervals.clear();
       }
