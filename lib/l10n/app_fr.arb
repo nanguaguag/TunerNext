@@ -579,5 +579,14 @@
   "licenseGplShort": "Licence publique générale GNU v3.0",
   "oscilloscope": "Oscilloscope",
   "shareFile": "Partager",
-  "failedToShare": "Échec du partage : {error}"
+  "failedToShare": "Échec du partage : {error}",
+  "showQuickSettingsBar": "Afficher la barre inférieure",
+  "showQuickSettingsBarDesc": "Afficher en bas les raccourcis de diapason, tempérament, altérations et accordage étiré",
+  "scientificSections": "Sections de l’accordeur scientifique",
+  "scientificSectionsDesc": "Activer ou réorganiser les panneaux de l’accordeur scientifique",
+  "scientificSectionSpectrum": "Spectre de fréquences (FFT)",
+  "scientificSectionAutocorrelation": "Autocorrélation / Oscilloscope",
+  "scientificSectionPitchHistory": "Historique de hauteur",
+  "scientificSectionNoteStaff": "Portée musicale",
+  "microphoneAccessTitle": "Accès au microphone"
 }

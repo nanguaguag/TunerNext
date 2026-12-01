@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU 通用公共许可证 v3.0",
   "oscilloscope": "时域示波器",
   "shareFile": "分享",
-  "failedToShare": "分享失败：{error}"
+  "failedToShare": "分享失败：{error}",
+  "showQuickSettingsBar": "显示底栏",
+  "showQuickSettingsBarDesc": "在底部显示基准音、律制、升降号与延展调音快捷栏",
+  "scientificSections": "科学调音板块",
+  "scientificSectionsDesc": "启用/禁用并拖动调整科学调音页面的板块顺序",
+  "scientificSectionSpectrum": "频谱图 (FFT)",
+  "scientificSectionAutocorrelation": "自相关 / 时域示波器",
+  "scientificSectionPitchHistory": "音高历史",
+  "scientificSectionNoteStaff": "五线谱",
+  "microphoneAccessTitle": "麦克风访问"
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../audio/audio_source_interface.dart';
 import '../../core/theme/tuner_colors.dart';
+import '../../data/preferences/app_preferences.dart';
 import '../../domain/instruments/instrument.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
@@ -73,6 +74,14 @@ class ScientificTunerScreen extends StatefulWidget {
     this.overlap = 0.75,
     this.audioError,
     this.isHardwareMuted = false,
+    this.showQuickSettingsBar = true,
+    this.sectionOrder = ScientificSection.values,
+    this.enabledSections = const {
+      ScientificSection.spectrum,
+      ScientificSection.autocorrelation,
+      ScientificSection.pitchHistory,
+      ScientificSection.noteStaff,
+    },
     this.onRetryAudio,
     this.onOpenAudioSettings,
     this.onNavigateUp,
@@ -133,6 +142,9 @@ class ScientificTunerScreen extends StatefulWidget {
   final double overlap;
   final AudioSourceError? audioError;
   final bool isHardwareMuted;
+  final bool showQuickSettingsBar;
+  final List<ScientificSection> sectionOrder;
+  final Set<ScientificSection> enabledSections;
   final VoidCallback? onRetryAudio;
   final VoidCallback? onOpenAudioSettings;
   final VoidCallback? onNavigateUp;
@@ -351,6 +363,14 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               )
             : null,
         actions: [
+          if (widget.audioError != null)
+            AudioErrorActionButton(
+              error: widget.audioError!,
+              onRetry: widget.onRetryAudio,
+              onOpenSettings: widget.onOpenAudioSettings,
+            )
+          else if (widget.isHardwareMuted)
+            HardwareMutedActionButton(onRetry: widget.onRetryAudio),
           if (widget.onOpenInstrumentList != null)
             IconButton(
               icon: const Icon(Icons.queue_music),
@@ -391,29 +411,23 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
             ),
         ],
       ),
-      bottomNavigationBar: QuickSettingsBar(
-        referenceFrequency: widget.referenceFrequency,
-        referenceNote: widget.referenceNote,
-        temperamentName: widget.temperamentName,
-        preferFlat: widget.preferFlat,
-        stretchTuningName: widget.stretchTuningName,
-        notePrintOptions: widget.notePrintOptions,
-        onReferenceNoteClicked: widget.onOpenReferenceNote,
-        onTemperamentClicked: widget.onOpenTemperament,
-        onSharpFlatClicked: widget.onTogglePreferFlat,
-        onStretchTuningClicked: widget.onOpenStretchTuning,
-      ),
+      bottomNavigationBar: widget.showQuickSettingsBar
+          ? QuickSettingsBar(
+              referenceFrequency: widget.referenceFrequency,
+              referenceNote: widget.referenceNote,
+              temperamentName: widget.temperamentName,
+              preferFlat: widget.preferFlat,
+              stretchTuningName: widget.stretchTuningName,
+              notePrintOptions: widget.notePrintOptions,
+              onReferenceNoteClicked: widget.onOpenReferenceNote,
+              onTemperamentClicked: widget.onOpenTemperament,
+              onSharpFlatClicked: widget.onTogglePreferFlat,
+              onStretchTuningClicked: widget.onOpenStretchTuning,
+            )
+          : null,
       body: SafeArea(
         child: Column(
           children: [
-            if (widget.audioError != null)
-              AudioErrorBanner(
-                error: widget.audioError!,
-                onRetry: widget.onRetryAudio,
-                onOpenSettings: widget.onOpenAudioSettings,
-              )
-            else if (widget.isHardwareMuted)
-              const HardwareMutedBanner(),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -513,93 +527,162 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     );
   }
 
+  List<ScientificSection> get _orderedEnabledSections {
+    final result = <ScientificSection>[];
+    for (final section in widget.sectionOrder) {
+      if (widget.enabledSections.contains(section) &&
+          !result.contains(section)) {
+        result.add(section);
+      }
+    }
+    return result;
+  }
+
+  Widget _buildSectionPanel(
+    ScientificSection section, {
+    required PlotWindowOutline outline,
+    required AppLocalizations? l10n,
+    required ThemeData theme,
+    required bool hasFreq,
+    required double? currentFreq,
+  }) {
+    return switch (section) {
+      ScientificSection.spectrum => _buildSpectrumWidget(
+        l10n: l10n,
+        hasFreq: hasFreq,
+        currentFreq: currentFreq,
+      ),
+      ScientificSection.autocorrelation => _buildAutocorrelationWidget(
+        l10n: l10n,
+      ),
+      ScientificSection.pitchHistory => _buildSectionCard(
+        title: l10n?.pitchHistory ?? 'Pitch History',
+        outline: outline,
+        child: PitchHistory(
+          state: _historyState,
+          targetNote: widget.targetNote,
+          targetFrequency: widget.targetFrequency,
+          tuningState: widget.tuningState,
+          toleranceInCents: widget.toleranceInCents,
+          lineWidth: widget.waveformStrokeWidth,
+          preferSharp: !widget.preferFlat,
+          notePrintOptions: widget.notePrintOptions,
+          converter: _cachedConverter,
+        ),
+      ),
+      ScientificSection.noteStaff => Container(
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(outline.cornerRadius),
+          border: Border.all(
+            color: outline.color ?? theme.colorScheme.outlineVariant,
+            width: outline.lineWidth,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: NoteStaff(
+          targetNote: widget.targetNote,
+          currentNote: widget.currentNote,
+          centsDeviation: widget.centsDeviation,
+          tuningState: widget.tuningState,
+          showTargetNote: widget.showStaffTargetNote,
+          showCurrentNote: widget.showStaffCurrentNote,
+          isChromatic: widget.isChromatic,
+          preferFlat: widget.preferFlat,
+          notePrintOptions: widget.notePrintOptions,
+          temperamentSize: _cachedConverter.temperament.size,
+          staffClef: _staffClef,
+          onStaffClefChanged: (clef) {
+            setState(() {
+              _staffClef = clef;
+            });
+            widget.onStaffClefChanged?.call(clef);
+          },
+          keySignature: _keySignature,
+          onKeySignatureChanged: (sig) {
+            setState(() {
+              _keySignature = sig;
+            });
+            widget.onKeySignatureChanged?.call(sig);
+          },
+        ),
+      ),
+    };
+  }
+
+  Widget _buildEmptySectionsPlaceholder(
+    ThemeData theme,
+    AppLocalizations? l10n,
+  ) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.visibility_off_outlined,
+            size: 40,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            l10n?.scientificSectionsDesc ??
+                'Enable or reorder panels in Scientific Tuner',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildColumnOfSections(
+    List<ScientificSection> sections, {
+    required PlotWindowOutline outline,
+    required AppLocalizations? l10n,
+    required ThemeData theme,
+    required bool hasFreq,
+    required double? currentFreq,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (int i = 0; i < sections.length; i++) ...[
+          if (i > 0) const SizedBox(height: 6.0),
+          Expanded(
+            child: _buildSectionPanel(
+              sections[i],
+              outline: outline,
+              l10n: l10n,
+              theme: theme,
+              hasFreq: hasFreq,
+              currentFreq: currentFreq,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildPortraitLayout(PlotWindowOutline outline) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final currentFreq = widget.currentFrequency;
     final hasFreq = currentFreq != null && currentFreq > 0;
+    final sections = _orderedEnabledSections;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // 1. Spectrum section (~25%)
-        Expanded(
-          flex: 25,
-          child: _buildSpectrumWidget(
-            l10n: l10n,
-            hasFreq: hasFreq,
-            currentFreq: currentFreq,
-          ),
-        ),
-        const SizedBox(height: 6.0),
+    if (sections.isEmpty) {
+      return _buildEmptySectionsPlaceholder(theme, l10n);
+    }
 
-        // 2. Autocorrelation section (~25%)
-        Expanded(flex: 25, child: _buildAutocorrelationWidget(l10n: l10n)),
-        const SizedBox(height: 6.0),
-
-        // 3. Pitch History section (~25%)
-        Expanded(
-          flex: 25,
-          child: _buildSectionCard(
-            title: l10n?.pitchHistory ?? 'Pitch History',
-            outline: outline,
-            child: PitchHistory(
-              state: _historyState,
-              targetNote: widget.targetNote,
-              targetFrequency: widget.targetFrequency,
-              tuningState: widget.tuningState,
-              toleranceInCents: widget.toleranceInCents,
-              lineWidth: widget.waveformStrokeWidth,
-              preferSharp: !widget.preferFlat,
-              notePrintOptions: widget.notePrintOptions,
-              converter: _cachedConverter,
-            ),
-          ),
-        ),
-        const SizedBox(height: 6.0),
-
-        // 4. Classical Note Staff (~25%)
-        Expanded(
-          flex: 25,
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(outline.cornerRadius),
-              border: Border.all(
-                color: outline.color ?? theme.colorScheme.outlineVariant,
-                width: outline.lineWidth,
-              ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: NoteStaff(
-              targetNote: widget.targetNote,
-              currentNote: widget.currentNote,
-              centsDeviation: widget.centsDeviation,
-              tuningState: widget.tuningState,
-              showTargetNote: widget.showStaffTargetNote,
-              showCurrentNote: widget.showStaffCurrentNote,
-              isChromatic: widget.isChromatic,
-              preferFlat: widget.preferFlat,
-              notePrintOptions: widget.notePrintOptions,
-              temperamentSize: _cachedConverter.temperament.size,
-              staffClef: _staffClef,
-              onStaffClefChanged: (clef) {
-                setState(() {
-                  _staffClef = clef;
-                });
-                widget.onStaffClefChanged?.call(clef);
-              },
-              keySignature: _keySignature,
-              onKeySignatureChanged: (sig) {
-                setState(() {
-                  _keySignature = sig;
-                });
-                widget.onKeySignatureChanged?.call(sig);
-              },
-            ),
-          ),
-        ),
-      ],
+    return _buildColumnOfSections(
+      sections,
+      outline: outline,
+      l10n: l10n,
+      theme: theme,
+      hasFreq: hasFreq,
+      currentFreq: currentFreq,
     );
   }
 
@@ -608,92 +691,49 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     final theme = Theme.of(context);
     final currentFreq = widget.currentFrequency;
     final hasFreq = currentFreq != null && currentFreq > 0;
+    final sections = _orderedEnabledSections;
+
+    if (sections.isEmpty) {
+      return _buildEmptySectionsPlaceholder(theme, l10n);
+    }
+
+    if (sections.length == 1) {
+      return _buildSectionPanel(
+        sections.first,
+        outline: outline,
+        l10n: l10n,
+        theme: theme,
+        hasFreq: hasFreq,
+        currentFreq: currentFreq,
+      );
+    }
+
+    final splitIndex = (sections.length / 2).ceil();
+    final leftSections = sections.sublist(0, splitIndex);
+    final rightSections = sections.sublist(splitIndex);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Left column (Spectrum + Autocorrelation)
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _buildSpectrumWidget(
-                  l10n: l10n,
-                  hasFreq: hasFreq,
-                  currentFreq: currentFreq,
-                ),
-              ),
-              const SizedBox(height: 6.0),
-              Expanded(child: _buildAutocorrelationWidget(l10n: l10n)),
-            ],
+          child: _buildColumnOfSections(
+            leftSections,
+            outline: outline,
+            l10n: l10n,
+            theme: theme,
+            hasFreq: hasFreq,
+            currentFreq: currentFreq,
           ),
         ),
         const SizedBox(width: 8.0),
-
-        // Right column (Pitch History + Note Staff)
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: _buildSectionCard(
-                  title: l10n?.pitchHistory ?? 'Pitch History',
-                  outline: outline,
-                  child: PitchHistory(
-                    state: _historyState,
-                    targetNote: widget.targetNote,
-                    targetFrequency: widget.targetFrequency,
-                    tuningState: widget.tuningState,
-                    toleranceInCents: widget.toleranceInCents,
-                    lineWidth: widget.waveformStrokeWidth,
-                    preferSharp: !widget.preferFlat,
-                    notePrintOptions: widget.notePrintOptions,
-                    converter: _cachedConverter,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 6.0),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(outline.cornerRadius),
-                    border: Border.all(
-                      color: outline.color ?? theme.colorScheme.outlineVariant,
-                      width: outline.lineWidth,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: NoteStaff(
-                    targetNote: widget.targetNote,
-                    currentNote: widget.currentNote,
-                    centsDeviation: widget.centsDeviation,
-                    tuningState: widget.tuningState,
-                    showTargetNote: widget.showStaffTargetNote,
-                    showCurrentNote: widget.showStaffCurrentNote,
-                    isChromatic: widget.isChromatic,
-                    preferFlat: widget.preferFlat,
-                    notePrintOptions: widget.notePrintOptions,
-                    temperamentSize: _cachedConverter.temperament.size,
-                    staffClef: _staffClef,
-                    onStaffClefChanged: (clef) {
-                      setState(() {
-                        _staffClef = clef;
-                      });
-                      widget.onStaffClefChanged?.call(clef);
-                    },
-                    keySignature: _keySignature,
-                    onKeySignatureChanged: (sig) {
-                      setState(() {
-                        _keySignature = sig;
-                      });
-                      widget.onKeySignatureChanged?.call(sig);
-                    },
-                  ),
-                ),
-              ),
-            ],
+          child: _buildColumnOfSections(
+            rightSections,
+            outline: outline,
+            l10n: l10n,
+            theme: theme,
+            hasFreq: hasFreq,
+            currentFreq: currentFreq,
           ),
         ),
       ],

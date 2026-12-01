@@ -19,6 +19,7 @@ class ReferenceNoteDialog extends StatefulWidget {
     this.notePrintOptions = const NotePrintOptions(),
     required this.onConfirm,
     this.onDismiss,
+    this.asPage = false,
   });
 
   /// Currently configured reference note.
@@ -38,6 +39,9 @@ class ReferenceNoteDialog extends StatefulWidget {
 
   /// Active notation display preferences.
   final NotePrintOptions notePrintOptions;
+
+  /// Whether to render as a full-screen page instead of a modal dialog.
+  final bool asPage;
 
   /// Callback when confirmed with the modified reference note and frequency.
   final void Function(MusicalNote note, double frequency) onConfirm;
@@ -110,7 +114,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     }
 
     widget.onConfirm(_selectedNote, freq);
-    Navigator.of(context, rootNavigator: true).pop();
+    Navigator.of(context, rootNavigator: !widget.asPage).pop();
   }
 
   void _setToDefault() {
@@ -132,6 +136,152 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
       preferFlat: widget.preferFlat,
     );
 
+    final bodyContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 1. Reference Note Selection (12 Semitones across octaves 0..8)
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${l10n?.referenceNote ?? 'Reference Note'}: $selectedNoteLabel',
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            DropdownButton<int>(
+              value: _selectedOctave,
+              isDense: true,
+              underline: const SizedBox.shrink(),
+              items: _octaveItems().map((oct) {
+                return DropdownMenuItem<int>(
+                  value: oct,
+                  child: Text(l10n?.octaveNumber(oct) ?? 'Octave $oct'),
+                );
+              }).toList(),
+              onChanged: (newOctave) {
+                if (newOctave != null) {
+                  setState(() {
+                    _selectedOctave = newOctave;
+                    _selectedNote = _selectedNote.copyWith(octave: newOctave);
+                  });
+                }
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: chromaticNotes.map((note) {
+            final isSelected = _selectedNote.matches(note);
+            final chipLabel = widget.notePrintOptions.formatNote(
+              note,
+              withOctave: false,
+              preferFlat: widget.preferFlat,
+            );
+            return ChoiceChip(
+              label: Text(chipLabel),
+              selected: isSelected,
+              visualDensity: VisualDensity.compact,
+              onSelected: (selected) {
+                if (selected) {
+                  setState(() {
+                    _selectedNote = note;
+                  });
+                }
+              },
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 10),
+
+        // 2. Frequency Text Input
+        TextField(
+          controller: _frequencyController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: InputDecoration(
+            labelText: l10n?.frequency ?? 'Frequency',
+            suffixText: 'Hz',
+            isDense: true,
+            border: const OutlineInputBorder(),
+            errorText: _errorMessage,
+          ),
+          onChanged: (_) {
+            if (_errorMessage != null) {
+              setState(() {
+                _errorMessage = null;
+              });
+            }
+          },
+        ),
+        const SizedBox(height: 8),
+
+        // 3. Live Microphone Frequency Quick Fill
+        _buildLiveFrequencyButton(context, theme, l10n),
+
+        // 4. Historical and Standard Presets
+        Text(
+          l10n?.standardPresets ?? 'Standard Presets',
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.outline,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            _buildPresetButton(
+              440.0,
+              l10n?.preset440Concert ?? '440 Hz (Concert)',
+            ),
+            _buildPresetButton(
+              442.0,
+              l10n?.preset442Symphony ?? '442 Hz (Symphony)',
+            ),
+            _buildPresetButton(
+              415.0,
+              l10n?.preset415Baroque ?? '415 Hz (Baroque)',
+            ),
+            _buildPresetButton(432.0, l10n?.preset432Verdi ?? '432 Hz (Verdi)'),
+          ],
+        ),
+        const SizedBox(height: 8),
+
+        // 5. Set to default button
+        OutlinedButton.icon(
+          icon: const Icon(Icons.restore, size: 16),
+          style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+          label: Text(l10n?.useDefault ?? 'Set to Default (A4 = 440 Hz)'),
+          onPressed: _setToDefault,
+        ),
+      ],
+    );
+
+    if (widget.asPage) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n?.referenceFrequency ?? 'Reference Pitch'),
+          actions: [
+            TextButton(
+              onPressed: _validateAndSubmit,
+              child: Text(l10n?.done ?? 'Done'),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: bodyContent,
+        ),
+      );
+    }
+
     return AlertDialog(
       title: Row(
         children: [
@@ -145,144 +295,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 1. Reference Note Selection (12 Semitones across octaves 0..8)
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n?.referenceNote ?? 'Reference Note'}: $selectedNoteLabel',
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                DropdownButton<int>(
-                  value: _selectedOctave,
-                  isDense: true,
-                  underline: const SizedBox.shrink(),
-                  items: _octaveItems().map((oct) {
-                    return DropdownMenuItem<int>(
-                      value: oct,
-                      child: Text(l10n?.octaveNumber(oct) ?? 'Octave $oct'),
-                    );
-                  }).toList(),
-                  onChanged: (newOctave) {
-                    if (newOctave != null) {
-                      setState(() {
-                        _selectedOctave = newOctave;
-                        _selectedNote = _selectedNote.copyWith(
-                          octave: newOctave,
-                        );
-                      });
-                    }
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
-              children: chromaticNotes.map((note) {
-                final isSelected = _selectedNote.matches(note);
-                final chipLabel = widget.notePrintOptions.formatNote(
-                  note,
-                  withOctave: false,
-                  preferFlat: widget.preferFlat,
-                );
-                return ChoiceChip(
-                  label: Text(chipLabel),
-                  selected: isSelected,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (selected) {
-                    if (selected) {
-                      setState(() {
-                        _selectedNote = note;
-                      });
-                    }
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 10),
-
-            // 2. Frequency Text Input
-            TextField(
-              controller: _frequencyController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: InputDecoration(
-                labelText: l10n?.frequency ?? 'Frequency',
-                suffixText: 'Hz',
-                isDense: true,
-                border: const OutlineInputBorder(),
-                errorText: _errorMessage,
-              ),
-              onChanged: (_) {
-                if (_errorMessage != null) {
-                  setState(() {
-                    _errorMessage = null;
-                  });
-                }
-              },
-            ),
-            const SizedBox(height: 8),
-
-            // 3. Live Microphone Frequency Quick Fill
-            _buildLiveFrequencyButton(context, theme, l10n),
-
-            // 4. Historical and Standard Presets
-            Text(
-              l10n?.standardPresets ?? 'Standard Presets',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.outline,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                _buildPresetButton(
-                  440.0,
-                  l10n?.preset440Concert ?? '440 Hz (Concert)',
-                ),
-                _buildPresetButton(
-                  442.0,
-                  l10n?.preset442Symphony ?? '442 Hz (Symphony)',
-                ),
-                _buildPresetButton(
-                  415.0,
-                  l10n?.preset415Baroque ?? '415 Hz (Baroque)',
-                ),
-                _buildPresetButton(
-                  432.0,
-                  l10n?.preset432Verdi ?? '432 Hz (Verdi)',
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // 5. Set to default button
-            OutlinedButton.icon(
-              icon: const Icon(Icons.restore, size: 16),
-              style: OutlinedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-              ),
-              label: Text(l10n?.useDefault ?? 'Set to Default (A4 = 440 Hz)'),
-              onPressed: _setToDefault,
-            ),
-          ],
-        ),
-      ),
+      content: SingleChildScrollView(child: bodyContent),
       actions: [
         TextButton(
           onPressed: () {

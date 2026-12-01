@@ -67,6 +67,7 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.overlap = 0.75,
     this.audioError,
     this.isHardwareMuted = false,
+    this.showQuickSettingsBar = true,
     this.onRetryAudio,
     this.onOpenAudioSettings,
     this.onOpenPreferences,
@@ -110,6 +111,7 @@ class InstrumentTunerScreen extends StatefulWidget {
   final double overlap;
   final AudioSourceError? audioError;
   final bool isHardwareMuted;
+  final bool showQuickSettingsBar;
   final VoidCallback? onRetryAudio;
   final VoidCallback? onOpenAudioSettings;
 
@@ -483,6 +485,14 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       appBar: AppBar(
         title: Text(l10n?.appName ?? 'Tuner'),
         actions: [
+          if (widget.audioError != null)
+            AudioErrorActionButton(
+              error: widget.audioError!,
+              onRetry: widget.onRetryAudio,
+              onOpenSettings: widget.onOpenAudioSettings,
+            )
+          else if (widget.isHardwareMuted)
+            HardwareMutedActionButton(onRetry: widget.onRetryAudio),
           if (widget.onOpenAudioAnalysis != null)
             IconButton(
               icon: const Icon(Icons.audio_file_outlined),
@@ -506,14 +516,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            if (widget.audioError != null)
-              AudioErrorBanner(
-                error: widget.audioError!,
-                onRetry: widget.onRetryAudio,
-                onOpenSettings: widget.onOpenAudioSettings,
-              )
-            else if (widget.isHardwareMuted)
-              const HardwareMutedBanner(),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -692,28 +694,30 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
       ),
 
       // 4. Bottom Acoustic QuickSettingsBar
-      bottomNavigationBar: QuickSettingsBar(
-        referenceNote: _referenceNote,
-        referenceFrequency: _referenceFrequency,
-        temperamentName: _currentTemperament.abbreviation.isNotEmpty
-            ? _currentTemperament.abbreviation
-            : _currentTemperament.name,
-        preferFlat: _preferFlat,
-        stretchTuningName: _stretchTuningName,
-        notePrintOptions: widget.notePrintOptions,
-        onReferenceNoteClicked: _showReferenceNoteDialog,
-        onTemperamentClicked: _showTemperamentDialog,
-        onStretchTuningClicked: widget.onOpenStretchTuning,
-        onSharpFlatClicked: () {
-          if (widget.onTogglePreferFlat != null) {
-            widget.onTogglePreferFlat!();
-          } else {
-            setState(() {
-              _preferFlat = !_preferFlat;
-            });
-          }
-        },
-      ),
+      bottomNavigationBar: widget.showQuickSettingsBar
+          ? QuickSettingsBar(
+              referenceNote: _referenceNote,
+              referenceFrequency: _referenceFrequency,
+              temperamentName: _currentTemperament.abbreviation.isNotEmpty
+                  ? _currentTemperament.abbreviation
+                  : _currentTemperament.name,
+              preferFlat: _preferFlat,
+              stretchTuningName: _stretchTuningName,
+              notePrintOptions: widget.notePrintOptions,
+              onReferenceNoteClicked: _showReferenceNoteDialog,
+              onTemperamentClicked: _showTemperamentDialog,
+              onStretchTuningClicked: widget.onOpenStretchTuning,
+              onSharpFlatClicked: () {
+                if (widget.onTogglePreferFlat != null) {
+                  widget.onTogglePreferFlat!();
+                } else {
+                  setState(() {
+                    _preferFlat = !_preferFlat;
+                  });
+                }
+              },
+            )
+          : null,
     );
   }
 }

@@ -35,6 +35,7 @@ class TemperamentDialog extends StatefulWidget {
     this.onAddCustomTemperament,
     this.onUpdateCustomTemperament,
     this.onDeleteCustomTemperament,
+    this.asPage = false,
   });
 
   /// Currently active musical temperament.
@@ -66,6 +67,9 @@ class TemperamentDialog extends StatefulWidget {
 
   /// Callback when a custom temperament is deleted.
   final ValueChanged<Temperament>? onDeleteCustomTemperament;
+
+  /// Whether to render as a full-screen page instead of a modal dialog.
+  final bool asPage;
 
   @override
   State<TemperamentDialog> createState() => _TemperamentDialogState();
@@ -333,6 +337,114 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
       preferFlat: widget.preferFlat,
     );
 
+    final searchAndRootBar = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Row(
+        children: [
+          ActionChip(
+            avatar: const Icon(Icons.key, size: 16),
+            label: Text(
+              '${l10n?.rootNote ?? 'Root'}: $rootLabel',
+              style: const TextStyle(fontSize: 12),
+            ),
+            onPressed: _openRootNoteDialog,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: TextField(
+              decoration: InputDecoration(
+                hintText:
+                    l10n?.searchTemperamentsHint ?? 'Search temperaments...',
+                prefixIcon: const Icon(Icons.search, size: 20),
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onChanged: (val) {
+                setState(() {
+                  _searchQuery = val;
+                });
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final listContent = Expanded(
+      child: ListView(
+        children: [
+          if (_matches(_edo12, q)) ...[
+            _buildItem(context, _edo12, isCustom: false),
+            const Divider(height: 1),
+          ],
+          if (_customTemperaments.isNotEmpty)
+            _buildSection(
+              context,
+              title: l10n?.customTemperaments ?? 'Custom Temperaments',
+              items: filteredCustom,
+              isCustom: true,
+              isExpanded: _customExpanded,
+              isSearching: isSearching,
+              onToggle: () =>
+                  setState(() => _customExpanded = !_customExpanded),
+            ),
+          _buildSection(
+            context,
+            title: l10n?.edoTemperaments ?? 'Equal Temperaments (5 - 72 EDO)',
+            items: filteredEdo,
+            isCustom: false,
+            isExpanded: _edoExpanded,
+            isSearching: isSearching,
+            onToggle: () => setState(() => _edoExpanded = !_edoExpanded),
+          ),
+          _buildSection(
+            context,
+            title: l10n?.otherTemperaments ?? 'Historical Temperaments',
+            items: filteredHistorical,
+            isCustom: false,
+            isExpanded: _historicalExpanded,
+            isSearching: isSearching,
+            onToggle: () =>
+                setState(() => _historicalExpanded = !_historicalExpanded),
+          ),
+        ],
+      ),
+    );
+
+    if (widget.asPage) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(l10n?.temperaments ?? 'Temperaments'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.file_open_outlined, size: 20),
+              tooltip: l10n?.importScl ?? 'Import .scl',
+              onPressed: _importScl,
+            ),
+            IconButton(
+              icon: const Icon(Icons.add),
+              tooltip: l10n?.newCustomTemperament ?? 'New custom temperament',
+              onPressed: () => _openEditor(),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            const SizedBox(height: 4),
+            searchAndRootBar,
+            const Divider(height: 16),
+            listContent,
+          ],
+        ),
+      );
+    }
+
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -373,94 +485,9 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
                 ],
               ),
             ),
-
-            // Root Note bar + Search Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Row(
-                children: [
-                  ActionChip(
-                    avatar: const Icon(Icons.key, size: 16),
-                    label: Text(
-                      '${l10n?.rootNote ?? 'Root'}: $rootLabel',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    onPressed: _openRootNoteDialog,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText:
-                            l10n?.searchTemperamentsHint ??
-                            'Search temperaments...',
-                        prefixIcon: const Icon(Icons.search, size: 20),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          vertical: 8,
-                          horizontal: 12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onChanged: (val) {
-                        setState(() {
-                          _searchQuery = val;
-                        });
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            searchAndRootBar,
             const Divider(height: 16),
-
-            // Categorized List
-            Expanded(
-              child: ListView(
-                children: [
-                  if (_matches(_edo12, q)) ...[
-                    _buildItem(context, _edo12, isCustom: false),
-                    const Divider(height: 1),
-                  ],
-                  if (_customTemperaments.isNotEmpty)
-                    _buildSection(
-                      context,
-                      title: l10n?.customTemperaments ?? 'Custom Temperaments',
-                      items: filteredCustom,
-                      isCustom: true,
-                      isExpanded: _customExpanded,
-                      isSearching: isSearching,
-                      onToggle: () =>
-                          setState(() => _customExpanded = !_customExpanded),
-                    ),
-                  _buildSection(
-                    context,
-                    title:
-                        l10n?.edoTemperaments ??
-                        'Equal Temperaments (5 - 72 EDO)',
-                    items: filteredEdo,
-                    isCustom: false,
-                    isExpanded: _edoExpanded,
-                    isSearching: isSearching,
-                    onToggle: () =>
-                        setState(() => _edoExpanded = !_edoExpanded),
-                  ),
-                  _buildSection(
-                    context,
-                    title: l10n?.otherTemperaments ?? 'Historical Temperaments',
-                    items: filteredHistorical,
-                    isCustom: false,
-                    isExpanded: _historicalExpanded,
-                    isSearching: isSearching,
-                    onToggle: () => setState(
-                      () => _historicalExpanded = !_historicalExpanded,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            listContent,
           ],
         ),
       ),
@@ -594,7 +621,7 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
       ),
       onTap: () {
         widget.onSelectTemperament(item);
-        Navigator.of(context, rootNavigator: true).pop();
+        Navigator.of(context, rootNavigator: !widget.asPage).pop();
       },
     );
   }

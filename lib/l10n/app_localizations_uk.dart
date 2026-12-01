@@ -2006,4 +2006,33 @@ class AppLocalizationsUk extends AppLocalizations {
   String failedToShare(String error) {
     return 'Не вдалося поділитися: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Показувати нижню панель';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Показувати внизу швидкий доступ до еталонної ноти, темперації, знаків альтерації та розтягнутого строю';
+
+  @override
+  String get scientificSections => 'Розділи наукового тюнера';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Увімкнення та зміна порядку панелей у науковому тюнері';
+
+  @override
+  String get scientificSectionSpectrum => 'Спектр частот (ШПФ)';
+
+  @override
+  String get scientificSectionAutocorrelation => 'Автокореляція / Осцилограф';
+
+  @override
+  String get scientificSectionPitchHistory => 'Історія висоти тону';
+
+  @override
+  String get scientificSectionNoteStaff => 'Нотний стан';
+
+  @override
+  String get microphoneAccessTitle => 'Доступ до мікрофона';
 }

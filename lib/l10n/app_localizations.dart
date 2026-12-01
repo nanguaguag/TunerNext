@@ -3608,6 +3608,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to share: {error}'**
   String failedToShare(String error);
+
+  /// No description provided for @showQuickSettingsBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show bottom bar'**
+  String get showQuickSettingsBar;
+
+  /// No description provided for @showQuickSettingsBarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom'**
+  String get showQuickSettingsBarDesc;
+
+  /// No description provided for @scientificSections.
+  ///
+  /// In en, this message translates to:
+  /// **'Scientific Tuner sections'**
+  String get scientificSections;
+
+  /// No description provided for @scientificSectionsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable or reorder panels in Scientific Tuner'**
+  String get scientificSectionsDesc;
+
+  /// No description provided for @scientificSectionSpectrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequency Spectrum (FFT)'**
+  String get scientificSectionSpectrum;
+
+  /// No description provided for @scientificSectionAutocorrelation.
+  ///
+  /// In en, this message translates to:
+  /// **'Autocorrelation / Oscilloscope'**
+  String get scientificSectionAutocorrelation;
+
+  /// No description provided for @scientificSectionPitchHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch History'**
+  String get scientificSectionPitchHistory;
+
+  /// No description provided for @scientificSectionNoteStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Musical Staff'**
+  String get scientificSectionNoteStaff;
+
+  /// No description provided for @microphoneAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone Access'**
+  String get microphoneAccessTitle;
 }
 
 class _AppLocalizationsDelegate

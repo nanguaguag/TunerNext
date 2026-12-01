@@ -2007,4 +2007,33 @@ class AppLocalizationsPl extends AppLocalizations {
   String failedToShare(String error) {
     return 'Nie udało się udostępnić: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Pokaż dolny pasek';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Wyświetlaj na dole skróty dźwięku odniesienia, temperacji, znaków przykluczowych i strojenia rozciągniętego';
+
+  @override
+  String get scientificSections => 'Sekcje tunera naukowego';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Włącz lub zmień kolejność paneli w tunerze naukowym';
+
+  @override
+  String get scientificSectionSpectrum => 'Widmo częstotliwości (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => 'Autokorelacja / Oscyloskop';
+
+  @override
+  String get scientificSectionPitchHistory => 'Historia wysokości dźwięku';
+
+  @override
+  String get scientificSectionNoteStaff => 'Pięciolinia';
+
+  @override
+  String get microphoneAccessTitle => 'Dostęp do mikrofonu';
 }

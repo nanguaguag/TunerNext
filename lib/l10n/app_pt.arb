@@ -579,5 +579,14 @@
   "licenseGplShort": "Licença Pública Geral GNU v3.0",
   "oscilloscope": "Osciloscópio",
   "shareFile": "Compartilhar",
-  "failedToShare": "Falha ao compartilhar: {error}"
+  "failedToShare": "Falha ao compartilhar: {error}",
+  "showQuickSettingsBar": "Mostrar barra inferior",
+  "showQuickSettingsBarDesc": "Exibir na parte inferior atalhos de diapasão, temperamento, acidentes e afinação estendida",
+  "scientificSections": "Seções do afinador científico",
+  "scientificSectionsDesc": "Ativar ou reordenar painéis no afinador científico",
+  "scientificSectionSpectrum": "Espectro de frequência (FFT)",
+  "scientificSectionAutocorrelation": "Autocorrelação / Osciloscópio",
+  "scientificSectionPitchHistory": "Histórico de altura",
+  "scientificSectionNoteStaff": "Pauta musical",
+  "microphoneAccessTitle": "Acesso ao microfone"
 }

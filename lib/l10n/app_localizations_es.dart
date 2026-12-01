@@ -2016,4 +2016,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String failedToShare(String error) {
     return 'Error al compartir: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Mostrar barra inferior';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Mostrar accesos directos de tono de referencia, temperamento, alteraciones y afinación estirada abajo';
+
+  @override
+  String get scientificSections => 'Secciones del afinador científico';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Activar o reordenar los paneles del afinador científico';
+
+  @override
+  String get scientificSectionSpectrum => 'Espectro de frecuencias (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autocorrelación / Osciloscopio';
+
+  @override
+  String get scientificSectionPitchHistory => 'Historial de tono';
+
+  @override
+  String get scientificSectionNoteStaff => 'Pentagrama';
+
+  @override
+  String get microphoneAccessTitle => 'Acceso al micrófono';
 }

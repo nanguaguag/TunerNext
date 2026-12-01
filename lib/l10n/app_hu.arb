@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU General Public License v3.0",
   "oscilloscope": "Oszcilloszkóp",
   "shareFile": "Megosztás",
-  "failedToShare": "Sikertelen megosztás: {error}"
+  "failedToShare": "Sikertelen megosztás: {error}",
+  "showQuickSettingsBar": "Alsó sáv megjelenítése",
+  "showQuickSettingsBarDesc": "A referenciahang, temperálás, előjegyzés és nyújtott hangolás gyorsgombjai alul",
+  "scientificSections": "Tudományos hangoló szakaszai",
+  "scientificSectionsDesc": "Panelek engedélyezése vagy sorrendjének módosítása a tudományos hangolóban",
+  "scientificSectionSpectrum": "Frekvenciaspektrum (FFT)",
+  "scientificSectionAutocorrelation": "Autokorreláció / Oszcilloszkóp",
+  "scientificSectionPitchHistory": "Hangmagasság-előzmények",
+  "scientificSectionNoteStaff": "Kottavonal",
+  "microphoneAccessTitle": "Mikrofon-hozzáférés"
 }

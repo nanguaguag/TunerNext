@@ -579,5 +579,14 @@
   "licenseGplShort": "Licencia Pública General de GNU v3.0",
   "oscilloscope": "Osciloscopio",
   "shareFile": "Compartir",
-  "failedToShare": "Error al compartir: {error}"
+  "failedToShare": "Error al compartir: {error}",
+  "showQuickSettingsBar": "Mostrar barra inferior",
+  "showQuickSettingsBarDesc": "Mostrar accesos directos de tono de referencia, temperamento, alteraciones y afinación estirada abajo",
+  "scientificSections": "Secciones del afinador científico",
+  "scientificSectionsDesc": "Activar o reordenar los paneles del afinador científico",
+  "scientificSectionSpectrum": "Espectro de frecuencias (FFT)",
+  "scientificSectionAutocorrelation": "Autocorrelación / Osciloscopio",
+  "scientificSectionPitchHistory": "Historial de tono",
+  "scientificSectionNoteStaff": "Pentagrama",
+  "microphoneAccessTitle": "Acceso al micrófono"
 }

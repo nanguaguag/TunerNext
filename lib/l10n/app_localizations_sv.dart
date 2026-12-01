@@ -2005,4 +2005,34 @@ class AppLocalizationsSv extends AppLocalizations {
   String failedToShare(String error) {
     return 'Det gick inte att dela: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Visa nedre fält';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Visa genvägar för referenston, temperering, förtecken och sträckt stämning längst ned';
+
+  @override
+  String get scientificSections => 'Sektioner i vetenskaplig stämmare';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Aktivera eller ändra ordning på paneler i vetenskaplig stämmare';
+
+  @override
+  String get scientificSectionSpectrum => 'Frekvensspektrum (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autokorrelation / Oscilloskop';
+
+  @override
+  String get scientificSectionPitchHistory => 'Tonhöjdshistorik';
+
+  @override
+  String get scientificSectionNoteStaff => 'Notsystem';
+
+  @override
+  String get microphoneAccessTitle => 'Mikrofonåtkomst';
 }

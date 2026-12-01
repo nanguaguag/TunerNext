@@ -240,9 +240,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(AudioErrorBanner), findsOneWidget);
+        expect(find.byType(AudioErrorBanner), findsNothing);
+        expect(find.byType(AudioErrorActionButton), findsOneWidget);
+        await tester.tap(find.byType(AudioErrorActionButton));
+        await tester.pumpAndSettle();
         expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('Retry'), findsOneWidget);
         await tester.tap(find.text('Settings'));
+        await tester.pumpAndSettle();
         expect(openedSettings, isTrue);
 
         await tester.pumpWidget(
@@ -250,7 +255,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(HardwareMutedBanner), findsOneWidget);
+        expect(find.byType(HardwareMutedBanner), findsNothing);
+        expect(find.byType(HardwareMutedActionButton), findsOneWidget);
       },
     );
   });

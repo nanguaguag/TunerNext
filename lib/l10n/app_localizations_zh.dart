@@ -1953,4 +1953,31 @@ class AppLocalizationsZh extends AppLocalizations {
   String failedToShare(String error) {
     return '分享失败：$error';
   }
+
+  @override
+  String get showQuickSettingsBar => '显示底栏';
+
+  @override
+  String get showQuickSettingsBarDesc => '在底部显示基准音、律制、升降号与延展调音快捷栏';
+
+  @override
+  String get scientificSections => '科学调音板块';
+
+  @override
+  String get scientificSectionsDesc => '启用/禁用并拖动调整科学调音页面的板块顺序';
+
+  @override
+  String get scientificSectionSpectrum => '频谱图 (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => '自相关 / 时域示波器';
+
+  @override
+  String get scientificSectionPitchHistory => '音高历史';
+
+  @override
+  String get scientificSectionNoteStaff => '五线谱';
+
+  @override
+  String get microphoneAccessTitle => '麦克风访问';
 }

@@ -2006,4 +2006,34 @@ class AppLocalizationsHu extends AppLocalizations {
   String failedToShare(String error) {
     return 'Sikertelen megosztás: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Alsó sáv megjelenítése';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'A referenciahang, temperálás, előjegyzés és nyújtott hangolás gyorsgombjai alul';
+
+  @override
+  String get scientificSections => 'Tudományos hangoló szakaszai';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Panelek engedélyezése vagy sorrendjének módosítása a tudományos hangolóban';
+
+  @override
+  String get scientificSectionSpectrum => 'Frekvenciaspektrum (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autokorreláció / Oszcilloszkóp';
+
+  @override
+  String get scientificSectionPitchHistory => 'Hangmagasság-előzmények';
+
+  @override
+  String get scientificSectionNoteStaff => 'Kottavonal';
+
+  @override
+  String get microphoneAccessTitle => 'Mikrofon-hozzáférés';
 }

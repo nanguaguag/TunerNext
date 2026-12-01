@@ -2010,4 +2010,33 @@ class AppLocalizationsRo extends AppLocalizations {
   String failedToShare(String error) {
     return 'Partajarea a eșuat: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Afișează bara de jos';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Afișează jos scurtăturile pentru nota de referință, temperament, alterații și acordaj extins';
+
+  @override
+  String get scientificSections => 'Secțiuni acordor științific';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Activează sau reordonează panourile în acordorul științific';
+
+  @override
+  String get scientificSectionSpectrum => 'Spectru de frecvență (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => 'Autocorelație / Osciloscop';
+
+  @override
+  String get scientificSectionPitchHistory => 'Istoric înălțime';
+
+  @override
+  String get scientificSectionNoteStaff => 'Portativ muzical';
+
+  @override
+  String get microphoneAccessTitle => 'Acces la microfon';
 }

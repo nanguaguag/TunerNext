@@ -579,5 +579,14 @@
   "licenseGplShort": "Giấy phép Công cộng GNU v3.0",
   "oscilloscope": "Dao động ký",
   "shareFile": "Chia sẻ",
-  "failedToShare": "Chia sẻ thất bại: {error}"
+  "failedToShare": "Chia sẻ thất bại: {error}",
+  "showQuickSettingsBar": "Hiển thị thanh dưới",
+  "showQuickSettingsBarDesc": "Hiển thị lối tắt cao độ chuẩn, hệ điều âm, dấu hóa và lên dây giãn nở ở phía dưới",
+  "scientificSections": "Các mục máy đo khoa học",
+  "scientificSectionsDesc": "Bật/tắt hoặc sắp xếp lại các bảng trong máy đo khoa học",
+  "scientificSectionSpectrum": "Phổ tần số (FFT)",
+  "scientificSectionAutocorrelation": "Tự tương quan / Dao động ký",
+  "scientificSectionPitchHistory": "Lịch sử cao độ",
+  "scientificSectionNoteStaff": "Khuông nhạc",
+  "microphoneAccessTitle": "Quyền truy cập micrô"
 }

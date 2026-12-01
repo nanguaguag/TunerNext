@@ -2007,4 +2007,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String failedToShare(String error) {
     return 'Failed to share: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Show bottom bar';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom';
+
+  @override
+  String get scientificSections => 'Scientific Tuner sections';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Enable or reorder panels in Scientific Tuner';
+
+  @override
+  String get scientificSectionSpectrum => 'Frequency Spectrum (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autocorrelation / Oscilloscope';
+
+  @override
+  String get scientificSectionPitchHistory => 'Pitch History';
+
+  @override
+  String get scientificSectionNoteStaff => 'Musical Staff';
+
+  @override
+  String get microphoneAccessTitle => 'Microphone Access';
 }

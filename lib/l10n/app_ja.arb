@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU 一般公衆利用許諾書 v3.0",
   "oscilloscope": "オシロスコープ",
   "shareFile": "共有",
-  "failedToShare": "共有に失敗しました: {error}"
+  "failedToShare": "共有に失敗しました: {error}",
+  "showQuickSettingsBar": "下部バーを表示",
+  "showQuickSettingsBarDesc": "基準音、音律、臨時記号、ストレッチチューニングのショートカットを下部に表示",
+  "scientificSections": "科学チューナーのセクション",
+  "scientificSectionsDesc": "科学チューナーのパネルの表示切替・並び替え",
+  "scientificSectionSpectrum": "周波数スペクトル (FFT)",
+  "scientificSectionAutocorrelation": "自己相関 / オシロスコープ",
+  "scientificSectionPitchHistory": "音高履歴",
+  "scientificSectionNoteStaff": "五線譜",
+  "microphoneAccessTitle": "マイクへのアクセス"
 }

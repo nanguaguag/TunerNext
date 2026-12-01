@@ -163,7 +163,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(prefs.useSystemColor, isFalse);
 
-        await tester.tap(find.text('Done'));
+        await tester.pageBack();
         await tester.pumpAndSettle();
       },
     );

@@ -2003,4 +2003,33 @@ class AppLocalizationsCs extends AppLocalizations {
   String failedToShare(String error) {
     return 'Sdílení se nezdařilo: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Zobrazit spodní lištu';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Zobrazit dole zkratky referenčního tónu, ladění, posuvek a roztaženého ladění';
+
+  @override
+  String get scientificSections => 'Sekce vědecké ladičky';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Povolit nebo změnit pořadí panelů ve vědecké ladičce';
+
+  @override
+  String get scientificSectionSpectrum => 'Frekvenční spektrum (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => 'Autokorelace / Osciloskop';
+
+  @override
+  String get scientificSectionPitchHistory => 'Historie výšky tónu';
+
+  @override
+  String get scientificSectionNoteStaff => 'Notová osnova';
+
+  @override
+  String get microphoneAccessTitle => 'Přístup k mikrofonu';
 }

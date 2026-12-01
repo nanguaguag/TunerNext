@@ -2011,4 +2011,34 @@ class AppLocalizationsPt extends AppLocalizations {
   String failedToShare(String error) {
     return 'Falha ao compartilhar: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Mostrar barra inferior';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Exibir na parte inferior atalhos de diapasão, temperamento, acidentes e afinação estendida';
+
+  @override
+  String get scientificSections => 'Seções do afinador científico';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Ativar ou reordenar painéis no afinador científico';
+
+  @override
+  String get scientificSectionSpectrum => 'Espectro de frequência (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autocorrelação / Osciloscópio';
+
+  @override
+  String get scientificSectionPitchHistory => 'Histórico de altura';
+
+  @override
+  String get scientificSectionNoteStaff => 'Pauta musical';
+
+  @override
+  String get microphoneAccessTitle => 'Acesso ao microfone';
 }

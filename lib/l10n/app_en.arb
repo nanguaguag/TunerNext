@@ -1082,5 +1082,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "showQuickSettingsBar": "Show bottom bar",
+  "showQuickSettingsBarDesc": "Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom",
+  "scientificSections": "Scientific Tuner sections",
+  "scientificSectionsDesc": "Enable or reorder panels in Scientific Tuner",
+  "scientificSectionSpectrum": "Frequency Spectrum (FFT)",
+  "scientificSectionAutocorrelation": "Autocorrelation / Oscilloscope",
+  "scientificSectionPitchHistory": "Pitch History",
+  "scientificSectionNoteStaff": "Musical Staff",
+  "microphoneAccessTitle": "Microphone Access"
 }

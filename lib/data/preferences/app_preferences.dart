@@ -5,6 +5,25 @@ import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/musical_note.dart';
 import '../../ui/staff/staff_models.dart';
 
+/// Configurable panel sections inside [ScientificTunerScreen].
+enum ScientificSection {
+  spectrum('spectrum'),
+  autocorrelation('autocorrelation'),
+  pitchHistory('pitch_history'),
+  noteStaff('note_staff');
+
+  const ScientificSection(this.storageKey);
+
+  final String storageKey;
+
+  static ScientificSection? fromStorageKey(String key) {
+    for (final section in ScientificSection.values) {
+      if (section.storageKey == key) return section;
+    }
+    return null;
+  }
+}
+
 /// Central container and persistence layer for user preferences.
 ///
 /// 1:1 parity with Kotlin `de.moekadu.tuner.preferences.PreferenceResources`.
@@ -67,6 +86,9 @@ class AppPreferences extends ChangeNotifier {
   static const _kWaveformStrokeWidth = 'pref_waveform_stroke_width';
   static const _kStaffClef = 'pref_staff_clef';
   static const _kKeySignature = 'pref_key_signature';
+  static const _kShowQuickSettingsBar = 'pref_show_quick_settings_bar';
+  static const _kScientificSectionOrder = 'pref_scientific_section_order';
+  static const _kEnabledScientificSections = 'pref_enabled_scientific_sections';
 
   // --- Properties ---
   ThemeMode themeMode = ThemeMode.system;
@@ -114,6 +136,12 @@ class AppPreferences extends ChangeNotifier {
   double waveformStrokeWidth = 2.0;
   StaffClef staffClef = StaffClef.grand;
   int keySignature = 0;
+  bool showQuickSettingsBar = true;
+  List<ScientificSection> scientificSectionOrder = List<ScientificSection>.from(
+    ScientificSection.values,
+  );
+  Set<ScientificSection> enabledScientificSections =
+      Set<ScientificSection>.from(ScientificSection.values);
 
   int get windowSize => 1 << windowSizeExponent;
 
@@ -159,6 +187,13 @@ class AppPreferences extends ChangeNotifier {
     waveformStrokeWidth = 2.0;
     staffClef = StaffClef.grand;
     keySignature = 0;
+    showQuickSettingsBar = true;
+    scientificSectionOrder = List<ScientificSection>.from(
+      ScientificSection.values,
+    );
+    enabledScientificSections = Set<ScientificSection>.from(
+      ScientificSection.values,
+    );
   }
 
   /// Loads persisted settings from device [SharedPreferences].
@@ -297,6 +332,13 @@ class AppPreferences extends ChangeNotifier {
       -maxKeySignature,
       maxKeySignature,
     );
+    showQuickSettingsBar = prefs.getBool(_kShowQuickSettingsBar) ?? true;
+    scientificSectionOrder = _sanitizeSectionOrder(
+      prefs.getStringList(_kScientificSectionOrder),
+    );
+    enabledScientificSections = _sanitizeEnabledSections(
+      prefs.getStringList(_kEnabledScientificSections),
+    );
 
     notifyListeners();
   }
@@ -399,6 +441,15 @@ class AppPreferences extends ChangeNotifier {
     await prefs.setDouble(_kWaveformStrokeWidth, waveformStrokeWidth);
     await prefs.setInt(_kStaffClef, staffClef.index);
     await prefs.setInt(_kKeySignature, keySignature);
+    await prefs.setBool(_kShowQuickSettingsBar, showQuickSettingsBar);
+    await prefs.setStringList(
+      _kScientificSectionOrder,
+      scientificSectionOrder.map((s) => s.storageKey).toList(),
+    );
+    await prefs.setStringList(
+      _kEnabledScientificSections,
+      enabledScientificSections.map((s) => s.storageKey).toList(),
+    );
   }
 
   /// Resets all settings to their original factory defaults.
@@ -720,5 +771,72 @@ class AppPreferences extends ChangeNotifier {
       notifyListeners();
       save();
     }
+  }
+
+  void setShowQuickSettingsBar(bool value) {
+    if (showQuickSettingsBar != value) {
+      showQuickSettingsBar = value;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setScientificSectionOrder(List<ScientificSection> order) {
+    final sanitized = _sanitizeSectionOrder(
+      order.map((s) => s.storageKey).toList(),
+    );
+    final changed =
+        sanitized.length != scientificSectionOrder.length ||
+        [
+          for (int i = 0; i < sanitized.length; i++)
+            sanitized[i] != scientificSectionOrder[i],
+        ].any((diff) => diff);
+    if (changed) {
+      scientificSectionOrder = sanitized;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setScientificSectionEnabled(ScientificSection section, bool enabled) {
+    final updated = Set<ScientificSection>.from(enabledScientificSections);
+    final changed = enabled ? updated.add(section) : updated.remove(section);
+    if (changed) {
+      enabledScientificSections = updated;
+      notifyListeners();
+      save();
+    }
+  }
+
+  static List<ScientificSection> _sanitizeSectionOrder(List<String>? raw) {
+    final ordered = <ScientificSection>[];
+    if (raw != null) {
+      for (final key in raw) {
+        final section = ScientificSection.fromStorageKey(key);
+        if (section != null && !ordered.contains(section)) {
+          ordered.add(section);
+        }
+      }
+    }
+    for (final section in ScientificSection.values) {
+      if (!ordered.contains(section)) {
+        ordered.add(section);
+      }
+    }
+    return ordered;
+  }
+
+  static Set<ScientificSection> _sanitizeEnabledSections(List<String>? raw) {
+    if (raw == null) {
+      return Set<ScientificSection>.from(ScientificSection.values);
+    }
+    final enabled = <ScientificSection>{};
+    for (final key in raw) {
+      final section = ScientificSection.fromStorageKey(key);
+      if (section != null) {
+        enabled.add(section);
+      }
+    }
+    return enabled;
   }
 }

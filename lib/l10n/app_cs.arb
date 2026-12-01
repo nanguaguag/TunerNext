@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU General Public License v3.0",
   "oscilloscope": "Osciloskop",
   "shareFile": "Sdílet",
-  "failedToShare": "Sdílení se nezdařilo: {error}"
+  "failedToShare": "Sdílení se nezdařilo: {error}",
+  "showQuickSettingsBar": "Zobrazit spodní lištu",
+  "showQuickSettingsBarDesc": "Zobrazit dole zkratky referenčního tónu, ladění, posuvek a roztaženého ladění",
+  "scientificSections": "Sekce vědecké ladičky",
+  "scientificSectionsDesc": "Povolit nebo změnit pořadí panelů ve vědecké ladičce",
+  "scientificSectionSpectrum": "Frekvenční spektrum (FFT)",
+  "scientificSectionAutocorrelation": "Autokorelace / Osciloskop",
+  "scientificSectionPitchHistory": "Historie výšky tónu",
+  "scientificSectionNoteStaff": "Notová osnova",
+  "microphoneAccessTitle": "Přístup k mikrofonu"
 }

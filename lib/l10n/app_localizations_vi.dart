@@ -1998,4 +1998,33 @@ class AppLocalizationsVi extends AppLocalizations {
   String failedToShare(String error) {
     return 'Chia sẻ thất bại: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Hiển thị thanh dưới';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Hiển thị lối tắt cao độ chuẩn, hệ điều âm, dấu hóa và lên dây giãn nở ở phía dưới';
+
+  @override
+  String get scientificSections => 'Các mục máy đo khoa học';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Bật/tắt hoặc sắp xếp lại các bảng trong máy đo khoa học';
+
+  @override
+  String get scientificSectionSpectrum => 'Phổ tần số (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => 'Tự tương quan / Dao động ký';
+
+  @override
+  String get scientificSectionPitchHistory => 'Lịch sử cao độ';
+
+  @override
+  String get scientificSectionNoteStaff => 'Khuông nhạc';
+
+  @override
+  String get microphoneAccessTitle => 'Quyền truy cập micrô';
 }

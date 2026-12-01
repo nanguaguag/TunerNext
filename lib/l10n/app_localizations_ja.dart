@@ -1953,4 +1953,32 @@ class AppLocalizationsJa extends AppLocalizations {
   String failedToShare(String error) {
     return '共有に失敗しました: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => '下部バーを表示';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      '基準音、音律、臨時記号、ストレッチチューニングのショートカットを下部に表示';
+
+  @override
+  String get scientificSections => '科学チューナーのセクション';
+
+  @override
+  String get scientificSectionsDesc => '科学チューナーのパネルの表示切替・並び替え';
+
+  @override
+  String get scientificSectionSpectrum => '周波数スペクトル (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation => '自己相関 / オシロスコープ';
+
+  @override
+  String get scientificSectionPitchHistory => '音高履歴';
+
+  @override
+  String get scientificSectionNoteStaff => '五線譜';
+
+  @override
+  String get microphoneAccessTitle => 'マイクへのアクセス';
 }

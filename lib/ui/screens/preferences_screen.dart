@@ -149,6 +149,26 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     };
   }
 
+  bool _isDesktopPlatform(BuildContext context) {
+    final platform = Theme.of(context).platform;
+    return platform == TargetPlatform.macOS ||
+        platform == TargetPlatform.windows ||
+        platform == TargetPlatform.linux;
+  }
+
+  void _openSubSetting(
+    BuildContext context, {
+    required Widget Function(bool asPage) builder,
+  }) {
+    if (_isDesktopPlatform(context)) {
+      showDialog<void>(context: context, builder: (_) => builder(false));
+    } else {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => builder(true)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -168,11 +188,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: LanguageDialog.labelFor(_pref.language, l10n),
             icon: Icons.language,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => LanguageDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => LanguageDialog(
                   selectedLanguage: _pref.language,
                   onSelected: (l) => _pref.setLanguage(l),
+                  asPage: asPage,
                 ),
               );
             },
@@ -183,9 +204,9 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 '${printOptions.formatNote(_pref.referenceNote, preferFlat: _pref.preferFlat)} = ${_pref.referenceFrequency.toStringAsFixed(1)} Hz',
             icon: Icons.music_note,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => ReferenceNoteDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => ReferenceNoteDialog(
                   initialNote: _pref.referenceNote,
                   initialFrequency: _pref.referenceFrequency,
                   detectedFrequency: widget.currentFrequency,
@@ -193,6 +214,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                       widget.detectedFrequencyListenable,
                   preferFlat: _pref.preferFlat,
                   notePrintOptions: printOptions,
+                  asPage: asPage,
                   onConfirm: (n, f) {
                     _pref.setReferenceNote(n);
                     _pref.setReferenceFrequency(f);
@@ -211,14 +233,15 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 widget.customTemperaments,
                 rootNote: _pref.rootNote,
               );
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => TemperamentDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => TemperamentDialog(
                   selectedTemperament: activeTemp,
                   customTemperaments: widget.customTemperaments,
                   rootNote: _pref.rootNote,
                   notePrintOptions: printOptions,
                   preferFlat: _pref.preferFlat,
+                  asPage: asPage,
                   onSelectTemperament: (t) {
                     _pref.setTemperamentName(t.name);
                   },
@@ -246,13 +269,14 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 widget.customTemperaments,
                 rootNote: _pref.rootNote,
               );
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => RootNoteDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => RootNoteDialog(
                   initialRootNote: _pref.rootNote,
                   temperament: activeTemp,
                   notePrintOptions: printOptions,
                   preferFlat: _pref.preferFlat,
+                  asPage: asPage,
                   onDone: (n) => _pref.setRootNote(n),
                 ),
               );
@@ -320,15 +344,25 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                       : (l10n?.systemAppearanceShort ?? 'System Default')),
             icon: Icons.brightness_6,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AppearanceDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => AppearanceDialog(
                   selectedMode: _pref.themeMode,
                   pureBlack: _pref.pureBlack,
                   useSystemColor: _pref.useSystemColor,
+                  showQuickSettingsBar: _pref.showQuickSettingsBar,
+                  scientificSectionOrder: _pref.scientificSectionOrder,
+                  enabledScientificSections: _pref.enabledScientificSections,
+                  asPage: asPage,
                   onSelected: (m) => _pref.setThemeMode(m),
                   onPureBlackChanged: (v) => _pref.setPureBlack(v),
                   onUseSystemColorChanged: (v) => _pref.setUseSystemColor(v),
+                  onShowQuickSettingsBarChanged: (v) =>
+                      _pref.setShowQuickSettingsBar(v),
+                  onScientificSectionOrderChanged: (order) =>
+                      _pref.setScientificSectionOrder(order),
+                  onScientificSectionEnabledChanged: (section, enabled) =>
+                      _pref.setScientificSectionEnabled(section, enabled),
                 ),
               );
             },
@@ -399,11 +433,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: _localizedPitchAlgoLabel(_pref.pitchAlgorithm, l10n),
             icon: Icons.auto_graph,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => PitchAlgorithmDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => PitchAlgorithmDialog(
                   selectedAlgorithm: _pref.pitchAlgorithm,
                   onSelected: (a) => _pref.setPitchAlgorithm(a),
+                  asPage: asPage,
                 ),
               );
             },
@@ -413,11 +448,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: _localizedWeightingLabel(_pref.acousticWeighting, l10n),
             icon: Icons.graphic_eq,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AcousticWeightingDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => AcousticWeightingDialog(
                   selectedMode: _pref.acousticWeighting,
                   onSelected: (w) => _pref.setAcousticWeighting(w),
+                  asPage: asPage,
                 ),
               );
             },
@@ -594,11 +630,12 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
             subtitle: _localizedWindowingLabel(_pref.windowingFunction, l10n),
             icon: Icons.waves,
             onTap: () {
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => WindowingFunctionDialog(
+              _openSubSetting(
+                context,
+                builder: (asPage) => WindowingFunctionDialog(
                   selectedWindowing: _pref.windowingFunction,
                   onSelected: (wf) => _pref.setWindowingFunction(wf),
+                  asPage: asPage,
                 ),
               );
             },

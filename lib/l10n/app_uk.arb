@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU General Public License v3.0",
   "oscilloscope": "Осцилограф",
   "shareFile": "Поділитися",
-  "failedToShare": "Не вдалося поділитися: {error}"
+  "failedToShare": "Не вдалося поділитися: {error}",
+  "showQuickSettingsBar": "Показувати нижню панель",
+  "showQuickSettingsBarDesc": "Показувати внизу швидкий доступ до еталонної ноти, темперації, знаків альтерації та розтягнутого строю",
+  "scientificSections": "Розділи наукового тюнера",
+  "scientificSectionsDesc": "Увімкнення та зміна порядку панелей у науковому тюнері",
+  "scientificSectionSpectrum": "Спектр частот (ШПФ)",
+  "scientificSectionAutocorrelation": "Автокореляція / Осцилограф",
+  "scientificSectionPitchHistory": "Історія висоти тону",
+  "scientificSectionNoteStaff": "Нотний стан",
+  "microphoneAccessTitle": "Доступ до мікрофона"
 }

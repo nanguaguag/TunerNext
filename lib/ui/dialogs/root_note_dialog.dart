@@ -20,6 +20,7 @@ class RootNoteDialog extends StatefulWidget {
     this.preferFlat = false,
     this.warning,
     this.onDismiss,
+    this.asPage = false,
   });
 
   final MusicalNote initialRootNote;
@@ -29,6 +30,7 @@ class RootNoteDialog extends StatefulWidget {
   final bool preferFlat;
   final String? warning;
   final VoidCallback? onDismiss;
+  final bool asPage;
 
   @override
   State<RootNoteDialog> createState() => _RootNoteDialogState();
@@ -75,6 +77,186 @@ class _RootNoteDialogState extends State<RootNoteDialog> {
     final previewRationals = previewTemperament.rationalNumbers;
     final circle = previewTemperament.circleOfFifths;
 
+    final bodyContent = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (widget.warning != null && widget.warning!.isNotEmpty) ...[
+          Text(
+            widget.warning!,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.error,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        Text(
+          l10n?.rootNote ?? 'Root Note',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall?.copyWith(
+            color: theme.colorScheme.primary,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          children: List.generate(_rootNotes.length, (i) {
+            final note = _rootNotes[i];
+            final label = widget.notePrintOptions.formatNote(
+              note,
+              withOctave: false,
+              preferFlat: widget.preferFlat,
+            );
+            return ChoiceChip(
+              label: Text(label),
+              selected: i == _selectedIndex,
+              visualDensity: VisualDensity.compact,
+              onSelected: (selected) {
+                if (selected) {
+                  setState(() => _selectedIndex = i);
+                }
+              },
+            );
+          }),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.restore, size: 16),
+          label: Text(l10n?.useDefault ?? 'Use Default'),
+          onPressed: () => setState(() => _selectedIndex = 0),
+        ),
+        const Divider(height: 24),
+        Text(
+          l10n?.scaleIntervals ?? 'Scale Intervals',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Table(
+          border: TableBorder.all(
+            color: theme.colorScheme.outlineVariant,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          columnWidths: const {
+            0: FlexColumnWidth(2),
+            1: FlexColumnWidth(2),
+            2: FlexColumnWidth(2),
+          },
+          children: [
+            TableRow(
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surfaceContainerHighest,
+              ),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(
+                    l10n?.noteColumn ?? 'Note',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(
+                    l10n?.centsColumn ?? 'Cents',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Text(
+                    l10n?.ratioColumn ?? 'Ratio',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (var i = 0; i < previewTemperament.size; i++)
+              TableRow(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(
+                      i < previewNotes.length
+                          ? widget.notePrintOptions.formatNote(
+                              previewNotes[i],
+                              withOctave: false,
+                              preferFlat: widget.preferFlat,
+                            )
+                          : '$i',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(
+                      previewCents[i].toStringAsFixed(1),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Text(
+                      previewRationals != null && i < previewRationals.length
+                          ? '${previewRationals[i].numerator}/${previewRationals[i].denominator}'
+                          : previewTemperament.ratios[i].toStringAsFixed(4),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+        if (circle != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            l10n?.circleOfFifths ?? 'Circle of Fifths',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          _CirclePreviewList(circle: circle),
+        ],
+      ],
+    );
+
+    if (widget.asPage) {
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(previewTemperament.name),
+          actions: [
+            TextButton(
+              onPressed: () {
+                widget.onDone(selectedRoot);
+                Navigator.of(context).pop();
+              },
+              child: Text(l10n?.done ?? 'Done'),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: bodyContent,
+        ),
+      );
+    }
+
     return AlertDialog(
       icon: const Icon(Icons.music_note),
       title: Text(
@@ -85,169 +267,7 @@ class _RootNoteDialogState extends State<RootNoteDialog> {
       ),
       content: SizedBox(
         width: double.maxFinite,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (widget.warning != null && widget.warning!.isNotEmpty) ...[
-                Text(
-                  widget.warning!,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.error,
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-              Text(
-                l10n?.rootNote ?? 'Root Note',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                alignment: WrapAlignment.center,
-                children: List.generate(_rootNotes.length, (i) {
-                  final note = _rootNotes[i];
-                  final label = widget.notePrintOptions.formatNote(
-                    note,
-                    withOctave: false,
-                    preferFlat: widget.preferFlat,
-                  );
-                  return ChoiceChip(
-                    label: Text(label),
-                    selected: i == _selectedIndex,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (selected) {
-                      if (selected) {
-                        setState(() => _selectedIndex = i);
-                      }
-                    },
-                  );
-                }),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.restore, size: 16),
-                label: Text(l10n?.useDefault ?? 'Use Default'),
-                onPressed: () => setState(() => _selectedIndex = 0),
-              ),
-              const Divider(height: 24),
-              Text(
-                l10n?.scaleIntervals ?? 'Scale Intervals',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Table(
-                border: TableBorder.all(
-                  color: theme.colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                columnWidths: const {
-                  0: FlexColumnWidth(2),
-                  1: FlexColumnWidth(2),
-                  2: FlexColumnWidth(2),
-                },
-                children: [
-                  TableRow(
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surfaceContainerHighest,
-                    ),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Text(
-                          l10n?.noteColumn ?? 'Note',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Text(
-                          l10n?.centsColumn ?? 'Cents',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Text(
-                          l10n?.ratioColumn ?? 'Ratio',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  for (var i = 0; i < previewTemperament.size; i++)
-                    TableRow(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Text(
-                            i < previewNotes.length
-                                ? widget.notePrintOptions.formatNote(
-                                    previewNotes[i],
-                                    withOctave: false,
-                                    preferFlat: widget.preferFlat,
-                                  )
-                                : '$i',
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Text(
-                            previewCents[i].toStringAsFixed(1),
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Text(
-                            previewRationals != null &&
-                                    i < previewRationals.length
-                                ? '${previewRationals[i].numerator}/${previewRationals[i].denominator}'
-                                : previewTemperament.ratios[i].toStringAsFixed(
-                                    4,
-                                  ),
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              if (circle != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  l10n?.circleOfFifths ?? 'Circle of Fifths',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                _CirclePreviewList(circle: circle),
-              ],
-            ],
-          ),
-        ),
+        child: SingleChildScrollView(child: bodyContent),
       ),
       actions: [
         TextButton(

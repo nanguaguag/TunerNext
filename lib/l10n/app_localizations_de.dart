@@ -2015,4 +2015,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String failedToShare(String error) {
     return 'Teilen fehlgeschlagen: $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Untere Leiste anzeigen';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Kammerton, Stimmung, Vorzeichen und Spreizung unten als Schnellzugriff anzeigen';
+
+  @override
+  String get scientificSections => 'Bereiche des wissenschaftlichen Stimmers';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Panels im wissenschaftlichen Stimmer aktivieren oder neu anordnen';
+
+  @override
+  String get scientificSectionSpectrum => 'Frequenzspektrum (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autokorrelation / Oszilloskop';
+
+  @override
+  String get scientificSectionPitchHistory => 'Tonhöhenverlauf';
+
+  @override
+  String get scientificSectionNoteStaff => 'Notensystem';
+
+  @override
+  String get microphoneAccessTitle => 'Mikrofonzugriff';
 }

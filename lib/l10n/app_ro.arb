@@ -579,5 +579,14 @@
   "licenseGplShort": "Licență Publică Generală GNU v3.0",
   "oscilloscope": "Osciloscop",
   "shareFile": "Partajează",
-  "failedToShare": "Partajarea a eșuat: {error}"
+  "failedToShare": "Partajarea a eșuat: {error}",
+  "showQuickSettingsBar": "Afișează bara de jos",
+  "showQuickSettingsBarDesc": "Afișează jos scurtăturile pentru nota de referință, temperament, alterații și acordaj extins",
+  "scientificSections": "Secțiuni acordor științific",
+  "scientificSectionsDesc": "Activează sau reordonează panourile în acordorul științific",
+  "scientificSectionSpectrum": "Spectru de frecvență (FFT)",
+  "scientificSectionAutocorrelation": "Autocorelație / Osciloscop",
+  "scientificSectionPitchHistory": "Istoric înălțime",
+  "scientificSectionNoteStaff": "Portativ muzical",
+  "microphoneAccessTitle": "Acces la microfon"
 }

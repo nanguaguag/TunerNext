@@ -41,7 +41,7 @@ class PitchHistory extends StatefulWidget {
     ),
     this.plotWindowOutline = const PlotWindowOutline(),
     this.lineWidth = 2.0,
-    this.lineWidthInactive = 1.0,
+    this.lineWidthInactive,
     this.lineColor,
     this.lineColorInactive,
     this.pointSize = 10.0,
@@ -77,7 +77,7 @@ class PitchHistory extends StatefulWidget {
   final FrequencyToNoteConverter? converter;
 
   final double lineWidth;
-  final double lineWidthInactive;
+  final double? lineWidthInactive;
   final Color? lineColor;
   final Color? lineColorInactive;
 
@@ -580,7 +580,7 @@ class _PitchHistoryPainter extends CustomPainter {
     required this.padding,
     required this.outline,
     required this.lineWidth,
-    required this.lineWidthInactive,
+    this.lineWidthInactive,
     required this.lineColor,
     required this.lineColorInactive,
     required this.pointSize,
@@ -619,7 +619,7 @@ class _PitchHistoryPainter extends CustomPainter {
   final PlotWindowOutline outline;
 
   final double lineWidth;
-  final double lineWidthInactive;
+  final double? lineWidthInactive;
   final Color lineColor;
   final Color lineColorInactive;
 
@@ -925,7 +925,7 @@ class _PitchHistoryPainter extends CustomPainter {
     final isInactive = tuningState == TuningState.unknown;
     final polylinePaint = Paint()
       ..color = isInactive ? lineColorInactive : lineColor
-      ..strokeWidth = isInactive ? lineWidthInactive : lineWidth
+      ..strokeWidth = isInactive ? (lineWidthInactive ?? lineWidth) : lineWidth
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;

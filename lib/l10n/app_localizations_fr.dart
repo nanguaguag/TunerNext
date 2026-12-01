@@ -2016,4 +2016,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String failedToShare(String error) {
     return 'Échec du partage : $error';
   }
+
+  @override
+  String get showQuickSettingsBar => 'Afficher la barre inférieure';
+
+  @override
+  String get showQuickSettingsBarDesc =>
+      'Afficher en bas les raccourcis de diapason, tempérament, altérations et accordage étiré';
+
+  @override
+  String get scientificSections => 'Sections de l’accordeur scientifique';
+
+  @override
+  String get scientificSectionsDesc =>
+      'Activer ou réorganiser les panneaux de l’accordeur scientifique';
+
+  @override
+  String get scientificSectionSpectrum => 'Spectre de fréquences (FFT)';
+
+  @override
+  String get scientificSectionAutocorrelation =>
+      'Autocorrélation / Oscilloscope';
+
+  @override
+  String get scientificSectionPitchHistory => 'Historique de hauteur';
+
+  @override
+  String get scientificSectionNoteStaff => 'Portée musicale';
+
+  @override
+  String get microphoneAccessTitle => 'Accès au microphone';
 }

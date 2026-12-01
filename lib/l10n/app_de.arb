@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU General Public License v3.0",
   "oscilloscope": "Oszilloskop",
   "shareFile": "Teilen",
-  "failedToShare": "Teilen fehlgeschlagen: {error}"
+  "failedToShare": "Teilen fehlgeschlagen: {error}",
+  "showQuickSettingsBar": "Untere Leiste anzeigen",
+  "showQuickSettingsBarDesc": "Kammerton, Stimmung, Vorzeichen und Spreizung unten als Schnellzugriff anzeigen",
+  "scientificSections": "Bereiche des wissenschaftlichen Stimmers",
+  "scientificSectionsDesc": "Panels im wissenschaftlichen Stimmer aktivieren oder neu anordnen",
+  "scientificSectionSpectrum": "Frequenzspektrum (FFT)",
+  "scientificSectionAutocorrelation": "Autokorrelation / Oszilloskop",
+  "scientificSectionPitchHistory": "Tonhöhenverlauf",
+  "scientificSectionNoteStaff": "Notensystem",
+  "microphoneAccessTitle": "Mikrofonzugriff"
 }

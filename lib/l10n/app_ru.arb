@@ -579,5 +579,14 @@
   "licenseGplShort": "GNU General Public License v3.0",
   "oscilloscope": "Осциллограф",
   "shareFile": "Поделиться",
-  "failedToShare": "Не удалось поделиться: {error}"
+  "failedToShare": "Не удалось поделиться: {error}",
+  "showQuickSettingsBar": "Показывать нижнюю панель",
+  "showQuickSettingsBarDesc": "Показывать внизу быстрый доступ к эталонной ноте, темперации, знакам альтерации и растянутому строю",
+  "scientificSections": "Разделы научного тюнера",
+  "scientificSectionsDesc": "Включение и изменение порядка панелей в научном тюнере",
+  "scientificSectionSpectrum": "Спектр частот (БПФ)",
+  "scientificSectionAutocorrelation": "Автокорреляция / Осциллограф",
+  "scientificSectionPitchHistory": "История высоты тона",
+  "scientificSectionNoteStaff": "Нотный стан",
+  "microphoneAccessTitle": "Доступ к микрофону"
 }
