@@ -107,6 +107,13 @@ void main() {
         expect(spelledFlat.note.modifier, NoteModifier.flat);
         expect(spelledFlat.showAccidental, isFalse);
         expect(staffPosition(spelledFlat.note), 29);
+        expect(
+          const NotePrintOptions().formatNote(
+            spelledFlat.note,
+            preserveSpelling: true,
+          ),
+          startsWith('D♭'),
+        );
 
         // Under -2 flats (Bb Eb), Db4 is still preferred over C#4, with flat accidental shown
         final spelledTwoFlats = spellNote(cSharp4, keySignature: -2);

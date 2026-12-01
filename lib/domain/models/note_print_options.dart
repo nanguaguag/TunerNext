@@ -212,6 +212,7 @@ class NotePrintOptions {
     MusicalNote note, {
     bool withOctave = true,
     bool preferFlat = false,
+    bool preserveSpelling = false,
   }) {
     // Generic EDO notes carry their fractional-semitone distinction in a
     // trailing offset such as "G#1 -50¢". Retain that suffix after applying
@@ -235,11 +236,17 @@ class NotePrintOptions {
         note.modifier.semitoneOffset < 0 ||
         (note.modifier.semitoneOffset == 0 && note.modifier.arrowOffset < 0);
 
-    if (preferFlat && isSharpSide && note.enharmonicBase != null) {
+    if (!preserveSpelling &&
+        preferFlat &&
+        isSharpSide &&
+        note.enharmonicBase != null) {
       effectiveBase = note.enharmonicBase!;
       effectiveModifier = note.enharmonicModifier ?? NoteModifier.flat;
       usedEnharmonic = true;
-    } else if (!preferFlat && isFlatSide && note.enharmonicBase != null) {
+    } else if (!preserveSpelling &&
+        !preferFlat &&
+        isFlatSide &&
+        note.enharmonicBase != null) {
       effectiveBase = note.enharmonicBase!;
       effectiveModifier = note.enharmonicModifier ?? NoteModifier.sharp;
       usedEnharmonic = true;

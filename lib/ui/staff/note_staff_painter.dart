@@ -364,7 +364,7 @@ class NoteStaffPainter extends CustomPainter {
       final formattedTarget =
           notePrintOptions?.formatNote(
             spelledTarget.note,
-            preferFlat: preferFlat,
+            preserveSpelling: true,
           ) ??
           spelledTarget.note.name;
       final labelText = shouldDrawCurrent
@@ -431,7 +431,7 @@ class NoteStaffPainter extends CustomPainter {
       final formattedCurrent =
           notePrintOptions?.formatNote(
             spelledCurrent.note,
-            preferFlat: preferFlat,
+            preserveSpelling: true,
           ) ??
           spelledCurrent.note.name;
       final devSign = centsDeviation > 0 ? '+' : '';
