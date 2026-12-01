@@ -278,10 +278,10 @@ void main() {
         final liveRes = await completer.future.timeout(
           const Duration(seconds: 3),
         );
-        // DC bin 0 must be suppressed so 440 Hz peak stays prominent (~1.0)
+        // DC bin 0 is suppressed; peak power retains the input amplitude scale.
         expect(liveRes.spectrumAmplitudes![0], 0.0);
         final bin440 = (440.0 * frameSize / sampleRate).round();
-        expect(liveRes.spectrumAmplitudes![bin440], greaterThan(0.7));
+        expect(liveRes.spectrumAmplitudes![bin440], closeTo(0.02103, 0.001));
 
         await sub.cancel();
         await isolate.dispose();
@@ -296,7 +296,10 @@ void main() {
         );
         expect(offline.frames, isNotEmpty);
         expect(offline.frames.first.spectrum![0], 0.0);
-        expect(offline.frames.first.spectrum![bin440], greaterThan(0.7));
+        expect(
+          offline.frames.first.spectrum![bin440],
+          closeTo(0.029645, 0.001),
+        );
 
         // Each frame is marked at its center, so 0.002s selects frame 0.
         final nearest = offline.getFrameAt(0.002);

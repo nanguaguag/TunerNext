@@ -460,8 +460,8 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       lineWidth: widget.waveformStrokeWidth,
       gestureBasedViewPort: _freqViewPort,
       title: widget.estimatedInharmonicity > 1e-6
-          ? '${l10n?.spectrum ?? 'Frequency Spectrum (FFT)'}  ·  B=${widget.estimatedInharmonicity.toStringAsExponential(1)}'
-          : (l10n?.spectrum ?? 'Frequency Spectrum (FFT)'),
+          ? '${l10n?.spectrum ?? 'Frequency Spectrum (FFT)'} · FS² · B=${widget.estimatedInharmonicity.toStringAsExponential(1)}'
+          : '${l10n?.spectrum ?? 'Frequency Spectrum (FFT)'} · FS²',
     );
   }
 
@@ -481,7 +481,7 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
             correlation: widget.correlationValues,
             zeroPositionNormalized: widget.correlationPlotDataYZeroPosition,
             sampleRate: widget.sampleRate,
-            maxLagMs: 25.0,
+            maxLagMs: 40.0,
             currentFrequency: widget.currentFrequency,
             targetFrequency: widget.targetFrequency,
             lineWidth: widget.waveformStrokeWidth,

@@ -43,24 +43,21 @@ void main() {
   });
 
   group('AudioPipelineCoordinator Tests', () {
-    test(
-      'converts spectrum amplitudes to LineCoordinates with normalized height',
-      () {
-        final spectrum = Float32List.fromList([0.0, 10.0, 50.0, 100.0, 20.0]);
-        final coords =
-            AudioPipelineCoordinator.convertSpectrumToLineCoordinates(
-              spectrum,
-              sampleRate: 44100,
-              windowSize: 2048,
-              maxFrequency: 5000.0,
-            );
+    test('preserves calibrated spectrum power in LineCoordinates', () {
+      final spectrum = Float32List.fromList([0.0, 0.1, 0.5, 1.0, 0.2]);
+      final coords = AudioPipelineCoordinator.convertSpectrumToLineCoordinates(
+        spectrum,
+        sampleRate: 44100,
+        windowSize: 2048,
+        maxFrequency: 5000.0,
+      );
 
-        expect(coords, isNotNull);
-        expect(coords!.coordinates.length, spectrum.length);
-        // Peak value is 100.0, so 100.0 / 100.0 = 1.0
-        expect(coords.coordinates[3].dy, 1.0);
-      },
-    );
+      expect(coords, isNotNull);
+      expect(coords!.coordinates.length, spectrum.length);
+      expect(coords.coordinates[1].dy, closeTo(0.1, 1e-6));
+      expect(coords.coordinates[2].dy, closeTo(0.5, 1e-6));
+      expect(coords.coordinates[3].dy, 1.0);
+    });
 
     test('converts waveform snapshot to LineCoordinates clamped in [0, 1]', () {
       final snapshot = Float32List.fromList([-1.0, -0.5, 0.0, 0.5, 1.0]);

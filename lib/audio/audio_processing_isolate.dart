@@ -8,6 +8,7 @@ import '../domain/models/dsp_enums.dart';
 import '../dsp/correlation/auto_correlation.dart';
 import '../dsp/correlation/correlation.dart';
 import '../dsp/fft/fft.dart';
+import '../dsp/fft/power_spectrum.dart';
 import '../dsp/pipeline/tuner_dsp_pipeline.dart';
 import '../dsp/windowing/windowing.dart';
 import 'audio_messages.dart';
@@ -189,27 +190,10 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
               windowedFftInput[i] = dcRemovedPlotBuffer[i] * fftWindow[i];
             }
             fftInstance.fftReal(windowedFftInput, fftOutBuffer!);
-            final numBins = currentWindowSize ~/ 2 + 1;
-            spectrumAmplitudes = Float32List(numBins);
-            var minVal = double.infinity;
-            var maxVal = double.negativeInfinity;
-            for (var i = 1; i < numBins; i++) {
-              final re = fftOutBuffer[2 * i];
-              final im = fftOutBuffer[2 * i + 1];
-              final ampSqr = re * re + im * im;
-              spectrumAmplitudes[i] = ampSqr;
-              if (ampSqr < minVal) minVal = ampSqr;
-              if (ampSqr > maxVal) maxVal = ampSqr;
-            }
-            final range = maxVal - minVal;
-            final scale = (range.isFinite && range > 1e-9)
-                ? (1.0 / range)
-                : 1.0;
-            spectrumAmplitudes[0] = 0.0;
-            for (var i = 1; i < numBins; i++) {
-              spectrumAmplitudes[i] = ((spectrumAmplitudes[i] - minVal) * scale)
-                  .clamp(0.0, 1.0);
-            }
+            spectrumAmplitudes = PowerSpectrum.fromRealFft(
+              fftOutBuffer,
+              fftWindow,
+            );
           }
 
           final analysisResult = AudioAnalysisResult.fromPipelineResult(

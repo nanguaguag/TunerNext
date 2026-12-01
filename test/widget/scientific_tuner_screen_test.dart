@@ -70,7 +70,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Scientific Tuner'), findsOneWidget);
-      expect(find.text('Frequency Spectrum (FFT)'), findsOneWidget);
+      expect(find.text('Frequency Spectrum (FFT) · FS²'), findsOneWidget);
       expect(find.text('Autocorrelation R_xx(τ)'), findsOneWidget);
       expect(find.text('Pitch History'), findsOneWidget);
 
@@ -114,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Scientific Tuner'), findsOneWidget);
-      expect(find.text('Frequency Spectrum (FFT)'), findsOneWidget);
+      expect(find.text('Frequency Spectrum (FFT) · FS²'), findsOneWidget);
       expect(find.text('Autocorrelation R_xx(τ)'), findsOneWidget);
       expect(find.text('Pitch History'), findsOneWidget);
       expect(find.byType(NoteStaff), findsOneWidget);
@@ -195,6 +195,16 @@ void main() {
 
         expect(find.byType(SpectrumPlot), findsOneWidget);
         expect(find.byType(AutocorrelationPlot), findsOneWidget);
+        expect(
+          tester.widget<SpectrumPlot>(find.byType(SpectrumPlot)).title,
+          contains('FS²'),
+        );
+        expect(
+          tester
+              .widget<AutocorrelationPlot>(find.byType(AutocorrelationPlot))
+              .maxLagMs,
+          40.0,
+        );
       },
     );
 

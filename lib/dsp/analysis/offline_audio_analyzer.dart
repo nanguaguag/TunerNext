@@ -4,6 +4,7 @@ import '../../domain/models/dsp_enums.dart';
 import '../correlation/auto_correlation.dart';
 import '../correlation/correlation.dart';
 import '../fft/fft.dart';
+import '../fft/power_spectrum.dart';
 import '../pipeline/tuner_dsp_pipeline.dart';
 import '../windowing/windowing.dart';
 
@@ -39,7 +40,7 @@ class AnalysisFrame {
   /// Whether zero padding was needed because the file ended inside this frame.
   final bool isPartialWindow;
 
-  /// FFT magnitude spectrum (normalized `[0.0, 1.0]`).
+  /// One-sided FFT bin power in squared full-scale amplitude units (FS²).
   final Float32List? spectrum;
 
   /// Autocorrelation normalized curve.
@@ -256,27 +257,7 @@ class OfflineAudioAnalyzer {
           windowedInput![i] = dcRemovedFrame[i] * fftWindow![i];
         }
         fft!.fftReal(windowedInput!, fftOut!);
-        final numBins = windowSize ~/ 2 + 1;
-        spectrumAmps = Float32List(numBins);
-        var minVal = double.infinity;
-        var maxVal = double.negativeInfinity;
-        for (var i = 1; i < numBins; i++) {
-          final re = fftOut[2 * i];
-          final im = fftOut[2 * i + 1];
-          final ampSqr = re * re + im * im;
-          spectrumAmps[i] = ampSqr;
-          if (ampSqr < minVal) minVal = ampSqr;
-          if (ampSqr > maxVal) maxVal = ampSqr;
-        }
-        final range = maxVal - minVal;
-        final scale = (range.isFinite && range > 1e-9) ? (1.0 / range) : 1.0;
-        spectrumAmps[0] = 0.0;
-        for (var i = 1; i < numBins; i++) {
-          spectrumAmps[i] = ((spectrumAmps[i] - minVal) * scale).clamp(
-            0.0,
-            1.0,
-          );
-        }
+        spectrumAmps = PowerSpectrum.fromRealFft(fftOut, fftWindow!);
 
         correlator!.correlateToData(
           dcRemovedFrame!,

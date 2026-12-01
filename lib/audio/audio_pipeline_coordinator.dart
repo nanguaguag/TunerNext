@@ -482,17 +482,11 @@ class AudioPipelineCoordinator {
     final binWidth = sampleRate / windowSize;
     final cutoffFreq = maxFrequency ?? (sampleRate / 2.0);
 
-    var maxVal = 0.0001;
-    for (var i = 0; i < numBins; i++) {
-      if (spectrum[i] > maxVal) maxVal = spectrum[i];
-    }
-
     // Preserve full spectral bin resolution so multiple sharp harmonic peaks are clearly rendered
     for (var i = 0; i < numBins; i++) {
       final freq = i * binWidth;
       if (freq > cutoffFreq) break;
-      final normalizedAmp = (spectrum[i] / maxVal).clamp(0.0, 1.0);
-      points.add(Offset(freq, normalizedAmp));
+      points.add(Offset(freq, spectrum[i].clamp(0.0, 1.0)));
     }
 
     return points.isNotEmpty ? LineCoordinates(points) : null;
