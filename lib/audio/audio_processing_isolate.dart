@@ -127,7 +127,10 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
 
           Float32List? snapshot;
           if (includeSnapshot && snapshotSize > 0) {
-            snapshot = ringBuffer.getLatestSnapshot(snapshotSize);
+            final length = math.min(snapshotSize, currentWindowSize);
+            snapshot = Float32List.fromList(
+              analysisBuffer.sublist(currentWindowSize - length),
+            );
           }
 
           if (includeSnapshot || includeSpectrum) {

@@ -40,6 +40,31 @@ void main() {
   });
 
   group('End-to-End DSP Worker Pitch Detection Tests', () {
+    test('Each waveform snapshot belongs to its analysis window', () async {
+      final isolate = AudioProcessingIsolate();
+      await isolate.start(
+        sampleRate: 48000,
+        windowSize: 2048,
+        stride: 2048,
+        snapshotSize: 1024,
+      );
+
+      try {
+        final resultsFuture = isolate.unthrottledResultStream.take(2).toList();
+        final samples = Float32List(4096);
+        for (var i = 0; i < 2048; i++) {
+          samples[i] = 0.5;
+        }
+        isolate.postSamples(samples);
+
+        final results = await resultsFuture.timeout(const Duration(seconds: 5));
+        expect(results.first.waveformSnapshot, everyElement(0.5));
+        expect(results.last.waveformSnapshot, everyElement(0.0));
+      } finally {
+        await isolate.dispose();
+      }
+    });
+
     test(
       'Sustained input keeps worker responsive without stream errors',
       () async {
