@@ -22,6 +22,7 @@ class NoteStaff extends StatelessWidget {
     this.targetNote,
     this.currentNote,
     this.centsDeviation = 0.0,
+    this.currentNoteDeviation,
     this.tuningState = TuningState.unknown,
     this.showTargetNote = true,
     this.showCurrentNote = true,
@@ -43,6 +44,7 @@ class NoteStaff extends StatelessWidget {
   final MusicalNote? targetNote;
   final MusicalNote? currentNote;
   final double centsDeviation;
+  final double? currentNoteDeviation;
   final TuningState tuningState;
   final bool showTargetNote;
   final bool showCurrentNote;
@@ -76,6 +78,7 @@ class NoteStaff extends StatelessWidget {
               targetNote: targetNote,
               currentNote: currentNote,
               centsDeviation: centsDeviation,
+              currentNoteDeviation: currentNoteDeviation,
               tuningState: tuningState,
               showTargetNote: showTargetNote,
               showCurrentNote: showCurrentNote,

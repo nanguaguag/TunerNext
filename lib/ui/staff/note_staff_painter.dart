@@ -37,6 +37,7 @@ class NoteStaffPainter extends CustomPainter {
     this.targetNote,
     this.currentNote,
     this.centsDeviation = 0.0,
+    this.currentNoteDeviation,
     required this.tuningState,
     required this.staffClef,
     this.keySignature,
@@ -67,6 +68,7 @@ class NoteStaffPainter extends CustomPainter {
   final MusicalNote? currentNote;
   final MusicalNote? _effectiveTargetNote;
   final double centsDeviation;
+  final double? currentNoteDeviation;
   final TuningState tuningState;
   final StaffClef staffClef;
   final int? keySignature;
@@ -382,7 +384,8 @@ class NoteStaffPainter extends CustomPainter {
 
     // 5.3 Draw Right Current Note (Continuous cent-deviation float & status coloring)
     if (placementCurrent != null && spelledCurrent != null) {
-      final clampedCents = centsDeviation.clamp(-120.0, 120.0);
+      final noteDeviation = currentNoteDeviation ?? centsDeviation;
+      final clampedCents = noteDeviation.clamp(-120.0, 120.0);
       final centsOffset = -(clampedCents / 100.0) * (0.5 * staffSpace);
       final currentNoteY = y(placementCurrent.position) + centsOffset;
 
@@ -434,8 +437,8 @@ class NoteStaffPainter extends CustomPainter {
             preserveSpelling: true,
           ) ??
           spelledCurrent.note.name;
-      final devSign = centsDeviation > 0 ? '+' : '';
-      final devStr = '$devSign${centsDeviation.toStringAsFixed(1)}¢';
+      final devSign = noteDeviation > 0 ? '+' : '';
+      final devStr = '$devSign${noteDeviation.toStringAsFixed(1)}¢';
       final labelText = '$formattedCurrent ($devStr)';
       _drawNoteLabel(
         canvas: canvas,
@@ -659,6 +662,7 @@ class NoteStaffPainter extends CustomPainter {
         oldDelegate.targetNote != targetNote ||
         oldDelegate.currentNote != currentNote ||
         oldDelegate.centsDeviation != centsDeviation ||
+        oldDelegate.currentNoteDeviation != currentNoteDeviation ||
         oldDelegate.showTargetNote != showTargetNote ||
         oldDelegate.showCurrentNote != showCurrentNote ||
         oldDelegate.isChromatic != isChromatic ||

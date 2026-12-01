@@ -8,10 +8,40 @@ import 'package:tuner_flutter/ui/plot/autocorrelation_plot.dart';
 import 'package:tuner_flutter/ui/plot/spectrum_plot.dart';
 import 'package:tuner_flutter/ui/screens/scientific_tuner_screen.dart';
 import 'package:tuner_flutter/ui/staff/note_staff.dart';
+import 'package:tuner_flutter/ui/staff/note_staff_painter.dart';
 import 'package:tuner_flutter/ui/tuning/pitch_history.dart';
 
 void main() {
   group('ScientificTunerScreen Widget Tests', () {
+    testWidgets('staff moves an exact E-flat by its own deviation', (
+      tester,
+    ) async {
+      const eFlat = MusicalNote(
+        base: BaseNote.e,
+        modifier: NoteModifier.flat,
+        octave: 2,
+      );
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ScientificTunerScreen(
+            targetNote: MusicalNote(base: BaseNote.e, octave: 2),
+            currentNote: eFlat,
+            currentFrequency: 77.78174593052023,
+            centsDeviation: -100,
+          ),
+        ),
+      );
+      final paint = tester.widget<CustomPaint>(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is CustomPaint && widget.painter is NoteStaffPainter,
+        ),
+      );
+      final painter = paint.painter! as NoteStaffPainter;
+      expect(painter.centsDeviation, -100);
+      expect(painter.currentNoteDeviation, closeTo(0, 1e-8));
+    });
+
     testWidgets('renders all 3 plots and quick settings in portrait mode', (
       tester,
     ) async {

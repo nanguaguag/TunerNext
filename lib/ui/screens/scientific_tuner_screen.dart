@@ -584,6 +584,13 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
           targetNote: widget.targetNote,
           currentNote: widget.currentNote,
           centsDeviation: widget.centsDeviation,
+          currentNoteDeviation:
+              widget.currentFrequency != null && widget.currentNote != null
+              ? _cachedConverter.centsDeviation(
+                  widget.currentFrequency!,
+                  _cachedConverter.noteToFrequency(widget.currentNote!),
+                )
+              : null,
           tuningState: widget.tuningState,
           showTargetNote: widget.showStaffTargetNote,
           showCurrentNote: widget.showStaffCurrentNote,
