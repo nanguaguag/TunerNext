@@ -69,6 +69,27 @@ class StretchTuning {
   /// True if the stretched frequencies remain strictly monotonic increasing.
   late final bool isMonotonic = _checkIsMonotonic(stretchedFrequencies);
 
+  /// Whether the control points can safely define an ordered interpolation.
+  bool get isValid {
+    var previousNominal = 0.0;
+    var previousStretched = 0.0;
+    for (var i = 0; i < size; i++) {
+      final nominal = unstretchedFrequencies[i];
+      final cents = stretchInCents[i];
+      final stretched = stretchedFrequencies[i];
+      if (!nominal.isFinite ||
+          nominal <= previousNominal ||
+          !cents.isFinite ||
+          !stretched.isFinite ||
+          stretched <= previousStretched) {
+        return false;
+      }
+      previousNominal = nominal;
+      previousStretched = stretched;
+    }
+    return true;
+  }
+
   static bool _checkIsMonotonic(List<double> values) {
     if (values.length <= 1) return true;
     for (int i = 1; i < values.length; i++) {

@@ -156,7 +156,7 @@ class _StretchTuningEditorScreenState extends State<StretchTuningEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final currentTuning = _buildCurrentStretchTuning();
-    final isMonotonic = currentTuning.isMonotonic;
+    final isMonotonic = currentTuning.isValid;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     final l10n = AppLocalizations.of(context);

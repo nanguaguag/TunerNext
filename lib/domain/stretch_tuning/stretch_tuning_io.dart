@@ -193,6 +193,16 @@ class StretchTuningIO {
       );
     }
 
+    for (final tuning in collected) {
+      if (!tuning.isValid) {
+        return StretchTuningParseResult(
+          status: StretchTuningFileCheck.invalid,
+          stretchTunings: const [],
+          errors: ['Invalid or non-monotonic stretch tuning: ${tuning.name}'],
+        );
+      }
+    }
+
     return StretchTuningParseResult(
       status: StretchTuningFileCheck.ok,
       stretchTunings: List<StretchTuning>.unmodifiable(collected),
@@ -261,7 +271,7 @@ class StretchTuningIO {
       unstretchedFrequencies: freqs,
       stretchInCents: cents,
     );
-    return result.isMonotonic ? result : null;
+    return result.isValid ? result : null;
   }
 
   static MusicalNote? _parseSimpleNote(String token) {

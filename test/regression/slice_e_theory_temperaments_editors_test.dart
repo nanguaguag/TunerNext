@@ -507,6 +507,20 @@ Just Major 5
         },
       );
 
+      test('stretch import rejects unordered and non-monotonic curves', () {
+        const valid = '# Valid\n# Curve\n100 0\n440 0\n';
+        const invalidOrder = '# Broken\n# Curve\n440 0\n100 0\n';
+        const invalidStretch = '# Broken\n# Curve\n100 3000\n440 0\n';
+        for (final content in [
+          '$valid\n$invalidOrder',
+          '$valid\n$invalidStretch',
+        ]) {
+          final parsed = StretchTuningIO.parseStretchTunings(content);
+          expect(parsed.isInvalid, isTrue);
+          expect(parsed.stretchTunings, isEmpty);
+        }
+      });
+
       testWidgets('StretchTuningGraph clamps extreme zoom without crashing', (
         tester,
       ) async {
