@@ -9,9 +9,12 @@ import android.media.AudioManager
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import android.view.WindowManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -25,6 +28,69 @@ import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
 class MainActivity : FlutterActivity() {
+    private var initialOpenIntent: Intent? = null
+    private var initialOpenDelivered = false
+    private var openedFileSink: EventChannel.EventSink? = null
+    private val pendingOpenedFiles = mutableListOf<Map<String, Any>>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        initialOpenIntent = intent
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (!isOpenFileIntent(intent)) return
+        Thread {
+            val event = readOpenFileEvent(intent)
+            runOnUiThread {
+                val sink = openedFileSink
+                if (sink != null) sink.success(event) else pendingOpenedFiles.add(event)
+            }
+        }.start()
+    }
+
+    private fun isOpenFileIntent(openIntent: Intent?): Boolean =
+        openIntent?.action == Intent.ACTION_VIEW || openIntent?.action == Intent.ACTION_SEND
+
+    private fun readOpenFileEvent(openIntent: Intent): Map<String, Any> {
+        try {
+            @Suppress("DEPRECATION")
+            val streamUri = openIntent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
+            val uri = openIntent.data ?: streamUri
+                ?: throw IllegalArgumentException("No file URI in open intent")
+            val displayName = try {
+                contentResolver.query(
+                    uri,
+                    arrayOf(OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null,
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+            } catch (_: Exception) {
+                null
+            } ?: uri.lastPathSegment ?: "import.txt"
+            val maxBytes = 2 * 1024 * 1024
+            val data = ByteArrayOutputStream()
+            contentResolver.openInputStream(uri)?.use { input ->
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (data.size() + count > maxBytes) {
+                        throw IllegalArgumentException("Text import exceeds 2 MiB")
+                    }
+                    data.write(buffer, 0, count)
+                }
+            } ?: throw IllegalArgumentException("Cannot read opened file")
+            return mapOf("name" to displayName, "bytes" to data.toByteArray())
+        } catch (e: Exception) {
+            return mapOf("error" to (e.localizedMessage ?: "Cannot read opened file"))
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
@@ -55,6 +121,19 @@ class MainActivity : FlutterActivity() {
                         result.success(color)
                     } else {
                         result.success(null)
+                    }
+                }
+
+                "getInitialOpenFile" -> {
+                    val launch = initialOpenIntent
+                    if (initialOpenDelivered || !isOpenFileIntent(launch)) {
+                        result.success(null)
+                    } else {
+                        initialOpenDelivered = true
+                        Thread {
+                            val event = readOpenFileEvent(launch!!)
+                            runOnUiThread { result.success(event) }
+                        }.start()
                     }
                 }
 
@@ -176,6 +255,25 @@ class MainActivity : FlutterActivity() {
                     }
                     callback = null
                     audioManager = null
+                }
+            },
+        )
+
+        EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "de.moekadu.tuner/opened_file",
+        ).setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    openedFileSink = events
+                    if (events != null) {
+                        for (event in pendingOpenedFiles) events.success(event)
+                        pendingOpenedFiles.clear()
+                    }
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    openedFileSink = null
                 }
             },
         )

@@ -32,6 +32,7 @@ import 'tuner_state.dart';
 /// Main Riverpod notifier managing active application state, settings persistence,
 /// and live audio DSP telemetry synchronization.
 class TunerController extends Notifier<TunerAppState> {
+  Future<void> customDataReady = Future<void>.value();
   static const _kCustomInstrumentsKey = 'pref_custom_instruments_data';
   static const _kCurrentInstrumentIdKey = 'pref_current_instrument_id';
   static const _kCustomTemperamentsKey = 'pref_custom_temperaments_scl';
@@ -144,9 +145,11 @@ class TunerController extends Notifier<TunerAppState> {
     _syncDisplayOnLockScreen(preferences.displayOnLockScreen);
     unawaited(_loadSystemAccentColor());
 
-    loadCustomInstruments();
-    loadCustomTemperaments();
-    loadCustomStretchTunings();
+    customDataReady = Future.wait([
+      loadCustomInstruments(),
+      loadCustomTemperaments(),
+      loadCustomStretchTunings(),
+    ]);
 
     if (startAudio) {
       startAudioPipeline(forceMock: forceMock);

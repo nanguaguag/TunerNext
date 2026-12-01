@@ -1,15 +1,24 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'audio/audio_file_loader.dart';
 import 'audio/wav_export_helper.dart';
+import 'core/import/incoming_text_file.dart';
 import 'core/share/share_helper.dart';
 import 'core/theme/tuner_theme.dart';
 import 'data/preferences/app_preferences.dart';
 import 'domain/instruments/instrument.dart';
+import 'domain/instruments/predefined_instruments.dart';
 import 'domain/models/musical_note.dart';
 import 'domain/stretch_tuning/stretch_tuning.dart';
+import 'domain/stretch_tuning/predefined_stretch_tunings.dart';
+import 'domain/temperaments/custom_temperament.dart';
+import 'domain/temperaments/predefined_temperament.dart';
 import 'domain/temperaments/temperament.dart';
 import 'dsp/analysis/offline_audio_analyzer.dart';
 import 'l10n/app_localizations.dart';
@@ -37,15 +46,20 @@ void main() async {
 /// Orchestrates dynamic M3 theming, global preference synchronization,
 /// and smooth switching between [InstrumentTunerScreen] and [ScientificTunerScreen].
 class TunerApp extends ConsumerStatefulWidget {
-  const TunerApp({super.key, this.initialPreferences});
+  const TunerApp({super.key, this.initialPreferences, this.incomingFileBridge});
 
   final AppPreferences? initialPreferences;
+  final IncomingFileBridge? incomingFileBridge;
 
   @override
   ConsumerState<TunerApp> createState() => _TunerAppState();
 }
 
 class _TunerAppState extends ConsumerState<TunerApp> {
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  StreamSubscription<Object?>? _openedFileSubscription;
+  Future<void> _importQueue = Future<void>.value();
+
   Locale? _resolveLocale(String? code) {
     if (code == null || code.isEmpty) return null;
     return Locale(code);
@@ -54,13 +68,129 @@ class _TunerAppState extends ConsumerState<TunerApp> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialPreferences != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.initialPreferences != null) {
         ref
             .read(tunerControllerProvider.notifier)
             .initializeWithPreferences(widget.initialPreferences!);
-      });
+      }
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final bridge = widget.incomingFileBridge ?? const IncomingFileBridge();
+        _openedFileSubscription = bridge.openedFiles.listen(
+          _enqueueIncomingFile,
+          onError: (Object error) {
+            if (error is! MissingPluginException) _showImportMessage('$error');
+          },
+        );
+        unawaited(_loadInitialFile(bridge));
+      }
+    });
+  }
+
+  Future<void> _loadInitialFile(IncomingFileBridge bridge) async {
+    try {
+      final event = await bridge.getInitialOpenFile();
+      if (event != null) _enqueueIncomingFile(event);
+    } on MissingPluginException {
+      // Non-Android test hosts do not provide the platform channel.
+    } catch (error) {
+      _showImportMessage('$error');
     }
+  }
+
+  void _enqueueIncomingFile(Object? event) {
+    _importQueue = _importQueue.then((_) => _handleIncomingFile(event));
+  }
+
+  Future<void> _handleIncomingFile(Object? event) async {
+    try {
+      final file = IncomingTextFile.fromPlatformEvent(event);
+      final contents = file.parse();
+      final notifier = ref.read(tunerControllerProvider.notifier);
+      await notifier.customDataReady;
+      if (!mounted) return;
+      final state = ref.read(tunerControllerProvider);
+      final seed = DateTime.now().microsecondsSinceEpoch;
+      switch (contents.kind) {
+        case IncomingFileKind.instruments:
+          final usedIds = {
+            for (final instrument in state.customInstruments)
+              instrument.stableId,
+            for (final instrument in PredefinedInstruments.all)
+              instrument.stableId,
+          };
+          for (var i = 0; i < contents.instruments.length; i++) {
+            final item = contents.instruments[i];
+            final id = item.stableId;
+            final uniqueId = id == Instrument.noStableId || usedIds.contains(id)
+                ? seed + i
+                : id;
+            usedIds.add(uniqueId);
+            notifier.addCustomInstrument(item.copyWith(stableId: uniqueId));
+          }
+        case IncomingFileKind.temperaments:
+          final usedIds = {
+            ...state.customTemperaments.map((item) => item.stableId),
+            ...PredefinedTemperaments.getAll().map((item) => item.stableId),
+          };
+          for (var i = 0; i < contents.scales.length; i++) {
+            final scale = contents.scales[i];
+            final id = scale.stableId;
+            final uniqueId = id == null || usedIds.contains(id)
+                ? -(seed + i)
+                : id;
+            usedIds.add(uniqueId);
+            notifier.addCustomTemperament(
+              CustomTemperament.fromScalaScale(scale, stableId: uniqueId),
+            );
+          }
+        case IncomingFileKind.stretchTunings:
+          final usedIds = {
+            ...state.customStretchTunings.map((item) => item.stableId),
+            PredefinedStretchTunings.idNoStretch,
+            PredefinedStretchTunings.idRailsback,
+          };
+          final imported = <StretchTuning>[];
+          for (var i = 0; i < contents.stretchTunings.length; i++) {
+            final item = contents.stretchTunings[i];
+            final id = item.stableId;
+            final uniqueId =
+                id == StretchTuning.noStableId || usedIds.contains(id)
+                ? seed + i
+                : id;
+            usedIds.add(uniqueId);
+            imported.add(
+              StretchTuning(
+                name: item.name.isEmpty ? file.name : item.name,
+                description: item.description,
+                unstretchedFrequencies: item.unstretchedFrequencies,
+                stretchInCents: item.stretchInCents,
+                keys: item.keys,
+                stableId: uniqueId,
+              ),
+            );
+          }
+          notifier.setCustomStretchTunings([
+            ...state.customStretchTunings,
+            ...imported,
+          ]);
+      }
+      _showImportMessage('${file.name}: ${contents.count}');
+    } catch (error) {
+      _showImportMessage('$error');
+    }
+  }
+
+  void _showImportMessage(String message) {
+    if (!mounted) return;
+    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  void dispose() {
+    _openedFileSubscription?.cancel();
+    super.dispose();
   }
 
   @override
@@ -83,6 +213,7 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     final seedColor = useSystemColor ? systemAccentColor : null;
 
     return MaterialApp(
+      scaffoldMessengerKey: _messengerKey,
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx)?.appName ?? 'Tuner',
       debugShowCheckedModeBanner: false,
       theme: TunerTheme.light(seedColor: seedColor),
