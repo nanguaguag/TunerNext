@@ -220,7 +220,7 @@ void main() {
     );
 
     test(
-      'TunerController.resetAllSettings restores rootNote, instrument, and clears custom lists',
+      'TunerController.resetAllSettings restores settings and preserves custom assets',
       () async {
         final prefs = AppPreferences()
           ..rootNote = const MusicalNote(base: BaseNote.f, octave: 4)
@@ -279,15 +279,44 @@ void main() {
         );
         expect(after.referenceFrequency, 440.0);
         expect(after.currentInstrument, PredefinedInstruments.guitarStandard);
-        expect(after.customInstruments, isEmpty);
-        expect(after.customTemperaments, isEmpty);
-        expect(after.customStretchTunings, isEmpty);
+        expect(after.customInstruments.single.name, 'Custom Harp');
+        expect(after.customTemperaments.single.name, 'Custom 5');
+        expect(after.customStretchTunings.single.name, 'Custom Stretch');
         expect(
           after.currentTemperament.name,
           PredefinedTemperaments.edo12().name,
         );
         expect(after.preferences.pureBlack, isFalse);
         expect(after.preferences.displayOnLockScreen, isFalse);
+
+        final stored = await SharedPreferences.getInstance();
+        expect(stored.getString('pref_custom_instruments_data'), isNotEmpty);
+        expect(stored.getString('pref_custom_temperaments_scl'), isNotEmpty);
+        expect(
+          stored.getString('pref_custom_stretch_tunings_data'),
+          isNotEmpty,
+        );
+
+        final restarted = ProviderContainer();
+        addTearDown(restarted.dispose);
+        final restartedNotifier = restarted.read(
+          tunerControllerProvider.notifier,
+        );
+        restartedNotifier.initializeWithPreferences(
+          AppPreferences(),
+          startAudio: false,
+        );
+        await restartedNotifier.loadCustomInstruments();
+        await restartedNotifier.loadCustomTemperaments();
+        await restartedNotifier.loadCustomStretchTunings();
+        final restored = restarted.read(tunerControllerProvider);
+        expect(restored.customInstruments.single.name, 'Custom Harp');
+        expect(restored.customTemperaments.single.name, 'Custom 5');
+        expect(restored.customStretchTunings.single.name, 'Custom Stretch');
+        expect(
+          restored.currentInstrument,
+          PredefinedInstruments.guitarStandard,
+        );
       },
     );
 

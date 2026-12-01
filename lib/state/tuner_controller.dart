@@ -214,15 +214,12 @@ class TunerController extends Notifier<TunerAppState> {
     }
   }
 
-  /// Resets all preferences, active temperament/root/reference/instrument, and custom lists.
+  /// Resets preferences and active selections while preserving user-created assets.
   Future<void> resetAllSettings() async {
     await state.preferences.resetToDefaults();
     try {
       final sp = await SharedPreferences.getInstance();
-      await sp.remove(_kCustomInstrumentsKey);
       await sp.remove(_kCurrentInstrumentIdKey);
-      await sp.remove(_kCustomTemperamentsKey);
-      await sp.remove(_kCustomStretchTuningsKey);
     } catch (_) {}
 
     const defaultInstrument = PredefinedInstruments.guitarStandard;
@@ -249,11 +246,8 @@ class TunerController extends Notifier<TunerAppState> {
     );
     state = state.copyWith(
       currentInstrument: defaultInstrument,
-      customInstruments: const [],
       currentTemperament: defaultTemp,
-      customTemperaments: const [],
       currentStretchTuning: defaultStretch,
-      customStretchTunings: const [],
       preferFlat: state.preferences.preferFlat,
       referenceFrequency: state.preferences.referenceFrequency,
       referenceNote: state.preferences.referenceNote,
