@@ -72,6 +72,13 @@ void main() {
   });
 
   group('Slice D: Staff Engine Fixes', () {
+    test('staff position follows the sounding octave offset', () {
+      const offsetC = MusicalNote(base: BaseNote.c, octave: 4, octaveOffset: 1);
+      const c5 = MusicalNote(base: BaseNote.c, octave: 5);
+      expect(offsetC.effectiveOctave, c5.effectiveOctave);
+      expect(staffPosition(offsetC), staffPosition(c5));
+    });
+
     test(
       'STAFF-P0-2: SvgPathParser terminates cleanly on numbers trailing Z/z',
       () {

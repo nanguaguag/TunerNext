@@ -246,7 +246,7 @@ MusicalNote _switchEnharmonic(MusicalNote note) {
 
 /// Diatonic position of a note on the staff, with C0 = 0.
 int staffPosition(MusicalNote note) {
-  return 7 * note.octave + note.base.index;
+  return 7 * note.effectiveOctave + note.base.index;
 }
 
 /// Note placement on the staff, shifting octaves when out of visible range.
