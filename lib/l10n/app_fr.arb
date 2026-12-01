@@ -375,6 +375,7 @@
   "scientificModeDesc": "Activer les vues spectre FFT et autocorrélation",
   "numMovingAverageDesc": "Taille du tampon de lissage par moyenne mobile",
   "windowSizeDesc": "Longueur du tampon d'analyse en échantillons",
+  "pitchSearchFloor": "Limite basse de recherche",
   "overlapDesc": "Chevauchement entre fenêtres d'analyse consécutives",
   "pitchHistoryDurationDesc": "Fenêtre temporelle affichée sur l'historique",
   "jumpToNewPitchDirect": "Sauter directement à la nouvelle hauteur",

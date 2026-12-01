@@ -1298,6 +1298,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get windowSizeDesc => 'Länge des Analysepuffers in Abtastwerten';
 
   @override
+  String get pitchSearchFloor => 'Suchuntergrenze';
+
+  @override
   String get overlapDesc => 'Überlappung aufeinanderfolgender Analysefenster';
 
   @override

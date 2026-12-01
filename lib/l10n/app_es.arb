@@ -375,6 +375,7 @@
   "scientificModeDesc": "Habilitar vistas de espectro FFT y autocorrelación",
   "numMovingAverageDesc": "Muestras para el búfer de suavizado de media móvil",
   "windowSizeDesc": "Longitud del búfer de análisis en muestras",
+  "pitchSearchFloor": "Límite inferior de búsqueda",
   "overlapDesc": "Solapamiento consecutivo entre ventanas de análisis",
   "pitchHistoryDurationDesc": "Ventana temporal mostrada en el gráfico de historial",
   "jumpToNewPitchDirect": "Saltar directamente al nuevo tono",

@@ -1295,6 +1295,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get windowSizeDesc => 'Długość bufora analizy w próbkach';
 
   @override
+  String get pitchSearchFloor => 'Dolna granica wyszukiwania';
+
+  @override
   String get overlapDesc => 'Nakładanie kolejnych okien analizy';
 
   @override

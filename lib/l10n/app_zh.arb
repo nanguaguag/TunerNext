@@ -375,6 +375,7 @@
   "scientificModeDesc": "开启 FFT 频谱与自相关曲线分析视图",
   "numMovingAverageDesc": "多缓冲离群点平滑器的移动平均抽头数",
   "windowSizeDesc": "音频分析时窗样本长度",
+  "pitchSearchFloor": "搜索下限",
   "overlapDesc": "连续音频分析帧之间的重叠率",
   "pitchHistoryDurationDesc": "音高历史波形图展示的时间窗口",
   "jumpToNewPitchDirect": "直接跳转到新识别的音高",

@@ -375,6 +375,7 @@
   "scientificModeDesc": "FFT-spektrum és autokorrelációs nézet engedélyezése",
   "numMovingAverageDesc": "Minták száma a mozgóátlag-pufferben",
   "windowSizeDesc": "Elemzési puffer hossza mintákban",
+  "pitchSearchFloor": "Keresési alsó határ",
   "overlapDesc": "Egymást követő elemzési ablakok átfedése",
   "pitchHistoryDurationDesc": "A hangmagasság-előzmény grafikon időablaka",
   "jumpToNewPitchDirect": "Azonnali ugrás az új hangra",

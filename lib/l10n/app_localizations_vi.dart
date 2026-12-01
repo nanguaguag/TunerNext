@@ -1291,6 +1291,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get windowSizeDesc => 'Độ dài bộ đệm phân tích tính theo mẫu';
 
   @override
+  String get pitchSearchFloor => 'Giới hạn tìm kiếm dưới';
+
+  @override
   String get overlapDesc => 'Độ chồng lấp giữa các cửa sổ phân tích liên tiếp';
 
   @override

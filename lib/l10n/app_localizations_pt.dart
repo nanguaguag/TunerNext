@@ -1293,6 +1293,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get windowSizeDesc => 'Comprimento do buffer de análise em amostras';
 
   @override
+  String get pitchSearchFloor => 'Limite inferior da busca';
+
+  @override
   String get overlapDesc =>
       'Sobreposição entre janelas de análise consecutivas';
 

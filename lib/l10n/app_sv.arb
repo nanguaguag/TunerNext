@@ -375,6 +375,7 @@
   "scientificModeDesc": "Aktivera vyer för FFT-spektrum och autokorrelation",
   "numMovingAverageDesc": "Antal prover i utjämningsbufferten",
   "windowSizeDesc": "Analysbuffertens längd i samplingar",
+  "pitchSearchFloor": "Nedre sökgräns",
   "overlapDesc": "Överlappning mellan på varandra följande analysfönster",
   "pitchHistoryDurationDesc": "Tidsfönster i tonhöjdshistorikdiagrammet",
   "jumpToNewPitchDirect": "Hoppa direkt till ny tonhöjd",

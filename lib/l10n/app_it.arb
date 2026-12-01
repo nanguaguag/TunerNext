@@ -375,6 +375,7 @@
   "scientificModeDesc": "Abilita spettro FFT e viste di autocorrelazione",
   "numMovingAverageDesc": "Campioni per il buffer di smussamento a media mobile",
   "windowSizeDesc": "Lunghezza del buffer di analisi in campioni",
+  "pitchSearchFloor": "Limite inferiore di ricerca",
   "overlapDesc": "Sovrapposizione tra finestre di analisi consecutive",
   "pitchHistoryDurationDesc": "Finestra temporale mostrata sul grafico della cronologia",
   "jumpToNewPitchDirect": "Salta subito alla nuova altezza",

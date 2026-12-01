@@ -375,6 +375,7 @@
   "scientificModeDesc": "FFTスペクトルと自己相関ビューを有効化",
   "numMovingAverageDesc": "移動平均平滑化バッファのフレーム数",
   "windowSizeDesc": "解析バッファのサンプル長",
+  "pitchSearchFloor": "検索下限",
   "overlapDesc": "連続する解析フレームの重複率",
   "pitchHistoryDurationDesc": "ピッチ履歴グラフに表示する時間幅",
   "jumpToNewPitchDirect": "新しい音高へ即座に切り替え",

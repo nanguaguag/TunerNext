@@ -1293,6 +1293,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get windowSizeDesc => 'Analysbuffertens längd i samplingar';
 
   @override
+  String get pitchSearchFloor => 'Nedre sökgräns';
+
+  @override
   String get overlapDesc =>
       'Överlappning mellan på varandra följande analysfönster';
 

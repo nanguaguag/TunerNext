@@ -1296,6 +1296,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get windowSizeDesc => 'Elemzési puffer hossza mintákban';
 
   @override
+  String get pitchSearchFloor => 'Keresési alsó határ';
+
+  @override
   String get overlapDesc => 'Egymást követő elemzési ablakok átfedése';
 
   @override

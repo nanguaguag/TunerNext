@@ -15,6 +15,38 @@ void main() {
       SharedPreferences.setMockInitialValues({});
     });
 
+    testWidgets('window slider shows the live pYIN search floor at 48 kHz', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 3600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final pref = AppPreferences()
+        ..pitchAlgorithm = PitchAlgorithm.pyin
+        ..windowSizeExponent = 12;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: PreferencesScreen(preferences: pref, sampleRate: 48000),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Search floor 23.5 Hz @ 48000 Hz'),
+        findsOneWidget,
+      );
+
+      pref.setWindowSizeExponent(11);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Search floor 47.0 Hz @ 48000 Hz'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('temperament selection forwards the selected stable ID', (
       tester,
     ) async {

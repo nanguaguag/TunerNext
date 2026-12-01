@@ -1294,6 +1294,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get windowSizeDesc => 'Analysis buffer sample length';
 
   @override
+  String get pitchSearchFloor => 'Search floor';
+
+  @override
   String get overlapDesc => 'Consecutive analysis frame overlap';
 
   @override

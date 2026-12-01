@@ -1291,6 +1291,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get windowSizeDesc => 'Délka analytického okna ve vzorcích';
 
   @override
+  String get pitchSearchFloor => 'Dolní mez hledání';
+
+  @override
   String get overlapDesc => 'Překrytí po sobě jdoucích oken analýzy';
 
   @override

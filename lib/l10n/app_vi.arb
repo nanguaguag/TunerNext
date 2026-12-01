@@ -375,6 +375,7 @@
   "scientificModeDesc": "Bật chế độ xem phổ FFT và tự tương quan",
   "numMovingAverageDesc": "Số khung trong bộ đệm làm mượt trung bình trượt",
   "windowSizeDesc": "Độ dài bộ đệm phân tích tính theo mẫu",
+  "pitchSearchFloor": "Giới hạn tìm kiếm dưới",
   "overlapDesc": "Độ chồng lấp giữa các cửa sổ phân tích liên tiếp",
   "pitchHistoryDurationDesc": "Khung thời gian hiển thị trên biểu đồ lịch sử cao độ",
   "jumpToNewPitchDirect": "Chuyển thẳng sang cao độ mới",

@@ -656,6 +656,7 @@
   "scientificModeDesc": "Enable FFT spectrum and correlation analysis views",
   "numMovingAverageDesc": "Taps for outlier-removing smoothing buffer",
   "windowSizeDesc": "Analysis buffer sample length",
+  "pitchSearchFloor": "Search floor",
   "overlapDesc": "Consecutive analysis frame overlap",
   "pitchHistoryDurationDesc": "Time window shown on pitch history plot",
   "jumpToNewPitchDirect": "Directly jump to new pitch result",

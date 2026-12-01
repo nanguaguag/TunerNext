@@ -111,6 +111,7 @@ class TunerHomeScreen extends ConsumerWidget {
             return PreferencesScreen(
               preferences: liveState.preferences,
               currentFrequency: liveState.currentFrequency,
+              sampleRate: liveState.sampleRate,
               customTemperaments: liveState.customTemperaments,
               selectedTemperament: liveState.currentTemperament,
               customStretchTunings: liveState.customStretchTunings,

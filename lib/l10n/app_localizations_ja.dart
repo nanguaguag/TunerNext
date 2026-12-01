@@ -1276,6 +1276,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get windowSizeDesc => '解析バッファのサンプル長';
 
   @override
+  String get pitchSearchFloor => '検索下限';
+
+  @override
   String get overlapDesc => '連続する解析フレームの重複率';
 
   @override

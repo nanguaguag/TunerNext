@@ -375,6 +375,7 @@
   "scientificModeDesc": "Увімкнути перегляд спектра FFT та автокореляції",
   "numMovingAverageDesc": "Кількість відліків буфера ковзного середнього",
   "windowSizeDesc": "Розмір буфера аналізу у відліках",
+  "pitchSearchFloor": "Нижня межа пошуку",
   "overlapDesc": "Перекриття послідовних вікон аналізу",
   "pitchHistoryDurationDesc": "Часове вікно на графіку історії висоти тону",
   "jumpToNewPitchDirect": "Миттєво переходити до нової висоти",

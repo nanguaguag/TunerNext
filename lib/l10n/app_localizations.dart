@@ -2379,6 +2379,12 @@ abstract class AppLocalizations {
   /// **'Analysis buffer sample length'**
   String get windowSizeDesc;
 
+  /// No description provided for @pitchSearchFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search floor'**
+  String get pitchSearchFloor;
+
   /// No description provided for @overlapDesc.
   ///
   /// In en, this message translates to:

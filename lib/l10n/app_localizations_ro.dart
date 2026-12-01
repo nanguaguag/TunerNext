@@ -1296,6 +1296,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get windowSizeDesc => 'Lungimea ferestrei de analiză în eșantioane';
 
   @override
+  String get pitchSearchFloor => 'Limita inferioară de căutare';
+
+  @override
   String get overlapDesc => 'Suprapunerea ferestrelor de analiză consecutive';
 
   @override

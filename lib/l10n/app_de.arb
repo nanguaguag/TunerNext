@@ -375,6 +375,7 @@
   "scientificModeDesc": "FFT-Spektrum- und Korrelationsanalyseansichten aktivieren",
   "numMovingAverageDesc": "Stützstellen für den Ausreißer-Glättungspuffer",
   "windowSizeDesc": "Länge des Analysepuffers in Abtastwerten",
+  "pitchSearchFloor": "Suchuntergrenze",
   "overlapDesc": "Überlappung aufeinanderfolgender Analysefenster",
   "pitchHistoryDurationDesc": "Im Tonhöhenverlauf angezeigtes Zeitfenster",
   "jumpToNewPitchDirect": "Direkt zum neuen Tonhöhenergebnis springen",

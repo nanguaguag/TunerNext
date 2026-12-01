@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/note_print_options.dart';
+import '../../dsp/pitch/pitch_search_range.dart';
 import '../../domain/stretch_tuning/predefined_stretch_tunings.dart';
 import '../../domain/stretch_tuning/stretch_tuning.dart';
 import '../../domain/temperaments/custom_temperament.dart';
@@ -30,6 +31,7 @@ class PreferencesScreen extends StatefulWidget {
     super.key,
     required this.preferences,
     this.currentFrequency,
+    this.sampleRate = 44100,
     this.detectedFrequencyListenable,
     this.onPreferencesChanged,
     this.customTemperaments = const [],
@@ -47,6 +49,7 @@ class PreferencesScreen extends StatefulWidget {
 
   final AppPreferences preferences;
   final double? currentFrequency;
+  final int sampleRate;
   final ValueListenable<double?>? detectedFrequencyListenable;
   final VoidCallback? onPreferencesChanged;
   final List<Temperament> customTemperaments;
@@ -635,7 +638,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           ),
           SliderPreference(
             title: l10n?.windowSize ?? 'FFT Window Size',
-            subtitle: l10n?.windowSizeDesc ?? 'Analysis buffer sample length',
+            subtitle:
+                '${l10n?.windowSizeDesc ?? 'Analysis buffer sample length'} · '
+                '${l10n?.pitchSearchFloor ?? 'Search floor'} '
+                '${PitchSearchRange.minimumFrequency(sampleRate: widget.sampleRate, windowSize: _pref.windowSize, algorithm: _pref.pitchAlgorithm, weighting: _pref.acousticWeighting).toStringAsFixed(1)} Hz '
+                '@ ${widget.sampleRate} Hz',
             valueLabel:
                 l10n?.samplesCount(_pref.windowSize) ??
                 '${_pref.windowSize} samples',

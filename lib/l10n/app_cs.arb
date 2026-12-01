@@ -375,6 +375,7 @@
   "scientificModeDesc": "Povolit zobrazení FFT spektra a autokorelace",
   "numMovingAverageDesc": "Počet vzorků pro klouzavé průměrování",
   "windowSizeDesc": "Délka analytického okna ve vzorcích",
+  "pitchSearchFloor": "Dolní mez hledání",
   "overlapDesc": "Překrytí po sobě jdoucích oken analýzy",
   "pitchHistoryDurationDesc": "Časové okno zobrazené v historii výšky tónu",
   "jumpToNewPitchDirect": "Okamžitě přejít na nový tón",

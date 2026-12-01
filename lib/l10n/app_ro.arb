@@ -375,6 +375,7 @@
   "scientificModeDesc": "Activează vederile de spectru FFT și autocorelare",
   "numMovingAverageDesc": "Număr de cadre pentru tamponul mediei mobile",
   "windowSizeDesc": "Lungimea ferestrei de analiză în eșantioane",
+  "pitchSearchFloor": "Limita inferioară de căutare",
   "overlapDesc": "Suprapunerea ferestrelor de analiză consecutive",
   "pitchHistoryDurationDesc": "Fereastra temporală afișată în graficul de istoric",
   "jumpToNewPitchDirect": "Salt direct la noua înălțime",

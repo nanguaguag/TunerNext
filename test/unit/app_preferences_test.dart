@@ -26,8 +26,8 @@ void main() {
       expect(pref.octaveNotation, 'Scientific');
       expect(pref.pitchAlgorithm, PitchAlgorithm.mpm);
       expect(pref.acousticWeighting, AcousticWeightingMode.none);
-      expect(pref.windowSize, 2048);
-      expect(pref.windowSizeExponent, 11);
+      expect(pref.windowSize, 4096);
+      expect(pref.windowSizeExponent, 12);
       expect(pref.windowingFunction, WindowingFunction.hanning);
       expect(pref.scientificMode, isFalse);
       expect(pref.displayOnLockScreen, isFalse);

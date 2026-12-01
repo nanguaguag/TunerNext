@@ -1297,6 +1297,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get windowSizeDesc => 'Longueur du tampon d\'analyse en échantillons';
 
   @override
+  String get pitchSearchFloor => 'Limite basse de recherche';
+
+  @override
   String get overlapDesc =>
       'Chevauchement entre fenêtres d\'analyse consécutives';
 

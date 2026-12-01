@@ -1295,6 +1295,9 @@ class AppLocalizationsUk extends AppLocalizations {
   String get windowSizeDesc => 'Розмір буфера аналізу у відліках';
 
   @override
+  String get pitchSearchFloor => 'Нижня межа пошуку';
+
+  @override
   String get overlapDesc => 'Перекриття послідовних вікон аналізу';
 
   @override

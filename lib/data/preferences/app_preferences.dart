@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/acoustic_constants.dart';
 import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/musical_note.dart';
 import '../../ui/staff/staff_models.dart';
@@ -126,7 +127,7 @@ class AppPreferences extends ChangeNotifier {
   bool scientificMode = false;
   int numMovingAverage = 3;
   String stretchTuningName = 'No Stretch Tuning';
-  int windowSizeExponent = 11; // 2^11 = 2048
+  int windowSizeExponent = AcousticConstants.defaultWindowSizeExponent;
   WindowingFunction windowingFunction = WindowingFunction.hanning;
   int overlapPercent = 50;
   double pitchHistoryDuration = 4.0;
@@ -177,7 +178,7 @@ class AppPreferences extends ChangeNotifier {
     scientificMode = false;
     numMovingAverage = 3;
     stretchTuningName = 'No Stretch Tuning';
-    windowSizeExponent = 11;
+    windowSizeExponent = AcousticConstants.defaultWindowSizeExponent;
     windowingFunction = WindowingFunction.hanning;
     overlapPercent = 50;
     pitchHistoryDuration = 4.0;
@@ -305,7 +306,9 @@ class AppPreferences extends ChangeNotifier {
     numMovingAverage = prefs.getInt(_kNumMovingAverage) ?? 3;
     stretchTuningName =
         prefs.getString(_kStretchTuningName) ?? 'No Stretch Tuning';
-    windowSizeExponent = prefs.getInt(_kWindowSizeExponent) ?? 11;
+    windowSizeExponent =
+        prefs.getInt(_kWindowSizeExponent) ??
+        AcousticConstants.defaultWindowSizeExponent;
 
     final winIndex = prefs.getInt(_kWindowingFunction);
     if (winIndex != null &&

@@ -605,6 +605,10 @@ class TunerDspPipeline {
         );
         final isSpectralLowerHarmonic =
             harmonicDisagreement && spectral.frequency < detection.frequency;
+        final confidentHigherFundamental =
+            isSpectralLowerHarmonic &&
+            detection.confidence >= 0.98 &&
+            detPeriodicity >= 0.95;
 
         final allowOverride =
             (spectral.frequency >= 400.0 &&
@@ -616,6 +620,7 @@ class TunerDspPipeline {
                 spectral.frequency > 200.0 &&
                 specPeriodicity >= minPeriodicity) ||
             (isSpectralLowerHarmonic &&
+                !confidentHigherFundamental &&
                 spectral.confidence >= 0.70 &&
                 specPeriodicity >= detPeriodicity - 0.05 &&
                 specPeriodicity >= minPeriodicity) ||

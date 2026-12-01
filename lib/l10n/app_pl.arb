@@ -375,6 +375,7 @@
   "scientificModeDesc": "Włącz widoki widma FFT i autokorelacji",
   "numMovingAverageDesc": "Liczba próbek bufora średniej ruchomej",
   "windowSizeDesc": "Długość bufora analizy w próbkach",
+  "pitchSearchFloor": "Dolna granica wyszukiwania",
   "overlapDesc": "Nakładanie kolejnych okien analizy",
   "pitchHistoryDurationDesc": "Okno czasowe na wykresie historii wysokości",
   "jumpToNewPitchDirect": "Skocz natychmiast do nowej wysokości",

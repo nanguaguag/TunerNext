@@ -1276,6 +1276,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get windowSizeDesc => '音频分析时窗样本长度';
 
   @override
+  String get pitchSearchFloor => '搜索下限';
+
+  @override
   String get overlapDesc => '连续音频分析帧之间的重叠率';
 
   @override
