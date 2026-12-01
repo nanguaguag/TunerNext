@@ -441,6 +441,9 @@ class TunerController extends Notifier<TunerAppState> {
       estimatedInharmonicity: detectedFreq != null
           ? result.estimatedInharmonicity
           : 0.0,
+      pitchAlgorithm: result.algorithm,
+      estimateSource: result.estimateSource,
+      phaseRefined: result.phaseRefined,
       sampleRate: result.sampleRate ?? _audioCoordinator.sampleRate,
       frameSeq: state.frameSeq + 1,
       isAudioRunning: _audioCoordinator.isRunning,

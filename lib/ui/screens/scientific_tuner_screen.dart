@@ -5,6 +5,7 @@ import '../../audio/audio_source_interface.dart';
 import '../../core/theme/tuner_colors.dart';
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/instruments/instrument.dart';
+import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
 import '../../domain/models/tuning_state.dart';
@@ -12,6 +13,7 @@ import '../../domain/stretch_tuning/stretch_tuning.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
+import '../../dsp/pipeline/tuner_dsp_pipeline.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/audio_error_banner.dart';
 import '../common/quick_settings_bar.dart';
@@ -55,6 +57,9 @@ class ScientificTunerScreen extends StatefulWidget {
     this.frequencyPlotData,
     this.harmonicFrequencies,
     this.estimatedInharmonicity = 0.0,
+    this.pitchAlgorithm,
+    this.estimateSource = PitchEstimateSource.selected,
+    this.phaseRefined = false,
     this.correlationPlotData,
     this.correlationPlotDataYZeroPosition = 0.5,
     this.pitchHistoryState,
@@ -124,6 +129,28 @@ class ScientificTunerScreen extends StatefulWidget {
   final LineCoordinates? frequencyPlotData;
   final List<double>? harmonicFrequencies;
   final double estimatedInharmonicity;
+  final PitchAlgorithm? pitchAlgorithm;
+  final PitchEstimateSource estimateSource;
+  final bool phaseRefined;
+
+  String get pitchSourceLabel {
+    final selected = switch (pitchAlgorithm) {
+      PitchAlgorithm.mpm => 'MPM',
+      PitchAlgorithm.twm => 'TWM',
+      PitchAlgorithm.classic => 'Classic',
+      PitchAlgorithm.hybridJacobsen => 'Hybrid',
+      PitchAlgorithm.pyin => 'pYIN',
+      null => '',
+    };
+    final source = switch (estimateSource) {
+      PitchEstimateSource.selected => selected,
+      PitchEstimateSource.mpmBassFallback => '$selected → MPM',
+      PitchEstimateSource.twmOverride => '$selected → TWM',
+      PitchEstimateSource.twmBlend => '$selected + TWM',
+    };
+    return phaseRefined ? '$source · phase' : source;
+  }
+
   final LineCoordinates? correlationPlotData;
   final double correlationPlotDataYZeroPosition;
   final PitchHistoryState? pitchHistoryState;
@@ -428,6 +455,16 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            if (widget.currentFrequency != null &&
+                widget.pitchAlgorithm != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  widget.pitchSourceLabel,
+                  key: const ValueKey('pitch_estimate_source'),
+                  style: theme.textTheme.labelSmall,
+                ),
+              ),
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(

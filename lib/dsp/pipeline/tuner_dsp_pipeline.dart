@@ -17,6 +17,9 @@ import '../pitch/pitch_detector_interface.dart';
 import '../pitch/pyin_pitch_detector.dart';
 import '../pitch/two_way_mismatch.dart';
 
+/// Records which engine supplied the accepted pitch before temporal smoothing.
+enum PitchEstimateSource { selected, mpmBassFallback, twmOverride, twmBlend }
+
 /// Encapsulates the output of a single analysis frame processed by [TunerDspPipeline].
 class TunerPipelineResult {
   const TunerPipelineResult({
@@ -30,6 +33,7 @@ class TunerPipelineResult {
     this.harmonicFrequencies = const [],
     this.estimatedInharmonicity = 0.0,
     this.phaseRefined = false,
+    this.estimateSource = PitchEstimateSource.selected,
   });
 
   /// Raw instantaneous frequency in Hertz detected by the underlying engine.
@@ -61,6 +65,7 @@ class TunerPipelineResult {
 
   /// True when Hybrid accepted a two-frame phase-vocoder estimate.
   final bool phaseRefined;
+  final PitchEstimateSource estimateSource;
 
   /// Silent / unvoiced result constant.
   static const silence = TunerPipelineResult(
@@ -556,6 +561,7 @@ class TunerDspPipeline {
       frequencyMax: frequencyMax,
       weighting: _weighting,
     );
+    var estimateSource = PitchEstimateSource.selected;
 
     if (algorithm == PitchAlgorithm.twm) {
       final subRayleighLimit = 2.5 * sampleRate / frameSize;
@@ -581,6 +587,7 @@ class TunerDspPipeline {
             fallback.frequency > 0 &&
             fallback.frequency < subRayleighLimit) {
           detection = fallback;
+          estimateSource = PitchEstimateSource.mpmBassFallback;
         }
       }
     }
@@ -679,6 +686,9 @@ class TunerDspPipeline {
               (1 - weight) * math.log(detection.frequency) +
                   weight * math.log(spectral.frequency),
             );
+            estimateSource = PitchEstimateSource.twmBlend;
+          } else {
+            estimateSource = PitchEstimateSource.twmOverride;
           }
           detection = PitchDetectionResult(
             frequency: refined,
@@ -787,6 +797,7 @@ class TunerDspPipeline {
       harmonicFrequencies: harmonicFreqs,
       estimatedInharmonicity: estimatedB,
       phaseRefined: _phaseRefinedThisFrame,
+      estimateSource: estimateSource,
     );
   }
 

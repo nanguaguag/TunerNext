@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Color;
 
 import '../audio/audio_source_interface.dart';
+import '../domain/models/dsp_enums.dart';
+import '../dsp/pipeline/tuner_dsp_pipeline.dart';
 import '../data/preferences/app_preferences.dart';
 import '../domain/instruments/instrument.dart';
 import '../domain/instruments/predefined_instruments.dart';
@@ -44,6 +46,9 @@ class TunerAppState {
     this.correlationPlotDataYZeroPosition = 0.5,
     this.harmonicFrequencies,
     this.estimatedInharmonicity = 0.0,
+    this.pitchAlgorithm,
+    this.estimateSource = PitchEstimateSource.selected,
+    this.phaseRefined = false,
     this.sampleRate = 44100,
     this.frameSeq = 0,
     this.isAudioRunning = false,
@@ -110,6 +115,9 @@ class TunerAppState {
   final double correlationPlotDataYZeroPosition;
   final List<double>? harmonicFrequencies;
   final double estimatedInharmonicity;
+  final PitchAlgorithm? pitchAlgorithm;
+  final PitchEstimateSource estimateSource;
+  final bool phaseRefined;
   final int sampleRate;
   final int frameSeq;
   final bool isAudioRunning;
@@ -154,6 +162,9 @@ class TunerAppState {
     double? correlationPlotDataYZeroPosition,
     List<double>? harmonicFrequencies,
     double? estimatedInharmonicity,
+    PitchAlgorithm? pitchAlgorithm,
+    PitchEstimateSource? estimateSource,
+    bool? phaseRefined,
     int? sampleRate,
     int? frameSeq,
     bool? isAudioRunning,
@@ -198,6 +209,9 @@ class TunerAppState {
       harmonicFrequencies: harmonicFrequencies ?? this.harmonicFrequencies,
       estimatedInharmonicity:
           estimatedInharmonicity ?? this.estimatedInharmonicity,
+      pitchAlgorithm: pitchAlgorithm ?? this.pitchAlgorithm,
+      estimateSource: estimateSource ?? this.estimateSource,
+      phaseRefined: phaseRefined ?? this.phaseRefined,
       sampleRate: sampleRate ?? this.sampleRate,
       frameSeq: frameSeq ?? this.frameSeq,
       isAudioRunning: isAudioRunning ?? this.isAudioRunning,

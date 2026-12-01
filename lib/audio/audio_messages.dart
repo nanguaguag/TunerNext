@@ -114,6 +114,8 @@ class AudioAnalysisResult extends WorkerToMainMessage {
     this.correlationZeroPosition = 0.5,
     this.harmonicFrequencies,
     this.estimatedInharmonicity = 0.0,
+    this.estimateSource = PitchEstimateSource.selected,
+    this.phaseRefined = false,
     this.timestampMicros,
   });
 
@@ -137,6 +139,8 @@ class AudioAnalysisResult extends WorkerToMainMessage {
       rms: pipelineResult.rms,
       isSilence: pipelineResult.isSilence,
       algorithm: pipelineResult.algorithm,
+      estimateSource: pipelineResult.estimateSource,
+      phaseRefined: pipelineResult.phaseRefined,
       executionLatency: pipelineResult.executionTime,
       sampleRate: sampleRate,
       waveformSnapshot: waveformSnapshot,
@@ -169,6 +173,8 @@ class AudioAnalysisResult extends WorkerToMainMessage {
 
   /// Detection engine algorithm applied.
   final PitchAlgorithm algorithm;
+  final PitchEstimateSource estimateSource;
+  final bool phaseRefined;
 
   /// Wall-clock latency taken by DSP pipeline on the worker thread.
   final Duration executionLatency;
