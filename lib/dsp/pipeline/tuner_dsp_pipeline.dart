@@ -29,6 +29,7 @@ class TunerPipelineResult {
     required this.executionTime,
     this.harmonicFrequencies = const [],
     this.estimatedInharmonicity = 0.0,
+    this.phaseRefined = false,
   });
 
   /// Raw instantaneous frequency in Hertz detected by the underlying engine.
@@ -57,6 +58,9 @@ class TunerPipelineResult {
 
   /// Auto-estimated Fletcher string stiffness coefficient $B \ge 0$.
   final double estimatedInharmonicity;
+
+  /// True when Hybrid accepted a two-frame phase-vocoder estimate.
+  final bool phaseRefined;
 
   /// Silent / unvoiced result constant.
   static const silence = TunerPipelineResult(
@@ -236,6 +240,10 @@ class TunerDspPipeline {
   FrequencySpectrum? _harmonicsSpectrum;
   FFT? _jacobsenFft;
   FrequencySpectrum? _jacobsenSpectrum;
+  FrequencySpectrum? _previousPhaseSpectrum;
+  int? _previousPhaseFrameStart;
+  int? _previousPhaseSampleRate;
+  bool _phaseRefinedThisFrame = false;
   final PitchMedianFilter _medianFilter;
   final OctaveJumpGate _octaveJumpGate;
   CentsPitchSmoother _smoother;
@@ -270,6 +278,7 @@ class TunerDspPipeline {
     );
     _jacobsenFft = null;
     _jacobsenSpectrum = null;
+    _previousPhaseSpectrum = null;
     _harmonicsSpectrum = null;
     reset();
   }
@@ -278,6 +287,7 @@ class TunerDspPipeline {
   void setWindowingFunction(WindowingFunction func) {
     if (_windowingFunction != func) {
       _windowingFunction = func;
+      _previousPhaseSpectrum = null;
       _twmDetector = TwoWayMismatchDetector(
         maxHarmonics: _twmDetector.maxHarmonics,
         inharmonicity: _twmDetector.inharmonicity,
@@ -410,6 +420,8 @@ class TunerDspPipeline {
     PitchDetectionResult coarse,
     Float32List samples,
     int sampleRate,
+    int hop,
+    int? frameStartSample,
   ) {
     if (coarse.isSilence ||
         coarse.frequency <= 0 ||
@@ -423,12 +435,30 @@ class TunerDspPipeline {
     }
     if (_jacobsenSpectrum!.df != sampleRate / n) {
       _jacobsenSpectrum = FrequencySpectrum(n ~/ 2 + 1, sampleRate / n);
+      _previousPhaseSpectrum = null;
     }
 
     // Jacobsen 3-bin estimator requires an unwindowed (rectangular) DFT.
     final spec = _jacobsenSpectrum!;
     _jacobsenFft!.fftReal(samples, spec.spectrum);
     spec.computeAmplitudeSpectrumSquared();
+
+    final phaseAvailable =
+        frameStartSample != null &&
+        _previousPhaseSpectrum != null &&
+        _previousPhaseSampleRate == sampleRate &&
+        _previousPhaseFrameStart != null &&
+        frameStartSample - _previousPhaseFrameStart! == hop;
+    final previous = phaseAvailable ? _previousPhaseSpectrum : null;
+    if (frameStartSample != null) {
+      final saved = FrequencySpectrum(spec.size, spec.df);
+      saved.spectrum.setAll(0, spec.spectrum);
+      _previousPhaseSpectrum = saved;
+      _previousPhaseFrameStart = frameStartSample;
+      _previousPhaseSampleRate = sampleRate;
+    } else {
+      _previousPhaseSpectrum = null;
+    }
 
     final df = spec.df;
     if (df <= 0) return coarse;
@@ -458,7 +488,9 @@ class TunerDspPipeline {
     }
 
     final estimator = AccurateSpectrumPeakFrequency(
-      spec1: spec,
+      spec1: previous ?? spec,
+      spec2: previous == null ? null : spec,
+      timeShiftBetweenSpecs: previous == null ? 0 : hop / sampleRate,
       useJacobsen: true,
     );
     final refinedFreq = estimator.getFrequency(bestBin);
@@ -473,6 +505,7 @@ class TunerDspPipeline {
     if (centsDiff > 45.0) {
       return coarse;
     }
+    _phaseRefinedThisFrame = previous != null;
     return PitchDetectionResult(
       frequency: refinedFreq,
       periodSamples: sampleRate / refinedFreq,
@@ -492,8 +525,10 @@ class TunerDspPipeline {
     Float32List samples, {
     required int sampleRate,
     int? hopSize,
+    int? frameStartSample,
   }) {
     final stopwatch = Stopwatch()..start();
+    _phaseRefinedThisFrame = false;
 
     final hop = hopSize ?? math.max(1, frameSize ~/ 4);
     if (samples.length < frameSize || sampleRate <= 0 || hop <= 0) {
@@ -555,6 +590,8 @@ class TunerDspPipeline {
         detection,
         _signalQuality.samples,
         sampleRate,
+        hop,
+        frameStartSample,
       );
     }
 
@@ -749,6 +786,7 @@ class TunerDspPipeline {
       executionTime: stopwatch.elapsed,
       harmonicFrequencies: harmonicFreqs,
       estimatedInharmonicity: estimatedB,
+      phaseRefined: _phaseRefinedThisFrame,
     );
   }
 
@@ -769,6 +807,10 @@ class TunerDspPipeline {
 
   /// Resets all internal detector states, filters, and smoothing buffers.
   void reset() {
+    _previousPhaseSpectrum = null;
+    _previousPhaseFrameStart = null;
+    _previousPhaseSampleRate = null;
+    _phaseRefinedThisFrame = false;
     _classicDetector.reset();
     _mpmDetector.reset();
     _twmDetector.reset();

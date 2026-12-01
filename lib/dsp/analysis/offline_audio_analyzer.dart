@@ -244,6 +244,7 @@ class OfflineAudioAnalyzer {
         frame,
         sampleRate: sampleRate,
         hopSize: stride,
+        frameStartSample: validSamples == windowSize ? offset : null,
       );
 
       Float32List? spectrumAmps;

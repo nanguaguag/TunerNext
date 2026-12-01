@@ -113,6 +113,8 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
         ringBuffer.write(message.samples);
 
         while (ringBuffer.canReadWindow(currentWindowSize)) {
+          final frameStartSample =
+              ringBuffer.totalSamplesWritten - ringBuffer.availableSamples;
           final readCount = ringBuffer.read(
             analysisBuffer,
             windowSize: currentWindowSize,
@@ -125,6 +127,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
             analysisBuffer,
             sampleRate: currentSampleRate,
             hopSize: currentStride,
+            frameStartSample: frameStartSample,
           );
 
           Float32List? snapshot;
