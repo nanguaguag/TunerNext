@@ -214,12 +214,16 @@ class TunerHomeScreen extends ConsumerWidget {
           final livePrintOpts = consumerRef.watch(
             tunerControllerProvider.select((s) => s.notePrintOptions),
           );
+          final liveTemperament = consumerRef.watch(
+            tunerControllerProvider.select((s) => s.currentTemperament),
+          );
           return ReferenceNoteDialog(
             initialNote: liveNote,
             initialFrequency: liveRefFreq,
             detectedFrequency: liveFreq,
             preferFlat: livePreferFlat,
             notePrintOptions: livePrintOpts,
+            temperament: liveTemperament,
             onConfirm: (MusicalNote note, double freq) {
               consumerRef
                   .read(tunerControllerProvider.notifier)

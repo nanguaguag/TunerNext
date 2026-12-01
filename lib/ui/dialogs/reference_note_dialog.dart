@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../domain/models/musical_note.dart';
 import '../../domain/models/note_print_options.dart';
+import '../../domain/temperaments/temperament.dart';
+import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Modal dialog for configuring the reference musical note and reference frequency standard.
@@ -17,6 +19,7 @@ class ReferenceNoteDialog extends StatefulWidget {
     this.detectedFrequencyListenable,
     this.preferFlat = false,
     this.notePrintOptions = const NotePrintOptions(),
+    this.temperament,
     required this.onConfirm,
     this.onDismiss,
     this.asPage = false,
@@ -40,6 +43,9 @@ class ReferenceNoteDialog extends StatefulWidget {
   /// Active notation display preferences.
   final NotePrintOptions notePrintOptions;
 
+  /// Active scale used to populate the selectable reference notes.
+  final Temperament? temperament;
+
   /// Whether to render as a full-screen page instead of a modal dialog.
   final bool asPage;
 
@@ -57,13 +63,24 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   late MusicalNote _selectedNote;
   late TextEditingController _frequencyController;
   late int _selectedOctave;
+  FrequencyToNoteConverter? _converter;
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
     _selectedNote = widget.initialNote;
-    _selectedOctave = widget.initialNote.octave;
+    if (widget.temperament != null) {
+      _converter = FrequencyToNoteConverter(
+        referenceNote: widget.initialNote,
+        referenceFrequency: widget.initialFrequency,
+        temperament: widget.temperament,
+      );
+      if (_converter!.getNoteIndex(_selectedNote) == null) {
+        _selectedNote = _converter!.frequencyToNote(widget.initialFrequency);
+      }
+    }
+    _selectedOctave = _selectedNote.effectiveOctave;
     _frequencyController = TextEditingController(
       text: widget.initialFrequency.toString(),
     );
@@ -75,7 +92,22 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
     super.dispose();
   }
 
-  List<MusicalNote> _chromaticNotesForOctave(int octave) {
+  List<MusicalNote> _notesForOctave(int octave) {
+    final converter = _converter;
+    if (converter != null) {
+      return [
+        for (
+          var index = converter.scaleFrequencies.indexStart;
+          index < converter.scaleFrequencies.indexEnd;
+          index++
+        )
+          if (converter
+                  .getNoteOfIndex(index, preferSharp: !widget.preferFlat)
+                  .effectiveOctave ==
+              octave)
+            converter.getNoteOfIndex(index, preferSharp: !widget.preferFlat),
+      ];
+    }
     final cMidi = (octave + 1) * 12;
     return List<MusicalNote>.generate(
       12,
@@ -87,7 +119,18 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   }
 
   List<int> _octaveItems() {
-    final octaves = <int>{0, 1, 2, 3, 4, 5, 6, 7, 8, _selectedOctave};
+    final converter = _converter;
+    final octaves = converter == null
+        ? <int>{0, 1, 2, 3, 4, 5, 6, 7, 8, _selectedOctave}
+        : <int>{
+            _selectedOctave,
+            for (
+              var index = converter.scaleFrequencies.indexStart;
+              index < converter.scaleFrequencies.indexEnd;
+              index++
+            )
+              converter.getNoteOfIndex(index).effectiveOctave,
+          };
     final list = octaves.toList()..sort();
     return list;
   }
@@ -120,7 +163,10 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   void _setToDefault() {
     setState(() {
       _selectedNote = const MusicalNote(base: BaseNote.a, octave: 4);
-      _selectedOctave = 4;
+      if (_converter != null) {
+        _selectedNote = _converter!.frequencyToNote(440.0);
+      }
+      _selectedOctave = _selectedNote.effectiveOctave;
       _frequencyController.text = '440.0';
       _errorMessage = null;
     });
@@ -130,7 +176,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final chromaticNotes = _chromaticNotesForOctave(_selectedOctave);
+    final chromaticNotes = _notesForOctave(_selectedOctave);
     final selectedNoteLabel = widget.notePrintOptions.formatNote(
       _selectedNote,
       preferFlat: widget.preferFlat,
@@ -140,7 +186,7 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // 1. Reference Note Selection (12 Semitones across octaves 0..8)
+        // 1. Reference notes from the active scale and its available octaves.
         Row(
           children: [
             Expanded(
@@ -167,7 +213,14 @@ class _ReferenceNoteDialogState extends State<ReferenceNoteDialog> {
                 if (newOctave != null) {
                   setState(() {
                     _selectedOctave = newOctave;
-                    _selectedNote = _selectedNote.copyWith(octave: newOctave);
+                    final candidates = _notesForOctave(newOctave);
+                    if (candidates.isNotEmpty) {
+                      _selectedNote = candidates.firstWhere(
+                        (note) =>
+                            note.matches(_selectedNote, ignoreOctave: true),
+                        orElse: () => candidates.first,
+                      );
+                    }
                   });
                 }
               },

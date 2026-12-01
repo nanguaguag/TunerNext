@@ -220,6 +220,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                       widget.detectedFrequencyListenable,
                   preferFlat: _pref.preferFlat,
                   notePrintOptions: printOptions,
+                  temperament:
+                      widget.selectedTemperament ??
+                      PredefinedTemperaments.findByNameOrCustom(
+                        _pref.temperamentName,
+                        widget.customTemperaments,
+                        rootNote: _pref.rootNote,
+                      ),
                   asPage: asPage,
                   onConfirm: (n, f) {
                     _pref.setReferenceNote(n);
