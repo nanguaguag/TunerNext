@@ -124,6 +124,44 @@ void main() {
   });
 
   group('Slice A Coordinator Error Propagation & Reconfigure Tests', () {
+    test('worker configuration failure surfaces an actionable error', () async {
+      final coordinator = AudioPipelineCoordinator();
+      final prefs = AppPreferences();
+      final errorFuture = coordinator.errorStream
+          .where((error) => error is AudioProcessingFailedError)
+          .first;
+      await coordinator.start(preferences: prefs, forceMock: true);
+      prefs.windowSizeExponent = 0;
+      coordinator.reconfigure(prefs);
+
+      final error = await errorFuture.timeout(const Duration(seconds: 5));
+      expect(error, isA<AudioProcessingFailedError>());
+      expect(coordinator.isRunning, isFalse);
+      await coordinator.dispose();
+    });
+
+    test('live input without analysis frames triggers the watchdog', () async {
+      final driver = _CoordinatorFakeMicrophoneDriver();
+      final coordinator = AudioPipelineCoordinator(
+        analysisStallTimeout: const Duration(milliseconds: 120),
+        audioSourceFactory: (rate) => MicrophoneAudioSource(
+          driver: driver,
+          sampleRate: rate,
+          handleLifecycleEvents: false,
+        ),
+      );
+      final errorFuture = coordinator.errorStream
+          .where((error) => error is AudioProcessingFailedError)
+          .first;
+      await coordinator.start(preferences: AppPreferences());
+      expect(coordinator.isRunning, isTrue);
+
+      final error = await errorFuture.timeout(const Duration(seconds: 5));
+      expect(error, isA<AudioProcessingFailedError>());
+      expect(coordinator.isRunning, isFalse);
+      await coordinator.dispose();
+    });
+
     test(
       'permission denied emits PermissionDeniedError and does not fall back to mock audio',
       () async {

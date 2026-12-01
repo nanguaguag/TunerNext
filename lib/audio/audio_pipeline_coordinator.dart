@@ -23,6 +23,7 @@ class AudioPipelineCoordinator {
     this.audioSourceFactory,
     PermissionService? permissionService,
     this.silenceWatchdogSamples,
+    this.analysisStallTimeout = const Duration(seconds: 5),
   }) : _activeSampleRate = sampleRate,
        _permissionService =
            permissionService ?? const PluginPermissionService(),
@@ -38,7 +39,10 @@ class AudioPipelineCoordinator {
   /// Number of consecutive exact-zero samples before raising the hardware-mute watchdog warning.
   /// Defaults to 3 seconds at the active sample rate when null.
   final int? silenceWatchdogSamples;
+  final Duration analysisStallTimeout;
   AudioRingBuffer _waveRingBuffer;
+  Timer? _analysisStallTimer;
+  DateTime? _lastAnalysisAt;
 
   AudioProcessingIsolate? _isolate;
   AudioSource? _audioSource;
@@ -136,6 +140,31 @@ class AudioPipelineCoordinator {
     }
   }
 
+  void _failProcessing(String message) {
+    if (!_isRunning || _lastError is AudioProcessingFailedError) return;
+    _isRunning = false;
+    _setError(AudioProcessingFailedError(message));
+    unawaited(stop());
+  }
+
+  void _startAnalysisWatchdog() {
+    _analysisStallTimer?.cancel();
+    if (analysisStallTimeout <= Duration.zero) return;
+    _lastAnalysisAt = DateTime.now();
+    final interval = analysisStallTimeout < const Duration(seconds: 1)
+        ? analysisStallTimeout ~/ 2
+        : const Duration(seconds: 1);
+    _analysisStallTimer = Timer.periodic(interval, (_) {
+      if (_isRunning && _audioSource?.state == AudioSourceState.recording) {
+        final last = _lastAnalysisAt;
+        if (last != null &&
+            DateTime.now().difference(last) > analysisStallTimeout) {
+          _failProcessing('Audio analysis stopped producing frames');
+        }
+      }
+    });
+  }
+
   int _computeStride(AppPreferences preferences) {
     return (preferences.windowSize * (1.0 - preferences.overlapPercent / 100.0))
         .round()
@@ -200,6 +229,7 @@ class AudioPipelineCoordinator {
       _isolate = AudioProcessingIsolate();
       _workerErrorSubscription = _isolate!.errorStream.listen((msg) {
         debugPrint('Audio worker error: $msg');
+        _failProcessing(msg.error);
       });
       await _isolate!.start(
         sampleRate: sampleRate,
@@ -234,6 +264,7 @@ class AudioPipelineCoordinator {
       _resultSubscription = _isolate!.unthrottledResultStream.listen((
         AudioAnalysisResult result,
       ) {
+        _lastAnalysisAt = DateTime.now();
         if (!_analysisStreamController.isClosed) {
           _analysisStreamController.add(result);
         }
@@ -305,6 +336,7 @@ class AudioPipelineCoordinator {
           );
         } else if (sourceState == AudioSourceState.recording) {
           _isRunning = true;
+          _lastAnalysisAt = DateTime.now();
           _setError(null);
         }
       });
@@ -316,6 +348,7 @@ class AudioPipelineCoordinator {
 
       if (_audioSource?.state == AudioSourceState.recording) {
         _isRunning = true;
+        _startAnalysisWatchdog();
       } else {
         final startupError =
             _lastError ??
@@ -538,6 +571,9 @@ class AudioPipelineCoordinator {
   /// Gracefully stops audio capture and processing.
   Future<void> stop() async {
     _isRunning = false;
+    _analysisStallTimer?.cancel();
+    _analysisStallTimer = null;
+    _lastAnalysisAt = null;
     _consecutiveZeroSamples = 0;
     _setHardwareMuted(false);
     _clearCachedPreferences();

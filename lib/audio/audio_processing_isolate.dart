@@ -504,6 +504,11 @@ class AudioProcessingIsolate {
         workerReadyCompleter.completeError(
           StateError('Audio worker isolate exited before completing handshake'),
         );
+      } else if (!_isDisposed && !_errorController.isClosed) {
+        _isInitialized = false;
+        _errorController.add(
+          const WorkerErrorMessage('Audio analysis worker exited unexpectedly'),
+        );
       }
     });
 

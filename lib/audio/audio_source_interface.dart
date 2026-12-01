@@ -54,6 +54,15 @@ class AudioSourceClosedError extends AudioSourceError {
   String toString() => 'AudioSourceClosedError(${message ?? ''})';
 }
 
+/// The capture source is live but its analysis worker stopped producing frames.
+class AudioProcessingFailedError extends AudioSourceError {
+  const AudioProcessingFailedError([this.message]);
+  final String? message;
+
+  @override
+  String toString() => 'AudioProcessingFailedError(${message ?? ''})';
+}
+
 /// Abstraction layer decouples Flutter UI & DSP from concrete audio hardware plugins.
 abstract class AudioSource {
   /// Stream of raw PCM single-channel audio frames normalized to [-1.0, 1.0].

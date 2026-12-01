@@ -35,6 +35,8 @@ class AudioErrorActionButton extends StatelessWidget {
         message ?? 'Audio buffer overflow',
       AudioSourceClosedError(:final message) =>
         message ?? 'Audio source is closed',
+      AudioProcessingFailedError() =>
+        'Audio analysis stopped. Tap Retry to resume tuning.',
     };
   }
 
@@ -126,6 +128,8 @@ class AudioErrorBanner extends StatelessWidget {
         message ?? 'Audio buffer overflow',
       AudioSourceClosedError(:final message) =>
         message ?? 'Audio source is closed',
+      AudioProcessingFailedError() =>
+        'Audio analysis stopped. Tap Retry to resume tuning.',
     };
   }
 
