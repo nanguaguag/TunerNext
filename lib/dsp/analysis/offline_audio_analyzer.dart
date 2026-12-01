@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 import '../../domain/models/dsp_enums.dart';
@@ -7,6 +8,30 @@ import '../fft/fft.dart';
 import '../fft/power_spectrum.dart';
 import '../pipeline/tuner_dsp_pipeline.dart';
 import '../windowing/windowing.dart';
+
+void _offlineAnalysisEntry(
+  (SendPort, OfflineAnalysisResult Function()) request,
+) {
+  Isolate.exit(request.$1, request.$2());
+}
+
+class OfflineAnalysisCancelled implements Exception {
+  const OfflineAnalysisCancelled();
+}
+
+/// Stops a running background analysis isolate. A token is single-use.
+class OfflineAnalysisCancellation {
+  bool _cancelled = false;
+  void Function()? _cancelRunning;
+
+  bool get isCancelled => _cancelled;
+
+  void cancel() {
+    if (_cancelled) return;
+    _cancelled = true;
+    _cancelRunning?.call();
+  }
+}
 
 /// Single temporal snapshot in an offline audio analysis result.
 class AnalysisFrame {
@@ -131,29 +156,99 @@ class OfflineAudioAnalyzer {
     bool useMedianFilter = true,
     bool useOctaveJumpGate = true,
     bool includeSpectra = true,
+    OfflineAnalysisCancellation? cancellation,
   }) {
-    return Isolate.run(
-      () => _analyzeSync(
-        samples: samples,
-        sampleRate: sampleRate,
-        windowSize: windowSize,
-        stride: stride,
-        algorithm: algorithm,
-        weightingMode: weightingMode,
-        windowingFunction: windowingFunction,
-        sensitivity: sensitivity,
-        smootherOrder: smootherOrder,
-        numFaultyValues: numFaultyValues,
-        mpmCutoffClarity: mpmCutoffClarity,
-        mpmPeakThresholdRatio: mpmPeakThresholdRatio,
-        twmMaxHarmonics: twmMaxHarmonics,
-        twmInharmonicity: twmInharmonicity,
-        twmMaxMismatchError: twmMaxMismatchError,
-        useMedianFilter: useMedianFilter,
-        useOctaveJumpGate: useOctaveJumpGate,
-        includeSpectra: includeSpectra,
-      ),
+    if (sampleRate <= 0 || windowSize <= 0 || stride <= 0) {
+      return Future.error(const FormatException('Invalid analysis settings.'));
+    }
+    if (samples.lengthInBytes > 128 * 1024 * 1024) {
+      return Future.error(
+        const FormatException('Audio samples exceed 128 MiB.'),
+      );
+    }
+    final estimatedFrames = (samples.length / stride).ceil();
+    if (estimatedFrames > 100000) {
+      return Future.error(
+        const FormatException('Analysis exceeds 100000 frames.'),
+      );
+    }
+    if (includeSpectra &&
+        estimatedFrames * (windowSize + 2) * 4 > 64 * 1024 * 1024) {
+      return Future.error(
+        const FormatException('Spectral analysis exceeds 64 MiB.'),
+      );
+    }
+    OfflineAnalysisResult work() => _analyzeSync(
+      samples: samples,
+      sampleRate: sampleRate,
+      windowSize: windowSize,
+      stride: stride,
+      algorithm: algorithm,
+      weightingMode: weightingMode,
+      windowingFunction: windowingFunction,
+      sensitivity: sensitivity,
+      smootherOrder: smootherOrder,
+      numFaultyValues: numFaultyValues,
+      mpmCutoffClarity: mpmCutoffClarity,
+      mpmPeakThresholdRatio: mpmPeakThresholdRatio,
+      twmMaxHarmonics: twmMaxHarmonics,
+      twmInharmonicity: twmInharmonicity,
+      twmMaxMismatchError: twmMaxMismatchError,
+      useMedianFilter: useMedianFilter,
+      useOctaveJumpGate: useOctaveJumpGate,
+      includeSpectra: includeSpectra,
     );
+    if (cancellation == null) return Isolate.run(work);
+    return _runCancelable(work, cancellation);
+  }
+
+  static Future<OfflineAnalysisResult> _runCancelable(
+    OfflineAnalysisResult Function() work,
+    OfflineAnalysisCancellation cancellation,
+  ) {
+    if (cancellation.isCancelled) {
+      return Future.error(const OfflineAnalysisCancelled());
+    }
+    final resultPort = ReceivePort();
+    final errorPort = ReceivePort();
+    final completer = Completer<OfflineAnalysisResult>();
+    Isolate? worker;
+
+    void closePorts() {
+      resultPort.close();
+      errorPort.close();
+      cancellation._cancelRunning = null;
+    }
+
+    void fail(Object error) {
+      if (completer.isCompleted) return;
+      closePorts();
+      completer.completeError(error);
+    }
+
+    resultPort.listen((message) {
+      if (completer.isCompleted) return;
+      closePorts();
+      completer.complete(message as OfflineAnalysisResult);
+    });
+    errorPort.listen(
+      (message) => fail(StateError('Analysis isolate failed: $message')),
+    );
+    cancellation._cancelRunning = () {
+      worker?.kill(priority: Isolate.immediate);
+      fail(const OfflineAnalysisCancelled());
+    };
+    Isolate.spawn<(SendPort, OfflineAnalysisResult Function())>(
+      _offlineAnalysisEntry,
+      (resultPort.sendPort, work),
+      onError: errorPort.sendPort,
+    ).then((isolate) {
+      worker = isolate;
+      if (cancellation.isCancelled) {
+        isolate.kill(priority: Isolate.immediate);
+      }
+    }, onError: fail);
+    return completer.future;
   }
 
   static OfflineAnalysisResult _analyzeSync({

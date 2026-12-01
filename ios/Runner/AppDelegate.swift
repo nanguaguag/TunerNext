@@ -182,7 +182,7 @@ import UIKit
 
     var pcmData = Data()
     let maxPcmBytes = 128 * 1024 * 1024
-    while reader.status == .reading, pcmData.count < maxPcmBytes {
+    while reader.status == .reading {
       guard let sampleBuffer = output.copyNextSampleBuffer() else { break }
       if let blockBuffer = CMSampleBufferGetDataBuffer(sampleBuffer) {
         let len = CMBlockBufferGetDataLength(blockBuffer)
@@ -197,6 +197,13 @@ import UIKit
             )
           }
           if copyStatus == noErr {
+            if pcmData.count + len > maxPcmBytes {
+              throw NSError(
+                domain: "TunerAudioDecoder",
+                code: -5,
+                userInfo: [NSLocalizedDescriptionKey: "Decoded PCM exceeds 128 MiB"]
+              )
+            }
             pcmData.append(chunk)
           }
         }

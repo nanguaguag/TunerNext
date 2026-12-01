@@ -25,6 +25,7 @@ class DecodedAudio {
 
 /// Service capable of decoding WAV audio files and converting media files to PCM.
 class AudioFileLoader {
+  static const int maxDecodedPcmBytes = 128 * 1024 * 1024;
   const AudioFileLoader();
 
   /// Maximum file size permitted for offline loading (100 MB) to guard against OOM.
@@ -327,6 +328,9 @@ class AudioFileLoader {
     Uint8List pcm16Bytes,
     int sampleRate,
   ) {
+    if (pcm16Bytes.lengthInBytes > maxDecodedPcmBytes) {
+      throw const FormatException('Decoded PCM exceeds 128 MiB.');
+    }
     if (sampleRate <= 0) {
       throw FormatException('Invalid sample rate from decoder: $sampleRate');
     }
@@ -463,6 +467,9 @@ class AudioFileLoader {
     final tempFile = File(tempWavPath);
     if (await tempFile.exists()) {
       try {
+        if (await tempFile.length() > maxDecodedPcmBytes) {
+          throw const FormatException('Decoded audio exceeds 128 MiB.');
+        }
         final bytes = await tempFile.readAsBytes();
         return decodeWavBytes(bytes);
       } finally {

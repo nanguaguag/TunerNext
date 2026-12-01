@@ -425,6 +425,8 @@ class TunerHomeScreen extends ConsumerWidget {
     final choice = files.first.path!;
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context) ?? outerL10n;
+    final cancellation = OfflineAnalysisCancellation();
+    var cancelled = false;
 
     showDialog<void>(
       context: context,
@@ -442,6 +444,14 @@ class TunerHomeScreen extends ConsumerWidget {
                   l10n?.decodingAnalyzingAudio ??
                       'Decoding and analyzing audio...',
                 ),
+                TextButton(
+                  onPressed: () {
+                    cancelled = true;
+                    cancellation.cancel();
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(l10n?.cancel ?? 'Cancel'),
+                ),
               ],
             ),
           ),
@@ -451,6 +461,7 @@ class TunerHomeScreen extends ConsumerWidget {
 
     try {
       final decoded = await AudioFileLoader.loadFromFile(choice);
+      if (cancelled) return;
       final fileName = choice.split(RegExp(r'[/\\]')).last;
 
       final stride =
@@ -477,7 +488,9 @@ class TunerHomeScreen extends ConsumerWidget {
         useMedianFilter: state.preferences.medianFilter,
         useOctaveJumpGate: state.preferences.octaveJumpGate,
         includeSpectra: false,
+        cancellation: cancellation,
       );
+      if (cancelled) return;
 
       if (context.mounted) {
         Navigator.of(context).pop(); // dismiss loading
@@ -519,6 +532,7 @@ class TunerHomeScreen extends ConsumerWidget {
         );
       }
     } catch (e) {
+      if (cancelled || e is OfflineAnalysisCancelled) return;
       if (context.mounted) {
         final errL10n = AppLocalizations.of(context) ?? l10n;
         Navigator.of(context).pop(); // dismiss loading

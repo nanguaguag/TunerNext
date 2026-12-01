@@ -385,6 +385,9 @@ class MainActivity : FlutterActivity() {
                                 encoding = pcmEncoding,
                                 out = outStream,
                             )
+                            if (outStream.size() > maxPcmBytes) {
+                                throw IllegalArgumentException("Decoded PCM exceeds 128 MiB")
+                            }
                         }
                         codec.releaseOutputBuffer(outIdx, false)
                         if ((info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
@@ -392,6 +395,9 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                 }
+            }
+            if (!outputDone) {
+                throw IllegalArgumentException("Decoded PCM exceeds 128 MiB")
             }
             return Pair(outSampleRate, outStream.toByteArray())
         } finally {

@@ -221,6 +221,37 @@ void main() {
       },
     );
 
+    testWidgets(
+      're-analysis exposes cancellation without replacing old result',
+      (tester) async {
+        await tester.binding.setSurfaceSize(const Size(800, 1000));
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final longerAudio = DecodedAudio(
+          samples: Float32List(48000),
+          sampleRate: 48000,
+          duration: const Duration(seconds: 1),
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: AudioAnalysisScreen(
+              analysisResult: mockResult,
+              fileName: 'cancel.wav',
+              decodedAudio: longerAudio,
+            ),
+          ),
+        );
+        await tester.tap(find.byIcon(Icons.tune));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Analyze'));
+        await tester.pump();
+        expect(find.byKey(const ValueKey('cancel_reanalysis')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('cancel_reanalysis')));
+        await tester.pump();
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.text('2.0s'), findsOneWidget);
+      },
+    );
+
     testWidgets('compact viewport tolerates enlarged text without overflow', (
       tester,
     ) async {

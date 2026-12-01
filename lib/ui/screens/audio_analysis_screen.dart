@@ -107,6 +107,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   bool _isPlaying = false;
   bool _isMuted = false;
   bool _isAnalyzing = false;
+  OfflineAnalysisCancellation? _analysisCancellation;
   bool _playerSourceReady = false;
   Timer? _playbackTimer;
   AudioPlayer? _audioPlayer;
@@ -211,6 +212,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
 
   @override
   void dispose() {
+    _analysisCancellation?.cancel();
     _playbackTimer?.cancel();
     _posSub?.cancel();
     _playerCompleteSub?.cancel();
@@ -424,6 +426,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
     PitchAlgorithm algo,
     AcousticWeightingMode weight,
   ) async {
+    _analysisCancellation?.cancel();
+    final cancellation = OfflineAnalysisCancellation();
+    _analysisCancellation = cancellation;
     setState(() {
       _selectedAlgorithm = algo;
       _selectedWeighting = weight;
@@ -451,7 +456,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
           useMedianFilter: widget.useMedianFilter,
           useOctaveJumpGate: widget.useOctaveJumpGate,
           includeSpectra: false,
+          cancellation: cancellation,
         );
+        if (cancellation.isCancelled) return;
         if (mounted) {
           setState(() {
             _result = newResult;
@@ -460,6 +467,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
           });
         }
       } catch (e) {
+        if (e is OfflineAnalysisCancelled) return;
         if (mounted) {
           final l10n = AppLocalizations.of(context);
           setState(() => _isAnalyzing = false);
@@ -472,6 +480,9 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
             ),
           );
         }
+      }
+      if (identical(_analysisCancellation, cancellation)) {
+        _analysisCancellation = null;
       }
     } else {
       if (mounted) {
@@ -640,6 +651,16 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
           ],
         ),
         actions: [
+          if (_isAnalyzing)
+            IconButton(
+              key: const ValueKey('cancel_reanalysis'),
+              icon: const Icon(Icons.close),
+              tooltip: l10n?.cancel ?? 'Cancel',
+              onPressed: () {
+                _analysisCancellation?.cancel();
+                setState(() => _isAnalyzing = false);
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.tune),
             tooltip:
