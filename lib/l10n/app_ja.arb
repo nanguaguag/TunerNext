@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "音高履歴",
   "scientificSectionNoteStaff": "五線譜",
   "microphoneAccessTitle": "マイクへのアクセス",
-  "insufficientAudioForPitch": "音高解析に必要な音声サンプルが不足しています。"
+  "insufficientAudioForPitch": "音高解析に必要な音声サンプルが不足しています。",
+  "playbackUnavailable": "音声を再生できません。解析結果は引き続き確認できます。"
 }

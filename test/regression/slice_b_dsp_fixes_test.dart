@@ -298,10 +298,9 @@ void main() {
         expect(offline.frames.first.spectrum![0], 0.0);
         expect(offline.frames.first.spectrum![bin440], greaterThan(0.7));
 
-        // Frame 0 is at 0.0s, frame 1 is at 512/44100 ≈ 0.01161s.
-        // Querying 0.002s is closer to frame 0 (0.0s) than frame 1 (0.01161s).
+        // Each frame is marked at its center, so 0.002s selects frame 0.
         final nearest = offline.getFrameAt(0.002);
-        expect(nearest.timeSeconds, 0.0);
+        expect(nearest.timeSeconds, frameSize / (2 * sampleRate));
       },
     );
 

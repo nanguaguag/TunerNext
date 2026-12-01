@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Lịch sử cao độ",
   "scientificSectionNoteStaff": "Khuông nhạc",
   "microphoneAccessTitle": "Quyền truy cập micrô",
-  "insufficientAudioForPitch": "Không đủ mẫu âm thanh để phân tích cao độ."
+  "insufficientAudioForPitch": "Không đủ mẫu âm thanh để phân tích cao độ.",
+  "playbackUnavailable": "Không thể phát âm thanh. Bạn vẫn có thể xem kết quả phân tích."
 }

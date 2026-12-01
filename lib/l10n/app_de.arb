@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Tonhöhenverlauf",
   "scientificSectionNoteStaff": "Notensystem",
   "microphoneAccessTitle": "Mikrofonzugriff",
-  "insufficientAudioForPitch": "Nicht genügend Audiosamples für die Tonhöhenanalyse."
+  "insufficientAudioForPitch": "Nicht genügend Audiosamples für die Tonhöhenanalyse.",
+  "playbackUnavailable": "Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden."
 }

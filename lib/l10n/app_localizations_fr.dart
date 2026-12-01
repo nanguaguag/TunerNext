@@ -2050,4 +2050,8 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Pas assez d’échantillons audio pour analyser la hauteur.';
+
+  @override
+  String get playbackUnavailable =>
+      'La lecture audio est indisponible. Vous pouvez toujours consulter l’analyse.';
 }

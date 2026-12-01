@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Istoric înălțime",
   "scientificSectionNoteStaff": "Portativ muzical",
   "microphoneAccessTitle": "Acces la microfon",
-  "insufficientAudioForPitch": "Nu sunt suficiente eșantioane audio pentru analiza înălțimii."
+  "insufficientAudioForPitch": "Nu sunt suficiente eșantioane audio pentru analiza înălțimii.",
+  "playbackUnavailable": "Redarea audio nu este disponibilă. Puteți consulta în continuare analiza."
 }

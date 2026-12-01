@@ -2040,4 +2040,8 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Za mało próbek dźwięku do analizy wysokości tonu.';
+
+  @override
+  String get playbackUnavailable =>
+      'Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę.';
 }

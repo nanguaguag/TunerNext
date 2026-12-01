@@ -307,6 +307,13 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
   }
 
   void _togglePlayback() {
+    if (!_isPlaying &&
+        widget.audioPath != null &&
+        widget.audioPath!.isNotEmpty &&
+        !_playerSourceReady) {
+      _reportPlaybackFailure();
+      return;
+    }
     setState(() {
       _isPlaying = !_isPlaying;
       if (_isPlaying) {
@@ -335,7 +342,7 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
       _playbackTimer?.cancel();
       _audioPlayer?.play(source, position: seekPos).catchError((Object _) {
         if (mounted && _isPlaying) {
-          _startFallbackTicker();
+          _reportPlaybackFailure();
         }
       });
       return;
@@ -343,6 +350,21 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
 
     // 2. Fallback progress ticker when no audio player source is attached (e.g. tests).
     _startFallbackTicker();
+  }
+
+  void _reportPlaybackFailure() {
+    if (!mounted) return;
+    _playbackTimer?.cancel();
+    setState(() => _isPlaying = false);
+    final l10n = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          l10n?.playbackUnavailable ??
+              'Audio playback is unavailable. You can still inspect the analysis.',
+        ),
+      ),
+    );
   }
 
   void _startFallbackTicker() {

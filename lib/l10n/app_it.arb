@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Cronologia dell’altezza",
   "scientificSectionNoteStaff": "Pentagramma",
   "microphoneAccessTitle": "Accesso al microfono",
-  "insufficientAudioForPitch": "Campioni audio insufficienti per l’analisi dell’altezza."
+  "insufficientAudioForPitch": "Campioni audio insufficienti per l’analisi dell’altezza.",
+  "playbackUnavailable": "La riproduzione audio non è disponibile. Puoi comunque esaminare l’analisi."
 }

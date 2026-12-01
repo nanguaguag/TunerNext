@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Historia wysokości dźwięku",
   "scientificSectionNoteStaff": "Pięciolinia",
   "microphoneAccessTitle": "Dostęp do mikrofonu",
-  "insufficientAudioForPitch": "Za mało próbek dźwięku do analizy wysokości tonu."
+  "insufficientAudioForPitch": "Za mało próbek dźwięku do analizy wysokości tonu.",
+  "playbackUnavailable": "Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę."
 }

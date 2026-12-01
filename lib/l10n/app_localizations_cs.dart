@@ -2036,4 +2036,8 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Nedostatek zvukových vzorků pro analýzu výšky tónu.';
+
+  @override
+  String get playbackUnavailable =>
+      'Přehrávání zvuku není dostupné. Analýzu můžete stále procházet.';
 }

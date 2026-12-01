@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "История высоты тона",
   "scientificSectionNoteStaff": "Нотный стан",
   "microphoneAccessTitle": "Доступ к микрофону",
-  "insufficientAudioForPitch": "Недостаточно аудиоданных для анализа высоты тона."
+  "insufficientAudioForPitch": "Недостаточно аудиоданных для анализа высоты тона.",
+  "playbackUnavailable": "Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ."
 }

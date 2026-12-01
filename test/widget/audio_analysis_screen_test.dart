@@ -55,6 +55,31 @@ void main() {
       );
     });
 
+    testWidgets('failed player source keeps the cursor stopped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AudioAnalysisScreen(
+            analysisResult: mockResult,
+            fileName: 'missing.wav',
+            audioPath: '/definitely/missing.wav',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.play_arrow));
+      await tester.pump();
+      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(find.text('0.0s'), findsOneWidget);
+      expect(
+        find.text(
+          'Audio playback is unavailable. You can still inspect the analysis.',
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
       'Renders top banner, strings, timeline plot, scrubber controls, and mute toggle',
       (tester) async {
@@ -67,7 +92,6 @@ void main() {
               analysisResult: mockResult,
               fileName: 'test_music.wav',
               decodedAudio: mockDecodedAudio,
-              audioPath: 'assets/audio/test_music.wav',
             ),
           ),
         );

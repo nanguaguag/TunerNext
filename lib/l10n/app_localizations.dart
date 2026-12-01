@@ -3668,6 +3668,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not enough audio samples for pitch analysis.'**
   String get insufficientAudioForPitch;
+
+  /// No description provided for @playbackUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio playback is unavailable. You can still inspect the analysis.'**
+  String get playbackUnavailable;
 }
 
 class _AppLocalizationsDelegate

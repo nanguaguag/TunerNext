@@ -1984,4 +1984,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get insufficientAudioForPitch => '音高解析に必要な音声サンプルが不足しています。';
+
+  @override
+  String get playbackUnavailable => '音声を再生できません。解析結果は引き続き確認できます。';
 }

@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "音高历史",
   "scientificSectionNoteStaff": "五线谱",
   "microphoneAccessTitle": "麦克风访问",
-  "insufficientAudioForPitch": "音频采样不足，无法分析音高。"
+  "insufficientAudioForPitch": "音频采样不足，无法分析音高。",
+  "playbackUnavailable": "无法播放音频，但仍可查看分析结果。"
 }

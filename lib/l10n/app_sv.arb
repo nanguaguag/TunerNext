@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Tonhöjdshistorik",
   "scientificSectionNoteStaff": "Notsystem",
   "microphoneAccessTitle": "Mikrofonåtkomst",
-  "insufficientAudioForPitch": "För få ljudsamplar för tonhöjdsanalys."
+  "insufficientAudioForPitch": "För få ljudsamplar för tonhöjdsanalys.",
+  "playbackUnavailable": "Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen."
 }

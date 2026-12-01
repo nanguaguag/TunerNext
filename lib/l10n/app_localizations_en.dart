@@ -2041,4 +2041,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Not enough audio samples for pitch analysis.';
+
+  @override
+  String get playbackUnavailable =>
+      'Audio playback is unavailable. You can still inspect the analysis.';
 }

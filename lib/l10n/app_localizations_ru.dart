@@ -2039,4 +2039,8 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Недостаточно аудиоданных для анализа высоты тона.';
+
+  @override
+  String get playbackUnavailable =>
+      'Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ.';
 }

@@ -2039,4 +2039,8 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'För få ljudsamplar för tonhöjdsanalys.';
+
+  @override
+  String get playbackUnavailable =>
+      'Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen.';
 }

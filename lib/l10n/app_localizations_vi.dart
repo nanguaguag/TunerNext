@@ -2031,4 +2031,8 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Không đủ mẫu âm thanh để phân tích cao độ.';
+
+  @override
+  String get playbackUnavailable =>
+      'Không thể phát âm thanh. Bạn vẫn có thể xem kết quả phân tích.';
 }

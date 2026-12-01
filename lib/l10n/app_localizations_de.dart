@@ -2049,4 +2049,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Nicht genügend Audiosamples für die Tonhöhenanalyse.';
+
+  @override
+  String get playbackUnavailable =>
+      'Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden.';
 }

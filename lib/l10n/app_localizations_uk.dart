@@ -2039,4 +2039,8 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Недостатньо аудіозразків для аналізу висоти тону.';
+
+  @override
+  String get playbackUnavailable =>
+      'Відтворення аудіо недоступне. Ви все одно можете переглянути аналіз.';
 }

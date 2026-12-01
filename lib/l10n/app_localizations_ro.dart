@@ -2043,4 +2043,8 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Nu sunt suficiente eșantioane audio pentru analiza înălțimii.';
+
+  @override
+  String get playbackUnavailable =>
+      'Redarea audio nu este disponibilă. Puteți consulta în continuare analiza.';
 }

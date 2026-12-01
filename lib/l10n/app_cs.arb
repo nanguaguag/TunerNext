@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Historie výšky tónu",
   "scientificSectionNoteStaff": "Notová osnova",
   "microphoneAccessTitle": "Přístup k mikrofonu",
-  "insufficientAudioForPitch": "Nedostatek zvukových vzorků pro analýzu výšky tónu."
+  "insufficientAudioForPitch": "Nedostatek zvukových vzorků pro analýzu výšky tónu.",
+  "playbackUnavailable": "Přehrávání zvuku není dostupné. Analýzu můžete stále procházet."
 }

@@ -2040,4 +2040,8 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Nincs elég hangminta a hangmagasság elemzéséhez.';
+
+  @override
+  String get playbackUnavailable =>
+      'A hanglejátszás nem érhető el. Az elemzés továbbra is megtekinthető.';
 }

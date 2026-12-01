@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Histórico de altura",
   "scientificSectionNoteStaff": "Pauta musical",
   "microphoneAccessTitle": "Acesso ao microfone",
-  "insufficientAudioForPitch": "Não há amostras de áudio suficientes para analisar a altura."
+  "insufficientAudioForPitch": "Não há amostras de áudio suficientes para analisar a altura.",
+  "playbackUnavailable": "A reprodução de áudio está indisponível. Ainda pode consultar a análise."
 }

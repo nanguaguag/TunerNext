@@ -1983,4 +1983,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get insufficientAudioForPitch => '音频采样不足，无法分析音高。';
+
+  @override
+  String get playbackUnavailable => '无法播放音频，但仍可查看分析结果。';
 }

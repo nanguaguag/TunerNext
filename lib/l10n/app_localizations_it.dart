@@ -2050,4 +2050,8 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get insufficientAudioForPitch =>
       'Campioni audio insufficienti per l’analisi dell’altezza.';
+
+  @override
+  String get playbackUnavailable =>
+      'La riproduzione audio non è disponibile. Puoi comunque esaminare l’analisi.';
 }

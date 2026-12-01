@@ -589,5 +589,6 @@
   "scientificSectionPitchHistory": "Hangmagasság-előzmények",
   "scientificSectionNoteStaff": "Kottavonal",
   "microphoneAccessTitle": "Mikrofon-hozzáférés",
-  "insufficientAudioForPitch": "Nincs elég hangminta a hangmagasság elemzéséhez."
+  "insufficientAudioForPitch": "Nincs elég hangminta a hangmagasság elemzéséhez.",
+  "playbackUnavailable": "A hanglejátszás nem érhető el. Az elemzés továbbra is megtekinthető."
 }

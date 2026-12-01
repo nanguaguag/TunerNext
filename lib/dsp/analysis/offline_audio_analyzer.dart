@@ -236,7 +236,7 @@ class OfflineAudioAnalyzer {
         frame.fillRange(validSamples, windowSize, 0.0);
       }
 
-      final timeSec = offset / sampleRate;
+      final timeSec = (offset + validSamples / 2) / sampleRate;
 
       // Pipeline pitch result
       final res = pipeline.process(

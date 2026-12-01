@@ -24,7 +24,7 @@ void main() {
       expect(result.durationSeconds, 1024 / sampleRate);
       expect(result.frames, hasLength(1));
       expect(result.frames.single.isPartialWindow, isTrue);
-      expect(result.frames.single.timeSeconds, 0.0);
+      expect(result.frames.single.timeSeconds, 512 / sampleRate);
     });
 
     test('Analyzes pure sine wave and binary searches frame by time', () async {
