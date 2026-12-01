@@ -148,23 +148,12 @@ class ScalaParser {
         }
         numberOfNotes = n;
 
-        // An empty scale (0 notes)
+        // A scale without a positive period cannot build a frequency table.
         if (numberOfNotes == 0) {
-          scales.add(
-            ScalaScale(
-              name: scaleName,
-              abbreviation: abbreviation ?? '',
-              description: explicitDescription ?? scaleName,
-              version: version ?? '',
-              intervals: const [],
-            ),
+          errors.add(
+            'Line $lineNum: Scale must contain at least one interval.',
           );
-          // Reset state for potential next scale in stream
-          scaleName = null;
-          abbreviation = null;
-          explicitDescription = null;
-          numberOfNotes = -1;
-          currentIntervals.clear();
+          return ScalaParseResult.invalid(errors);
         }
         continue;
       }
@@ -178,6 +167,16 @@ class ScalaParser {
 
       // Once we have collected all declared notes
       if (currentIntervals.length == numberOfNotes) {
+        var previousCents = 0.0;
+        for (final pitch in currentIntervals) {
+          if (!pitch.cents.isFinite || pitch.cents <= previousCents) {
+            errors.add(
+              'Line $lineNum: Scale intervals must be finite and strictly increasing.',
+            );
+            return ScalaParseResult.invalid(errors);
+          }
+          previousCents = pitch.cents;
+        }
         scales.add(
           ScalaScale(
             name: scaleName,

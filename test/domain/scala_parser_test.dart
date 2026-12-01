@@ -261,6 +261,21 @@ Scale Two
   });
 
   group('ScalaParser Error Handling and Validation', () {
+    test('rejects descending intervals atomically across multiple scales', () {
+      const content =
+          'Valid\n2\n700.0\n2/1\nDescending\n3\n700.0\n100.0\n2/1\n';
+      final result = parser.parseScl(content);
+      expect(result.isInvalid, isTrue);
+      expect(result.scales, isEmpty);
+      expect(result.errors.single, contains('strictly increasing'));
+    });
+
+    test('rejects a scale without a period', () {
+      final result = parser.parseScl('Empty\n0\n');
+      expect(result.isInvalid, isTrue);
+      expect(result.scales, isEmpty);
+    });
+
     test('Empty file or comments-only file returns Empty status', () {
       expect(parser.parseScl('').isEmpty, isTrue);
       expect(parser.parseScl('   \n\n\t  ').isEmpty, isTrue);

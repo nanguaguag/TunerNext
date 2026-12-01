@@ -114,6 +114,19 @@ void main() {
       expect(state.customInstruments, isEmpty);
     });
 
+    test('invalid Scala import leaves the custom library unchanged', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(tunerControllerProvider.notifier);
+      const content =
+          'Valid\n2\n700.0\n2/1\nDescending\n3\n700.0\n100.0\n2/1\n';
+      expect(notifier.importCustomTemperamentsFromScl(content), isEmpty);
+      expect(
+        container.read(tunerControllerProvider).customTemperaments,
+        isEmpty,
+      );
+    });
+
     test('feedPitch and acoustics updates', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
