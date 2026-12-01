@@ -228,6 +228,7 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
   final MicrophoneDriver _driver;
   final int _preferredSampleRate;
   int _negotiatedSampleRate;
+  bool _hasOpenedStream = false;
 
   /// Fallback sample rates tried in order if the preferred rate fails to open.
   final List<int> fallbackSampleRates;
@@ -457,12 +458,13 @@ class MicrophoneAudioSource with WidgetsBindingObserver implements AudioSource {
           StateError('Failed to start microphone stream at any sample rate');
     }
 
-    if (_negotiatedSampleRate != negotiatedRate) {
+    if (_negotiatedSampleRate != negotiatedRate || _hasOpenedStream) {
       _negotiatedSampleRate = negotiatedRate;
       if (!_sampleRateController.isClosed) {
         _sampleRateController.add(negotiatedRate);
       }
     }
+    _hasOpenedStream = true;
 
     if (_driver case final InputDeviceListingDriver lister) {
       try {

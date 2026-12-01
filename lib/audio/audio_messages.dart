@@ -101,6 +101,7 @@ class AudioAnalysisResult extends WorkerToMainMessage {
     required this.isSilence,
     required this.algorithm,
     required this.executionLatency,
+    this.sampleRate,
     this.waveformSnapshot,
     this.spectrumAmplitudes,
     this.correlationValues,
@@ -114,6 +115,7 @@ class AudioAnalysisResult extends WorkerToMainMessage {
   /// Factory creating an [AudioAnalysisResult] directly from [TunerPipelineResult].
   factory AudioAnalysisResult.fromPipelineResult(
     TunerPipelineResult pipelineResult, {
+    int? sampleRate,
     Float32List? waveformSnapshot,
     Float32List? spectrumAmplitudes,
     Float32List? correlationValues,
@@ -131,6 +133,7 @@ class AudioAnalysisResult extends WorkerToMainMessage {
       isSilence: pipelineResult.isSilence,
       algorithm: pipelineResult.algorithm,
       executionLatency: pipelineResult.executionTime,
+      sampleRate: sampleRate,
       waveformSnapshot: waveformSnapshot,
       spectrumAmplitudes: spectrumAmplitudes,
       correlationValues: correlationValues,
@@ -164,6 +167,9 @@ class AudioAnalysisResult extends WorkerToMainMessage {
 
   /// Wall-clock latency taken by DSP pipeline on the worker thread.
   final Duration executionLatency;
+
+  /// Capture rate used for this frame, even if the device has since changed.
+  final int? sampleRate;
 
   /// Recent time-domain waveform snapshot for oscilloscope rendering.
   final Float32List? waveformSnapshot;

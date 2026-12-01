@@ -139,8 +139,11 @@ void main() {
         addTearDown(source.dispose);
 
         final states = <AudioSourceState>[];
+        final rates = <int>[];
         final sub = source.stateStream.listen(states.add);
+        final rateSub = source.sampleRateStream.listen(rates.add);
         addTearDown(sub.cancel);
+        addTearDown(rateSub.cancel);
 
         await source.start();
         expect(driver.attemptedRates.length, 1);
@@ -152,6 +155,7 @@ void main() {
         expect(driver.attemptedRates.length, 2);
         expect(source.state, AudioSourceState.recording);
         expect(states.contains(AudioSourceState.idle), isFalse);
+        expect(rates, [44100]);
       },
     );
 

@@ -214,6 +214,7 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
 
           final analysisResult = AudioAnalysisResult.fromPipelineResult(
             result,
+            sampleRate: currentSampleRate,
             waveformSnapshot: snapshot,
             spectrumAmplitudes: spectrumAmplitudes,
             correlationValues: correlationValues,
@@ -370,6 +371,8 @@ void _audioWorkerEntry(_IsolateInitParams initParams) async {
             dt: 1.0 / currentSampleRate,
           );
         } else if (sampleRateChanged) {
+          ringBuffer.clear();
+          pipeline.reset();
           autoCorrData = AutoCorrelationData(
             size: currentWindowSize,
             dt: 1.0 / currentSampleRate,

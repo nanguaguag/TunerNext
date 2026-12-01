@@ -119,7 +119,11 @@ class AudioPipelineCoordinator {
   }
 
   void _applyNegotiatedSampleRate(int nextRate) {
-    if (nextRate <= 0 || nextRate == _activeSampleRate) return;
+    if (nextRate <= 0) return;
+    if (nextRate == _activeSampleRate) {
+      _isolate?.reset();
+      return;
+    }
     _activeSampleRate = nextRate;
     _waveRingBuffer = AudioRingBuffer(capacity: nextRate * 10);
     _isolate?.configure(sampleRate: nextRate);

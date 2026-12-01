@@ -40,6 +40,43 @@ void main() {
   });
 
   group('End-to-End DSP Worker Pitch Detection Tests', () {
+    test(
+      'sample-rate changes discard partial windows from the old stream',
+      () async {
+        final isolate = AudioProcessingIsolate();
+        await isolate.start(
+          sampleRate: 44100,
+          windowSize: 512,
+          stride: 512,
+          includeSpectrum: false,
+          includeWaveformSnapshot: false,
+        );
+        try {
+          final results = <AudioAnalysisResult>[];
+          final subscription = isolate.unthrottledResultStream.listen(
+            results.add,
+          );
+          addTearDown(subscription.cancel);
+
+          isolate.postSamples(Float32List.fromList(List.filled(256, 0.5)));
+          isolate.configure(sampleRate: 48000);
+          isolate.postSamples(Float32List(256));
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          expect(results, isEmpty);
+
+          final firstNewFrame = isolate.unthrottledResultStream.first;
+          isolate.postSamples(Float32List(256));
+          final result = await firstNewFrame.timeout(
+            const Duration(seconds: 5),
+          );
+          expect(result.sampleRate, 48000);
+          expect(result.isSilence, isTrue);
+        } finally {
+          await isolate.dispose();
+        }
+      },
+    );
+
     test('Each waveform snapshot belongs to its analysis window', () async {
       final isolate = AudioProcessingIsolate();
       await isolate.start(
