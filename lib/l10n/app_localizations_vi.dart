@@ -2027,4 +2027,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Quyền truy cập micrô';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Không đủ mẫu âm thanh để phân tích cao độ.';
 }

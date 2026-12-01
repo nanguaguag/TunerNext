@@ -6,6 +6,27 @@ import 'package:tuner_flutter/dsp/analysis/offline_audio_analyzer.dart';
 
 void main() {
   group('OfflineAudioAnalyzer Unit Tests', () {
+    test('pads a short clip and reports the partial analysis window', () async {
+      const sampleRate = 48000;
+      final samples = Float32List.fromList(
+        List.generate(
+          1024,
+          (i) => 0.5 * math.sin(2 * math.pi * 440.0 * i / sampleRate),
+        ),
+      );
+      final result = await OfflineAudioAnalyzer.analyze(
+        samples: samples,
+        sampleRate: sampleRate,
+        windowSize: 2048,
+        stride: 512,
+        includeSpectra: false,
+      );
+      expect(result.durationSeconds, 1024 / sampleRate);
+      expect(result.frames, hasLength(1));
+      expect(result.frames.single.isPartialWindow, isTrue);
+      expect(result.frames.single.timeSeconds, 0.0);
+    });
+
     test('Analyzes pure sine wave and binary searches frame by time', () async {
       const sampleRate = 44100;
       const durationSec = 1.0;

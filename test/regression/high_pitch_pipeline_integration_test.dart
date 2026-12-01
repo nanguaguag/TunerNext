@@ -74,8 +74,10 @@ void main() {
           stride: hop,
           algorithm: PitchAlgorithm.mpm,
         );
-        expect(offline.frames.length, frameCount);
+        expect(offline.frames.length, frameCount + 1);
+        expect(offline.frames.last.isPartialWindow, isTrue);
         for (var i = 0; i < frameCount; i++) {
+          expect(offline.frames[i].isPartialWindow, isFalse);
           expect(
             offline.frames[i].frequency,
             closeTo(results[i].smoothedFrequency, 1e-6),

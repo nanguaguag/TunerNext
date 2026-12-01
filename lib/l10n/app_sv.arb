@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autokorrelation / Oscilloskop",
   "scientificSectionPitchHistory": "Tonhöjdshistorik",
   "scientificSectionNoteStaff": "Notsystem",
-  "microphoneAccessTitle": "Mikrofonåtkomst"
+  "microphoneAccessTitle": "Mikrofonåtkomst",
+  "insufficientAudioForPitch": "För få ljudsamplar för tonhöjdsanalys."
 }

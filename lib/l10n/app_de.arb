@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autokorrelation / Oszilloskop",
   "scientificSectionPitchHistory": "Tonhöhenverlauf",
   "scientificSectionNoteStaff": "Notensystem",
-  "microphoneAccessTitle": "Mikrofonzugriff"
+  "microphoneAccessTitle": "Mikrofonzugriff",
+  "insufficientAudioForPitch": "Nicht genügend Audiosamples für die Tonhöhenanalyse."
 }

@@ -1091,5 +1091,6 @@
   "scientificSectionAutocorrelation": "Autocorrelation / Oscilloscope",
   "scientificSectionPitchHistory": "Pitch History",
   "scientificSectionNoteStaff": "Musical Staff",
-  "microphoneAccessTitle": "Microphone Access"
+  "microphoneAccessTitle": "Microphone Access",
+  "insufficientAudioForPitch": "Not enough audio samples for pitch analysis."
 }

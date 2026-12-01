@@ -3662,6 +3662,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Microphone Access'**
   String get microphoneAccessTitle;
+
+  /// No description provided for @insufficientAudioForPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough audio samples for pitch analysis.'**
+  String get insufficientAudioForPitch;
 }
 
 class _AppLocalizationsDelegate

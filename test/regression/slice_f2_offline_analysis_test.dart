@@ -19,6 +19,40 @@ import 'package:tuner_flutter/ui/screens/audio_analysis_screen.dart';
 
 void main() {
   group('Slice F2: OfflineAudioAnalyzer Isolate & AudioAnalysisScreen', () {
+    testWidgets('short unvoiced clip explains missing pitch data', (
+      tester,
+    ) async {
+      final result = OfflineAnalysisResult(
+        frames: const [
+          AnalysisFrame(
+            timeSeconds: 0,
+            frequency: 0,
+            confidence: 0,
+            rms: 0.1,
+            isSilence: true,
+            isPartialWindow: true,
+          ),
+        ],
+        durationSeconds: 0.02,
+        sampleRate: 48000,
+        algorithm: PitchAlgorithm.mpm,
+        weightingMode: AcousticWeightingMode.none,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AudioAnalysisScreen(
+            analysisResult: result,
+            fileName: 'short.wav',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Not enough audio samples for pitch analysis.'),
+        findsOneWidget,
+      );
+    });
+
     test(
       'OfflineAudioAnalyzer runs in Isolate.run and omits spectra when includeSpectra=false',
       () async {

@@ -1980,4 +1980,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => '麦克风访问';
+
+  @override
+  String get insufficientAudioForPitch => '音频采样不足，无法分析音高。';
 }

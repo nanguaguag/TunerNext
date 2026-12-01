@@ -1981,4 +1981,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'マイクへのアクセス';
+
+  @override
+  String get insufficientAudioForPitch => '音高解析に必要な音声サンプルが不足しています。';
 }

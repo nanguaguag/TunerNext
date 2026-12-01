@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autocorrelação / Osciloscópio",
   "scientificSectionPitchHistory": "Histórico de altura",
   "scientificSectionNoteStaff": "Pauta musical",
-  "microphoneAccessTitle": "Acesso ao microfone"
+  "microphoneAccessTitle": "Acesso ao microfone",
+  "insufficientAudioForPitch": "Não há amostras de áudio suficientes para analisar a altura."
 }

@@ -15,6 +15,7 @@ class AnalysisFrame {
     required this.confidence,
     required this.rms,
     required this.isSilence,
+    this.isPartialWindow = false,
     this.spectrum,
     this.correlation,
     this.correlationZero = 0.5,
@@ -34,6 +35,9 @@ class AnalysisFrame {
 
   /// Whether this frame is considered silence.
   final bool isSilence;
+
+  /// Whether zero padding was needed because the file ended inside this frame.
+  final bool isPartialWindow;
 
   /// FFT magnitude spectrum (normalized `[0.0, 1.0]`).
   final Float32List? spectrum;
@@ -209,14 +213,27 @@ class OfflineAudioAnalyzer {
 
     final frames = <AnalysisFrame>[];
 
-    for (var offset = 0; offset + windowSize <= numSamples; offset += stride) {
+    final lastFullOffset = numSamples >= windowSize
+        ? ((numSamples - windowSize) ~/ stride) * stride
+        : -stride;
+    final lastOffset = numSamples == 0
+        ? -stride
+        : (lastFullOffset < 0 || lastFullOffset + windowSize < numSamples)
+        ? lastFullOffset + stride
+        : lastFullOffset;
+
+    for (var offset = 0; offset <= lastOffset; offset += stride) {
+      final validSamples = (numSamples - offset).clamp(0, windowSize);
       var sum = 0.0;
-      for (var i = 0; i < windowSize; i++) {
+      for (var i = 0; i < validSamples; i++) {
         final s = samples[offset + i];
         frame[i] = s;
         if (includeSpectra) {
           sum += s.isFinite ? s : 0.0;
         }
+      }
+      if (validSamples < windowSize) {
+        frame.fillRange(validSamples, windowSize, 0.0);
       }
 
       final timeSec = offset / sampleRate;
@@ -279,6 +296,7 @@ class OfflineAudioAnalyzer {
           confidence: res.confidence,
           rms: res.rms,
           isSilence: res.isSilence,
+          isPartialWindow: validSamples < windowSize,
           spectrum: spectrumAmps,
           correlation: corrValues,
           correlationZero: corrZero,

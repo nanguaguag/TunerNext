@@ -2036,4 +2036,8 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Mikrofon-hozzáférés';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Nincs elég hangminta a hangmagasság elemzéséhez.';
 }

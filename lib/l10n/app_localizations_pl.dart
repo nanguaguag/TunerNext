@@ -2036,4 +2036,8 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Dostęp do mikrofonu';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Za mało próbek dźwięku do analizy wysokości tonu.';
 }

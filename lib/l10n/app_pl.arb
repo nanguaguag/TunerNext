@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autokorelacja / Oscyloskop",
   "scientificSectionPitchHistory": "Historia wysokości dźwięku",
   "scientificSectionNoteStaff": "Pięciolinia",
-  "microphoneAccessTitle": "Dostęp do mikrofonu"
+  "microphoneAccessTitle": "Dostęp do mikrofonu",
+  "insufficientAudioForPitch": "Za mało próbek dźwięku do analizy wysokości tonu."
 }

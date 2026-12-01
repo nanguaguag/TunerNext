@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "自己相関 / オシロスコープ",
   "scientificSectionPitchHistory": "音高履歴",
   "scientificSectionNoteStaff": "五線譜",
-  "microphoneAccessTitle": "マイクへのアクセス"
+  "microphoneAccessTitle": "マイクへのアクセス",
+  "insufficientAudioForPitch": "音高解析に必要な音声サンプルが不足しています。"
 }

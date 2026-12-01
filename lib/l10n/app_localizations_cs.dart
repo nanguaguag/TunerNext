@@ -2032,4 +2032,8 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Přístup k mikrofonu';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Nedostatek zvukových vzorků pro analýzu výšky tónu.';
 }

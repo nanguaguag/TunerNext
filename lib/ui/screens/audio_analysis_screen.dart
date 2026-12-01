@@ -638,6 +638,18 @@ class _AudioAnalysisScreenState extends State<AudioAnalysisScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (_isAnalyzing) const LinearProgressIndicator(),
+            if (_result.frames.isEmpty ||
+                (_result.frames.length == 1 &&
+                    _result.frames.first.isPartialWindow &&
+                    _result.frames.first.frequency <= 0.0))
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text(
+                  l10n?.insufficientAudioForPitch ??
+                      'Not enough audio samples for pitch analysis.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ),
             // 1. Top Tuning Indicator Banner
             Padding(
               padding: EdgeInsets.symmetric(

@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autocorelație / Osciloscop",
   "scientificSectionPitchHistory": "Istoric înălțime",
   "scientificSectionNoteStaff": "Portativ muzical",
-  "microphoneAccessTitle": "Acces la microfon"
+  "microphoneAccessTitle": "Acces la microfon",
+  "insufficientAudioForPitch": "Nu sunt suficiente eșantioane audio pentru analiza înălțimii."
 }

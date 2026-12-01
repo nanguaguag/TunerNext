@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Автокореляція / Осцилограф",
   "scientificSectionPitchHistory": "Історія висоти тону",
   "scientificSectionNoteStaff": "Нотний стан",
-  "microphoneAccessTitle": "Доступ до мікрофона"
+  "microphoneAccessTitle": "Доступ до мікрофона",
+  "insufficientAudioForPitch": "Недостатньо аудіозразків для аналізу висоти тону."
 }

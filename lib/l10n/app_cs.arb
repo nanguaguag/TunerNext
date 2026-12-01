@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autokorelace / Osciloskop",
   "scientificSectionPitchHistory": "Historie výšky tónu",
   "scientificSectionNoteStaff": "Notová osnova",
-  "microphoneAccessTitle": "Přístup k mikrofonu"
+  "microphoneAccessTitle": "Přístup k mikrofonu",
+  "insufficientAudioForPitch": "Nedostatek zvukových vzorků pro analýzu výšky tónu."
 }

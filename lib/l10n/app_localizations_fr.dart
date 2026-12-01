@@ -2046,4 +2046,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Accès au microphone';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Pas assez d’échantillons audio pour analyser la hauteur.';
 }

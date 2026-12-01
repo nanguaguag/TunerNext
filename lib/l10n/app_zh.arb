@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "自相关 / 时域示波器",
   "scientificSectionPitchHistory": "音高历史",
   "scientificSectionNoteStaff": "五线谱",
-  "microphoneAccessTitle": "麦克风访问"
+  "microphoneAccessTitle": "麦克风访问",
+  "insufficientAudioForPitch": "音频采样不足，无法分析音高。"
 }

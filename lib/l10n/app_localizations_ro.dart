@@ -2039,4 +2039,8 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Acces la microfon';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Nu sunt suficiente eșantioane audio pentru analiza înălțimii.';
 }

@@ -2035,4 +2035,8 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Доступ до мікрофона';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'Недостатньо аудіозразків для аналізу висоти тону.';
 }

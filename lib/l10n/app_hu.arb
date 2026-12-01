@@ -588,5 +588,6 @@
   "scientificSectionAutocorrelation": "Autokorreláció / Oszcilloszkóp",
   "scientificSectionPitchHistory": "Hangmagasság-előzmények",
   "scientificSectionNoteStaff": "Kottavonal",
-  "microphoneAccessTitle": "Mikrofon-hozzáférés"
+  "microphoneAccessTitle": "Mikrofon-hozzáférés",
+  "insufficientAudioForPitch": "Nincs elég hangminta a hangmagasság elemzéséhez."
 }

@@ -2035,4 +2035,8 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get microphoneAccessTitle => 'Mikrofonåtkomst';
+
+  @override
+  String get insufficientAudioForPitch =>
+      'För få ljudsamplar för tonhöjdsanalys.';
 }
