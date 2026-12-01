@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/core/theme/tuner_theme.dart';
 import 'package:tuner_flutter/domain/instruments/predefined_instruments.dart';
 import 'package:tuner_flutter/ui/common/quick_settings_bar.dart';
+import 'package:tuner_flutter/ui/dialogs/reference_note_dialog.dart';
 import 'package:tuner_flutter/ui/instruments/instrument_button.dart';
 import 'package:tuner_flutter/ui/instruments/strings.dart';
 import 'package:tuner_flutter/ui/screens/instrument_tuner_screen.dart';
@@ -124,9 +125,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Reference Pitch'), findsOneWidget);
+      expect(
+        tester
+            .widget<ReferenceNoteDialog>(find.byType(ReferenceNoteDialog))
+            .asPage,
+        isTrue,
+      );
 
-      // Dismiss dialog
-      await tester.tap(find.text('Cancel'));
+      // Return through the same page navigation used by Preferences.
+      await tester.pageBack();
       await tester.pumpAndSettle();
 
       expect(find.text('Reference Pitch'), findsNothing);

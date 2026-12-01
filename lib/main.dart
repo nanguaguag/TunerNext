@@ -17,6 +17,7 @@ import 'state/tuner_controller.dart';
 import 'state/tuner_state.dart';
 import 'ui/dialogs/reference_note_dialog.dart';
 import 'ui/dialogs/temperament_dialog.dart';
+import 'ui/preferences/sub_setting_navigation.dart';
 import 'ui/instruments/instruments_screen.dart';
 import 'ui/screens/audio_analysis_screen.dart';
 import 'ui/screens/instrument_tuner_screen.dart';
@@ -196,9 +197,9 @@ class TunerHomeScreen extends ConsumerWidget {
     WidgetRef ref,
     TunerAppState state,
   ) {
-    showDialog<void>(
-      context: context,
-      builder: (_) => Consumer(
+    openSubSetting(
+      context,
+      builder: (asPage) => Consumer(
         builder: (_, consumerRef, _) {
           final liveFreq = consumerRef.watch(
             tunerControllerProvider.select((s) => s.currentFrequency),
@@ -219,6 +220,7 @@ class TunerHomeScreen extends ConsumerWidget {
             tunerControllerProvider.select((s) => s.currentTemperament),
           );
           return ReferenceNoteDialog(
+            asPage: asPage,
             initialNote: liveNote,
             initialFrequency: liveRefFreq,
             detectedFrequency: liveFreq,

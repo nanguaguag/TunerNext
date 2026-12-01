@@ -22,6 +22,7 @@ import '../dialogs/temperament_dialog.dart';
 import '../instruments/string_with_info.dart';
 import '../instruments/strings.dart';
 import '../plot/plot_window_outline.dart';
+import '../preferences/sub_setting_navigation.dart';
 import '../staff/note_staff.dart';
 import '../staff/staff_models.dart';
 import '../tuning/pitch_history.dart';
@@ -412,9 +413,10 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   }
 
   void _showReferenceNoteDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => ReferenceNoteDialog(
+    openSubSetting(
+      context,
+      builder: (asPage) => ReferenceNoteDialog(
+        asPage: asPage,
         initialNote: _referenceNote,
         initialFrequency: _referenceFrequency,
         detectedFrequency:
@@ -422,6 +424,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         detectedFrequencyListenable: _liveFrequencyNotifier,
         preferFlat: _preferFlat,
         notePrintOptions: widget.notePrintOptions ?? const NotePrintOptions(),
+        temperament: _currentTemperament,
         onConfirm: (note, frequency) {
           setState(() {
             _referenceNote = note;

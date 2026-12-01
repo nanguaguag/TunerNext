@@ -18,6 +18,7 @@ import '../preferences/notation_screen.dart';
 import '../preferences/preference_dialogs.dart';
 import '../preferences/preference_section.dart';
 import '../preferences/simple_preference.dart';
+import '../preferences/sub_setting_navigation.dart';
 import '../preferences/slider_preference.dart';
 import '../preferences/switch_preference.dart';
 import 'about_screen.dart';
@@ -158,24 +159,11 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
     };
   }
 
-  bool _isDesktopPlatform(BuildContext context) {
-    final platform = Theme.of(context).platform;
-    return platform == TargetPlatform.macOS ||
-        platform == TargetPlatform.windows ||
-        platform == TargetPlatform.linux;
-  }
-
   void _openSubSetting(
     BuildContext context, {
     required Widget Function(bool asPage) builder,
   }) {
-    if (_isDesktopPlatform(context)) {
-      showDialog<void>(context: context, builder: (_) => builder(false));
-    } else {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute<void>(builder: (_) => builder(true)));
-    }
+    openSubSetting(context, builder: builder);
   }
 
   @override
