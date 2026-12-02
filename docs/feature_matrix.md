@@ -1,8 +1,8 @@
 # Tuner Kotlin -> Flutter 功能对标与迁移验证矩阵 (Ground Truth)
 
 > **基线分支**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) | Flutter `main` (全量收官)
-> **实测状态**: `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**696/696** 全部通过)。
-> **审计说明**: 本表所有 `lib/` 与 `test/` 路径均经脚本核实存在且可调用；延后项 (`DEFERRED` / `PARTIAL`) 严格对应 `docs/deferred_features_backlog.md`，严禁虚构路径或提前标绿。
+> **验证状态**: 最近一次完整门禁为 `dart format` (0 变更)、`flutter analyze` (0 issues)、`flutter test` (**749/749** 通过)。这仅证明当前自动化门禁通过，不代表所有产品功能已完整。
+> **审计说明**: 下列路径存在不等于完整生产调用链、UI 入口或跨平台验证均已完成。`PARTIAL` 表示已接入部分能力，但仍有审计发现或平台证据待补。
 
 ---
 
@@ -35,7 +35,7 @@
 | **UI-09** | 手动锁定目标琴弦 | 点击琴弦进入手动固定频率模式，禁用自动跳转。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/ui/instruments/strings.dart` | 100% | UI-01 | `test/widget/instrument_tuner_screen_test.dart` | `VERIFIED` |
 | **UI-10** | 自动/锁定模式切换 | 解锁按钮或再次点击恢复全音域自动琴弦追踪。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/domain/instruments/target_note_auto_detection.dart` | 100% | UI-09 | `test/widget/instrument_tuner_screen_test.dart` | `VERIFIED` |
 | **UI-11** | 历史曲线时窗与交互缩放 | 设置页时长滑块 (0.5–10s) 及手势缩放/平移并支持回到最新锚点。 | `lib/ui/tuning/pitch_history.dart`, `lib/ui/plot/gesture_based_viewport.dart` | 100% | UI-04, PREF-11 | `test/regression/pitch_viewport_follow_test.dart`, `test/widget/pitch_history_test.dart` | `VERIFIED` |
-| **UI-12** | WAV 录音导出与离线分析 | `WaveWriter.kt`: 16-bit PCM WAV 写出；扩展支持离线音频导入与分时分析。 | `lib/audio/wave_writer.dart`, `lib/audio/wav_export_helper.dart`, `lib/core/share/share_helper.dart`, `lib/dsp/analysis/offline_audio_analyzer.dart`, `lib/ui/screens/audio_analysis_screen.dart`, `lib/audio/audio_file_loader.dart` | 100% | AUDIO-07 | `test/unit/wave_writer_test.dart`, `test/unit/share_helper_test.dart`, `test/regression/slice_f2_offline_analysis_test.dart`, `test/widget/audio_analysis_screen_test.dart` | `VERIFIED` |
+| **UI-12** | WAV 录音导出与离线分析 | WAV 导出与离线分析入口已接线；分析设有帧数、内存预算及取消，但原生容器兼容范围仍依赖平台工具。 | `lib/audio/wave_writer.dart`, `lib/audio/wav_export_helper.dart`, `lib/core/share/share_helper.dart`, `lib/dsp/analysis/offline_audio_analyzer.dart`, `lib/ui/screens/audio_analysis_screen.dart`, `lib/audio/audio_file_loader.dart` | 80% | AUDIO-07 | `test/unit/wave_writer_test.dart`, `test/unit/offline_analysis_budget_test.dart`, `test/widget/audio_analysis_screen_test.dart` | `PARTIAL` |
 
 ---
 
@@ -116,7 +116,7 @@
 | **THEORY-03** | 十二平均律 (12-EDO) | 标准 100 音分等分音阶与五度圈闭合。 | `lib/domain/temperaments/equal_temperament.dart`, `lib/domain/temperaments/temperament.dart` | 100% | THEORY-02 | `test/domain/equal_temperament_test.dart` | `VERIFIED` |
 | **THEORY-04** | 微分音 EDO (5–72) | 5–72 EDO 音阶生成与全域唯一音名生成器。 | `lib/domain/temperaments/equal_temperament.dart`, `lib/domain/temperaments/note_names_edo_generator.dart` | 100% | THEORY-02 | `test/regression/edo_temperaments_coverage_test.dart` | `VERIFIED` |
 | **THEORY-05** | 19 种欧洲历史良律与纯律 | 纯律、毕氏律、中庸律、Werckmeister、Kirnberger、Neidhardt、Vallotti、Young 及五度链计算。 | `lib/domain/temperaments/predefined_temperament.dart`, `lib/domain/temperaments/chain_of_fifths_temperament.dart`, `lib/domain/temperaments/rational_temperament.dart`, `lib/domain/temperaments/chain_of_fifths.dart`, `lib/domain/temperaments/fifth_modification.dart`, `lib/domain/temperaments/rational_number.dart`, `lib/domain/temperaments/temperament_circle_of_fifths.dart`, `lib/domain/temperaments/note_names_chain_of_fifths_generator.dart` | 100% | THEORY-01 | `test/domain/historical_temperament_test.dart`, `test/regression/slice_e_theory_temperaments_editors_test.dart` | `VERIFIED` |
-| **THEORY-06** | Scala (.scl / .kbm) 解析与导出 | Scala 音阶文件、注释/代理对音名、自定义律制互转与持久化。 | `lib/domain/scala/scala_parser.dart`, `lib/domain/scala/scala_serializer.dart`, `lib/domain/scala/scala_scale.dart`, `lib/domain/scala/scala_note_helper.dart`, `lib/domain/scala/keyboard_mapping.dart`, `lib/domain/temperaments/custom_temperament.dart` | 100% | THEORY-01,02 | `test/domain/scala_parser_test.dart`, `test/regression/slice_e_theory_temperaments_editors_test.dart` | `VERIFIED` |
+| **THEORY-06** | Scala (.scl / .kbm) 解析与导出 | `.scl` 可导入自定义律制；`.kbm` 目前仅有解析/序列化数学层，尚未与音阶、频率转换及 UI 导入配对。 | `lib/domain/scala/scala_parser.dart`, `lib/domain/scala/scala_serializer.dart`, `lib/domain/scala/scala_scale.dart`, `lib/domain/scala/scala_note_helper.dart`, `lib/domain/scala/keyboard_mapping.dart`, `lib/domain/temperaments/custom_temperament.dart` | 55% | THEORY-01,02 | `test/domain/scala_parser_test.dart` | `PARTIAL` |
 | **THEORY-07** | Railsback 延展调音曲线 | 32 散点 Railsback 曲线、单调插值拟合与自定义 `.st` IO。 | `lib/domain/stretch_tuning/stretch_tuning.dart`, `lib/domain/stretch_tuning/predefined_stretch_tunings.dart`, `lib/domain/stretch_tuning/stretch_tuning_io.dart` | 100% | THEORY-02 | `test/domain/stretch_tuning_test.dart`, `test/widget/stretch_tuning_graph_test.dart` | `VERIFIED` |
 | **THEORY-08** | 音分偏差对数计算 | 数值安全对数音分偏差计算。 | `lib/domain/tuning/tuning_math.dart` | 100% | 无 | `test/domain/pitch_frequency_converter_test.dart` | `VERIFIED` |
 
@@ -138,20 +138,20 @@
 
 | ID | 功能名称 | Kotlin 源码位置及行为 | Flutter 对应文件/方法 | 实现度 | 依赖项 | 测试文件/用例 | 当前状态 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **I18N-01** | 16 语言 ARB 真本地化 | EN, DE, FR, ES, IT, JA, ZH, RU, PL, PT, CS, HU, RO, SV, UK, VI 全 UI 翻译（580 词条、`gen-l10n` 零告警）。 | `lib/l10n/app_*.arb`, `lib/l10n/app_localizations*.dart` | 100% | `flutter_localizations` | `test/unit/l10n_test.dart`, `test/widget/l10n_widget_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `VERIFIED` |
+| **I18N-01** | 16 语言 ARB 真本地化 | 16 套资源和即时切换已接线；各语种仍有未翻译值，且部分 painter/语义字符串未走本地化资源。 | `lib/l10n/app_*.arb`, `lib/l10n/app_localizations*.dart` | 80% | `flutter_localizations` | `test/unit/l10n_test.dart`, `test/widget/l10n_widget_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `PARTIAL` |
 | **I18N-02** | 地域记谱法映射 (H/B) | 德/捷/匈/乌标准记谱映射 `B->H`/`B♭->B`，波兰 `B->H`/`B♭->H♭`，罗马尼亚 `do-re-mi-si`。 | `lib/domain/models/note_print_options.dart`, `lib/state/tuner_state.dart` | 100% | THEORY-01 | `test/unit/temperament_pitch_and_notation_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `VERIFIED` |
-| **I18N-03** | 辅助功能与语义标签 | 核心控件 Tooltip 与语义描述全本地化。 | 各 UI 组件 `Tooltip` 与 `AppLocalizations` | 100% | I18N-01 | `test/widget/quick_settings_bar_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `VERIFIED` |
+| **I18N-03** | 辅助功能与语义标签 | 核心控件有语义标签；尚有滚动琴弦控件使用硬编码英文，读屏及文字缩放覆盖不完整。 | 各 UI 组件 `Tooltip` 与 `AppLocalizations` | 75% | I18N-01 | `test/widget/quick_settings_bar_test.dart`, `test/regression/slice_f4_i18n_hb_test.dart` | `PARTIAL` |
 | **PLAT-01** | 屏幕常亮与锁屏活跃 | `WakelockPlus` + Android `setShowWhenLocked` / `FLAG_SHOW_WHEN_LOCKED`。 | `lib/state/tuner_controller.dart`, `lib/ui/screens/instrument_tuner_screen.dart` | 100% | `wakelock_plus` | `test/regression/slice_f1_shell_settings_test.dart` | `VERIFIED` |
 | **PLAT-02** | 静音看门狗与硬件诊断 | 连续全零数字样本触发 `HardwareMutedBanner`，信号恢复自动清除。 | `lib/audio/audio_pipeline_coordinator.dart`, `lib/ui/common/audio_error_banner.dart` | 100% | AUDIO-01,02 | `test/regression/slice_f3_audio_platform_test.dart` | `VERIFIED` |
-| **PLAT-03** | 系统原生分享面板 | 通过系统 Share Sheet 分享 WAV / `.scl` / `.st` / 乐器导出文件。 | `lib/core/share/share_helper.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/ui/dialogs/temperament_dialog.dart`, `lib/ui/instruments/instruments_screen.dart`, `lib/ui/screens/stretch_tuning_overview_screen.dart` | 100% | UI-12 | `test/unit/share_helper_test.dart`, `test/widget/oscilloscope_plot_test.dart` | `VERIFIED` |
+| **PLAT-03** | 系统原生分享面板 | Android/Apple 接系统分享；Windows/Linux 无系统分享入口，回退为保存文件。 | `lib/core/share/share_helper.dart`, `lib/ui/screens/scientific_tuner_screen.dart`, `lib/ui/dialogs/temperament_dialog.dart`, `lib/ui/instruments/instruments_screen.dart`, `lib/ui/screens/stretch_tuning_overview_screen.dart` | 65% | UI-12 | `test/unit/share_helper_test.dart` | `PARTIAL` |
 | **PLAT-04** | 横竖屏与响应式布局 | 横竖屏切换保持状态不中断，紧凑高度防溢出与缩放裁剪。 | `lib/ui/screens/instrument_tuner_screen.dart`, `lib/ui/screens/scientific_tuner_screen.dart` | 100% | Riverpod | `test/widget/tuner_app_test.dart`, `test/regression/slice_c_ui_and_wiring_test.dart` | `VERIFIED` |
 
 ---
 
 ## 汇总统计 (Empirical Totals)
 
-- **功能总项**: **85** 项
-- **`VERIFIED`（已实现、接入主路径且有自动化测试）**: **85** 项 (100%)
-- **`PARTIAL`**: **0** 项
+- **功能总项**: **86** 项（逐行统计本表各章节）
+- **`VERIFIED`（有自动化证据且未发现此项明确缺口）**: **81** 项
+- **`PARTIAL`**: **5** 项：UI-12、THEORY-06、I18N-01、I18N-03、PLAT-03。
 - **`DEFERRED`**: **0** 项（[deferred_features_backlog.md](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/deferred_features_backlog.md) 全部 8 项均已清零关闭）
 - **自动化测试实况**: **696/696** 全部通过，`flutter analyze` 零问题，`dart format` 零变更。
