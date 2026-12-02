@@ -96,15 +96,35 @@ void main() {
         final coordinator = AudioPipelineCoordinator(sampleRate: 44100);
         final prefs = AppPreferences();
         var totalResults = 0;
+        int? targetResultCount;
+        Completer<void>? targetResultsReceived;
         final subscription = coordinator.analysisStream.listen((_) {
           totalResults++;
+          final resultCount = targetResultCount;
+          final resultCompleter = targetResultsReceived;
+          if (resultCount != null &&
+              resultCompleter != null &&
+              totalResults >= resultCount &&
+              !resultCompleter.isCompleted) {
+            resultCompleter.complete();
+          }
         });
 
         try {
           for (var cycle = 0; cycle < 3; cycle++) {
             final before = totalResults;
+            targetResultCount = before + 2;
+            final cycleResultsReceived = Completer<void>();
+            targetResultsReceived = cycleResultsReceived;
             await coordinator.start(preferences: prefs, forceMock: true);
-            await Future<void>.delayed(const Duration(milliseconds: 180));
+            await cycleResultsReceived.future.timeout(
+              const Duration(seconds: 5),
+              onTimeout: () => throw TestFailure(
+                'cycle $cycle did not produce two analysis results',
+              ),
+            );
+            targetResultCount = null;
+            targetResultsReceived = null;
             await coordinator.stop();
             expect(coordinator.isRunning, isFalse);
             expect(
