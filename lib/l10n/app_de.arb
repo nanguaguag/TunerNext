@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Notensystem",
   "microphoneAccessTitle": "Mikrofonzugriff",
   "insufficientAudioForPitch": "Nicht genügend Audiosamples für die Tonhöhenanalyse.",
-  "playbackUnavailable": "Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden."
+  "playbackUnavailable": "Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden.",
+  "scrollStringsToCenter": "Saitenliste zentrieren",
+  "scrollToNextMatchingString": "Zur nächsten passenden Saite scrollen"
 }

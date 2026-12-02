@@ -2052,4 +2052,11 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Přehrávání zvuku není dostupné. Analýzu můžete stále procházet.';
+
+  @override
+  String get scrollStringsToCenter => 'Vycentrovat seznam strun';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Přejít na další odpovídající strunu';
 }

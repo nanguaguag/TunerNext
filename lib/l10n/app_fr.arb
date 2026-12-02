@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Portée musicale",
   "microphoneAccessTitle": "Accès au microphone",
   "insufficientAudioForPitch": "Pas assez d’échantillons audio pour analyser la hauteur.",
-  "playbackUnavailable": "La lecture audio est indisponible. Vous pouvez toujours consulter l’analyse."
+  "playbackUnavailable": "La lecture audio est indisponible. Vous pouvez toujours consulter l’analyse.",
+  "scrollStringsToCenter": "Centrer les cordes",
+  "scrollToNextMatchingString": "Passer à la corde correspondante suivante"
 }

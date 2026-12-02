@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Pięciolinia",
   "microphoneAccessTitle": "Dostęp do mikrofonu",
   "insufficientAudioForPitch": "Za mało próbek dźwięku do analizy wysokości tonu.",
-  "playbackUnavailable": "Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę."
+  "playbackUnavailable": "Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę.",
+  "scrollStringsToCenter": "Wyśrodkuj listę strun",
+  "scrollToNextMatchingString": "Przejdź do następnej pasującej struny"
 }

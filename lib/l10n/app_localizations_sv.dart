@@ -2055,4 +2055,10 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen.';
+
+  @override
+  String get scrollStringsToCenter => 'Centrera strängarna';
+
+  @override
+  String get scrollToNextMatchingString => 'Gå till nästa matchande sträng';
 }

@@ -1097,5 +1097,7 @@
   "scientificSectionNoteStaff": "Musical Staff",
   "microphoneAccessTitle": "Microphone Access",
   "insufficientAudioForPitch": "Not enough audio samples for pitch analysis.",
-  "playbackUnavailable": "Audio playback is unavailable. You can still inspect the analysis."
+  "playbackUnavailable": "Audio playback is unavailable. You can still inspect the analysis.",
+  "scrollStringsToCenter": "Scroll strings to center",
+  "scrollToNextMatchingString": "Scroll to next matching string"
 }

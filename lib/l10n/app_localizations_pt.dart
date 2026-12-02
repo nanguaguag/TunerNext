@@ -2061,4 +2061,11 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'A reprodução de áudio está indisponível. Ainda pode consultar a análise.';
+
+  @override
+  String get scrollStringsToCenter => 'Centralizar as cordas';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Ir para a próxima corda correspondente';
 }

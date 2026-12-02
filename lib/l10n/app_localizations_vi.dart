@@ -2047,4 +2047,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Không thể phát âm thanh. Bạn vẫn có thể xem kết quả phân tích.';
+
+  @override
+  String get scrollStringsToCenter => 'Căn giữa danh sách dây';
+
+  @override
+  String get scrollToNextMatchingString => 'Chuyển đến dây phù hợp tiếp theo';
 }

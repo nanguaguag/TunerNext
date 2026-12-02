@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Pentagrama",
   "microphoneAccessTitle": "Acceso al micrófono",
   "insufficientAudioForPitch": "No hay suficientes muestras de audio para analizar el tono.",
-  "playbackUnavailable": "La reproducción no está disponible. Aún puedes consultar el análisis."
+  "playbackUnavailable": "La reproducción no está disponible. Aún puedes consultar el análisis.",
+  "scrollStringsToCenter": "Centrar las cuerdas",
+  "scrollToNextMatchingString": "Ir a la siguiente cuerda coincidente"
 }

@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Notsystem",
   "microphoneAccessTitle": "Mikrofonåtkomst",
   "insufficientAudioForPitch": "För få ljudsamplar för tonhöjdsanalys.",
-  "playbackUnavailable": "Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen."
+  "playbackUnavailable": "Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen.",
+  "scrollStringsToCenter": "Centrera strängarna",
+  "scrollToNextMatchingString": "Gå till nästa matchande sträng"
 }

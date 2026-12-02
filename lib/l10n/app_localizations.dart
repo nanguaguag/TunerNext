@@ -3698,6 +3698,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Audio playback is unavailable. You can still inspect the analysis.'**
   String get playbackUnavailable;
+
+  /// No description provided for @scrollStringsToCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll strings to center'**
+  String get scrollStringsToCenter;
+
+  /// No description provided for @scrollToNextMatchingString.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll to next matching string'**
+  String get scrollToNextMatchingString;
 }
 
 class _AppLocalizationsDelegate

@@ -2057,4 +2057,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Audio playback is unavailable. You can still inspect the analysis.';
+
+  @override
+  String get scrollStringsToCenter => 'Scroll strings to center';
+
+  @override
+  String get scrollToNextMatchingString => 'Scroll to next matching string';
 }

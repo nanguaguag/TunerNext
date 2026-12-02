@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// SVG icons used in the Strings sidebar for re-centering or cycling to the next matching string.
 ///
 /// 1:1 parity with Kotlin `ic_scroll_center_only_arrows.xml` and `ic_scroll_next_only_arrow.xml`.
@@ -64,7 +66,9 @@ class ScrollCenterIcon extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Scroll to center',
+      label:
+          AppLocalizations.of(context)?.scrollStringsToCenter ??
+          'Scroll to center',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(4),
@@ -119,7 +123,9 @@ class ScrollNextIcon extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: 'Scroll to next string',
+      label:
+          AppLocalizations.of(context)?.scrollToNextMatchingString ??
+          'Scroll to next string',
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(4),

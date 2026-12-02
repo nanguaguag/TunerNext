@@ -1998,4 +1998,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get playbackUnavailable => '无法播放音频，但仍可查看分析结果。';
+
+  @override
+  String get scrollStringsToCenter => '将琴弦列表移至中央';
+
+  @override
+  String get scrollToNextMatchingString => '移至下一个匹配的琴弦';
 }

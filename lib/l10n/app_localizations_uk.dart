@@ -2055,4 +2055,11 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Відтворення аудіо недоступне. Ви все одно можете переглянути аналіз.';
+
+  @override
+  String get scrollStringsToCenter => 'Перемістити список струн до центру';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Перейти до наступної відповідної струни';
 }

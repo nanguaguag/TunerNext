@@ -2055,4 +2055,11 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ.';
+
+  @override
+  String get scrollStringsToCenter => 'Переместить список струн к центру';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Перейти к следующей подходящей струне';
 }

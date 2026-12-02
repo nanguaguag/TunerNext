@@ -1999,4 +1999,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get playbackUnavailable => '音声を再生できません。解析結果は引き続き確認できます。';
+
+  @override
+  String get scrollStringsToCenter => '弦の一覧を中央に移動';
+
+  @override
+  String get scrollToNextMatchingString => '次に一致する弦へ移動';
 }

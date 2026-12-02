@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Notová osnova",
   "microphoneAccessTitle": "Přístup k mikrofonu",
   "insufficientAudioForPitch": "Nedostatek zvukových vzorků pro analýzu výšky tónu.",
-  "playbackUnavailable": "Přehrávání zvuku není dostupné. Analýzu můžete stále procházet."
+  "playbackUnavailable": "Přehrávání zvuku není dostupné. Analýzu můžete stále procházet.",
+  "scrollStringsToCenter": "Vycentrovat seznam strun",
+  "scrollToNextMatchingString": "Přejít na další odpovídající strunu"
 }

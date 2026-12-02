@@ -2059,4 +2059,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Redarea audio nu este disponibilă. Puteți consulta în continuare analiza.';
+
+  @override
+  String get scrollStringsToCenter => 'Centrează corzile';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Treci la următoarea coardă potrivită';
 }

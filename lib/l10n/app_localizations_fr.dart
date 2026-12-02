@@ -2066,4 +2066,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'La lecture audio est indisponible. Vous pouvez toujours consulter l’analyse.';
+
+  @override
+  String get scrollStringsToCenter => 'Centrer les cordes';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Passer à la corde correspondante suivante';
 }

@@ -2056,4 +2056,11 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę.';
+
+  @override
+  String get scrollStringsToCenter => 'Wyśrodkuj listę strun';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Przejdź do następnej pasującej struny';
 }

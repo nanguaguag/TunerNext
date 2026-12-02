@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Нотний стан",
   "microphoneAccessTitle": "Доступ до мікрофона",
   "insufficientAudioForPitch": "Недостатньо аудіозразків для аналізу висоти тону.",
-  "playbackUnavailable": "Відтворення аудіо недоступне. Ви все одно можете переглянути аналіз."
+  "playbackUnavailable": "Відтворення аудіо недоступне. Ви все одно можете переглянути аналіз.",
+  "scrollStringsToCenter": "Перемістити список струн до центру",
+  "scrollToNextMatchingString": "Перейти до наступної відповідної струни"
 }

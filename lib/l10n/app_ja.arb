@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "五線譜",
   "microphoneAccessTitle": "マイクへのアクセス",
   "insufficientAudioForPitch": "音高解析に必要な音声サンプルが不足しています。",
-  "playbackUnavailable": "音声を再生できません。解析結果は引き続き確認できます。"
+  "playbackUnavailable": "音声を再生できません。解析結果は引き続き確認できます。",
+  "scrollStringsToCenter": "弦の一覧を中央に移動",
+  "scrollToNextMatchingString": "次に一致する弦へ移動"
 }

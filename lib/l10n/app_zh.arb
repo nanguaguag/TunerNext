@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "五线谱",
   "microphoneAccessTitle": "麦克风访问",
   "insufficientAudioForPitch": "音频采样不足，无法分析音高。",
-  "playbackUnavailable": "无法播放音频，但仍可查看分析结果。"
+  "playbackUnavailable": "无法播放音频，但仍可查看分析结果。",
+  "scrollStringsToCenter": "将琴弦列表移至中央",
+  "scrollToNextMatchingString": "移至下一个匹配的琴弦"
 }

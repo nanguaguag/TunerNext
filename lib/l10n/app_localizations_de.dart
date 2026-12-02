@@ -2065,4 +2065,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden.';
+
+  @override
+  String get scrollStringsToCenter => 'Saitenliste zentrieren';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Zur nächsten passenden Saite scrollen';
 }

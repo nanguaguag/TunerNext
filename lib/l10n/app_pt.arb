@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Pauta musical",
   "microphoneAccessTitle": "Acesso ao microfone",
   "insufficientAudioForPitch": "Não há amostras de áudio suficientes para analisar a altura.",
-  "playbackUnavailable": "A reprodução de áudio está indisponível. Ainda pode consultar a análise."
+  "playbackUnavailable": "A reprodução de áudio está indisponível. Ainda pode consultar a análise.",
+  "scrollStringsToCenter": "Centralizar as cordas",
+  "scrollToNextMatchingString": "Ir para a próxima corda correspondente"
 }

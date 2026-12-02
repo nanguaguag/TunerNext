@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Portativ muzical",
   "microphoneAccessTitle": "Acces la microfon",
   "insufficientAudioForPitch": "Nu sunt suficiente eșantioane audio pentru analiza înălțimii.",
-  "playbackUnavailable": "Redarea audio nu este disponibilă. Puteți consulta în continuare analiza."
+  "playbackUnavailable": "Redarea audio nu este disponibilă. Puteți consulta în continuare analiza.",
+  "scrollStringsToCenter": "Centrează corzile",
+  "scrollToNextMatchingString": "Treci la următoarea coardă potrivită"
 }

@@ -2066,4 +2066,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'La reproducción no está disponible. Aún puedes consultar el análisis.';
+
+  @override
+  String get scrollStringsToCenter => 'Centrar las cuerdas';
+
+  @override
+  String get scrollToNextMatchingString =>
+      'Ir a la siguiente cuerda coincidente';
 }

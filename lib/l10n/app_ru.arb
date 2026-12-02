@@ -594,5 +594,7 @@
   "scientificSectionNoteStaff": "Нотный стан",
   "microphoneAccessTitle": "Доступ к микрофону",
   "insufficientAudioForPitch": "Недостаточно аудиоданных для анализа высоты тона.",
-  "playbackUnavailable": "Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ."
+  "playbackUnavailable": "Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ.",
+  "scrollStringsToCenter": "Переместить список струн к центру",
+  "scrollToNextMatchingString": "Перейти к следующей подходящей струне"
 }

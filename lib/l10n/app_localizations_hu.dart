@@ -2056,4 +2056,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get playbackUnavailable =>
       'A hanglejátszás nem érhető el. Az elemzés továbbra is megtekinthető.';
+
+  @override
+  String get scrollStringsToCenter => 'Húrok középre igazítása';
+
+  @override
+  String get scrollToNextMatchingString => 'Ugrás a következő egyező húrra';
 }
