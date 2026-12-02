@@ -25,11 +25,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        val keystorePath = System.getenv("TUNER_RELEASE_KEYSTORE")
+        val storeSecret = System.getenv("TUNER_RELEASE_STORE_PASSWORD")
+        val keyAliasName = System.getenv("TUNER_RELEASE_KEY_ALIAS")
+        val keySecret = System.getenv("TUNER_RELEASE_KEY_PASSWORD")
+        if (!keystorePath.isNullOrBlank() &&
+            !storeSecret.isNullOrBlank() &&
+            !keyAliasName.isNullOrBlank() &&
+            !keySecret.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = storeSecret
+                keyAlias = keyAliasName
+                keyPassword = keySecret
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 }

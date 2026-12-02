@@ -72,6 +72,22 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Require release signing credentials
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          TUNER_RELEASE_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          TUNER_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          TUNER_RELEASE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$TUNER_RELEASE_STORE_PASSWORD"
+          test -n "$TUNER_RELEASE_KEY_ALIAS"
+          test -n "$TUNER_RELEASE_KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tuner-release.jks"
+          echo "TUNER_RELEASE_KEYSTORE=$RUNNER_TEMP/tuner-release.jks" >> "$GITHUB_ENV"
+          echo "TUNER_RELEASE_STORE_PASSWORD=$TUNER_RELEASE_STORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "TUNER_RELEASE_KEY_ALIAS=$TUNER_RELEASE_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "TUNER_RELEASE_KEY_PASSWORD=$TUNER_RELEASE_KEY_PASSWORD" >> "$GITHUB_ENV"
       - run: flutter build apk --release --split-per-abi
       - run: flutter build appbundle --release
       - name: Stage Android artifacts
