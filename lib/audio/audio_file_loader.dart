@@ -400,6 +400,7 @@ class AudioFileLoader {
     }
 
     // 1. Try native platform decoder (AVFoundation on macOS/iOS, MediaCodec on Android)
+    String? nativeDecodeError;
     try {
       final nativeResult = nativeDecoderOverride != null
           ? await nativeDecoderOverride(path)
@@ -418,9 +419,10 @@ class AudioFileLoader {
       // Host VM tests / desktop targets without native channel fall through below.
     } on PlatformException catch (e) {
       if (e.code != 'UNIMPLEMENTED') {
-        throw FormatException(
-          e.message ?? 'Native audio decoding failed: ${e.code}',
-        );
+        // A native decoder can reject a container or codec the host transcoder
+        // supports. Keep its diagnostic for the final error if fallback fails.
+        nativeDecodeError =
+            e.message ?? 'Native audio decoding failed: ${e.code}';
       }
     }
 
@@ -430,6 +432,7 @@ class AudioFileLoader {
         '${tempDir.path}/tuner_transcode_${DateTime.now().microsecondsSinceEpoch}.wav';
 
     ProcessResult? result;
+    String? fallbackError;
     if (Platform.isMacOS) {
       const afconvertPath = '/usr/bin/afconvert';
       final exe = File(afconvertPath).existsSync()
@@ -446,7 +449,9 @@ class AudioFileLoader {
           path,
           tempWavPath,
         ]);
-      } catch (_) {}
+      } catch (error) {
+        fallbackError = error.toString();
+      }
     }
 
     if (result == null || result.exitCode != 0) {
@@ -461,7 +466,9 @@ class AudioFileLoader {
           'wav',
           tempWavPath,
         ]);
-      } catch (_) {}
+      } catch (error) {
+        fallbackError = error.toString();
+      }
     }
 
     final tempFile = File(tempWavPath);
@@ -480,7 +487,7 @@ class AudioFileLoader {
     }
 
     throw FormatException(
-      'Unable to decode audio file: $path. Supported formats include WAV, AAC, M4A, MP3, FLAC, and OGG.',
+      'Unable to decode audio file: $path. ${nativeDecodeError ?? fallbackError ?? 'Supported formats include WAV, AAC, M4A, MP3, FLAC, and OGG.'}',
     );
   }
 }
