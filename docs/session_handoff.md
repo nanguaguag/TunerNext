@@ -1,5 +1,14 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
+## 2026-12-02 分支与修复状态更正
+
+- Flutter 主开发分支是 `main`。`feature/rollback` 已改名为 `main`；旧探索 `main` 位于 `archive/deprecated-main`。本地不应重新创建 `feature/rollback`。
+- 当前 HEAD 为 `57f1951`（D06），A06、D02、D03、U04、D06 均已逐项提交到 `main`。本轮 R03 正在修改，尚未提交。
+- 未跟踪文件 `docs/flower_dance.m4a` 是原有用户文件，禁止加入提交。
+- 旧交接段落中“当前分支 `feature/rollback`”属于历史快照，分支重命名后不再代表当前状态。
+
+---
+
 ## 2026-11-30 白盒审计修复（Task A–C）、延后清单（Task D）与跨平台/体验完善全量收官
 
 ### 最终状态（以代码与测试实况为准）

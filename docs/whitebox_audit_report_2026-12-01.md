@@ -222,6 +222,10 @@ CI 和发布配置覆盖 Android、macOS、Windows、Linux 构建。Android rele
 3. 先统一五线谱有效八度和音符拼写，再单独处理基准音选择器和科学默认目标。跨端视觉与交互验收覆盖窄屏、横屏、长翻译、字号放大及读屏。
 4. 以通过调用链和原生设备验证的范围更新矩阵与 README。独立补上 Android 正式签名、平台编解码和部署验证。
 
+### 分支状态补记（2026-12-02）
+
+初始审计时当前分支名为 `main`。审计修复期间误创建了同名旧分支 `feature/rollback`；现已将其提交并入 `main` 后删除该本地分支。旧探索分支仍为 `archive/deprecated-main`。后续修复直接在 `main` 进行。
+
 ### 历史脚手架
 
 `git show e58c406:lib/main.dart` 的第 22–35 行只创建一个带调音图标和 “Phase 2: Architectural Foundation Ready” 文本的页面。历史快照通过三道门禁只能证明当时的骨架和 4 个测试。本文所有当前产品发现均以 `main` 工作区为依据。

@@ -1,6 +1,8 @@
 # Tuner Flutter 重构迁移进度追踪 (Migration Status)
 
 > **当前基线**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) -> Flutter `main` (`v1.0.0` / `tunerNext`)
+
+> **分支说明（2026-12-02）**: Flutter 主开发分支为 `main`。原 `feature/rollback` 已重命名为 `main`，原探索 `main` 已归档为 `archive/deprecated-main`；不要创建同名旧分支。当前修复提交直接进入 `main`。
 > **最新实测验证**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 通过) · `flutter build apk --release --split-per-abi` & `flutter build macos --debug` (成功) · GitHub CI & Release Bot (`.github/workflows/ci.yml`, `.github/workflows/release.yml`) 已就绪
 
 ---
@@ -23,7 +25,7 @@
 1. **Task B — 调用链核实与死代码清理**:
    - 删除未接入的孤立/屏蔽文件：`ring_buffer.dart`、`outlier_removing_smoother.dart`、`tuner_scaffold.dart`、`staff_clef.dart`、`ui/tuning/frequency_plot.dart`、`ui/tuning/correlation_plot.dart`。
    - 将 `SpectrumPlot` 与 `AutocorrelationPlot` 设为唯一实装绘图组件，消除每帧无用 `LineCoordinates` 分配。
-2. **Slice A – E (历史修复已验证并入 `feature/rollback`)**:
+2. **Slice A – E (历史修复已验证；原分支 `feature/rollback` 后改名为 `main`)**:
    - **Slice A/B**: 修复 `AppPreferences.save()` 串行队列、FFT 非原地覆盖、TWM 倍频惩罚、MPM 清晰度与 Jacbosen/Vocoder、频谱与自相关物理刻度。
    - **Slice C**: 修复横竖屏紧凑溢出、五线谱双音高显示、快捷栏弹窗与乐器切换同步。
    - **Slice D**: 补齐 4 种 Gonville SVG 谱号、升降调号按钮、真实调音引擎闭环与视口跟随逻辑。
