@@ -191,6 +191,7 @@ jobs:
     needs: [resolve-tag, build-android, build-macos, build-windows, build-linux]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -199,11 +200,24 @@ jobs:
         run: |
           cd dist
           sha256sum * > SHA256SUMS.txt
+      - name: Resolve release notes path
+        id: notes
+        run: |
+          TAG="${{ needs.resolve-tag.outputs.tag }}"
+          NOTES_FILE="docs/release-notes/${TAG}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            echo "body_path=$NOTES_FILE" >> "$GITHUB_OUTPUT"
+            echo "generate_notes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "body_path=" >> "$GITHUB_OUTPUT"
+            echo "generate_notes=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.resolve-tag.outputs.tag }}
           name: ${{ env.APP_NAME }} ${{ needs.resolve-tag.outputs.tag }}
-          generate_release_notes: true
+          body_path: ${{ steps.notes.outputs.body_path }}
+          generate_release_notes: ${{ steps.notes.outputs.generate_notes == 'true' }}
           prerelease: ${{ needs.resolve-tag.outputs.is_prerelease }}
           files: dist/*
