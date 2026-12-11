@@ -10,7 +10,7 @@
   "windowHamming": "Ventana de Hamming",
   "windowHann": "Ventana de Hanna",
   "noWindow": "Sin función de ventana",
-  "appearance": "Aspecto",
+  "appearance": "Tema",
   "darkAppearance": "Oscuro",
   "lightAppearance": "Claro",
   "systemAppearance": "Predeterminado del sistema",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "No hay suficientes muestras de audio para analizar el tono.",
   "playbackUnavailable": "La reproducción no está disponible. Aún puedes consultar el análisis.",
   "scrollStringsToCenter": "Centrar las cuerdas",
-  "scrollToNextMatchingString": "Ir a la siguiente cuerda coincidente"
+  "scrollToNextMatchingString": "Ir a la siguiente cuerda coincidente",
+  "pitchHistoryNoteSpacing": "Espaciado del gráfico de tono",
+  "pitchHistoryNoteSpacingSummary": "Ajustar el espaciado vertical entre notas en el gráfico de tono",
+  "pitchHistoryExponentialScale": "Escala de tono real (exponencial)",
+  "pitchHistoryExponentialScaleSummary": "Usar eje de frecuencia lineal para que el espaciado crezca exponencialmente"
 }

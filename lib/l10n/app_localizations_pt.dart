@@ -49,7 +49,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noWindow => 'Sem função janela';
 
   @override
-  String get appearance => 'Aparência';
+  String get appearance => 'Tema';
 
   @override
   String get darkAppearance => 'Aparência escura';
@@ -2068,4 +2068,19 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Ir para a próxima corda correspondente';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Espaçamento do gráfico de altura';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Ajustar o espaçamento vertical entre as notas no gráfico';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Escala de altura real (exponencial)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Usar eixo de frequência linear para espaçamento exponencial';
 }

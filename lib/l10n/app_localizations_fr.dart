@@ -49,7 +49,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noWindow => 'Pas de fenêtrage';
 
   @override
-  String get appearance => 'Apparence';
+  String get appearance => 'Thème';
 
   @override
   String get darkAppearance => 'Apparence sombre';
@@ -2073,4 +2073,19 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Passer à la corde correspondante suivante';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Espacement du graphe de hauteur';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Ajuster l\'espacement vertical entre les notes sur le graphe';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Échelle de hauteur réelle (exponentielle)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Utiliser un axe de fréquence linéaire pour un espacement exponentiel';
 }

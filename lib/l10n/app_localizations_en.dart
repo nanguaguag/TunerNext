@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noWindow => 'No windowing function';
 
   @override
-  String get appearance => 'Appearance';
+  String get appearance => 'Theme';
 
   @override
   String get darkAppearance => 'Dark appearance';
@@ -2063,4 +2063,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => 'Scroll to next matching string';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Pitch graph spacing';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Adjust vertical spacing between notes on the pitch graph';
+
+  @override
+  String get pitchHistoryExponentialScale => 'True pitch scale (exponential)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Use linear frequency axis so note spacing grows exponentially with pitch';
 }

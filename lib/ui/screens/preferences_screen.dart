@@ -346,13 +346,13 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           // ==================== UI & DISPLAY ====================
           PreferenceSection(title: l10n?.uiSection ?? 'UI & Display'),
           SimplePreference(
-            title: l10n?.appearance ?? 'Appearance',
+            title: l10n?.appearance ?? 'Theme',
             subtitle: _pref.themeMode == ThemeMode.light
                 ? (l10n?.lightAppearanceShort ?? 'Light')
                 : (_pref.themeMode == ThemeMode.dark
                       ? (l10n?.darkAppearanceShort ?? 'Dark')
                       : (l10n?.systemAppearanceShort ?? 'System Default')),
-            icon: Icons.brightness_6,
+            icon: Icons.palette_outlined,
             onTap: () {
               _openSubSetting(
                 context,
@@ -360,15 +360,36 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                   selectedMode: _pref.themeMode,
                   pureBlack: _pref.pureBlack,
                   useSystemColor: _pref.useSystemColor,
-                  showQuickSettingsBar: _pref.showQuickSettingsBar,
-                  scientificSectionOrder: _pref.scientificSectionOrder,
-                  enabledScientificSections: _pref.enabledScientificSections,
                   asPage: asPage,
                   onSelected: (m) => _pref.setThemeMode(m),
                   onPureBlackChanged: (v) => _pref.setPureBlack(v),
                   onUseSystemColorChanged: (v) => _pref.setUseSystemColor(v),
-                  onShowQuickSettingsBarChanged: (v) =>
-                      _pref.setShowQuickSettingsBar(v),
+                ),
+              );
+            },
+          ),
+          SwitchPreference(
+            title: l10n?.showQuickSettingsBar ?? 'Show bottom bar',
+            subtitle:
+                l10n?.showQuickSettingsBarDesc ??
+                'Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom',
+            icon: Icons.dock,
+            value: _pref.showQuickSettingsBar,
+            onChanged: (v) => _pref.setShowQuickSettingsBar(v),
+          ),
+          SimplePreference(
+            title: l10n?.scientificSections ?? 'Scientific Tuner sections',
+            subtitle:
+                l10n?.scientificSectionsDesc ??
+                'Enable or reorder panels in Scientific Tuner',
+            icon: Icons.view_agenda_outlined,
+            onTap: () {
+              _openSubSetting(
+                context,
+                builder: (asPage) => ScientificSectionsDialog(
+                  scientificSectionOrder: _pref.scientificSectionOrder,
+                  enabledScientificSections: _pref.enabledScientificSections,
+                  asPage: asPage,
                   onScientificSectionOrderChanged: (order) =>
                       _pref.setScientificSectionOrder(order),
                   onScientificSectionEnabledChanged: (section, enabled) =>
@@ -376,6 +397,32 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 ),
               );
             },
+          ),
+          SliderPreference(
+            title: l10n?.pitchHistoryNoteSpacing ?? 'Pitch graph spacing',
+            subtitle:
+                l10n?.pitchHistoryNoteSpacingSummary ??
+                'Adjust vertical spacing between notes on the pitch graph',
+            valueLabel: '${_pref.pitchHistoryNoteSpacing.toStringAsFixed(1)}x',
+            icon: Icons.height,
+            value: _pref.pitchHistoryNoteSpacing,
+            min: 0.3,
+            max: 2.0,
+            divisions: 17,
+            onChanged: (v) => _pref.setPitchHistoryNoteSpacing(
+              double.parse(v.toStringAsFixed(1)),
+            ),
+          ),
+          SwitchPreference(
+            title:
+                l10n?.pitchHistoryExponentialScale ??
+                'True pitch scale (exponential)',
+            subtitle:
+                l10n?.pitchHistoryExponentialScaleSummary ??
+                'Use linear frequency axis so note spacing grows exponentially with pitch',
+            icon: Icons.trending_up,
+            value: _pref.pitchHistoryExponentialScale,
+            onChanged: (v) => _pref.setPitchHistoryExponentialScale(v),
           ),
           SwitchPreference(
             title: l10n?.keepScreenOn ?? 'Keep Screen On',

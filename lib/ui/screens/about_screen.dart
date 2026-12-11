@@ -50,7 +50,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4.0),
                 Text(
-                  'v1.0.0',
+                  'v1.0.1',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     letterSpacing: 0.5,
@@ -138,7 +138,7 @@ class AboutScreen extends StatelessWidget {
               showLicensePage(
                 context: context,
                 applicationName: l10n?.appName ?? 'Tuner',
-                applicationVersion: '1.0.0',
+                applicationVersion: '1.0.1',
                 applicationIcon: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Icon(

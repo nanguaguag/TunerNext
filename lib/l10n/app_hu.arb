@@ -10,7 +10,7 @@
   "windowHamming": "Hamming ablak",
   "windowHann": "Hann ablak",
   "noWindow": "Nincs ablakozási függvény",
-  "appearance": "Megjelenés",
+  "appearance": "Téma",
   "darkAppearance": "Sötét megjelenés",
   "lightAppearance": "Világos megjelenés",
   "systemAppearance": "Rendszert követő megjelenés",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Nincs elég hangminta a hangmagasság elemzéséhez.",
   "playbackUnavailable": "A hanglejátszás nem érhető el. Az elemzés továbbra is megtekinthető.",
   "scrollStringsToCenter": "Húrok középre igazítása",
-  "scrollToNextMatchingString": "Ugrás a következő egyező húrra"
+  "scrollToNextMatchingString": "Ugrás a következő egyező húrra",
+  "pitchHistoryNoteSpacing": "Hangmagasság-grafikon térköze",
+  "pitchHistoryNoteSpacingSummary": "A hangok közötti függőleges térköz beállítása a grafikonon",
+  "pitchHistoryExponentialScale": "Valódi hangmagasság-skála (exponenciális)",
+  "pitchHistoryExponentialScaleSummary": "Lineáris frekvenciatengely használata exponenciális hangtávolsággal"
 }

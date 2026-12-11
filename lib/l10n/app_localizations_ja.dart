@@ -49,7 +49,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noWindow => '窓関数なし';
 
   @override
-  String get appearance => '外観';
+  String get appearance => 'テーマ';
 
   @override
   String get darkAppearance => 'ダーク外観';
@@ -2005,4 +2005,17 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => '次に一致する弦へ移動';
+
+  @override
+  String get pitchHistoryNoteSpacing => '音高グラフの間隔';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary => '音高グラフ上の音符間の縦方向の間隔を調整します';
+
+  @override
+  String get pitchHistoryExponentialScale => '実音高スケール（指数関数的）';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      '線形周波数軸を使用し、音高に応じて間隔が指数関数的に広がります';
 }

@@ -267,8 +267,7 @@ class WindowingFunctionDialog extends StatelessWidget {
 }
 
 /// Modal dialog (or full-screen page when [asPage] is true) for selecting theme mode,
-/// pure black OLED dark background, system dynamic colors, bottom bar visibility,
-/// and Scientific Tuner section order & visibility.
+/// pure black OLED dark background, and system dynamic colors.
 class AppearanceDialog extends StatefulWidget {
   const AppearanceDialog({
     super.key,
@@ -276,19 +275,8 @@ class AppearanceDialog extends StatefulWidget {
     required this.onSelected,
     this.pureBlack = false,
     this.useSystemColor = true,
-    this.showQuickSettingsBar = true,
-    this.scientificSectionOrder = ScientificSection.values,
-    this.enabledScientificSections = const {
-      ScientificSection.spectrum,
-      ScientificSection.autocorrelation,
-      ScientificSection.pitchHistory,
-      ScientificSection.noteStaff,
-    },
     this.onPureBlackChanged,
     this.onUseSystemColorChanged,
-    this.onShowQuickSettingsBarChanged,
-    this.onScientificSectionOrderChanged,
-    this.onScientificSectionEnabledChanged,
     this.asPage = false,
   });
 
@@ -296,15 +284,8 @@ class AppearanceDialog extends StatefulWidget {
   final ValueChanged<ThemeMode> onSelected;
   final bool pureBlack;
   final bool useSystemColor;
-  final bool showQuickSettingsBar;
-  final List<ScientificSection> scientificSectionOrder;
-  final Set<ScientificSection> enabledScientificSections;
   final ValueChanged<bool>? onPureBlackChanged;
   final ValueChanged<bool>? onUseSystemColorChanged;
-  final ValueChanged<bool>? onShowQuickSettingsBarChanged;
-  final ValueChanged<List<ScientificSection>>? onScientificSectionOrderChanged;
-  final void Function(ScientificSection section, bool enabled)?
-  onScientificSectionEnabledChanged;
   final bool asPage;
 
   @override
@@ -315,9 +296,6 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
   late ThemeMode _mode;
   late bool _pureBlack;
   late bool _useSystemColor;
-  late bool _showQuickSettingsBar;
-  late List<ScientificSection> _sectionOrder;
-  late Set<ScientificSection> _enabledSections;
 
   @override
   void initState() {
@@ -325,39 +303,6 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
     _mode = widget.selectedMode;
     _pureBlack = widget.pureBlack;
     _useSystemColor = widget.useSystemColor;
-    _showQuickSettingsBar = widget.showQuickSettingsBar;
-    _sectionOrder = List<ScientificSection>.from(widget.scientificSectionOrder);
-    for (final s in ScientificSection.values) {
-      if (!_sectionOrder.contains(s)) {
-        _sectionOrder.add(s);
-      }
-    }
-    _enabledSections = Set<ScientificSection>.from(
-      widget.enabledScientificSections,
-    );
-  }
-
-  String _sectionLabel(ScientificSection section, AppLocalizations? l10n) {
-    return switch (section) {
-      ScientificSection.spectrum =>
-        l10n?.scientificSectionSpectrum ?? 'Frequency Spectrum (FFT)',
-      ScientificSection.autocorrelation =>
-        l10n?.scientificSectionAutocorrelation ??
-            'Autocorrelation / Oscilloscope',
-      ScientificSection.pitchHistory =>
-        l10n?.scientificSectionPitchHistory ?? 'Pitch History',
-      ScientificSection.noteStaff =>
-        l10n?.scientificSectionNoteStaff ?? 'Musical Staff',
-    };
-  }
-
-  IconData _sectionIcon(ScientificSection section) {
-    return switch (section) {
-      ScientificSection.spectrum => Icons.equalizer,
-      ScientificSection.autocorrelation => Icons.waves,
-      ScientificSection.pitchHistory => Icons.show_chart,
-      ScientificSection.noteStaff => Icons.music_note,
-    };
   }
 
   Widget _buildBody(ThemeData theme, AppLocalizations? l10n) {
@@ -404,31 +349,137 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
             widget.onUseSystemColorChanged?.call(v);
           },
         ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _showQuickSettingsBar,
-          title: Text(l10n?.showQuickSettingsBar ?? 'Show bottom bar'),
-          subtitle: Text(
-            l10n?.showQuickSettingsBarDesc ??
-                'Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom',
-            style: const TextStyle(fontSize: 12),
-          ),
-          onChanged: (v) {
-            setState(() => _showQuickSettingsBar = v);
-            widget.onShowQuickSettingsBarChanged?.call(v);
-          },
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final title = l10n?.appearance ?? 'Theme';
+
+    if (widget.asPage) {
+      return Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: _buildBody(theme, l10n),
         ),
-        const Divider(),
-        Padding(
-          padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
-          child: Text(
-            l10n?.scientificSections ?? 'Scientific Tuner sections',
-            style: theme.textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: theme.colorScheme.primary,
-            ),
-          ),
+      );
+    }
+
+    return AlertDialog(
+      icon: const Icon(Icons.palette_outlined),
+      title: Text(title),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(child: _buildBody(theme, l10n)),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n?.done ?? 'Done'),
         ),
+      ],
+    );
+  }
+
+  Widget _buildModeOption(
+    ThemeData theme, {
+    required ThemeMode mode,
+    required String name,
+    required IconData icon,
+  }) {
+    final isSelected = mode == _mode;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: isSelected
+          ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
+          : Icon(icon),
+      title: Text(
+        name,
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      onTap: () {
+        setState(() => _mode = mode);
+        widget.onSelected(mode);
+      },
+    );
+  }
+}
+
+/// Dialog/page for enabling and reordering Scientific Tuner sections.
+class ScientificSectionsDialog extends StatefulWidget {
+  const ScientificSectionsDialog({
+    super.key,
+    required this.scientificSectionOrder,
+    required this.enabledScientificSections,
+    this.onScientificSectionOrderChanged,
+    this.onScientificSectionEnabledChanged,
+    this.asPage = false,
+  });
+
+  final List<ScientificSection> scientificSectionOrder;
+  final Set<ScientificSection> enabledScientificSections;
+  final ValueChanged<List<ScientificSection>>? onScientificSectionOrderChanged;
+  final void Function(ScientificSection section, bool enabled)?
+  onScientificSectionEnabledChanged;
+  final bool asPage;
+
+  @override
+  State<ScientificSectionsDialog> createState() =>
+      _ScientificSectionsDialogState();
+}
+
+class _ScientificSectionsDialogState extends State<ScientificSectionsDialog> {
+  late List<ScientificSection> _sectionOrder;
+  late Set<ScientificSection> _enabledSections;
+
+  @override
+  void initState() {
+    super.initState();
+    _sectionOrder = List<ScientificSection>.from(widget.scientificSectionOrder);
+    for (final s in ScientificSection.values) {
+      if (!_sectionOrder.contains(s)) {
+        _sectionOrder.add(s);
+      }
+    }
+    _enabledSections = Set<ScientificSection>.from(
+      widget.enabledScientificSections,
+    );
+  }
+
+  String _sectionLabel(ScientificSection section, AppLocalizations? l10n) {
+    return switch (section) {
+      ScientificSection.spectrum =>
+        l10n?.scientificSectionSpectrum ?? 'Frequency Spectrum (FFT)',
+      ScientificSection.autocorrelation =>
+        l10n?.scientificSectionAutocorrelation ??
+            'Autocorrelation / Oscilloscope',
+      ScientificSection.pitchHistory =>
+        l10n?.scientificSectionPitchHistory ?? 'Pitch History',
+      ScientificSection.noteStaff =>
+        l10n?.scientificSectionNoteStaff ?? 'Musical Staff',
+    };
+  }
+
+  IconData _sectionIcon(ScientificSection section) {
+    return switch (section) {
+      ScientificSection.spectrum => Icons.equalizer,
+      ScientificSection.autocorrelation => Icons.waves,
+      ScientificSection.pitchHistory => Icons.show_chart,
+      ScientificSection.noteStaff => Icons.music_note,
+    };
+  }
+
+  Widget _buildBody(ThemeData theme, AppLocalizations? l10n) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         Text(
           l10n?.scientificSectionsDesc ??
               'Enable or reorder panels in Scientific Tuner',
@@ -497,7 +548,7 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final title = l10n?.appearance ?? 'Appearance';
+    final title = l10n?.scientificSections ?? 'Scientific Tuner sections';
 
     if (widget.asPage) {
       return Scaffold(
@@ -510,7 +561,7 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
     }
 
     return AlertDialog(
-      icon: const Icon(Icons.brightness_6),
+      icon: const Icon(Icons.view_agenda_outlined),
       title: Text(title),
       content: SizedBox(
         width: 420,
@@ -522,31 +573,6 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
           child: Text(l10n?.done ?? 'Done'),
         ),
       ],
-    );
-  }
-
-  Widget _buildModeOption(
-    ThemeData theme, {
-    required ThemeMode mode,
-    required String name,
-    required IconData icon,
-  }) {
-    final isSelected = mode == _mode;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: isSelected
-          ? Icon(Icons.check_circle, color: theme.colorScheme.primary)
-          : Icon(icon),
-      title: Text(
-        name,
-        style: TextStyle(
-          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-        ),
-      ),
-      onTap: () {
-        setState(() => _mode = mode);
-        widget.onSelected(mode);
-      },
     );
   }
 }
@@ -705,7 +731,7 @@ class AboutTunerDialog extends StatelessWidget {
           const SizedBox(height: 8.0),
           Text(
             l10n?.aboutTunerDesc ??
-                'Version 1.0.0\n'
+                'Version 1.0.1\n'
                     'Pure Dart Clean Architecture multi-engine acoustic pitch analyzer.\n\n'
                     'Features 19 historical & modern temperaments, custom Railsback stretch tuning, '
                     'scientific FFT spectrograms, and real-time autocorrelation analysis.',

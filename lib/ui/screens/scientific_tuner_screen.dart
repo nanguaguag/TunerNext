@@ -67,6 +67,8 @@ class ScientificTunerScreen extends StatefulWidget {
     this.canNavigateUp = false,
     this.currentInstrument,
     this.waveformStrokeWidth = 2.0,
+    this.pitchHistoryNoteSpacing = 0.6,
+    this.pitchHistoryExponentialScale = false,
     this.initialStaffClef = StaffClef.grand,
     this.initialKeySignature = 0,
     this.onStaffClefChanged,
@@ -122,6 +124,8 @@ class ScientificTunerScreen extends StatefulWidget {
   final bool preferFlat;
   final Instrument? currentInstrument;
   final double waveformStrokeWidth;
+  final double pitchHistoryNoteSpacing;
+  final bool pitchHistoryExponentialScale;
 
   final Float32List? spectrumAmplitudes;
   final Float32List? correlationValues;
@@ -239,8 +243,12 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         PitchHistoryState(capacity: _resolveHistoryCapacity());
     _staffClef = widget.initialStaffClef;
     _keySignature = widget.initialKeySignature;
-    if (widget.pitchHistoryState == null && widget.currentFrequency != null) {
-      _historyState.addFrequency(widget.currentFrequency);
+    final initFreq = widget.currentFrequency;
+    if (widget.pitchHistoryState == null &&
+        initFreq != null &&
+        initFreq > 0.0 &&
+        initFreq.isFinite) {
+      _historyState.addFrequency(initFreq);
     }
   }
 
@@ -278,8 +286,9 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       final hasNewAudioFrame = widget.frameSeq != null
           ? widget.frameSeq != oldWidget.frameSeq
           : widget.currentFrequency != oldWidget.currentFrequency;
-      if (hasNewAudioFrame) {
-        _historyState.addFrequency(widget.currentFrequency);
+      final freq = widget.currentFrequency;
+      if (hasNewAudioFrame && freq != null && freq > 0.0 && freq.isFinite) {
+        _historyState.addFrequency(freq);
       }
     }
   }
@@ -602,6 +611,8 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
           tuningState: widget.tuningState,
           toleranceInCents: widget.toleranceInCents,
           lineWidth: widget.waveformStrokeWidth,
+          noteSpacing: widget.pitchHistoryNoteSpacing,
+          exponentialScale: widget.pitchHistoryExponentialScale,
           preferSharp: !widget.preferFlat,
           notePrintOptions: widget.notePrintOptions,
           converter: _cachedConverter,

@@ -49,7 +49,7 @@ class AppLocalizationsUk extends AppLocalizations {
   String get noWindow => 'Без віконної функції';
 
   @override
-  String get appearance => 'Вигляд';
+  String get appearance => 'Тема';
 
   @override
   String get darkAppearance => 'Темна тема';
@@ -2062,4 +2062,19 @@ class AppLocalizationsUk extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Перейти до наступної відповідної струни';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Інтервал графіка висоти тону';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Налаштувати вертикальний інтервал між нотами на графіку';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Справжня шкала висоти (експоненційна)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Лінійна вісь частот із експоненційним зростанням інтервалу між нотами';
 }

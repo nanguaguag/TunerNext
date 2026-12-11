@@ -10,7 +10,7 @@
   "windowHamming": "Okno Hamminga",
   "windowHann": "Okno Hanna",
   "noWindow": "Brak funkcji okienkowania",
-  "appearance": "Wygląd",
+  "appearance": "Motyw",
   "darkAppearance": "Ciemny wygląd",
   "lightAppearance": "Jasny wygląd",
   "systemAppearance": "Zgodnie z ustawieniami systemu",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Za mało próbek dźwięku do analizy wysokości tonu.",
   "playbackUnavailable": "Odtwarzanie dźwięku jest niedostępne. Nadal można przeglądać analizę.",
   "scrollStringsToCenter": "Wyśrodkuj listę strun",
-  "scrollToNextMatchingString": "Przejdź do następnej pasującej struny"
+  "scrollToNextMatchingString": "Przejdź do następnej pasującej struny",
+  "pitchHistoryNoteSpacing": "Odstępy wykresu wysokości",
+  "pitchHistoryNoteSpacingSummary": "Dostosuj pionowe odstępy między dźwiękami na wykresie",
+  "pitchHistoryExponentialScale": "Prawdziwa skala wysokości (wykładnicza)",
+  "pitchHistoryExponentialScaleSummary": "Użyj liniowej osi częstotliwości z wykładniczym odstępem dźwięków"
 }

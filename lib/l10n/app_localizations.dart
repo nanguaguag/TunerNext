@@ -189,7 +189,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:
-  /// **'Appearance'**
+  /// **'Theme'**
   String get appearance;
 
   /// No description provided for @darkAppearance.
@@ -3710,6 +3710,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scroll to next matching string'**
   String get scrollToNextMatchingString;
+
+  /// No description provided for @pitchHistoryNoteSpacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pitch graph spacing'**
+  String get pitchHistoryNoteSpacing;
+
+  /// No description provided for @pitchHistoryNoteSpacingSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust vertical spacing between notes on the pitch graph'**
+  String get pitchHistoryNoteSpacingSummary;
+
+  /// No description provided for @pitchHistoryExponentialScale.
+  ///
+  /// In en, this message translates to:
+  /// **'True pitch scale (exponential)'**
+  String get pitchHistoryExponentialScale;
+
+  /// No description provided for @pitchHistoryExponentialScaleSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Use linear frequency axis so note spacing grows exponentially with pitch'**
+  String get pitchHistoryExponentialScaleSummary;
 }
 
 class _AppLocalizationsDelegate

@@ -148,15 +148,17 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Appearance'));
+        await tester.tap(find.text('Theme'));
         await tester.pumpAndSettle();
         expect(find.byType(AppearanceDialog), findsOneWidget);
         expect(find.byType(AlertDialog), findsNothing);
+        expect(find.text('Show bottom bar'), findsNothing);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+
         await tester.tap(find.text('Show bottom bar'));
         await tester.pumpAndSettle();
         expect(prefs.showQuickSettingsBar, isFalse);
-        await tester.pageBack();
-        await tester.pumpAndSettle();
 
         // Desktop: TargetPlatform.macOS -> showDialog popup (AlertDialog)
         await tester.pumpWidget(
@@ -167,7 +169,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Appearance'));
+        await tester.tap(find.text('Theme'));
         await tester.pumpAndSettle();
         expect(find.byType(AlertDialog), findsOneWidget);
         await tester.tap(find.text('Done'));

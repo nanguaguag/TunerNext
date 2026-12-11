@@ -59,6 +59,8 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.onKeySignatureChanged,
     this.toleranceInCents = 5,
     this.waveformStrokeWidth = 2.0,
+    this.pitchHistoryNoteSpacing = 0.6,
+    this.pitchHistoryExponentialScale = false,
     this.currentFrequency,
     this.notePrintOptions,
     this.frameSeq,
@@ -103,6 +105,8 @@ class InstrumentTunerScreen extends StatefulWidget {
   final ValueChanged<int>? onKeySignatureChanged;
   final int toleranceInCents;
   final double waveformStrokeWidth;
+  final double pitchHistoryNoteSpacing;
+  final bool pitchHistoryExponentialScale;
   final double? currentFrequency;
   final NotePrintOptions? notePrintOptions;
   final int? frameSeq;
@@ -345,8 +349,7 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         }
       }
     } else {
-      // Unvoiced/silent frame: insert mute gap so history timeline advances and lines break cleanly
-      _pitchHistoryState.addFrequency(null);
+      // No sound detected: do not advance pitch history timeline; keep last point and turn inactive (gray).
       _detectedNote = null;
       _tuningState = TuningState.unknown;
       _deviationCents = 0.0;
@@ -582,6 +585,8 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                     notePrintOptions: widget.notePrintOptions,
                     converter: _pitchConverter,
                     lineWidth: widget.waveformStrokeWidth,
+                    noteSpacing: widget.pitchHistoryNoteSpacing,
+                    exponentialScale: widget.pitchHistoryExponentialScale,
                     plotWindowOutline: PlotWindowOutline(
                       color: theme.colorScheme.outlineVariant,
                       cornerRadius: 12.0,

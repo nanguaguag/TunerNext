@@ -10,7 +10,7 @@
   "windowHamming": "Fereastră Hamming",
   "windowHann": "Fereastră Hann",
   "noWindow": "Fără funcție de fereastră",
-  "appearance": "Aspect",
+  "appearance": "Temă",
   "darkAppearance": "Aspect întunecat",
   "lightAppearance": "Aspect luminos",
   "systemAppearance": "Aspectul urmează setările de sistem",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Nu sunt suficiente eșantioane audio pentru analiza înălțimii.",
   "playbackUnavailable": "Redarea audio nu este disponibilă. Puteți consulta în continuare analiza.",
   "scrollStringsToCenter": "Centrează corzile",
-  "scrollToNextMatchingString": "Treci la următoarea coardă potrivită"
+  "scrollToNextMatchingString": "Treci la următoarea coardă potrivită",
+  "pitchHistoryNoteSpacing": "Spațierea graficului de înălțime",
+  "pitchHistoryNoteSpacingSummary": "Ajustați spațierea verticală între note pe grafic",
+  "pitchHistoryExponentialScale": "Scară reală de înălțime (exponențială)",
+  "pitchHistoryExponentialScaleSummary": "Folosiți axa liniară a frecvenței cu spațiere exponențială"
 }

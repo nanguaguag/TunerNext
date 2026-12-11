@@ -10,7 +10,7 @@
   "windowHamming": "ハミング窓",
   "windowHann": "ハン窓",
   "noWindow": "窓関数なし",
-  "appearance": "外観",
+  "appearance": "テーマ",
   "darkAppearance": "ダーク外観",
   "lightAppearance": "ライト外観",
   "systemAppearance": "システム設定に従う",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "音高解析に必要な音声サンプルが不足しています。",
   "playbackUnavailable": "音声を再生できません。解析結果は引き続き確認できます。",
   "scrollStringsToCenter": "弦の一覧を中央に移動",
-  "scrollToNextMatchingString": "次に一致する弦へ移動"
+  "scrollToNextMatchingString": "次に一致する弦へ移動",
+  "pitchHistoryNoteSpacing": "音高グラフの間隔",
+  "pitchHistoryNoteSpacingSummary": "音高グラフ上の音符間の縦方向の間隔を調整します",
+  "pitchHistoryExponentialScale": "実音高スケール（指数関数的）",
+  "pitchHistoryExponentialScaleSummary": "線形周波数軸を使用し、音高に応じて間隔が指数関数的に広がります"
 }

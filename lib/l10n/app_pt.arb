@@ -10,7 +10,7 @@
   "windowHamming": "Janela de Hamming",
   "windowHann": "Janela de Hann",
   "noWindow": "Sem função janela",
-  "appearance": "Aparência",
+  "appearance": "Tema",
   "darkAppearance": "Aparência escura",
   "lightAppearance": "Aparência clara",
   "systemAppearance": "A aparência segue o sistema",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Não há amostras de áudio suficientes para analisar a altura.",
   "playbackUnavailable": "A reprodução de áudio está indisponível. Ainda pode consultar a análise.",
   "scrollStringsToCenter": "Centralizar as cordas",
-  "scrollToNextMatchingString": "Ir para a próxima corda correspondente"
+  "scrollToNextMatchingString": "Ir para a próxima corda correspondente",
+  "pitchHistoryNoteSpacing": "Espaçamento do gráfico de altura",
+  "pitchHistoryNoteSpacingSummary": "Ajustar o espaçamento vertical entre as notas no gráfico",
+  "pitchHistoryExponentialScale": "Escala de altura real (exponencial)",
+  "pitchHistoryExponentialScaleSummary": "Usar eixo de frequência linear para espaçamento exponencial"
 }

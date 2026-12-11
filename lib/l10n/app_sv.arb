@@ -10,7 +10,7 @@
   "windowHamming": "Hammingfönster",
   "windowHann": "Hannfönster",
   "noWindow": "Ingen fönsterfunktion",
-  "appearance": "Utseende",
+  "appearance": "Tema",
   "darkAppearance": "Mörkt utseende",
   "lightAppearance": "Ljust utseende",
   "systemAppearance": "Utseendet följer systeminställningarna",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "För få ljudsamplar för tonhöjdsanalys.",
   "playbackUnavailable": "Ljuduppspelning är inte tillgänglig. Du kan fortfarande granska analysen.",
   "scrollStringsToCenter": "Centrera strängarna",
-  "scrollToNextMatchingString": "Gå till nästa matchande sträng"
+  "scrollToNextMatchingString": "Gå till nästa matchande sträng",
+  "pitchHistoryNoteSpacing": "Avstånd i tonhöjdsdiagram",
+  "pitchHistoryNoteSpacingSummary": "Justera vertikalt avstånd mellan toner i tonhöjdsdiagrammet",
+  "pitchHistoryExponentialScale": "Verklig tonhöjdsskala (exponentiell)",
+  "pitchHistoryExponentialScaleSummary": "Använd linjär frekvensaxel så att tonavståndet växer exponentiellt"
 }

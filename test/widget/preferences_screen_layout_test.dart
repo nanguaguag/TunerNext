@@ -36,8 +36,18 @@ void main() {
         await tester.drag(find.byType(ListView), const Offset(0, -400));
         await tester.pumpAndSettle();
 
-        expect(find.text('Appearance'), findsOneWidget);
+        expect(find.text('Theme'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Keep screen on'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Keep screen on'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Waveform line thickness'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Waveform line thickness'), findsOneWidget);
 
         // 2. Default algorithm is MPM -> Cutoff Clarity should be visible

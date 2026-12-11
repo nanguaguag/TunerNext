@@ -10,7 +10,7 @@
   "windowHamming": "Вікно Геммінга",
   "windowHann": "Вікно Ганна",
   "noWindow": "Без віконної функції",
-  "appearance": "Вигляд",
+  "appearance": "Тема",
   "darkAppearance": "Темна тема",
   "lightAppearance": "Світла тема",
   "systemAppearance": "Дотримуватися налаштувань системи",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Недостатньо аудіозразків для аналізу висоти тону.",
   "playbackUnavailable": "Відтворення аудіо недоступне. Ви все одно можете переглянути аналіз.",
   "scrollStringsToCenter": "Перемістити список струн до центру",
-  "scrollToNextMatchingString": "Перейти до наступної відповідної струни"
+  "scrollToNextMatchingString": "Перейти до наступної відповідної струни",
+  "pitchHistoryNoteSpacing": "Інтервал графіка висоти тону",
+  "pitchHistoryNoteSpacingSummary": "Налаштувати вертикальний інтервал між нотами на графіку",
+  "pitchHistoryExponentialScale": "Справжня шкала висоти (експоненційна)",
+  "pitchHistoryExponentialScaleSummary": "Лінійна вісь частот із експоненційним зростанням інтервалу між нотами"
 }

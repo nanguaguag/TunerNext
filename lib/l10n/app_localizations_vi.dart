@@ -49,7 +49,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get noWindow => 'Không dùng hàm cửa sổ';
 
   @override
-  String get appearance => 'Giao diện';
+  String get appearance => 'Chủ đề';
 
   @override
   String get darkAppearance => 'Giao diện tối';
@@ -2053,4 +2053,18 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => 'Chuyển đến dây phù hợp tiếp theo';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Khoảng cách biểu đồ cao độ';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Điều chỉnh khoảng cách dọc giữa các nốt trên biểu đồ';
+
+  @override
+  String get pitchHistoryExponentialScale => 'Thang cao độ thực (hàm mũ)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Dùng trục tần số tuyến tính để khoảng cách nốt tăng theo hàm mũ';
 }

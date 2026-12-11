@@ -10,7 +10,7 @@
   "windowHamming": "Cửa sổ Hamming",
   "windowHann": "Cửa sổ Hann",
   "noWindow": "Không dùng hàm cửa sổ",
-  "appearance": "Giao diện",
+  "appearance": "Chủ đề",
   "darkAppearance": "Giao diện tối",
   "lightAppearance": "Giao diện sáng",
   "systemAppearance": "Theo cài đặt hệ thống",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Không đủ mẫu âm thanh để phân tích cao độ.",
   "playbackUnavailable": "Không thể phát âm thanh. Bạn vẫn có thể xem kết quả phân tích.",
   "scrollStringsToCenter": "Căn giữa danh sách dây",
-  "scrollToNextMatchingString": "Chuyển đến dây phù hợp tiếp theo"
+  "scrollToNextMatchingString": "Chuyển đến dây phù hợp tiếp theo",
+  "pitchHistoryNoteSpacing": "Khoảng cách biểu đồ cao độ",
+  "pitchHistoryNoteSpacingSummary": "Điều chỉnh khoảng cách dọc giữa các nốt trên biểu đồ",
+  "pitchHistoryExponentialScale": "Thang cao độ thực (hàm mũ)",
+  "pitchHistoryExponentialScaleSummary": "Dùng trục tần số tuyến tính để khoảng cách nốt tăng theo hàm mũ"
 }

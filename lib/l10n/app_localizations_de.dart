@@ -49,7 +49,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noWindow => 'Keine Fensterfunktion';
 
   @override
-  String get appearance => 'Erscheinungsbild';
+  String get appearance => 'Design';
 
   @override
   String get darkAppearance => 'Dunkles Erscheinungsbild';
@@ -2072,4 +2072,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Zur nächsten passenden Saite scrollen';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Abstand im Tonhöhenverlauf';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Vertikalen Abstand zwischen den Noten im Tonhöhenverlauf anpassen';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Wahre Tonhöhenskala (exponentiell)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Lineare Frequenzachse verwenden, sodass der Notenabstand exponentiell wächst';
 }

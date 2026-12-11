@@ -49,7 +49,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noWindow => 'Nincs ablakozási függvény';
 
   @override
-  String get appearance => 'Megjelenés';
+  String get appearance => 'Téma';
 
   @override
   String get darkAppearance => 'Sötét megjelenés';
@@ -2062,4 +2062,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => 'Ugrás a következő egyező húrra';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Hangmagasság-grafikon térköze';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'A hangok közötti függőleges térköz beállítása a grafikonon';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Valódi hangmagasság-skála (exponenciális)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Lineáris frekvenciatengely használata exponenciális hangtávolsággal';
 }

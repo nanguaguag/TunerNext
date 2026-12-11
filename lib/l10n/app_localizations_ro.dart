@@ -49,7 +49,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noWindow => 'Fără funcție de fereastră';
 
   @override
-  String get appearance => 'Aspect';
+  String get appearance => 'Temă';
 
   @override
   String get darkAppearance => 'Aspect întunecat';
@@ -2066,4 +2066,19 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Treci la următoarea coardă potrivită';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Spațierea graficului de înălțime';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Ajustați spațierea verticală între note pe grafic';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Scară reală de înălțime (exponențială)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Folosiți axa liniară a frecvenței cu spațiere exponențială';
 }

@@ -610,6 +610,9 @@ class TunerHomeScreen extends ConsumerWidget {
         waveWriterDuration: state.preferences.waveWriterDuration,
         currentInstrument: state.currentInstrument,
         waveformStrokeWidth: state.preferences.waveformStrokeWidth,
+        pitchHistoryNoteSpacing: state.preferences.pitchHistoryNoteSpacing,
+        pitchHistoryExponentialScale:
+            state.preferences.pitchHistoryExponentialScale,
         initialStaffClef: state.preferences.staffClef,
         initialKeySignature: state.preferences.keySignature,
         onStaffClefChanged: notifier.setStaffClef,
@@ -761,6 +764,9 @@ class TunerHomeScreen extends ConsumerWidget {
       onKeySignatureChanged: notifier.setKeySignature,
       toleranceInCents: state.preferences.toleranceInCents,
       waveformStrokeWidth: state.preferences.waveformStrokeWidth,
+      pitchHistoryNoteSpacing: state.preferences.pitchHistoryNoteSpacing,
+      pitchHistoryExponentialScale:
+          state.preferences.pitchHistoryExponentialScale,
       currentFrequency: state.currentFrequency,
       notePrintOptions: state.notePrintOptions,
       frameSeq: state.frameSeq,

@@ -49,7 +49,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noWindow => '不使用窗函数';
 
   @override
-  String get appearance => '外观';
+  String get appearance => '主题';
 
   @override
   String get darkAppearance => '暗色外观';
@@ -2004,4 +2004,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => '移至下一个匹配的琴弦';
+
+  @override
+  String get pitchHistoryNoteSpacing => '音高图间距大小';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary => '调整音高图中相邻音符之间的垂直间距大小';
+
+  @override
+  String get pitchHistoryExponentialScale => '按真实音高显示（指数级）';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary => '使用线性频率坐标轴，使音符间距随音高呈指数级变化';
 }

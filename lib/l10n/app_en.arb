@@ -45,7 +45,7 @@
   "windowHamming": "Hamming window",
   "windowHann": "Hann window",
   "noWindow": "No windowing function",
-  "appearance": "Appearance",
+  "appearance": "Theme",
   "darkAppearance": "Dark appearance",
   "lightAppearance": "Light appearance",
   "systemAppearance": "Appearance follows system settings",
@@ -1099,5 +1099,9 @@
   "insufficientAudioForPitch": "Not enough audio samples for pitch analysis.",
   "playbackUnavailable": "Audio playback is unavailable. You can still inspect the analysis.",
   "scrollStringsToCenter": "Scroll strings to center",
-  "scrollToNextMatchingString": "Scroll to next matching string"
+  "scrollToNextMatchingString": "Scroll to next matching string",
+  "pitchHistoryNoteSpacing": "Pitch graph spacing",
+  "pitchHistoryNoteSpacingSummary": "Adjust vertical spacing between notes on the pitch graph",
+  "pitchHistoryExponentialScale": "True pitch scale (exponential)",
+  "pitchHistoryExponentialScaleSummary": "Use linear frequency axis so note spacing grows exponentially with pitch"
 }

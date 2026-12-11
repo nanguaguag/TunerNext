@@ -21,7 +21,7 @@ void main() {
 
       // Centered app info
       expect(find.text('Tuner'), findsWidgets);
-      expect(find.text('v1.0.0'), findsOneWidget);
+      expect(find.text('v1.0.1'), findsOneWidget);
       expect(find.byIcon(Icons.tune), findsWidgets);
 
       // Repository tile

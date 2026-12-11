@@ -65,6 +65,8 @@ class PitchHistory extends StatefulWidget {
     this.preferSharp = true,
     this.notePrintOptions,
     this.converter,
+    this.noteSpacing = 1.0,
+    this.exponentialScale = false,
   });
 
   final PitchHistoryState state;
@@ -104,6 +106,8 @@ class PitchHistory extends StatefulWidget {
   final Color? centDeviationColor;
   final bool preferSharp;
   final NotePrintOptions? notePrintOptions;
+  final double noteSpacing;
+  final bool exponentialScale;
 
   @override
   State<PitchHistory> createState() => _PitchHistoryState();
@@ -140,8 +144,11 @@ class _PitchHistoryState extends State<PitchHistory>
   double get _stepsScale =>
       (_effectiveConverter.temperament.size / 12.0).clamp(0.5, 8.0);
 
-  double get _scaledHalfSpan => _visibleHalfSpan * _stepsScale;
-  double get _scaledFollowPadding => _followPadding * _stepsScale;
+  double get _effectiveNoteSpacing => widget.noteSpacing.clamp(0.3, 2.0);
+  double get _scaledHalfSpan =>
+      (_visibleHalfSpan / _effectiveNoteSpacing) * _stepsScale;
+  double get _scaledFollowPadding =>
+      math.min(_followPadding * _stepsScale, _scaledHalfSpan * 0.4);
 
   // Gesture state tracking
   double _panDeltaIndex = 0.0;
@@ -284,9 +291,8 @@ class _PitchHistoryState extends State<PitchHistory>
         ? converter.scaleFrequencies.getFrequencyIndex(latestFreq)
         : null;
 
-    final stepsScale = (converter.temperament.size / 12.0).clamp(0.5, 8.0);
-    final halfSpan = _visibleHalfSpan * stepsScale;
-    final followPad = _followPadding * stepsScale;
+    final halfSpan = _scaledHalfSpan;
+    final followPad = _scaledFollowPadding;
 
     if (widget.state.size == 0) _trackedPitchIndex = null;
     if (currentIndex != null &&
@@ -559,6 +565,7 @@ class _PitchHistoryState extends State<PitchHistory>
                     indexMax: paintIndexMax,
                     historyRevision: widget.state.revision,
                     isUserInteracting: _isUserInteracting,
+                    exponentialScale: widget.exponentialScale,
                   ),
                 );
               },
@@ -608,6 +615,7 @@ class _PitchHistoryPainter extends CustomPainter {
     required this.indexMax,
     required this.isUserInteracting,
     required this.historyRevision,
+    this.exponentialScale = false,
   });
 
   final PitchHistoryState state;
@@ -652,6 +660,7 @@ class _PitchHistoryPainter extends CustomPainter {
   final double indexMax;
   final bool isUserInteracting;
   final int historyRevision;
+  final bool exponentialScale;
 
   Color get tuningColor {
     switch (tuningState) {
@@ -716,10 +725,30 @@ class _PitchHistoryPainter extends CustomPainter {
         : null;
 
     final indexDelta = math.max(0.1, indexMax - indexMin);
+    final freqMin = exponentialScale
+        ? converter.scaleFrequencies.getInterpolated(indexMin)
+        : 0.0;
+    final freqMax = exponentialScale
+        ? converter.scaleFrequencies.getInterpolated(indexMax)
+        : 0.0;
+    final freqDelta = math.max(1e-6, freqMax - freqMin);
 
     double indexToY(double idx) {
+      if (exponentialScale) {
+        final f = converter.scaleFrequencies.getInterpolated(idx);
+        final fraction = (f - freqMin) / freqDelta;
+        return plotBottom - (fraction * plotRect.height);
+      }
       final fraction = (idx - indexMin) / indexDelta;
       return plotBottom - (fraction * plotRect.height);
+    }
+
+    double freqToY(double freq) {
+      if (exponentialScale) {
+        final fraction = (freq - freqMin) / freqDelta;
+        return plotBottom - (fraction * plotRect.height);
+      }
+      return indexToY(converter.scaleFrequencies.getFrequencyIndex(freq));
     }
 
     // 3. Draw horizontal scale degree tick lines & note labels (YTicks)
@@ -741,10 +770,17 @@ class _PitchHistoryPainter extends CustomPainter {
       ..strokeWidth = tickLineWidth
       ..style = PaintingStyle.stroke;
 
+    double? lastPaintedLabelY;
     for (int m = firstTick; m <= lastTick; m += tickStride) {
       final y = indexToY(m.toDouble());
       if (y >= plotTop && y <= plotBottom) {
         canvas.drawLine(Offset(plotLeft, y), Offset(plotRight, y), tickPaint);
+
+        if (lastPaintedLabelY != null &&
+            (y - lastPaintedLabelY).abs() < sampleLabel.height + 2.0) {
+          continue;
+        }
+        lastPaintedLabelY = y;
 
         // Note label in right margin
         final note = converter.getNoteOfIndex(m, preferSharp: preferSharp);
@@ -898,8 +934,8 @@ class _PitchHistoryPainter extends CustomPainter {
           continue;
         }
 
-        final y0 = indexToY(m0);
-        final y1 = indexToY(m1);
+        final y0 = exponentialScale ? freqToY(f0) : indexToY(m0);
+        final y1 = exponentialScale ? freqToY(f1) : indexToY(m1);
 
         // Suppress vertical line artifacts: discard segments traversing completely across the viewport
         if ((y0 < plotTop && y1 > plotBottom) ||
@@ -1085,6 +1121,7 @@ class _PitchHistoryPainter extends CustomPainter {
         oldDelegate.converter != converter ||
         oldDelegate.isUserInteracting != isUserInteracting ||
         oldDelegate.state != state ||
-        oldDelegate.historyRevision != historyRevision;
+        oldDelegate.historyRevision != historyRevision ||
+        oldDelegate.exponentialScale != exponentialScale;
   }
 }

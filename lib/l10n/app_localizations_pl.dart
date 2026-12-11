@@ -49,7 +49,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noWindow => 'Brak funkcji okienkowania';
 
   @override
-  String get appearance => 'Wygląd';
+  String get appearance => 'Motyw';
 
   @override
   String get darkAppearance => 'Ciemny wygląd';
@@ -2063,4 +2063,19 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Przejdź do następnej pasującej struny';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Odstępy wykresu wysokości';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Dostosuj pionowe odstępy między dźwiękami na wykresie';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Prawdziwa skala wysokości (wykładnicza)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Użyj liniowej osi częstotliwości z wykładniczym odstępem dźwięków';
 }

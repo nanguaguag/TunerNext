@@ -10,7 +10,7 @@
   "windowHamming": "Окно Хэмминга",
   "windowHann": "Окно Ханна",
   "noWindow": "Без оконной функции",
-  "appearance": "Оформление",
+  "appearance": "Тема",
   "darkAppearance": "Тёмная тема",
   "lightAppearance": "Светлая тема",
   "systemAppearance": "Как в системе",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Недостаточно аудиоданных для анализа высоты тона.",
   "playbackUnavailable": "Воспроизведение недоступно. Вы по-прежнему можете просмотреть анализ.",
   "scrollStringsToCenter": "Переместить список струн к центру",
-  "scrollToNextMatchingString": "Перейти к следующей подходящей струне"
+  "scrollToNextMatchingString": "Перейти к следующей подходящей струне",
+  "pitchHistoryNoteSpacing": "Интервал графика высоты тона",
+  "pitchHistoryNoteSpacingSummary": "Настроить вертикальный интервал между нотами на графике",
+  "pitchHistoryExponentialScale": "Истинная шкала высоты (экспоненциальная)",
+  "pitchHistoryExponentialScaleSummary": "Линейная ось частот, при которой интервал между нотами растет экспоненциально"
 }

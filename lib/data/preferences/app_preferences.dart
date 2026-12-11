@@ -90,6 +90,9 @@ class AppPreferences extends ChangeNotifier {
   static const _kShowQuickSettingsBar = 'pref_show_quick_settings_bar';
   static const _kScientificSectionOrder = 'pref_scientific_section_order';
   static const _kEnabledScientificSections = 'pref_enabled_scientific_sections';
+  static const _kPitchHistoryNoteSpacing = 'pref_pitch_history_note_spacing';
+  static const _kPitchHistoryExponentialScale =
+      'pref_pitch_history_exponential_scale';
 
   // --- Properties ---
   ThemeMode themeMode = ThemeMode.system;
@@ -143,6 +146,8 @@ class AppPreferences extends ChangeNotifier {
   );
   Set<ScientificSection> enabledScientificSections =
       Set<ScientificSection>.from(ScientificSection.values);
+  double pitchHistoryNoteSpacing = 0.6;
+  bool pitchHistoryExponentialScale = false;
 
   int get windowSize => 1 << windowSizeExponent;
 
@@ -195,6 +200,8 @@ class AppPreferences extends ChangeNotifier {
     enabledScientificSections = Set<ScientificSection>.from(
       ScientificSection.values,
     );
+    pitchHistoryNoteSpacing = 0.6;
+    pitchHistoryExponentialScale = false;
   }
 
   /// Loads persisted settings from device [SharedPreferences].
@@ -342,6 +349,10 @@ class AppPreferences extends ChangeNotifier {
     enabledScientificSections = _sanitizeEnabledSections(
       prefs.getStringList(_kEnabledScientificSections),
     );
+    pitchHistoryNoteSpacing =
+        (prefs.getDouble(_kPitchHistoryNoteSpacing) ?? 0.6).clamp(0.3, 2.0);
+    pitchHistoryExponentialScale =
+        prefs.getBool(_kPitchHistoryExponentialScale) ?? false;
 
     notifyListeners();
   }
@@ -452,6 +463,11 @@ class AppPreferences extends ChangeNotifier {
     await prefs.setStringList(
       _kEnabledScientificSections,
       enabledScientificSections.map((s) => s.storageKey).toList(),
+    );
+    await prefs.setDouble(_kPitchHistoryNoteSpacing, pitchHistoryNoteSpacing);
+    await prefs.setBool(
+      _kPitchHistoryExponentialScale,
+      pitchHistoryExponentialScale,
     );
   }
 
@@ -806,6 +822,23 @@ class AppPreferences extends ChangeNotifier {
     final changed = enabled ? updated.add(section) : updated.remove(section);
     if (changed) {
       enabledScientificSections = updated;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setPitchHistoryNoteSpacing(double value) {
+    final clamped = value.clamp(0.3, 2.0);
+    if (pitchHistoryNoteSpacing != clamped) {
+      pitchHistoryNoteSpacing = clamped;
+      notifyListeners();
+      save();
+    }
+  }
+
+  void setPitchHistoryExponentialScale(bool value) {
+    if (pitchHistoryExponentialScale != value) {
+      pitchHistoryExponentialScale = value;
       notifyListeners();
       save();
     }

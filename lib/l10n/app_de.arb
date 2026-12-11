@@ -10,7 +10,7 @@
   "windowHamming": "Hamming Fenster",
   "windowHann": "Hann Fenster",
   "noWindow": "Keine Fensterfunktion",
-  "appearance": "Erscheinungsbild",
+  "appearance": "Design",
   "darkAppearance": "Dunkles Erscheinungsbild",
   "lightAppearance": "Helles Erscheinungsbild",
   "systemAppearance": "Erscheinungsbild folgt Systemeinstellungen",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Nicht genügend Audiosamples für die Tonhöhenanalyse.",
   "playbackUnavailable": "Die Audiowiedergabe ist nicht verfügbar. Die Analyse kann weiterhin angezeigt werden.",
   "scrollStringsToCenter": "Saitenliste zentrieren",
-  "scrollToNextMatchingString": "Zur nächsten passenden Saite scrollen"
+  "scrollToNextMatchingString": "Zur nächsten passenden Saite scrollen",
+  "pitchHistoryNoteSpacing": "Abstand im Tonhöhenverlauf",
+  "pitchHistoryNoteSpacingSummary": "Vertikalen Abstand zwischen den Noten im Tonhöhenverlauf anpassen",
+  "pitchHistoryExponentialScale": "Wahre Tonhöhenskala (exponentiell)",
+  "pitchHistoryExponentialScaleSummary": "Lineare Frequenzachse verwenden, sodass der Notenabstand exponentiell wächst"
 }

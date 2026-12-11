@@ -30,8 +30,8 @@ void main() {
 
       expect(prefs.themeMode, ThemeMode.system);
 
-      // Tap Appearance
-      await tester.tap(find.text('Appearance'));
+      // Tap Theme
+      await tester.tap(find.text('Theme'));
       await tester.pumpAndSettle();
 
       expect(find.text('Dark'), findsOneWidget);
@@ -70,7 +70,7 @@ void main() {
 
     await openPreference('Keep Screen On');
     await openPreference('Prefer Flat (♭)');
-    await openPreference('Appearance');
+    await openPreference('Theme');
     await tester.tap(find.text('Dark'));
     await tester.pumpAndSettle();
     await tester.pageBack();

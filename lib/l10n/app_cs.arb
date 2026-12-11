@@ -10,7 +10,7 @@
   "windowHamming": "Okno Hamming",
   "windowHann": "Okno Hann",
   "noWindow": "Bez funkce okna",
-  "appearance": "Vzhled",
+  "appearance": "Motiv",
   "darkAppearance": "Tmavý vzhled",
   "lightAppearance": "Světlý vzhled",
   "systemAppearance": "Vzhled podle nastavení zařízení",
@@ -596,5 +596,9 @@
   "insufficientAudioForPitch": "Nedostatek zvukových vzorků pro analýzu výšky tónu.",
   "playbackUnavailable": "Přehrávání zvuku není dostupné. Analýzu můžete stále procházet.",
   "scrollStringsToCenter": "Vycentrovat seznam strun",
-  "scrollToNextMatchingString": "Přejít na další odpovídající strunu"
+  "scrollToNextMatchingString": "Přejít na další odpovídající strunu",
+  "pitchHistoryNoteSpacing": "Rozestup grafu výšky tónu",
+  "pitchHistoryNoteSpacingSummary": "Upravit svislé rozestupy mezi tóny v grafu výšky tónu",
+  "pitchHistoryExponentialScale": "Skutečná stupnice výšky (exponenciální)",
+  "pitchHistoryExponentialScaleSummary": "Použít lineární osu frekvence s exponenciálním rozestupem tónů"
 }

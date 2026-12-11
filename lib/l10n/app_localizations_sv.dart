@@ -49,7 +49,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noWindow => 'Ingen fönsterfunktion';
 
   @override
-  String get appearance => 'Utseende';
+  String get appearance => 'Tema';
 
   @override
   String get darkAppearance => 'Mörkt utseende';
@@ -2061,4 +2061,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get scrollToNextMatchingString => 'Gå till nästa matchande sträng';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Avstånd i tonhöjdsdiagram';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Justera vertikalt avstånd mellan toner i tonhöjdsdiagrammet';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Verklig tonhöjdsskala (exponentiell)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Använd linjär frekvensaxel så att tonavståndet växer exponentiellt';
 }

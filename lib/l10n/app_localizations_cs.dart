@@ -49,7 +49,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noWindow => 'Bez funkce okna';
 
   @override
-  String get appearance => 'Vzhled';
+  String get appearance => 'Motiv';
 
   @override
   String get darkAppearance => 'Tmavý vzhled';
@@ -2059,4 +2059,19 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get scrollToNextMatchingString =>
       'Přejít na další odpovídající strunu';
+
+  @override
+  String get pitchHistoryNoteSpacing => 'Rozestup grafu výšky tónu';
+
+  @override
+  String get pitchHistoryNoteSpacingSummary =>
+      'Upravit svislé rozestupy mezi tóny v grafu výšky tónu';
+
+  @override
+  String get pitchHistoryExponentialScale =>
+      'Skutečná stupnice výšky (exponenciální)';
+
+  @override
+  String get pitchHistoryExponentialScaleSummary =>
+      'Použít lineární osu frekvence s exponenciálním rozestupem tónů';
 }

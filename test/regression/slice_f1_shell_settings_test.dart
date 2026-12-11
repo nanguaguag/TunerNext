@@ -150,8 +150,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(prefs.twmInharmonicity, greaterThan(0.0));
 
-        // Open AppearanceDialog and toggle pureBlack + useSystemColor
-        await tester.tap(find.text('Appearance'));
+        // Open AppearanceDialog (Theme) and toggle pureBlack + useSystemColor
+        await tester.tap(find.text('Theme'));
         await tester.pumpAndSettle();
         expect(find.byType(AppearanceDialog), findsOneWidget);
 
