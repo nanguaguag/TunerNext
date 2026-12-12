@@ -443,7 +443,7 @@
   "appDescription": "高度な音響DSPアルゴリズムと歴史的音律を備えた高精度クロスプラットフォーム・クロマチックチューナー。",
   "version": "バージョン",
   "sourceCode": "ソースコードリポジトリ",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "ライセンス",
   "licenseGpl": "GNU 一般公衆利用許諾書 v3.0 (GPLv3)",
   "thirdPartyLicenses": "サードパーティライセンス",

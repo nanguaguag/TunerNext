@@ -752,7 +752,7 @@
   "appDescription": "High-precision cross-platform chromatic tuner with advanced acoustic DSP algorithms and historical temperaments.",
   "version": "Version",
   "sourceCode": "Source Code Repository",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "License",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "licenseGplShort": "GNU General Public License v3.0",

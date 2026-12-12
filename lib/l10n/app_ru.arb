@@ -443,7 +443,7 @@
   "appDescription": "Высокоточный кроссплатформенный хроматический тюнер с современными DSP-алгоритмами и историческими темперациями.",
   "version": "Версия",
   "sourceCode": "Репозиторий исходного кода",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Лицензия",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Сторонние лицензии",

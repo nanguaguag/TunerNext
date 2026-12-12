@@ -443,7 +443,7 @@
   "appDescription": "Máy lên dây đa nền tảng độ chính xác cao với thuật toán DSP âm học tiên tiến và luật điệu lịch sử.",
   "version": "Phiên bản",
   "sourceCode": "Kho mã nguồn",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Giấy phép",
   "licenseGpl": "Giấy phép Công cộng GNU v3.0 (GPLv3)",
   "thirdPartyLicenses": "Giấy phép bên thứ ba",

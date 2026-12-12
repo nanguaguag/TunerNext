@@ -25,18 +25,12 @@ void main() {
       expect(find.byIcon(Icons.tune), findsWidgets);
 
       // Repository tile
-      expect(
-        find.text('https://github.com/daniel-freiermuth/Tuner'),
-        findsOneWidget,
-      );
+      expect(find.text('https://codeberg.org/thetwom/Tuner'), findsOneWidget);
 
       // Copy repository URL
       await tester.tap(find.byIcon(Icons.copy_outlined));
       await tester.pumpAndSettle();
-      expect(
-        find.text('https://github.com/daniel-freiermuth/Tuner'),
-        findsWidgets,
-      );
+      expect(find.text('https://codeberg.org/thetwom/Tuner'), findsWidgets);
 
       // Tap License Info icon to open dialog
       await tester.tap(find.byIcon(Icons.info_outline));

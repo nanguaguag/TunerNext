@@ -443,7 +443,7 @@
   "appDescription": "Acordor cromatic multiplatformă de înaltă precizie cu algoritmi DSP avansați și temperamente istorice.",
   "version": "Versiune",
   "sourceCode": "Depozit cod sursă",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licență",
   "licenseGpl": "Licență Publică Generală GNU v3.0 (GPLv3)",
   "thirdPartyLicenses": "Licențe terțe",

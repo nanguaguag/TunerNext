@@ -443,7 +443,7 @@
   "appDescription": "Accordeur chromatique multiplateforme haute précision avec algorithmes DSP acoustiques et tempéraments historiques.",
   "version": "Version",
   "sourceCode": "Dépôt de code source",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licence",
   "licenseGpl": "Licence publique générale GNU v3.0 (GPLv3)",
   "thirdPartyLicenses": "Licences tierces",

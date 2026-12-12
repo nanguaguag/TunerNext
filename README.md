@@ -2,7 +2,7 @@
   <img src="docs/assets/tunernext_icon.png" alt="tunerNext Icon" width="128" height="128" />
   <h1>tunerNext</h1>
   <p><strong>高精度跨平台声学乐器调音器与科学频谱分析工作站</strong></p>
-  <p>基于 Flutter & Material Design 3 构建 · 对标并超越开源项目 <a href="https://github.com/daniel-freiermuth/Tuner">Tuner</a></p>
+  <p>基于 Flutter & Material Design 3 构建 · 对标并超越开源项目 <a href="https://codeberg.org/thetwom/Tuner">Tuner</a>（基于 daniel-freiermuth fork 版本重构）</p>
 
   <p>
     <a href="https://github.com/nanguaguag/TunerNext/releases/tag/v1.0.0">
@@ -135,4 +135,4 @@ flutter build linux --release                 # Linux x64 Bundle
 ## 📄 开源协议与致谢 (License & Acknowledgments)
 
 - 本项目遵循 [GNU General Public License v3.0 (COPYING)](COPYING) 开源。
-- 核心声学理论、Gonville 谱号字体与原始 UI 设计致敬开源项目 [daniel-freiermuth/Tuner](https://github.com/daniel-freiermuth/Tuner)。
+- 核心声学理论、Gonville 谱号字体与原始 UI 设计致敬开源项目 [thetwom/Tuner](https://codeberg.org/thetwom/Tuner)（含 `daniel-freiermuth` fork 扩展）。

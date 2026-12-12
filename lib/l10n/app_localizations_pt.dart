@@ -1523,7 +1523,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sourceCode => 'Repositório do código-fonte';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+  String get sourceCodeUrl => 'https://codeberg.org/thetwom/Tuner';
 
   @override
   String get license => 'Licença';

@@ -443,7 +443,7 @@
   "appDescription": "Precyzyjny wieloplatformowy tuner chromatyczny z algorytmami DSP i historycznymi temperamentami.",
   "version": "Wersja",
   "sourceCode": "Repozytorium kodu źródłowego",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licencja",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Licencje firm trzecich",

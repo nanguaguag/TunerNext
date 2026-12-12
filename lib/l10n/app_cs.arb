@@ -443,7 +443,7 @@
   "appDescription": "Vysoce přesná multiplatformní chromatická ladička s DSP algoritmy a historickými temperamenty.",
   "version": "Verze",
   "sourceCode": "Zdrojový kód",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licence",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Licence třetích stran",

@@ -1,6 +1,6 @@
 # Antigravity Multi-Agent & Pair-Programming Guidelines for Tuner Flutter
 
-> **项目目标**: 将开源 Android Kotlin 调音器项目（基线仓库：`https://github.com/daniel-freiermuth/Tuner`，本地分支 `feature/advanced-pitch-algorithms`，HEAD commit `d570fa9`）渐进式重构成使用 Flutter、Dart 和 Material Design 3 的高精度跨平台调音器。
+> **项目目标**: 将开源 Android Kotlin 调音器项目（上游仓库：`https://codeberg.org/thetwom/Tuner`，基于 `daniel-freiermuth/Tuner` fork 版本，本地分支 `feature/advanced-pitch-algorithms`，HEAD commit `d570fa9`）渐进式重构成使用 Flutter、Dart 和 Material Design 3 的高精度跨平台调音器。
 > **基线状态**: 当前 Flutter 仓库已回滚至清晰干净的脚手架检出点 `e58c406` (分支 `feature/rollback`)。此前的探索性代码已归档于 `main` 分支供查阅参考，禁止未经验证盲目复用。
 
 ---

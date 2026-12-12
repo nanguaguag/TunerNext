@@ -1518,7 +1518,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get sourceCode => 'Zdrojový kód';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+  String get sourceCodeUrl => 'https://codeberg.org/thetwom/Tuner';
 
   @override
   String get license => 'Licence';

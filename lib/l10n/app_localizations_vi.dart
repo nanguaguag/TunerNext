@@ -1515,7 +1515,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get sourceCode => 'Kho mã nguồn';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+  String get sourceCodeUrl => 'https://codeberg.org/thetwom/Tuner';
 
   @override
   String get license => 'Giấy phép';

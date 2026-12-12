@@ -443,7 +443,7 @@
   "appDescription": "Högprecisions plattformsoberoende kromatisk stämapparat med avancerade DSP-algoritmer och historiska temperaturer.",
   "version": "Version",
   "sourceCode": "Källkodsförråd",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licens",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Tredjepartslicenser",

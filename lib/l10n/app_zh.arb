@@ -443,7 +443,7 @@
   "appDescription": "采用先进声学数字信号处理（DSP）多算法引擎与历史律制的专业跨平台高精度音乐调音器。",
   "version": "版本号",
   "sourceCode": "开源项目仓库",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "开源协议",
   "licenseGpl": "GNU 通用公共许可证第 3 版 (GPLv3)",
   "thirdPartyLicenses": "完整第三方依赖许可",

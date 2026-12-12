@@ -443,7 +443,7 @@
   "appDescription": "Afinador cromático multiplataforma de alta precisión con algoritmos DSP acústicos y temperamentos históricos.",
   "version": "Versión",
   "sourceCode": "Repositorio de código fuente",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licencia",
   "licenseGpl": "Licencia Pública General de GNU v3.0 (GPLv3)",
   "thirdPartyLicenses": "Licencias de terceros",

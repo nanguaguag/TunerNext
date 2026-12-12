@@ -43,7 +43,7 @@
 
 - **状态**: 已接受 (Accepted)
 - **上下文**:
-  原项目 `daniel-freiermuth/Tuner` 采用 GPL-3.0 许可证，且乐谱矢量字符来源于 Simon Tatham 的 Gonville 音乐字体。
+  原项目 [`thetwom/Tuner`](https://codeberg.org/thetwom/Tuner)（及其 fork `daniel-freiermuth/Tuner`）采用 GPL-3.0 许可证，且乐谱矢量字符来源于 Simon Tatham 的 Gonville 音乐字体。
 - **决策**:
   Flutter 重构项目完整继承 GNU GPL-3.0 许可证，根目录放置 `COPYING`，所有衍生代码保留原始作者著作权声明，并合规注明重构说明。
 

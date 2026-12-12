@@ -1521,7 +1521,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get sourceCode => 'Forráskód-tárhely';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+  String get sourceCodeUrl => 'https://codeberg.org/thetwom/Tuner';
 
   @override
   String get license => 'Licenc';

@@ -2,7 +2,7 @@
 
 > **审计基线分支**: `feature/advanced-pitch-algorithms`  
 > **目标 HEAD Commit**: `d570fa93145c759d3a7d0dab2f3d3802cb315189` ("feat(dsp): implement modular pitch engines (MPM, TWM, pYIN) with full settings UI")  
-> **上游与 Fork 关系**: 基于 `daniel-freiermuth/Tuner`（领先原始上游 `thetwom/Tuner:master` 150+ 提交），包含现代声学物理算法扩展与系统级 Bug 根治。  
+> **上游与 Fork 关系**: 原生上游为 [`thetwom/Tuner`](https://codeberg.org/thetwom/Tuner)，本次迁移基线基于 `daniel-freiermuth/Tuner` fork 版本（领先原始上游 `thetwom/Tuner:master` 150+ 提交），包含现代声学物理算法扩展与系统级 Bug 根治。  
 > **本地测试基准**: 40 个测试套件，**全部 189 项单元测试通过**；`detekt` 0 code smells；编译门禁通过。  
 > **开发环境目标**: Flutter 3.44.6 (Channel stable) / Dart 3.12.2 / Material Design 3。
 

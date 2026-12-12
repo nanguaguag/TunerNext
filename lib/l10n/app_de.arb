@@ -443,7 +443,7 @@
   "appDescription": "Hochpräziser plattformübergreifender chromatischer Tuner mit modernen Akustik-DSP-Algorithmen und historischen Stimmungen.",
   "version": "Version",
   "sourceCode": "Quellcode-Repository",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Lizenz",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Drittanbieter-Lizenzen",

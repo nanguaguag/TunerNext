@@ -67,19 +67,19 @@ class AboutScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.code_outlined),
             title: Text(l10n?.sourceCode ?? 'Source Code Repository'),
-            subtitle: const Text('https://github.com/daniel-freiermuth/Tuner'),
+            subtitle: const Text('https://codeberg.org/thetwom/Tuner'),
             trailing: IconButton(
               icon: const Icon(Icons.copy_outlined, size: 20),
               tooltip: l10n?.copy ?? 'Copy',
               onPressed: () {
                 Clipboard.setData(
                   const ClipboardData(
-                    text: 'https://github.com/daniel-freiermuth/Tuner',
+                    text: 'https://codeberg.org/thetwom/Tuner',
                   ),
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('https://github.com/daniel-freiermuth/Tuner'),
+                    content: Text('https://codeberg.org/thetwom/Tuner'),
                     duration: const Duration(seconds: 2),
                   ),
                 );

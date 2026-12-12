@@ -2790,7 +2790,7 @@ abstract class AppLocalizations {
   /// No description provided for @sourceCodeUrl.
   ///
   /// In en, this message translates to:
-  /// **'https://github.com/daniel-freiermuth/Tuner'**
+  /// **'https://codeberg.org/thetwom/Tuner'**
   String get sourceCodeUrl;
 
   /// No description provided for @license.

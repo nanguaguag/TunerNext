@@ -1488,7 +1488,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourceCode => '开源项目仓库';
 
   @override
-  String get sourceCodeUrl => 'https://github.com/daniel-freiermuth/Tuner';
+  String get sourceCodeUrl => 'https://codeberg.org/thetwom/Tuner';
 
   @override
   String get license => '开源协议';

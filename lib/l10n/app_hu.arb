@@ -443,7 +443,7 @@
   "appDescription": "Nagy pontosságú többplatformos kromatikus hangoló fejlett DSP-algoritmusokkal és történeti hangolásokkal.",
   "version": "Verzió",
   "sourceCode": "Forráskód-tárhely",
-  "sourceCodeUrl": "https://github.com/daniel-freiermuth/Tuner",
+  "sourceCodeUrl": "https://codeberg.org/thetwom/Tuner",
   "license": "Licenc",
   "licenseGpl": "GNU General Public License v3.0 (GPLv3)",
   "thirdPartyLicenses": "Harmadik felek licencei",
