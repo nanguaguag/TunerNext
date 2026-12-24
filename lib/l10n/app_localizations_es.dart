@@ -2088,4 +2088,496 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Usar eje de frecuencia lineal para que el espaciado crezca exponencialmente';
+
+  @override
+  String get metroAppName => 'Metrónomo';
+
+  @override
+  String get metroSpeed => 'Velocidad';
+
+  @override
+  String get metroBeatNote => 'Nota de tiempo';
+
+  @override
+  String get metroSixteenth => 'Semicorchea';
+
+  @override
+  String get metroEighth => 'Corchea';
+
+  @override
+  String get metroQuarter => 'Negra';
+
+  @override
+  String get metroBeatsPerMinute => 'Latidos por minuto (Bpm)';
+
+  @override
+  String get metroSound => 'Sonido';
+
+  @override
+  String get metroNoteValue => 'Valor de la nota';
+
+  @override
+  String get metroRhythm => 'Ritmo';
+
+  @override
+  String get metroSpeedIncrement => 'Aumento de velocidad';
+
+  @override
+  String get metroSpeedLimits => 'Limites de velocidad';
+
+  @override
+  String get metroMinimumSpeed => 'Velocidad mínima';
+
+  @override
+  String get metroMaximumSpeed => 'Velocidad máxima';
+
+  @override
+  String get metroSpeedChangingSensitivity =>
+      'Sensibilidad al cambio de velocidad';
+
+  @override
+  String get metroTapIn => 'Toque';
+
+  @override
+  String get metroAlternate => 'Suplente';
+
+  @override
+  String get metroBounce => 'Rebote';
+
+  @override
+  String get metroBlink => 'Parpadeo';
+
+  @override
+  String get metroTickVisualization => 'Visualización de ticks';
+
+  @override
+  String get metroMinimize => 'Minimizar';
+
+  @override
+  String get metroMaximize => 'Maximizar';
+
+  @override
+  String get metroOff => 'Off';
+
+  @override
+  String metroLineN(int count) {
+    return 'Línea $count';
+  }
+
+  @override
+  String get metroAddNoteline => 'Agregar nueva línea';
+
+  @override
+  String metroNSelected(int count) {
+    return '$count seleccionado';
+  }
+
+  @override
+  String get metroReset => 'Restablecer';
+
+  @override
+  String get metroVolume => 'Volumen';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Volumen, $percent %';
+  }
+
+  @override
+  String get metroMoveLeft => 'Mover a la izquierda';
+
+  @override
+  String get metroMoveRight => 'Mover a la derecha';
+
+  @override
+  String get metroMoveDown => 'Mover abajo';
+
+  @override
+  String get metroMoveUp => 'Mover arriba';
+
+  @override
+  String get metroBaseDrum => 'Base';
+
+  @override
+  String get metroSnare => 'caja o tarola';
+
+  @override
+  String get metroSticks => 'Baquetas';
+
+  @override
+  String get metroWoodblock => 'Caja china';
+
+  @override
+  String get metroClaves => 'Claves';
+
+  @override
+  String get metroHihat => 'Charlestón';
+
+  @override
+  String get metroNoteRest => 'Silencio';
+
+  @override
+  String get metroPlaybackError =>
+      'No se pudo reproducir el metrónomo. Inténtalo de nuevo.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pasos por cm',
+      one: '$count paso por cm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get metroSelection => 'Seleccionar la línea o quitar la selección';
+
+  @override
+  String get metroSaveError =>
+      'No se pudieron guardar los ajustes del metrónomo.';
+
+  @override
+  String get metroTuning => 'Afinación';
+
+  @override
+  String get metroAddEffect => 'Agregar efecto';
+
+  @override
+  String get metroRandomMute => 'Mute aleatorio';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Mute aleatorio, $percent%';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'Probabilidad de mute: $percent%';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Notas siempre en mute';
+
+  @override
+  String get metroNoNotesMuted => 'Notas nunca en mute';
+
+  @override
+  String get metroStartAtNthCycle => 'Iniciar en ciclo';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Iniciar en ciclo: $count';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero =>
+      'Valor debe ser mayor que cero.';
+
+  @override
+  String get metroModifyBpm => 'Modificar bpm';
+
+  @override
+  String get metroChangeBy => 'Cambiar en';
+
+  @override
+  String get metroEvery => 'Cada';
+
+  @override
+  String get metroCycles => 'ciclos';
+
+  @override
+  String get metroStopAt => 'Detener en';
+
+  @override
+  String get metroStopPlaybackAtLimit =>
+      'Detener la reproducción al llegar al límite';
+
+  @override
+  String get metroPlaybackStopsAtLimit =>
+      'La reproducción se detendrá al llegar al límite';
+
+  @override
+  String get metroLimitReached => 'Límite alcanzado';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Detener en $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$delta bpm cada $count ciclos',
+      one: '$delta bpm cada ciclo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'El cambio ($delta bpm) no es múltiplo del incremento configurado ($step bpm). Se redondeará el tempo.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'El límite ($limit bpm) está fuera del intervalo configurado ($minimum–$maximum bpm) y no se puede alcanzar.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Detener la reproducción';
+
+  @override
+  String get metroCyclesUntilStop => 'Ciclos hasta detener';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Ciclos hasta detener: $count';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Inicio automático';
+
+  @override
+  String get metroPlayAfterTaps => 'Número de toques para empezar';
+
+  @override
+  String metroTapCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count) toques',
+      one: '(1) toque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Reproducir tras $count toques',
+      one: 'Reproducir tras 1 toque',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '($count) toques para mayor precisión',
+      one: '(1) toque para mayor precisión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get metroStopwatch => 'Cronómetro';
+
+  @override
+  String get metroTakeTime => 'Cronometrar';
+
+  @override
+  String get metroCountBars => 'Contar compases';
+
+  @override
+  String get metroCountBeats => 'Contar pulsos';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Intervalo de tiempo: $seconds s';
+  }
+
+  @override
+  String get metroSecondsWord => 'segundos';
+
+  @override
+  String get metroBars => 'compases';
+
+  @override
+  String get metroBeats => 'pulsos';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get metroScene => 'Escena';
+
+  @override
+  String get metroScenes => 'Escenas';
+
+  @override
+  String get metroSceneName => 'Nombre de la escena';
+
+  @override
+  String get metroSaveScene => 'Guardar escena';
+
+  @override
+  String get metroSaveAs => 'Guardar como…';
+
+  @override
+  String get metroEditScene => 'Editar escena';
+
+  @override
+  String get metroCopyScene => 'Copiar escena';
+
+  @override
+  String get metroNewScene => 'Nueva';
+
+  @override
+  String get metroNoScenes => 'Actualmente no hay escenas guardadas.';
+
+  @override
+  String get metroCompactView => 'Vista compacta';
+
+  @override
+  String get metroDetailedView => 'Vista detallada';
+
+  @override
+  String get metroFollowTheme => 'Sigue el tema principal';
+
+  @override
+  String get metroPreviousScene => 'Escena anterior';
+
+  @override
+  String get metroNextScene => 'Escena siguiente';
+
+  @override
+  String metroLoadScenes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se han cargado $count escenas.',
+      one: 'Se ha cargado 1 escena.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get metroShareScenes => 'Compartir elementos';
+
+  @override
+  String get metroExportScenes => 'Guardar elementos en un archivo';
+
+  @override
+  String get metroImportScenes => 'Cargar elementos desde un archivo';
+
+  @override
+  String get metroNoScenesToSave => 'No hay nada para guardar.';
+
+  @override
+  String get metroNoScenesToShare => 'Sin elementos para compartir.';
+
+  @override
+  String get metroSceneWriteFailed =>
+      'Error al guardar los datos en el archivo';
+
+  @override
+  String get metroSounds => 'Sonidos';
+
+  @override
+  String get metroPercussion => 'Percusión';
+
+  @override
+  String get metroSineWaves => 'Ondas sinusoidales';
+
+  @override
+  String get metroSoundEditor => 'Editor de sonido';
+
+  @override
+  String get metroChooseSound => 'Elige un sonido';
+
+  @override
+  String get metroOpenFile => 'Abrir archivo';
+
+  @override
+  String get metroBuiltInSound => 'Seleccionar sonido incorporado';
+
+  @override
+  String get metroBankName => 'Nombre de la biblioteca de sonidos';
+
+  @override
+  String get metroCopyNoun => 'Copia';
+
+  @override
+  String get metroSine => 'Onda sinusoidal';
+
+  @override
+  String get metroDuration => 'Duración';
+
+  @override
+  String get metroSoundLoading => 'Cargando …';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Reducido a $seconds s.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return 'Importado $seconds s.';
+  }
+
+  @override
+  String get metroSoundFailed => 'Error al cargar el archivo.';
+
+  @override
+  String get metroVibrationDuration => 'Duración de la vibración';
+
+  @override
+  String get metroAudition => 'Escuchar sonido';
+
+  @override
+  String get metroCreateBank => 'Crear biblioteca de sonidos';
+
+  @override
+  String get metroVisualization => 'Visualización';
+
+  @override
+  String get metroDelayVisualEffects => 'Retardo de los efectos visuales';
+
+  @override
+  String get metroSpeedSelection => 'Selección de velocidad';
+
+  @override
+  String get metroVibration => 'Vibración';
+
+  @override
+  String get metroVibratingNotes => 'Vibrar con las notas';
+
+  @override
+  String get metroVibrationStrength => 'Intensidad de la vibración';
+
+  @override
+  String get metroVibrationDelay => 'Retardo de la vibración';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Frecuencia de muestreo';
+
+  @override
+  String get metroQueue => 'Cola de audio';
+
+  @override
+  String get metroTranslations => 'Traducciones';
+
+  @override
+  String get metroAudioApi => 'API de audio';
 }

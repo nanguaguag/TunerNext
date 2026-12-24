@@ -2076,4 +2076,462 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Använd linjär frekvensaxel så att tonavståndet växer exponentiellt';
+
+  @override
+  String get metroAppName => 'Metronom';
+
+  @override
+  String get metroSpeed => 'Tempo';
+
+  @override
+  String get metroBeatNote => 'Taktenhet';
+
+  @override
+  String get metroSixteenth => 'Sextondelsnot';
+
+  @override
+  String get metroEighth => 'Åttondelsnot';
+
+  @override
+  String get metroQuarter => 'Fjärdedelsnot';
+
+  @override
+  String get metroBeatsPerMinute => 'Slag per minut';
+
+  @override
+  String get metroSound => 'Ljud';
+
+  @override
+  String get metroNoteValue => 'Notvärde';
+
+  @override
+  String get metroRhythm => 'Rytm';
+
+  @override
+  String get metroSpeedIncrement => 'Temposteg';
+
+  @override
+  String get metroSpeedLimits => 'Tempogränser';
+
+  @override
+  String get metroMinimumSpeed => 'Lägsta tempo';
+
+  @override
+  String get metroMaximumSpeed => 'Högsta tempo';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'Känslighet för tempoändring';
+
+  @override
+  String get metroTapIn => 'Slå takten';
+
+  @override
+  String get metroAlternate => 'Växla';
+
+  @override
+  String get metroBounce => 'Studsa';
+
+  @override
+  String get metroBlink => 'Blinka';
+
+  @override
+  String get metroTickVisualization => 'Visa taktslag';
+
+  @override
+  String get metroMinimize => 'Minimera';
+
+  @override
+  String get metroMaximize => 'Maximera';
+
+  @override
+  String get metroOff => 'Av';
+
+  @override
+  String metroLineN(int count) {
+    return 'Rad $count';
+  }
+
+  @override
+  String get metroAddNoteline => 'Lägg till notrad';
+
+  @override
+  String metroNSelected(int count) {
+    return '$count markerade';
+  }
+
+  @override
+  String get metroReset => 'Återställ';
+
+  @override
+  String get metroVolume => 'Volym';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Volym, $percent %';
+  }
+
+  @override
+  String get metroMoveLeft => 'Flytta åt vänster';
+
+  @override
+  String get metroMoveRight => 'Flytta åt höger';
+
+  @override
+  String get metroMoveDown => 'Flytta nedåt';
+
+  @override
+  String get metroMoveUp => 'Flytta uppåt';
+
+  @override
+  String get metroBaseDrum => 'Bastrumma';
+
+  @override
+  String get metroSnare => 'Virveltrumma';
+
+  @override
+  String get metroSticks => 'Trumpinnar';
+
+  @override
+  String get metroWoodblock => 'Träblock';
+
+  @override
+  String get metroClaves => 'Claves';
+
+  @override
+  String get metroHihat => 'Hi-hat';
+
+  @override
+  String get metroNoteRest => 'Paus';
+
+  @override
+  String get metroPlaybackError =>
+      'Det gick inte att starta metronomen. Försök igen.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    return '$count steg per cm';
+  }
+
+  @override
+  String get metroSelection => 'Markera eller avmarkera raden';
+
+  @override
+  String get metroSaveError =>
+      'Det gick inte att spara metronomens inställningar.';
+
+  @override
+  String get metroTuning => 'Stämning';
+
+  @override
+  String get metroAddEffect => 'Lägg till effekt';
+
+  @override
+  String get metroRandomMute => 'Slumpmässig tystnad';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Slumpmässig tystnad, $percent %';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'Sannolikhet för tystnad $percent %';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Alla toner tystas';
+
+  @override
+  String get metroNoNotesMuted => 'Inga toner tystas';
+
+  @override
+  String get metroStartAtNthCycle => 'Startcykel';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Börja vid cykel $count';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero =>
+      'Värdet måste vara större än noll.';
+
+  @override
+  String get metroModifyBpm => 'Ändra tempo';
+
+  @override
+  String get metroChangeBy => 'Ändra med';
+
+  @override
+  String get metroEvery => 'Intervall';
+
+  @override
+  String get metroCycles => 'cykler';
+
+  @override
+  String get metroStopAt => 'Stanna vid';
+
+  @override
+  String get metroStopPlaybackAtLimit => 'Stoppa uppspelning vid gränsen';
+
+  @override
+  String get metroPlaybackStopsAtLimit => 'Uppspelningen stoppas vid gränsen';
+
+  @override
+  String get metroLimitReached => 'Gränsen nådd';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Stanna vid $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$delta bpm var $count cykel',
+      one: '$delta bpm varje cykel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'Ändringen ($delta bpm) är inte en multipel av det inställda steget ($step bpm). Tempot avrundas.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'Gränsen ($limit bpm) ligger utanför det inställda intervallet ($minimum–$maximum bpm) och kan inte nås.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Stoppa uppspelningen';
+
+  @override
+  String get metroCyclesUntilStop => 'Antal cykler till stopp';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Antal cykler till stopp: $count';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Automatisk start';
+
+  @override
+  String get metroPlayAfterTaps => 'Antal tryck före start';
+
+  @override
+  String metroTapCount(int count) {
+    return 'Slå takten ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    return 'Spela efter $count tryck';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'Fortsätt trycka för högre precision ($count)';
+  }
+
+  @override
+  String get metroStopwatch => 'Stoppur';
+
+  @override
+  String get metroTakeTime => 'Ta tid';
+
+  @override
+  String get metroCountBars => 'Räkna takter';
+
+  @override
+  String get metroCountBeats => 'Räkna slag';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Tidsintervall: $seconds s';
+  }
+
+  @override
+  String get metroSecondsWord => 'sekunder';
+
+  @override
+  String get metroBars => 'takter';
+
+  @override
+  String get metroBeats => 'slag';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get metroScene => 'Scen';
+
+  @override
+  String get metroScenes => 'Scener';
+
+  @override
+  String get metroSceneName => 'Scennamn';
+
+  @override
+  String get metroSaveScene => 'Spara scen';
+
+  @override
+  String get metroSaveAs => 'Spara som…';
+
+  @override
+  String get metroEditScene => 'Redigera scen';
+
+  @override
+  String get metroCopyScene => 'Kopiera scen';
+
+  @override
+  String get metroNewScene => 'Ny';
+
+  @override
+  String get metroNoScenes => 'Inga sparade scener ännu.';
+
+  @override
+  String get metroCompactView => 'Kompakt vy';
+
+  @override
+  String get metroDetailedView => 'Detaljerad vy';
+
+  @override
+  String get metroFollowTheme => 'Följ huvudtemat';
+
+  @override
+  String get metroPreviousScene => 'Föregående scen';
+
+  @override
+  String get metroNextScene => 'Nästa scen';
+
+  @override
+  String metroLoadScenes(int count) {
+    return 'Antal inlästa scener: $count';
+  }
+
+  @override
+  String get metroShareScenes => 'Dela objekt';
+
+  @override
+  String get metroExportScenes => 'Spara objekt till fil';
+
+  @override
+  String get metroImportScenes => 'Läs in objekt från fil';
+
+  @override
+  String get metroNoScenesToSave => 'Det finns inga objekt som kan sparas.';
+
+  @override
+  String get metroNoScenesToShare => 'Det finns inga objekt att dela.';
+
+  @override
+  String get metroSceneWriteFailed => 'Kunde inte skriva objekt till fil';
+
+  @override
+  String get metroSounds => 'Ljud';
+
+  @override
+  String get metroPercussion => 'Slagverk';
+
+  @override
+  String get metroSineWaves => 'Sinusvågor';
+
+  @override
+  String get metroSoundEditor => 'Ljudredigerare';
+
+  @override
+  String get metroChooseSound => 'Välj ljud';
+
+  @override
+  String get metroOpenFile => 'Öppna fil';
+
+  @override
+  String get metroBuiltInSound => 'Välj inbyggt ljud';
+
+  @override
+  String get metroBankName => 'Ljudbankens namn';
+
+  @override
+  String get metroCopyNoun => 'Kopia';
+
+  @override
+  String get metroSine => 'Sinus';
+
+  @override
+  String get metroDuration => 'Längd';
+
+  @override
+  String get metroSoundLoading => 'Läser in…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Förkortat till $seconds s.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return 'Importerade $seconds s.';
+  }
+
+  @override
+  String get metroSoundFailed => 'Kunde inte läsa in filen.';
+
+  @override
+  String get metroVibrationDuration => 'Vibrationslängd';
+
+  @override
+  String get metroAudition => 'Förhandslyssna';
+
+  @override
+  String get metroCreateBank => 'Skapa ljudbank';
+
+  @override
+  String get metroVisualization => 'Visualisering';
+
+  @override
+  String get metroDelayVisualEffects => 'Fördröjning av visuella effekter';
+
+  @override
+  String get metroSpeedSelection => 'Tempoval';
+
+  @override
+  String get metroVibration => 'Vibration';
+
+  @override
+  String get metroVibratingNotes => 'Vibrera vid varje ton';
+
+  @override
+  String get metroVibrationStrength => 'Vibrationsstyrka';
+
+  @override
+  String get metroVibrationDelay => 'Vibrationsfördröjning';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Samplingsfrekvens';
+
+  @override
+  String get metroQueue => 'Ljudbuffert';
+
+  @override
+  String get metroTranslations => 'Översättningar';
+
+  @override
+  String get metroAudioApi => 'Ljud-API';
 }

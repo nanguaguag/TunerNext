@@ -1,0 +1,131 @@
+                                             6.2.0
+[
+    {
+        "title": "摇摆 🎵",
+        "beatDurationType": "8th3",
+        "bpm": 123.5,
+        "rhythm": [
+            "CRim|16th3|0.625,Pause|4th|1.000",
+            "EPrime|4th5|0.500"
+        ],
+        "effects": {
+            "effects": [
+                {
+                    "type": "RandomMuteEffect",
+                    "muteProbability": 0.35,
+                    "startAtNthCycle": 3,
+                    "key": -8723409758221181821
+                },
+                {
+                    "type": "VolumeEffect",
+                    "volume": 0.375,
+                    "isActivated": false,
+                    "key": 9007199254740993
+                },
+                {
+                    "type": "ModifySpeedEffect",
+                    "changeSpeedEveryNthCycle": 2,
+                    "bpmStep": -5.0,
+                    "limit": 60.0,
+                    "stopPlaybackAtLimit": true,
+                    "key": 12
+                },
+                {
+                    "type": "StopPlaybackEffect",
+                    "stopAfterNCycles": 9,
+                    "isActivated": true,
+                    "key": 13
+                },
+                {
+                    "type": "TapInEffect",
+                    "autoStart": true,
+                    "playAfterNTaps": 4,
+                    "key": 14
+                },
+                {
+                    "type": "StopwatchEffect",
+                    "countTime": true,
+                    "timePeriodMillis": 300,
+                    "countBeats": true,
+                    "countNoteLines": true,
+                    "key": 15
+                }
+            ]
+        },
+        "widgets": {
+            "widgets": [
+                {
+                    "type": "WidgetScene",
+                    "key": 0,
+                    "isExpanded": false
+                },
+                {
+                    "type": "WidgetVisualTicks",
+                    "key": 1,
+                    "tickBarStyle": "Alternate"
+                },
+                {
+                    "type": "WidgetSpeed",
+                    "key": 2,
+                    "stepsPerCm": 3,
+                    "isExpanded": false
+                },
+                {
+                    "type": "WidgetRhythm",
+                    "key": 3,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetRandomMute",
+                    "key": 4,
+                    "effectKey": -8723409758221181821,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetVolume",
+                    "key": 5,
+                    "effectKey": 9007199254740993,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetModifyBpm",
+                    "key": 6,
+                    "effectKey": 12,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetStopPlayback",
+                    "key": 7,
+                    "effectKey": 13,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetTapIn",
+                    "key": 8,
+                    "effectKey": 14
+                },
+                {
+                    "type": "WidgetStopwatch",
+                    "key": 9,
+                    "effectKey": 15,
+                    "isExpanded": true
+                },
+                {
+                    "type": "WidgetAddEffect",
+                    "key": 10
+                }
+            ]
+        }
+    },
+    {
+        "title": "Test title 2",
+        "beatDurationType": "8th",
+        "bpm": 129.0,
+        "rhythm": [
+            "CRim|4th|1.000,A|4th|1.000"
+        ],
+        "effects": {
+            "effects": []
+        }
+    }
+]

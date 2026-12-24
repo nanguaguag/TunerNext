@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/l10n/app_localizations.dart';
 
 void main() {
-  group('Slice 8.1: 16-Language Localization Unit Tests', () {
+  group('Slice 8.1: Localization Unit Tests', () {
     const expectedLocales = [
       'en',
       'zh',
@@ -21,22 +21,36 @@ void main() {
       'ru',
       'ja',
       'vi',
+      'nl',
+      'sk',
+      'tr',
     ];
 
-    test('Supported locales contain exactly the 16 target languages', () {
-      final supportedCodes = AppLocalizations.supportedLocales
-          .map((l) => l.languageCode)
-          .toSet();
+    test(
+      'Supported locales cover all 19 languages and Brazilian Portuguese',
+      () {
+        final supportedCodes = AppLocalizations.supportedLocales
+            .map((l) => l.languageCode)
+            .toSet();
 
-      for (final code in expectedLocales) {
+        for (final code in expectedLocales) {
+          expect(
+            supportedCodes.contains(code),
+            isTrue,
+            reason: 'Locale $code should be supported',
+          );
+        }
+        expect(supportedCodes.length, equals(19));
         expect(
-          supportedCodes.contains(code),
-          isTrue,
-          reason: 'Locale $code should be supported',
+          AppLocalizations.supportedLocales.map((l) => l.toLanguageTag()),
+          unorderedEquals([...expectedLocales, 'pt-BR']),
         );
-      }
-      expect(supportedCodes.length, equals(16));
-    });
+        final br = lookupAppLocalizations(const Locale('pt', 'BR'));
+        expect(br.metroStopwatch, 'Cronômetro');
+        expect(br.metroSaveScene, 'Salvar cena');
+        expect(br.metroRhythm, 'Ritmo');
+      },
+    );
 
     test(
       'lookupAppLocalizations successfully resolves each supported locale',

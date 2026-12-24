@@ -2081,4 +2081,476 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Folosiți axa liniară a frecvenței cu spațiere exponențială';
+
+  @override
+  String get metroAppName => 'Metronom';
+
+  @override
+  String get metroSpeed => 'Viteză';
+
+  @override
+  String get metroBeatNote => 'Notă bătaie';
+
+  @override
+  String get metroSixteenth => 'Șaisprezecime';
+
+  @override
+  String get metroEighth => 'Optime';
+
+  @override
+  String get metroQuarter => 'Pătrime';
+
+  @override
+  String get metroBeatsPerMinute => 'Bătăi pe minut';
+
+  @override
+  String get metroSound => 'Sunet';
+
+  @override
+  String get metroNoteValue => 'Valoare notă';
+
+  @override
+  String get metroRhythm => 'Ritm';
+
+  @override
+  String get metroSpeedIncrement => 'Incrementare de viteză';
+
+  @override
+  String get metroSpeedLimits => 'Limite de viteză';
+
+  @override
+  String get metroMinimumSpeed => 'Viteza minimă';
+
+  @override
+  String get metroMaximumSpeed => 'Viteza maximă';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'Sensibilitate schimbare viteză';
+
+  @override
+  String get metroTapIn => 'Bate';
+
+  @override
+  String get metroAlternate => 'Alternare';
+
+  @override
+  String get metroBounce => 'Salt';
+
+  @override
+  String get metroBlink => 'Clipire';
+
+  @override
+  String get metroTickVisualization => 'Vizualizare bătaie';
+
+  @override
+  String get metroMinimize => 'Minimizează';
+
+  @override
+  String get metroMaximize => 'Maximizează';
+
+  @override
+  String get metroOff => 'Fără';
+
+  @override
+  String metroLineN(int count) {
+    return 'Linia $count';
+  }
+
+  @override
+  String get metroAddNoteline => 'Adaugă linie notă';
+
+  @override
+  String metroNSelected(int count) {
+    return '$count selectate';
+  }
+
+  @override
+  String get metroReset => 'Resetează';
+
+  @override
+  String get metroVolume => 'Volum';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Volum, $percent %';
+  }
+
+  @override
+  String get metroMoveLeft => 'Mută la stânga';
+
+  @override
+  String get metroMoveRight => 'Mută la dreapta';
+
+  @override
+  String get metroMoveDown => 'Mută în jos';
+
+  @override
+  String get metroMoveUp => 'Mută în sus';
+
+  @override
+  String get metroBaseDrum => 'Tobă bas';
+
+  @override
+  String get metroSnare => 'Tobă mică';
+
+  @override
+  String get metroSticks => 'Bețe';
+
+  @override
+  String get metroWoodblock => 'Bloc de lemn';
+
+  @override
+  String get metroClaves => 'Claves';
+
+  @override
+  String get metroHihat => 'Fus-cinel';
+
+  @override
+  String get metroNoteRest => 'Pauză';
+
+  @override
+  String get metroPlaybackError =>
+      'Metronomul nu poate porni. Încearcă din nou.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de pași pe cm',
+      few: '$count pași pe cm',
+      one: '$count pas pe cm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get metroSelection => 'Selectează sau deselectează linia';
+
+  @override
+  String get metroSaveError => 'Nu s-au putut salva setările metronomului.';
+
+  @override
+  String get metroTuning => 'Acordare';
+
+  @override
+  String get metroAddEffect => 'Adaugă efect';
+
+  @override
+  String get metroRandomMute => 'Surzire note aleatorie';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Surzire note aleatorie, $percent %';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'Probabilitatea de a fi surde: $percent %';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Notele sunt mereu surde';
+
+  @override
+  String get metroNoNotesMuted => 'Notele sunt mereu sonore';
+
+  @override
+  String get metroStartAtNthCycle => 'Începe la ciclul';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Începe la ciclul: $count';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero =>
+      'Valoarea trebuie să fie mai mare de zero.';
+
+  @override
+  String get metroModifyBpm => 'Schimbare bpm';
+
+  @override
+  String get metroChangeBy => 'Schimbă cu';
+
+  @override
+  String get metroEvery => 'La fiecare';
+
+  @override
+  String get metroCycles => 'cicluri';
+
+  @override
+  String get metroStopAt => 'Oprește la';
+
+  @override
+  String get metroStopPlaybackAtLimit => 'Oprește redarea la limită';
+
+  @override
+  String get metroPlaybackStopsAtLimit => 'Redarea se oprește la limită';
+
+  @override
+  String get metroLimitReached => 'Limită atinsă';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Oprește la $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$delta bpm la fiecare $count de cicluri',
+      few: '$delta bpm la fiecare $count cicluri',
+      one: '$delta bpm la fiecare ciclu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'Schimbarea ($delta bpm) nu este un multiplu al pasului configurat ($step bpm). Tempoul va fi rotunjit.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'Limita ($limit bpm) este în afara intervalului configurat ($minimum–$maximum bpm) și nu poate fi atinsă.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Oprește redarea';
+
+  @override
+  String get metroCyclesUntilStop => 'Cicluri până la oprire';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Cicluri până la oprire: $count';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Pornire automată';
+
+  @override
+  String get metroPlayAfterTaps => 'Redă după numărul de bătăi';
+
+  @override
+  String metroTapCount(int count) {
+    return 'Bate ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Redă după $count de bătăi',
+      few: 'Redă după $count bătăi',
+      one: 'Redă după $count bătaie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'Bate pentru acuratețe ($count)';
+  }
+
+  @override
+  String get metroStopwatch => 'Cronometru';
+
+  @override
+  String get metroTakeTime => 'Cronometrează';
+
+  @override
+  String get metroCountBars => 'Numără măsurile';
+
+  @override
+  String get metroCountBeats => 'Numără bătăile';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Interval de timp: $seconds s';
+  }
+
+  @override
+  String get metroSecondsWord => 'secunde';
+
+  @override
+  String get metroBars => 'măsuri';
+
+  @override
+  String get metroBeats => 'bătăi';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get metroScene => 'Scenă';
+
+  @override
+  String get metroScenes => 'Scene';
+
+  @override
+  String get metroSceneName => 'Nume scenă';
+
+  @override
+  String get metroSaveScene => 'Salvează scena';
+
+  @override
+  String get metroSaveAs => 'Salvează ca…';
+
+  @override
+  String get metroEditScene => 'Editează scena';
+
+  @override
+  String get metroCopyScene => 'Copiază scena';
+
+  @override
+  String get metroNewScene => 'Nouă';
+
+  @override
+  String get metroNoScenes => 'Momentan nu există scene salvate.';
+
+  @override
+  String get metroCompactView => 'Vizualizare compactă';
+
+  @override
+  String get metroDetailedView => 'Vizualizare detaliată';
+
+  @override
+  String get metroFollowTheme => 'Urmează tema principală';
+
+  @override
+  String get metroPreviousScene => 'Scena anterioară';
+
+  @override
+  String get metroNextScene => 'Scena următoare';
+
+  @override
+  String metroLoadScenes(int count) {
+    return 'Scene încărcate: $count';
+  }
+
+  @override
+  String get metroShareScenes => 'Partajează elementele';
+
+  @override
+  String get metroExportScenes => 'Salvează elementele în fișier';
+
+  @override
+  String get metroImportScenes => 'Încarcă elemente din fișier';
+
+  @override
+  String get metroNoScenesToSave => 'Nu există elemente de salvat.';
+
+  @override
+  String get metroNoScenesToShare => 'Nu există elemente de partajat.';
+
+  @override
+  String get metroSceneWriteFailed => 'A eșuat scrierea elementelor în fișier';
+
+  @override
+  String get metroSounds => 'Sunete';
+
+  @override
+  String get metroPercussion => 'Percuție';
+
+  @override
+  String get metroSineWaves => 'Sinusoide';
+
+  @override
+  String get metroSoundEditor => 'Editor sunet';
+
+  @override
+  String get metroChooseSound => 'Alege sunet';
+
+  @override
+  String get metroOpenFile => 'Deschide fișier';
+
+  @override
+  String get metroBuiltInSound => 'Alege sunetul încorporat';
+
+  @override
+  String get metroBankName => 'Nume banc de sunet';
+
+  @override
+  String get metroCopyNoun => 'Copiază';
+
+  @override
+  String get metroSine => 'Sinusoidă';
+
+  @override
+  String get metroDuration => 'Durată';
+
+  @override
+  String get metroSoundLoading => 'Se încarcă …';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Scurtat la $seconds s.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return 'Importat $seconds s.';
+  }
+
+  @override
+  String get metroSoundFailed => 'Încărcarea fișierului a eșuat.';
+
+  @override
+  String get metroVibrationDuration => 'Durata vibrației';
+
+  @override
+  String get metroAudition => 'Ascultă sunetul';
+
+  @override
+  String get metroCreateBank => 'Creează banc de sunet';
+
+  @override
+  String get metroVisualization => 'Vizualizare';
+
+  @override
+  String get metroDelayVisualEffects => 'Întârzierea efectelor vizuale';
+
+  @override
+  String get metroSpeedSelection => 'Alegerea tempoului';
+
+  @override
+  String get metroVibration => 'Vibrații';
+
+  @override
+  String get metroVibratingNotes => 'Vibrații la fiecare notă';
+
+  @override
+  String get metroVibrationStrength => 'Intensitatea vibrațiilor';
+
+  @override
+  String get metroVibrationDelay => 'Întârzierea vibrațiilor';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Rata de eșantionare';
+
+  @override
+  String get metroQueue => 'Memorie tampon audio';
+
+  @override
+  String get metroTranslations => 'Traduceri';
+
+  @override
+  String get metroAudioApi => 'API audio';
 }

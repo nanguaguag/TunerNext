@@ -47,8 +47,8 @@ void main() {
       enharmonicModifier: NoteModifier.flat,
     );
 
-    test('de, cs, hu, uk render B as H and B-flat as B under Standard', () {
-      for (final lang in ['de', 'cs', 'hu', 'uk', 'de_DE', 'de-AT']) {
+    test('de, cs, sk, hu, uk render B as H and B-flat as B under Standard', () {
+      for (final lang in ['de', 'cs', 'sk', 'hu', 'uk', 'de_DE', 'de-AT']) {
         final opts = NotePrintOptions(
           notationType: NotationType.standard,
           octaveNotation: OctaveNotation.scientific,
@@ -155,7 +155,7 @@ void main() {
     );
   });
 
-  group('Slice F4 — 16-Language ARB Completeness & Integrity', () {
+  group('Slice F4 — ARB Completeness & Integrity', () {
     const locales = [
       'cs',
       'de',
@@ -164,11 +164,14 @@ void main() {
       'hu',
       'it',
       'ja',
+      'nl',
       'pl',
       'pt',
       'ro',
       'ru',
+      'sk',
       'sv',
+      'tr',
       'uk',
       'vi',
       'zh',
@@ -181,7 +184,7 @@ void main() {
     }
 
     test(
-      'all 15 non-English ARB files cover 100% of EN keys with matching placeholders',
+      'all 18 non-English base ARBs cover 100% of EN keys with matching placeholders',
       () {
         final enJson =
             jsonDecode(File('lib/l10n/app_en.arb').readAsStringSync())
@@ -221,7 +224,7 @@ void main() {
     );
 
     test('regional H/B ARB metadata matches Kotlin strings', () {
-      for (final lang in ['cs', 'de', 'hu', 'uk']) {
+      for (final lang in ['cs', 'de', 'sk', 'hu', 'uk']) {
         final arb =
             jsonDecode(File('lib/l10n/app_$lang.arb').readAsStringSync())
                 as Map<String, dynamic>;

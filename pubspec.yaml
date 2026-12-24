@@ -54,6 +54,8 @@ dependency_overrides:
   record_android: 2.2.0
 
 dev_dependencies:
+  integration_test:
+    sdk: flutter
   flutter_test:
     sdk: flutter
 
@@ -81,7 +83,9 @@ flutter:
       fonts:
         - asset: assets/fonts/gonville.otf
 
-  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/metronome/icons/
+    - assets/metronome/sounds/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

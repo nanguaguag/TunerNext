@@ -28,6 +28,24 @@ import java.nio.ByteOrder
 import kotlin.math.roundToInt
 
 class MainActivity : FlutterActivity() {
+    private var metronomeOutput: MetronomeOutput? = null
+
+    override fun onStart() {
+        super.onStart()
+        metronomeOutput?.setForeground(true)
+    }
+
+    override fun onStop() {
+        metronomeOutput?.setForeground(false)
+        super.onStop()
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        metronomeOutput?.dispose()
+        metronomeOutput = null
+        super.cleanUpFlutterEngine(flutterEngine)
+    }
+
     private var initialOpenIntent: Intent? = null
     private var initialOpenDelivered = false
     private var openedFileSink: EventChannel.EventSink? = null
@@ -93,6 +111,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        metronomeOutput = MetronomeOutput(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "de.moekadu.tuner/platform",
@@ -179,7 +198,7 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
-                "decodeAudioFile" -> {
+                "decodeAudioFile", "decodeMetronomeSound" -> {
                     val path = call.argument<String>("path")
                     if (path.isNullOrBlank()) {
                         result.error("INVALID_ARGS", "Audio file path is required", null)
@@ -188,7 +207,9 @@ class MainActivity : FlutterActivity() {
                     val mainHandler = Handler(Looper.getMainLooper())
                     Thread {
                         try {
-                            val decoded = decodeAudioFileToMonoPcm16(path)
+                            val decoded = decodeAudioFileToMonoPcm16(
+                                path, soundClip = call.method == "decodeMetronomeSound",
+                            )
                             mainHandler.post {
                                 result.success(
                                     mapOf(
@@ -279,11 +300,15 @@ class MainActivity : FlutterActivity() {
         )
     }
 
-    private fun decodeAudioFileToMonoPcm16(path: String): Pair<Int, ByteArray> {
+    private fun decodeAudioFileToMonoPcm16(path: String, soundClip: Boolean): Pair<Int, ByteArray> {
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
         try {
-            extractor.setDataSource(path)
+            if (soundClip && path.startsWith("content://")) {
+                extractor.setDataSource(this, Uri.parse(path), null)
+            } else {
+                extractor.setDataSource(path)
+            }
             var trackIndex = -1
             var trackFormat: MediaFormat? = null
             for (i in 0 until extractor.trackCount) {
@@ -387,6 +412,11 @@ class MainActivity : FlutterActivity() {
                             )
                             if (outStream.size() > maxPcmBytes) {
                                 throw IllegalArgumentException("Decoded PCM exceeds 128 MiB")
+                            }
+                            // Keep the first extra frame so Dart can tell exactly
+                            // five seconds apart from a truncated longer file.
+                            if (soundClip && outStream.size() > 5L * outSampleRate * 2) {
+                                outputDone = true
                             }
                         }
                         codec.releaseOutputBuffer(outIdx, false)

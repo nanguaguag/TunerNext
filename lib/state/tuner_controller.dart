@@ -53,6 +53,9 @@ class TunerController extends Notifier<TunerAppState> {
   int? _activeTemperamentId;
   int? _activeStretchTuningId;
   bool _isResettingSettings = false;
+  Future<void>? _startingAudio;
+  bool _resumeAfterMetronome = false;
+  bool _mockAudio = false;
 
   @override
   TunerAppState build() {
@@ -332,7 +335,14 @@ class TunerController extends Notifier<TunerAppState> {
   }
 
   /// Starts the platform microphone or mock audio source and connects the Isolate pipeline.
-  Future<void> startAudioPipeline({bool forceMock = false}) async {
+  Future<void> startAudioPipeline({bool forceMock = false}) {
+    return _startingAudio ??= _startAudio(forceMock).whenComplete(() {
+      _startingAudio = null;
+    });
+  }
+
+  Future<void> _startAudio(bool forceMock) async {
+    _mockAudio = forceMock;
     await _errorSubscription?.cancel();
     _errorSubscription = _audioCoordinator.errorStream.listen((
       AudioSourceError? error,
@@ -355,6 +365,7 @@ class TunerController extends Notifier<TunerAppState> {
       preferences: state.preferences,
       forceMock: forceMock,
     );
+    if (!ref.mounted) return;
 
     await _analysisSubscription?.cancel();
     _analysisSubscription = _audioCoordinator.uiAnalysisStream.listen(
@@ -372,6 +383,22 @@ class TunerController extends Notifier<TunerAppState> {
       audioError: err,
       clearAudioError: err == null,
     );
+  }
+
+  /// Wait for any pending permission request before handing off the microphone.
+  Future<void> suspendForMetronome() async {
+    await _startingAudio;
+    if (!ref.mounted) return;
+    _resumeAfterMetronome = _audioCoordinator.isRunning;
+    await _analysisSubscription?.cancel();
+    await _audioCoordinator.stop();
+    if (ref.mounted) state = state.copyWith(isAudioRunning: false);
+  }
+
+  void resumeFromMetronome() {
+    if (!_resumeAfterMetronome) return;
+    _resumeAfterMetronome = false;
+    unawaited(startAudioPipeline(forceMock: _mockAudio));
   }
 
   /// Stops and retries starting the audio capture pipeline (e.g. after permission grant).

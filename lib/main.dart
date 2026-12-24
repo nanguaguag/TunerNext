@@ -28,6 +28,7 @@ import 'ui/dialogs/reference_note_dialog.dart';
 import 'ui/dialogs/temperament_dialog.dart';
 import 'ui/preferences/sub_setting_navigation.dart';
 import 'ui/instruments/instruments_screen.dart';
+import 'ui/metronome/practice_tabs.dart';
 import 'ui/screens/audio_analysis_screen.dart';
 import 'ui/screens/instrument_tuner_screen.dart';
 import 'ui/screens/preferences_screen.dart';
@@ -57,12 +58,17 @@ class TunerApp extends ConsumerStatefulWidget {
 
 class _TunerAppState extends ConsumerState<TunerApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final _practiceKey = GlobalKey<PracticeTabsState>();
   StreamSubscription<Object?>? _openedFileSubscription;
   Future<void> _importQueue = Future<void>.value();
 
   Locale? _resolveLocale(String? code) {
     if (code == null || code.isEmpty) return null;
-    return Locale(code);
+    final parts = code.split(RegExp('[-_]'));
+    return Locale(
+      parts.first,
+      parts.length == 2 ? parts.last.toUpperCase() : null,
+    );
   }
 
   @override
@@ -70,12 +76,17 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      final android =
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
       if (widget.initialPreferences != null) {
         ref
             .read(tunerControllerProvider.notifier)
-            .initializeWithPreferences(widget.initialPreferences!);
+            .initializeWithPreferences(
+              widget.initialPreferences!,
+              startAudio: !android,
+            );
       }
-      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+      if (android) {
         final bridge = widget.incomingFileBridge ?? const IncomingFileBridge();
         _openedFileSubscription = bridge.openedFiles.listen(
           _enqueueIncomingFile,
@@ -92,10 +103,16 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     try {
       final event = await bridge.getInitialOpenFile();
       if (event != null) _enqueueIncomingFile(event);
+      await _importQueue;
     } on MissingPluginException {
       // Non-Android test hosts do not provide the platform channel.
     } catch (error) {
       _showImportMessage('$error');
+    } finally {
+      // A cold launch into the scene library needs no microphone permission.
+      if (mounted && widget.initialPreferences != null) {
+        _practiceKey.currentState?.startTunerWhenVisible();
+      }
     }
   }
 
@@ -104,8 +121,9 @@ class _TunerAppState extends ConsumerState<TunerApp> {
   }
 
   Future<void> _handleIncomingFile(Object? event) async {
+    IncomingTextFile? file;
     try {
-      final file = IncomingTextFile.fromPlatformEvent(event);
+      file = IncomingTextFile.fromPlatformEvent(event);
       final contents = file.parse();
       final notifier = ref.read(tunerControllerProvider.notifier);
       await notifier.customDataReady;
@@ -113,6 +131,9 @@ class _TunerAppState extends ConsumerState<TunerApp> {
       final state = ref.read(tunerControllerProvider);
       final seed = DateTime.now().microsecondsSinceEpoch;
       switch (contents.kind) {
+        case IncomingFileKind.scenes:
+          await _practiceKey.currentState?.importScenes(contents.scenes);
+          return;
         case IncomingFileKind.instruments:
           final usedIds = {
             for (final instrument in state.customInstruments)
@@ -177,6 +198,16 @@ class _TunerAppState extends ConsumerState<TunerApp> {
           ]);
       }
       _showImportMessage('${file.name}: ${contents.count}');
+    } on FormatException catch (error) {
+      final context = _practiceKey.currentState?.importMessageContext;
+      if (file == null || context == null || !context.mounted) {
+        _showImportMessage('$error');
+        return;
+      }
+      final l = AppLocalizations.of(context)!;
+      _showImportMessage(
+        file.bytes.isEmpty ? l.fileEmpty(file.name) : l.fileInvalid(file.name),
+      );
     } catch (error) {
       _showImportMessage('$error');
     }
@@ -184,7 +215,11 @@ class _TunerAppState extends ConsumerState<TunerApp> {
 
   void _showImportMessage(String message) {
     if (!mounted) return;
-    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
+    final context = _practiceKey.currentState?.importMessageContext;
+    final messenger = context == null
+        ? _messengerKey.currentState
+        : ScaffoldMessenger.of(context);
+    messenger?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -222,7 +257,9 @@ class _TunerAppState extends ConsumerState<TunerApp> {
       locale: _resolveLocale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const TunerHomeScreen(),
+      home: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+          ? PracticeTabs(key: _practiceKey, tuner: const TunerHomeScreen())
+          : const TunerHomeScreen(),
     );
   }
 }

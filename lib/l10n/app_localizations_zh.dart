@@ -2016,4 +2016,453 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pitchHistoryExponentialScaleSummary => '使用线性频率坐标轴，使音符间距随音高呈指数级变化';
+
+  @override
+  String get metroAppName => '节拍器';
+
+  @override
+  String get metroSpeed => '速度';
+
+  @override
+  String get metroBeatNote => '节拍音符';
+
+  @override
+  String get metroSixteenth => '十六分';
+
+  @override
+  String get metroEighth => '八分';
+
+  @override
+  String get metroQuarter => '四分';
+
+  @override
+  String get metroBeatsPerMinute => '每分钟节拍数';
+
+  @override
+  String get metroSound => '音色';
+
+  @override
+  String get metroNoteValue => '音符时值';
+
+  @override
+  String get metroRhythm => '节奏';
+
+  @override
+  String get metroSpeedIncrement => '速度增减量';
+
+  @override
+  String get metroSpeedLimits => '速度阈值';
+
+  @override
+  String get metroMinimumSpeed => '最低速度';
+
+  @override
+  String get metroMaximumSpeed => '最高速度';
+
+  @override
+  String get metroSpeedChangingSensitivity => '速度调节灵敏度';
+
+  @override
+  String get metroTapIn => '点按定速';
+
+  @override
+  String get metroAlternate => '交替';
+
+  @override
+  String get metroBounce => '弹跳';
+
+  @override
+  String get metroBlink => '闪烁';
+
+  @override
+  String get metroTickVisualization => '拍点可视化';
+
+  @override
+  String get metroMinimize => '最小化';
+
+  @override
+  String get metroMaximize => '最大化';
+
+  @override
+  String get metroOff => '关闭';
+
+  @override
+  String metroLineN(int count) {
+    return '第 $count 行';
+  }
+
+  @override
+  String get metroAddNoteline => '添加音符行';
+
+  @override
+  String metroNSelected(int count) {
+    return '已选中 $count 个';
+  }
+
+  @override
+  String get metroReset => '重置';
+
+  @override
+  String get metroVolume => '音量';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return '音量，$percent %';
+  }
+
+  @override
+  String get metroMoveLeft => '向左移动';
+
+  @override
+  String get metroMoveRight => '向右移动';
+
+  @override
+  String get metroMoveDown => '向下移动';
+
+  @override
+  String get metroMoveUp => '向上移动';
+
+  @override
+  String get metroBaseDrum => '底鼓';
+
+  @override
+  String get metroSnare => '军鼓';
+
+  @override
+  String get metroSticks => '鼓棒';
+
+  @override
+  String get metroWoodblock => '木块';
+
+  @override
+  String get metroClaves => '响棒';
+
+  @override
+  String get metroHihat => '踩镲';
+
+  @override
+  String get metroNoteRest => '休止';
+
+  @override
+  String get metroPlaybackError => '节拍器播放失败，请重试。';
+
+  @override
+  String metroStepsPerCm(int count) {
+    return '每厘米增减 $count 步';
+  }
+
+  @override
+  String get metroSelection => '选择整行或取消选择';
+
+  @override
+  String get metroSaveError => '无法保存节拍器设置。';
+
+  @override
+  String get metroTuning => '调音';
+
+  @override
+  String get metroAddEffect => '添加效果';
+
+  @override
+  String get metroRandomMute => '随机静音';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return '随机静音，$percent %';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return '静音概率：$percent %';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => '音符始终被静音';
+
+  @override
+  String get metroNoNotesMuted => '音符从不被静音';
+
+  @override
+  String get metroStartAtNthCycle => '起始循环';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return '在第 $count 次循环开始';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero => '数值必须大于零。';
+
+  @override
+  String get metroModifyBpm => '更改 bpm';
+
+  @override
+  String get metroChangeBy => '调节量';
+
+  @override
+  String get metroEvery => '每';
+
+  @override
+  String get metroCycles => '次循环';
+
+  @override
+  String get metroStopAt => '停止调节值';
+
+  @override
+  String get metroStopPlaybackAtLimit => '到达限制后停止播放';
+
+  @override
+  String get metroPlaybackStopsAtLimit => '到达限制后将停止播放';
+
+  @override
+  String get metroLimitReached => '已达到目标速度';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return '终止于 $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    return '每 $count 次循环 $delta bpm';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return '调节量（$delta bpm）不是设置中步长（$step bpm）的整数倍，实际速度会按步长取整。';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return '目标速度（$limit bpm）超出设置范围（$minimum–$maximum bpm），无法达到该值。';
+  }
+
+  @override
+  String get metroStopPlayback => '停止播放';
+
+  @override
+  String get metroCyclesUntilStop => '停止前的循环数';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return '$count 次循环后停止';
+  }
+
+  @override
+  String get metroTapAutoStart => '自动开始';
+
+  @override
+  String get metroPlayAfterTaps => '在指定点击次数后播放';
+
+  @override
+  String metroTapCount(int count) {
+    return '点按定速 ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    return '在 $count 次点击后播放';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return '继续点击以提高准确性 ($count)';
+  }
+
+  @override
+  String get metroStopwatch => '秒表';
+
+  @override
+  String get metroTakeTime => '显示时间';
+
+  @override
+  String get metroCountBars => '以小节计数';
+
+  @override
+  String get metroCountBeats => '以节拍计数';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return '时间间隔：$seconds 秒';
+  }
+
+  @override
+  String get metroSecondsWord => '秒';
+
+  @override
+  String get metroBars => '小节';
+
+  @override
+  String get metroBeats => '拍';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get metroScene => '场景';
+
+  @override
+  String get metroScenes => '场景';
+
+  @override
+  String get metroSceneName => '场景名称';
+
+  @override
+  String get metroSaveScene => '保存场景';
+
+  @override
+  String get metroSaveAs => '另存为…';
+
+  @override
+  String get metroEditScene => '编辑场景';
+
+  @override
+  String get metroCopyScene => '复制场景';
+
+  @override
+  String get metroNewScene => '新建';
+
+  @override
+  String get metroNoScenes => '暂无已保存的场景。';
+
+  @override
+  String get metroCompactView => '紧凑视图';
+
+  @override
+  String get metroDetailedView => '详细视图';
+
+  @override
+  String get metroFollowTheme => '跟随主主题';
+
+  @override
+  String get metroPreviousScene => '上一个场景';
+
+  @override
+  String get metroNextScene => '下一个场景';
+
+  @override
+  String metroLoadScenes(int count) {
+    return '已加载 $count 个场景。';
+  }
+
+  @override
+  String get metroShareScenes => '分享场景';
+
+  @override
+  String get metroExportScenes => '保存场景到文件';
+
+  @override
+  String get metroImportScenes => '从文件加载场景';
+
+  @override
+  String get metroNoScenesToSave => '没有可以保存的场景。';
+
+  @override
+  String get metroNoScenesToShare => '没有可以分享的场景。';
+
+  @override
+  String get metroSceneWriteFailed => '无法将场景写入文件。';
+
+  @override
+  String get metroSounds => '音色';
+
+  @override
+  String get metroPercussion => '打击乐器';
+
+  @override
+  String get metroSineWaves => '正弦波';
+
+  @override
+  String get metroSoundEditor => '音色编辑器';
+
+  @override
+  String get metroChooseSound => '选择音色';
+
+  @override
+  String get metroOpenFile => '打开文件';
+
+  @override
+  String get metroBuiltInSound => '选择内置音色';
+
+  @override
+  String get metroBankName => '音色库名称';
+
+  @override
+  String get metroCopyNoun => '复制';
+
+  @override
+  String get metroSine => '正弦波';
+
+  @override
+  String get metroDuration => '时长';
+
+  @override
+  String get metroSoundLoading => '正在加载…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return '已缩短至 $seconds 秒。';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return '已导入 $seconds 秒。';
+  }
+
+  @override
+  String get metroSoundFailed => '文件加载失败。';
+
+  @override
+  String get metroVibrationDuration => '振动时长';
+
+  @override
+  String get metroAudition => '试听';
+
+  @override
+  String get metroCreateBank => '新建音色库';
+
+  @override
+  String get metroVisualization => '可视化';
+
+  @override
+  String get metroDelayVisualEffects => '视觉效果延迟';
+
+  @override
+  String get metroSpeedSelection => '速度选择';
+
+  @override
+  String get metroVibration => '振动';
+
+  @override
+  String get metroVibratingNotes => '播放音符时振动';
+
+  @override
+  String get metroVibrationStrength => '振动力度';
+
+  @override
+  String get metroVibrationDelay => '振动延迟';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value 毫秒';
+  }
+
+  @override
+  String get metroSampleRate => '采样率';
+
+  @override
+  String get metroQueue => '音频缓冲时长';
+
+  @override
+  String get metroTranslations => '翻译';
+
+  @override
+  String get metroAudioApi => '音频 API';
 }

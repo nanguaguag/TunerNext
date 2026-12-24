@@ -321,6 +321,20 @@ class AudioFileLoader {
     return decodeWavBytes(bytes);
   }
 
+  /// A picker may grant a temporary content URI with no local file path.
+  /// The Android decoder stops as soon as it sees more than five seconds.
+  static Future<DecodedAudio> decodeMetronomeSound(Uri uri) async {
+    final result = await _platformChannel.invokeMapMethod<String, Object?>(
+      'decodeMetronomeSound',
+      {'path': uri.scheme == 'file' ? uri.toFilePath() : uri.toString()},
+    );
+    if (result == null) throw const FormatException('Missing audio data');
+    return pcm16BytesToDecodedAudio(
+      result['pcm16Bytes'] as Uint8List,
+      result['sampleRate'] as int,
+    );
+  }
+
   /// Converts little-endian 16-bit mono PCM bytes returned by native platform
   /// decoders into normalized [DecodedAudio].
   @visibleForTesting

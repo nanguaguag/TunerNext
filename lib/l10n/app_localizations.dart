@@ -13,11 +13,14 @@ import 'app_localizations_fr.dart';
 import 'app_localizations_hu.dart';
 import 'app_localizations_it.dart';
 import 'app_localizations_ja.dart';
+import 'app_localizations_nl.dart';
 import 'app_localizations_pl.dart';
 import 'app_localizations_pt.dart';
 import 'app_localizations_ro.dart';
 import 'app_localizations_ru.dart';
+import 'app_localizations_sk.dart';
 import 'app_localizations_sv.dart';
+import 'app_localizations_tr.dart';
 import 'app_localizations_uk.dart';
 import 'app_localizations_vi.dart';
 import 'app_localizations_zh.dart';
@@ -116,11 +119,15 @@ abstract class AppLocalizations {
     Locale('hu'),
     Locale('it'),
     Locale('ja'),
+    Locale('nl'),
     Locale('pl'),
     Locale('pt'),
+    Locale('pt', 'BR'),
     Locale('ro'),
     Locale('ru'),
+    Locale('sk'),
     Locale('sv'),
+    Locale('tr'),
     Locale('uk'),
     Locale('vi'),
     Locale('zh'),
@@ -3734,6 +3741,816 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use linear frequency axis so note spacing grows exponentially with pitch'**
   String get pitchHistoryExponentialScaleSummary;
+
+  /// No description provided for @metroAppName.
+  ///
+  /// In en, this message translates to:
+  /// **'Metronome'**
+  String get metroAppName;
+
+  /// No description provided for @metroSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get metroSpeed;
+
+  /// No description provided for @metroBeatNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat note'**
+  String get metroBeatNote;
+
+  /// No description provided for @metroSixteenth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sixteenth'**
+  String get metroSixteenth;
+
+  /// No description provided for @metroEighth.
+  ///
+  /// In en, this message translates to:
+  /// **'Eighth'**
+  String get metroEighth;
+
+  /// No description provided for @metroQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarter'**
+  String get metroQuarter;
+
+  /// No description provided for @metroBeatsPerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Beats per minute'**
+  String get metroBeatsPerMinute;
+
+  /// No description provided for @metroSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get metroSound;
+
+  /// No description provided for @metroNoteValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Note value'**
+  String get metroNoteValue;
+
+  /// No description provided for @metroRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Rhythm'**
+  String get metroRhythm;
+
+  /// No description provided for @metroSpeedIncrement.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed increment'**
+  String get metroSpeedIncrement;
+
+  /// No description provided for @metroSpeedLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed limits'**
+  String get metroSpeedLimits;
+
+  /// No description provided for @metroMinimumSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum speed'**
+  String get metroMinimumSpeed;
+
+  /// No description provided for @metroMaximumSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum speed'**
+  String get metroMaximumSpeed;
+
+  /// No description provided for @metroSpeedChangingSensitivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed changing sensitivity'**
+  String get metroSpeedChangingSensitivity;
+
+  /// No description provided for @metroTapIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap in'**
+  String get metroTapIn;
+
+  /// No description provided for @metroAlternate.
+  ///
+  /// In en, this message translates to:
+  /// **'Alternate'**
+  String get metroAlternate;
+
+  /// No description provided for @metroBounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Bounce'**
+  String get metroBounce;
+
+  /// No description provided for @metroBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink'**
+  String get metroBlink;
+
+  /// No description provided for @metroTickVisualization.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick visualization'**
+  String get metroTickVisualization;
+
+  /// No description provided for @metroMinimize.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get metroMinimize;
+
+  /// No description provided for @metroMaximize.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximize'**
+  String get metroMaximize;
+
+  /// No description provided for @metroOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get metroOff;
+
+  /// No description provided for @metroLineN.
+  ///
+  /// In en, this message translates to:
+  /// **'Line {count}'**
+  String metroLineN(int count);
+
+  /// No description provided for @metroAddNoteline.
+  ///
+  /// In en, this message translates to:
+  /// **'Add noteline'**
+  String get metroAddNoteline;
+
+  /// No description provided for @metroNSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String metroNSelected(int count);
+
+  /// No description provided for @metroReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get metroReset;
+
+  /// No description provided for @metroVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get metroVolume;
+
+  /// No description provided for @metroPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} %'**
+  String metroPercent(int percent);
+
+  /// No description provided for @metroVolumeAndPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume, {percent} %'**
+  String metroVolumeAndPercent(int percent);
+
+  /// No description provided for @metroMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get metroMoveLeft;
+
+  /// No description provided for @metroMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get metroMoveRight;
+
+  /// No description provided for @metroMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get metroMoveDown;
+
+  /// No description provided for @metroMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get metroMoveUp;
+
+  /// No description provided for @metroBaseDrum.
+  ///
+  /// In en, this message translates to:
+  /// **'Base'**
+  String get metroBaseDrum;
+
+  /// No description provided for @metroSnare.
+  ///
+  /// In en, this message translates to:
+  /// **'Snare'**
+  String get metroSnare;
+
+  /// No description provided for @metroSticks.
+  ///
+  /// In en, this message translates to:
+  /// **'Sticks'**
+  String get metroSticks;
+
+  /// No description provided for @metroWoodblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Woodblock'**
+  String get metroWoodblock;
+
+  /// No description provided for @metroClaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Claves'**
+  String get metroClaves;
+
+  /// No description provided for @metroHihat.
+  ///
+  /// In en, this message translates to:
+  /// **'Hihat'**
+  String get metroHihat;
+
+  /// No description provided for @metroNoteRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Rest'**
+  String get metroNoteRest;
+
+  /// No description provided for @metroPlaybackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play the metronome. Try again.'**
+  String get metroPlaybackError;
+
+  /// No description provided for @metroStepsPerCm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} step per cm} other{{count} steps per cm}}'**
+  String metroStepsPerCm(int count);
+
+  /// No description provided for @metroSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Select or clear line'**
+  String get metroSelection;
+
+  /// No description provided for @metroSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save metronome settings.'**
+  String get metroSaveError;
+
+  /// No description provided for @metroTuning.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuning'**
+  String get metroTuning;
+
+  /// No description provided for @metroAddEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Add effect'**
+  String get metroAddEffect;
+
+  /// No description provided for @metroRandomMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Random mute'**
+  String get metroRandomMute;
+
+  /// No description provided for @metroRandomMuteProbability.
+  ///
+  /// In en, this message translates to:
+  /// **'Random mute, {percent} %'**
+  String metroRandomMuteProbability(int percent);
+
+  /// No description provided for @metroProbabilityToBeMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Probability to be muted: {percent} %'**
+  String metroProbabilityToBeMuted(int percent);
+
+  /// No description provided for @metroNotesAlwaysMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes always muted'**
+  String get metroNotesAlwaysMuted;
+
+  /// No description provided for @metroNoNotesMuted.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes never muted'**
+  String get metroNoNotesMuted;
+
+  /// No description provided for @metroStartAtNthCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at cycle'**
+  String get metroStartAtNthCycle;
+
+  /// No description provided for @metroStartAtNthCycleValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Start at cycle: {count}'**
+  String metroStartAtNthCycleValue(int count);
+
+  /// No description provided for @metroValueMustBeGreaterThanZero.
+  ///
+  /// In en, this message translates to:
+  /// **'Value must be greater than zero.'**
+  String get metroValueMustBeGreaterThanZero;
+
+  /// No description provided for @metroModifyBpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Modify bpm'**
+  String get metroModifyBpm;
+
+  /// No description provided for @metroChangeBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Change by'**
+  String get metroChangeBy;
+
+  /// No description provided for @metroEvery.
+  ///
+  /// In en, this message translates to:
+  /// **'Every'**
+  String get metroEvery;
+
+  /// No description provided for @metroCycles.
+  ///
+  /// In en, this message translates to:
+  /// **'cycles'**
+  String get metroCycles;
+
+  /// No description provided for @metroStopAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at'**
+  String get metroStopAt;
+
+  /// No description provided for @metroStopPlaybackAtLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playback at limit'**
+  String get metroStopPlaybackAtLimit;
+
+  /// No description provided for @metroPlaybackStopsAtLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback stops at limit'**
+  String get metroPlaybackStopsAtLimit;
+
+  /// No description provided for @metroLimitReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get metroLimitReached;
+
+  /// No description provided for @metroModifyBpmLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop at {limit} bpm'**
+  String metroModifyBpmLimit(String limit);
+
+  /// No description provided for @metroModifyBpmSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{delta} bpm every cycle} other{{delta} bpm every {count} cycles}}'**
+  String metroModifyBpmSummary(int count, String delta);
+
+  /// No description provided for @metroStepWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The change ({delta} bpm) is not a multiple of the configured step ({step} bpm). The tempo will be rounded.'**
+  String metroStepWarning(String delta, String step);
+
+  /// No description provided for @metroLimitWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The limit ({limit} bpm) is outside the configured range ({minimum}–{maximum} bpm) and cannot be reached.'**
+  String metroLimitWarning(String limit, String minimum, String maximum);
+
+  /// No description provided for @metroStopPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop playback'**
+  String get metroStopPlayback;
+
+  /// No description provided for @metroCyclesUntilStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles until stop'**
+  String get metroCyclesUntilStop;
+
+  /// No description provided for @metroStopPlaybackAfterNCycles.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycles until stop: {count}'**
+  String metroStopPlaybackAfterNCycles(int count);
+
+  /// No description provided for @metroTapAutoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto start'**
+  String get metroTapAutoStart;
+
+  /// No description provided for @metroPlayAfterTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Play after number of taps'**
+  String get metroPlayAfterTaps;
+
+  /// No description provided for @metroTapCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap in ({count})'**
+  String metroTapCount(int count);
+
+  /// No description provided for @metroPlayAfterNTaps.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Play after 1 tap} other{Play after {count} taps}}'**
+  String metroPlayAfterNTaps(int count);
+
+  /// No description provided for @metroTapAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap on for accuracy ({count})'**
+  String metroTapAccuracy(int count);
+
+  /// No description provided for @metroStopwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get metroStopwatch;
+
+  /// No description provided for @metroTakeTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Take time'**
+  String get metroTakeTime;
+
+  /// No description provided for @metroCountBars.
+  ///
+  /// In en, this message translates to:
+  /// **'Count bars'**
+  String get metroCountBars;
+
+  /// No description provided for @metroCountBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Count beats'**
+  String get metroCountBeats;
+
+  /// No description provided for @metroTimeInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Time interval: {seconds} s'**
+  String metroTimeInterval(String seconds);
+
+  /// No description provided for @metroSecondsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'seconds'**
+  String get metroSecondsWord;
+
+  /// No description provided for @metroBars.
+  ///
+  /// In en, this message translates to:
+  /// **'bars'**
+  String get metroBars;
+
+  /// No description provided for @metroBeats.
+  ///
+  /// In en, this message translates to:
+  /// **'beats'**
+  String get metroBeats;
+
+  /// No description provided for @metroSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String metroSeconds(String seconds);
+
+  /// No description provided for @metroScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene'**
+  String get metroScene;
+
+  /// No description provided for @metroScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenes'**
+  String get metroScenes;
+
+  /// No description provided for @metroSceneName.
+  ///
+  /// In en, this message translates to:
+  /// **'Scene name'**
+  String get metroSceneName;
+
+  /// No description provided for @metroSaveScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Save scene'**
+  String get metroSaveScene;
+
+  /// No description provided for @metroSaveAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as …'**
+  String get metroSaveAs;
+
+  /// No description provided for @metroEditScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit scene'**
+  String get metroEditScene;
+
+  /// No description provided for @metroCopyScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy scene'**
+  String get metroCopyScene;
+
+  /// No description provided for @metroNewScene.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get metroNewScene;
+
+  /// No description provided for @metroNoScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Currently no saved scenes.'**
+  String get metroNoScenes;
+
+  /// No description provided for @metroCompactView.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact view'**
+  String get metroCompactView;
+
+  /// No description provided for @metroDetailedView.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed view'**
+  String get metroDetailedView;
+
+  /// No description provided for @metroFollowTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow main theme'**
+  String get metroFollowTheme;
+
+  /// No description provided for @metroPreviousScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous scene'**
+  String get metroPreviousScene;
+
+  /// No description provided for @metroNextScene.
+  ///
+  /// In en, this message translates to:
+  /// **'Next scene'**
+  String get metroNextScene;
+
+  /// No description provided for @metroLoadScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Loading 1 scene.} other{Loading {count} scenes.}}'**
+  String metroLoadScenes(int count);
+
+  /// No description provided for @metroShareScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Share items'**
+  String get metroShareScenes;
+
+  /// No description provided for @metroExportScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save items to file'**
+  String get metroExportScenes;
+
+  /// No description provided for @metroImportScenes.
+  ///
+  /// In en, this message translates to:
+  /// **'Load items from file'**
+  String get metroImportScenes;
+
+  /// No description provided for @metroNoScenesToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no items which can be saved.'**
+  String get metroNoScenesToSave;
+
+  /// No description provided for @metroNoScenesToShare.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no items to share.'**
+  String get metroNoScenesToShare;
+
+  /// No description provided for @metroSceneWriteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to write items to file'**
+  String get metroSceneWriteFailed;
+
+  /// No description provided for @metroSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get metroSounds;
+
+  /// No description provided for @metroPercussion.
+  ///
+  /// In en, this message translates to:
+  /// **'Percussion'**
+  String get metroPercussion;
+
+  /// No description provided for @metroSineWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Sine waves'**
+  String get metroSineWaves;
+
+  /// No description provided for @metroSoundEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound editor'**
+  String get metroSoundEditor;
+
+  /// No description provided for @metroChooseSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose sound'**
+  String get metroChooseSound;
+
+  /// No description provided for @metroOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get metroOpenFile;
+
+  /// No description provided for @metroBuiltInSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose built-in sound'**
+  String get metroBuiltInSound;
+
+  /// No description provided for @metroBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound bank name'**
+  String get metroBankName;
+
+  /// No description provided for @metroCopyNoun.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get metroCopyNoun;
+
+  /// No description provided for @metroSine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sine'**
+  String get metroSine;
+
+  /// No description provided for @metroDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get metroDuration;
+
+  /// No description provided for @metroSoundLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading …'**
+  String get metroSoundLoading;
+
+  /// No description provided for @metroSoundShortened.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortened to {seconds} s.'**
+  String metroSoundShortened(String seconds);
+
+  /// No description provided for @metroSoundImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {seconds} s.'**
+  String metroSoundImported(String seconds);
+
+  /// No description provided for @metroSoundFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading file failed.'**
+  String get metroSoundFailed;
+
+  /// No description provided for @metroVibrationDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration duration'**
+  String get metroVibrationDuration;
+
+  /// No description provided for @metroAudition.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview sound'**
+  String get metroAudition;
+
+  /// No description provided for @metroCreateBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Create sound bank'**
+  String get metroCreateBank;
+
+  /// No description provided for @metroVisualization.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualization'**
+  String get metroVisualization;
+
+  /// No description provided for @metroDelayVisualEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay visual effects'**
+  String get metroDelayVisualEffects;
+
+  /// No description provided for @metroSpeedSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed selection'**
+  String get metroSpeedSelection;
+
+  /// No description provided for @metroVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get metroVibration;
+
+  /// No description provided for @metroVibratingNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibrating notes'**
+  String get metroVibratingNotes;
+
+  /// No description provided for @metroVibrationStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration strength'**
+  String get metroVibrationStrength;
+
+  /// No description provided for @metroVibrationDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration delay'**
+  String get metroVibrationDelay;
+
+  /// No description provided for @metroMilliseconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} ms'**
+  String metroMilliseconds(int value);
+
+  /// No description provided for @metroSampleRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample rate'**
+  String get metroSampleRate;
+
+  /// No description provided for @metroQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio queue'**
+  String get metroQueue;
+
+  /// No description provided for @metroTranslations.
+  ///
+  /// In en, this message translates to:
+  /// **'Translations'**
+  String get metroTranslations;
+
+  /// No description provided for @metroAudioApi.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio API'**
+  String get metroAudioApi;
 }
 
 class _AppLocalizationsDelegate
@@ -3755,11 +4572,14 @@ class _AppLocalizationsDelegate
     'hu',
     'it',
     'ja',
+    'nl',
     'pl',
     'pt',
     'ro',
     'ru',
+    'sk',
     'sv',
+    'tr',
     'uk',
     'vi',
     'zh',
@@ -3770,6 +4590,18 @@ class _AppLocalizationsDelegate
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when language+country codes are specified.
+  switch (locale.languageCode) {
+    case 'pt':
+      {
+        switch (locale.countryCode) {
+          case 'BR':
+            return AppLocalizationsPtBr();
+        }
+        break;
+      }
+  }
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'cs':
@@ -3788,6 +4620,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsIt();
     case 'ja':
       return AppLocalizationsJa();
+    case 'nl':
+      return AppLocalizationsNl();
     case 'pl':
       return AppLocalizationsPl();
     case 'pt':
@@ -3796,8 +4630,12 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsRo();
     case 'ru':
       return AppLocalizationsRu();
+    case 'sk':
+      return AppLocalizationsSk();
     case 'sv':
       return AppLocalizationsSv();
+    case 'tr':
+      return AppLocalizationsTr();
     case 'uk':
       return AppLocalizationsUk();
     case 'vi':

@@ -2018,4 +2018,453 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       '線形周波数軸を使用し、音高に応じて間隔が指数関数的に広がります';
+
+  @override
+  String get metroAppName => 'メトロノーム';
+
+  @override
+  String get metroSpeed => 'テンポ';
+
+  @override
+  String get metroBeatNote => '拍の単位';
+
+  @override
+  String get metroSixteenth => '16分音符';
+
+  @override
+  String get metroEighth => '8分音符';
+
+  @override
+  String get metroQuarter => '4分音符';
+
+  @override
+  String get metroBeatsPerMinute => '1分あたりの拍数';
+
+  @override
+  String get metroSound => '音色';
+
+  @override
+  String get metroNoteValue => '音価';
+
+  @override
+  String get metroRhythm => 'リズム';
+
+  @override
+  String get metroSpeedIncrement => 'テンポの刻み幅';
+
+  @override
+  String get metroSpeedLimits => 'テンポの範囲';
+
+  @override
+  String get metroMinimumSpeed => '最低テンポ';
+
+  @override
+  String get metroMaximumSpeed => '最高テンポ';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'テンポ調整の感度';
+
+  @override
+  String get metroTapIn => 'タップ入力';
+
+  @override
+  String get metroAlternate => '交互';
+
+  @override
+  String get metroBounce => 'バウンド';
+
+  @override
+  String get metroBlink => '点滅';
+
+  @override
+  String get metroTickVisualization => '拍の表示';
+
+  @override
+  String get metroMinimize => '折りたたむ';
+
+  @override
+  String get metroMaximize => '展開する';
+
+  @override
+  String get metroOff => 'オフ';
+
+  @override
+  String metroLineN(int count) {
+    return '$count 行目';
+  }
+
+  @override
+  String get metroAddNoteline => '行を追加';
+
+  @override
+  String metroNSelected(int count) {
+    return '$count 個選択中';
+  }
+
+  @override
+  String get metroReset => 'リセット';
+
+  @override
+  String get metroVolume => '音量';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return '音量、$percent%';
+  }
+
+  @override
+  String get metroMoveLeft => '左に移動';
+
+  @override
+  String get metroMoveRight => '右に移動';
+
+  @override
+  String get metroMoveDown => '下へ移動';
+
+  @override
+  String get metroMoveUp => '上へ移動';
+
+  @override
+  String get metroBaseDrum => 'バスドラム';
+
+  @override
+  String get metroSnare => 'スネア';
+
+  @override
+  String get metroSticks => 'スティック';
+
+  @override
+  String get metroWoodblock => 'ウッドブロック';
+
+  @override
+  String get metroClaves => 'クラベス';
+
+  @override
+  String get metroHihat => 'ハイハット';
+
+  @override
+  String get metroNoteRest => '休符';
+
+  @override
+  String get metroPlaybackError => 'メトロノームを再生できません。もう一度お試しください。';
+
+  @override
+  String metroStepsPerCm(int count) {
+    return '1 cm あたり $count ステップ';
+  }
+
+  @override
+  String get metroSelection => '行を選択または選択解除';
+
+  @override
+  String get metroSaveError => 'メトロノームの設定を保存できませんでした。';
+
+  @override
+  String get metroTuning => 'チューニング';
+
+  @override
+  String get metroAddEffect => 'エフェクトを追加';
+
+  @override
+  String get metroRandomMute => 'ランダムミュート';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'ランダムミュート、$percent%';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'ミュートする確率 $percent%';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'すべての音符をミュート';
+
+  @override
+  String get metroNoNotesMuted => '音符をミュートしない';
+
+  @override
+  String get metroStartAtNthCycle => '開始するサイクル';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return '$count 周目から開始';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero => '0 より大きい値を入力してください。';
+
+  @override
+  String get metroModifyBpm => 'テンポ変更';
+
+  @override
+  String get metroChangeBy => '変化量';
+
+  @override
+  String get metroEvery => '変更間隔';
+
+  @override
+  String get metroCycles => '周期';
+
+  @override
+  String get metroStopAt => '目標テンポ';
+
+  @override
+  String get metroStopPlaybackAtLimit => '目標に達したら再生を停止';
+
+  @override
+  String get metroPlaybackStopsAtLimit => '目標に達すると再生が停止します';
+
+  @override
+  String get metroLimitReached => '目標に到達';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return '$limit bpm まで';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    return '$count 周期ごとに $delta bpm';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return '変化量（$delta bpm）は設定された刻み幅（$step bpm）の倍数ではないため、テンポは丸められます。';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return '目標（$limit bpm）は設定範囲（$minimum～$maximum bpm）外のため到達できません。';
+  }
+
+  @override
+  String get metroStopPlayback => '再生を停止';
+
+  @override
+  String get metroCyclesUntilStop => '停止までの周期数';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return '$count 周期後に停止';
+  }
+
+  @override
+  String get metroTapAutoStart => '自動開始';
+
+  @override
+  String get metroPlayAfterTaps => '再生開始までのタップ回数';
+
+  @override
+  String metroTapCount(int count) {
+    return 'タップ入力（$count）';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    return '$count 回タップして再生';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'タップを続けて精度を上げる（$count）';
+  }
+
+  @override
+  String get metroStopwatch => 'ストップウォッチ';
+
+  @override
+  String get metroTakeTime => '時間を計測';
+
+  @override
+  String get metroCountBars => '小節を数える';
+
+  @override
+  String get metroCountBeats => '拍を数える';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return '時間間隔：$seconds 秒';
+  }
+
+  @override
+  String get metroSecondsWord => '秒';
+
+  @override
+  String get metroBars => '小節';
+
+  @override
+  String get metroBeats => '拍';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get metroScene => 'シーン';
+
+  @override
+  String get metroScenes => 'シーン';
+
+  @override
+  String get metroSceneName => 'シーン名';
+
+  @override
+  String get metroSaveScene => 'シーンを保存';
+
+  @override
+  String get metroSaveAs => '名前を付けて保存…';
+
+  @override
+  String get metroEditScene => 'シーンを編集';
+
+  @override
+  String get metroCopyScene => 'シーンをコピー';
+
+  @override
+  String get metroNewScene => '新規';
+
+  @override
+  String get metroNoScenes => '保存されたシーンはありません。';
+
+  @override
+  String get metroCompactView => 'コンパクト表示';
+
+  @override
+  String get metroDetailedView => '詳細表示';
+
+  @override
+  String get metroFollowTheme => 'メインテーマに合わせる';
+
+  @override
+  String get metroPreviousScene => '前のシーン';
+
+  @override
+  String get metroNextScene => '次のシーン';
+
+  @override
+  String metroLoadScenes(int count) {
+    return '$count 件のシーンを読み込みました。';
+  }
+
+  @override
+  String get metroShareScenes => '項目を共有';
+
+  @override
+  String get metroExportScenes => 'ファイルに保存';
+
+  @override
+  String get metroImportScenes => 'ファイルから読み込み';
+
+  @override
+  String get metroNoScenesToSave => '保存できる項目がありません。';
+
+  @override
+  String get metroNoScenesToShare => '共有できる項目がありません。';
+
+  @override
+  String get metroSceneWriteFailed => 'ファイルへの書き込みに失敗しました';
+
+  @override
+  String get metroSounds => '音色';
+
+  @override
+  String get metroPercussion => '打楽器';
+
+  @override
+  String get metroSineWaves => '正弦波';
+
+  @override
+  String get metroSoundEditor => '音色エディタ';
+
+  @override
+  String get metroChooseSound => '音色を選択';
+
+  @override
+  String get metroOpenFile => 'ファイルを開く';
+
+  @override
+  String get metroBuiltInSound => '内蔵音色を選択';
+
+  @override
+  String get metroBankName => '音色バンク名';
+
+  @override
+  String get metroCopyNoun => 'コピー';
+
+  @override
+  String get metroSine => '正弦波';
+
+  @override
+  String get metroDuration => '長さ';
+
+  @override
+  String get metroSoundLoading => '読み込み中…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return '$seconds 秒に短縮しました。';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return '$seconds 秒を読み込みました。';
+  }
+
+  @override
+  String get metroSoundFailed => 'ファイルを読み込めませんでした。';
+
+  @override
+  String get metroVibrationDuration => '振動時間';
+
+  @override
+  String get metroAudition => '試聴';
+
+  @override
+  String get metroCreateBank => '音色バンクを作成';
+
+  @override
+  String get metroVisualization => '視覚効果';
+
+  @override
+  String get metroDelayVisualEffects => '視覚効果の遅延';
+
+  @override
+  String get metroSpeedSelection => 'テンポの選択';
+
+  @override
+  String get metroVibration => '振動';
+
+  @override
+  String get metroVibratingNotes => '音符に合わせて振動';
+
+  @override
+  String get metroVibrationStrength => '振動の強さ';
+
+  @override
+  String get metroVibrationDelay => '振動の遅延';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ミリ秒';
+  }
+
+  @override
+  String get metroSampleRate => 'サンプリング周波数';
+
+  @override
+  String get metroQueue => '音声バッファ';
+
+  @override
+  String get metroTranslations => '翻訳';
+
+  @override
+  String get metroAudioApi => 'オーディオ API';
 }

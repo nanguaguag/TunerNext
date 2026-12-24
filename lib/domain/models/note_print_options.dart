@@ -32,7 +32,7 @@ class NotePrintOptions {
   final OctaveNotation octaveNotation;
 
   /// Active ISO 639-1 language code used for [NotationType.standard] regional
-  /// note names (e.g. `de`/`cs`/`hu`/`uk`/`pl` H/B and `ro` do-re-mi-si).
+  /// note names (e.g. `de`/`cs`/`sk`/`hu`/`uk`/`pl` H/B and `ro` do-re-mi-si).
   final String? languageCode;
 
   /// Creates a [NotePrintOptions] instance from [AppPreferences].
@@ -86,7 +86,7 @@ class NotePrintOptions {
   };
 
   /// Matches Kotlin `NotationType.Standard` regional note naming across locales:
-  /// - `de`, `cs`, `hu`, `uk`: `(B, none) -> H`, exact `(B, flat) -> B`, other `B+mod -> H+mod`
+  /// - `de`, `cs`, `sk`, `hu`, `uk`: `(B, none) -> H`, exact `(B, flat) -> B`, other `B+mod -> H+mod`
   /// - `pl`: `B -> H` (retains modifier symbol, e.g. `H♭`, matching Kotlin `values-pl`)
   /// - `ro`: lowercase `do-re-mi-fa-sol-la-si`
   static String _formatStandardRegionalStem(
@@ -101,6 +101,7 @@ class NotePrintOptions {
     if (base == BaseNote.b &&
         (lang == 'de' ||
             lang == 'cs' ||
+            lang == 'sk' ||
             lang == 'hu' ||
             lang == 'uk' ||
             lang == 'pl')) {

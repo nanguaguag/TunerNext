@@ -471,6 +471,18 @@ class AppPreferences extends ChangeNotifier {
     );
   }
 
+  // The metronome shares display preferences, never calibration, instrument
+  // selection or the microphone pipeline. Its original keep-awake default is off.
+  void resetPracticeAppearance() {
+    themeMode = ThemeMode.system;
+    pureBlack = false;
+    useSystemColor = true;
+    keepScreenOn = false;
+    displayOnLockScreen = false;
+    notifyListeners();
+    save();
+  }
+
   /// Resets all settings to their original factory defaults.
   Future<void> resetToDefaults() async {
     _loadFromDefaults();

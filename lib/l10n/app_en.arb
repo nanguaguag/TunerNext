@@ -1103,5 +1103,306 @@
   "pitchHistoryNoteSpacing": "Pitch graph spacing",
   "pitchHistoryNoteSpacingSummary": "Adjust vertical spacing between notes on the pitch graph",
   "pitchHistoryExponentialScale": "True pitch scale (exponential)",
-  "pitchHistoryExponentialScaleSummary": "Use linear frequency axis so note spacing grows exponentially with pitch"
+  "pitchHistoryExponentialScaleSummary": "Use linear frequency axis so note spacing grows exponentially with pitch",
+  "metroAppName": "Metronome",
+  "metroSpeed": "Speed",
+  "metroBeatNote": "Beat note",
+  "metroSixteenth": "Sixteenth",
+  "metroEighth": "Eighth",
+  "metroQuarter": "Quarter",
+  "metroBeatsPerMinute": "Beats per minute",
+  "metroSound": "Sound",
+  "metroNoteValue": "Note value",
+  "metroRhythm": "Rhythm",
+  "metroSpeedIncrement": "Speed increment",
+  "metroSpeedLimits": "Speed limits",
+  "metroMinimumSpeed": "Minimum speed",
+  "metroMaximumSpeed": "Maximum speed",
+  "metroSpeedChangingSensitivity": "Speed changing sensitivity",
+  "metroTapIn": "Tap in",
+  "metroAlternate": "Alternate",
+  "metroBounce": "Bounce",
+  "metroBlink": "Blink",
+  "metroTickVisualization": "Tick visualization",
+  "metroMinimize": "Minimize",
+  "metroMaximize": "Maximize",
+  "metroOff": "Off",
+  "metroLineN": "Line {count}",
+  "@metroLineN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroAddNoteline": "Add noteline",
+  "metroNSelected": "{count} selected",
+  "@metroNSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroReset": "Reset",
+  "metroVolume": "Volume",
+  "metroPercent": "{percent} %",
+  "@metroPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "metroVolumeAndPercent": "Volume, {percent} %",
+  "@metroVolumeAndPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "metroMoveLeft": "Move left",
+  "metroMoveRight": "Move right",
+  "metroMoveDown": "Move down",
+  "metroMoveUp": "Move up",
+  "metroBaseDrum": "Base",
+  "metroSnare": "Snare",
+  "metroSticks": "Sticks",
+  "metroWoodblock": "Woodblock",
+  "metroClaves": "Claves",
+  "metroHihat": "Hihat",
+  "metroNoteRest": "Rest",
+  "metroPlaybackError": "Could not play the metronome. Try again.",
+  "metroStepsPerCm": "{count, plural, one{{count} step per cm} other{{count} steps per cm}}",
+  "@metroStepsPerCm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroSelection": "Select or clear line",
+  "metroSaveError": "Could not save metronome settings.",
+  "metroTuning": "Tuning",
+  "metroAddEffect": "Add effect",
+  "metroRandomMute": "Random mute",
+  "metroRandomMuteProbability": "Random mute, {percent} %",
+  "@metroRandomMuteProbability": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "metroProbabilityToBeMuted": "Probability to be muted: {percent} %",
+  "@metroProbabilityToBeMuted": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "metroNotesAlwaysMuted": "Notes always muted",
+  "metroNoNotesMuted": "Notes never muted",
+  "metroStartAtNthCycle": "Start at cycle",
+  "metroStartAtNthCycleValue": "Start at cycle: {count}",
+  "@metroStartAtNthCycleValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroValueMustBeGreaterThanZero": "Value must be greater than zero.",
+  "metroModifyBpm": "Modify bpm",
+  "metroChangeBy": "Change by",
+  "metroEvery": "Every",
+  "metroCycles": "cycles",
+  "metroStopAt": "Stop at",
+  "metroStopPlaybackAtLimit": "Stop playback at limit",
+  "metroPlaybackStopsAtLimit": "Playback stops at limit",
+  "metroLimitReached": "Limit reached",
+  "metroModifyBpmLimit": "Stop at {limit} bpm",
+  "@metroModifyBpmLimit": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "metroModifyBpmSummary": "{count, plural, =1{{delta} bpm every cycle} other{{delta} bpm every {count} cycles}}",
+  "@metroModifyBpmSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "metroStepWarning": "The change ({delta} bpm) is not a multiple of the configured step ({step} bpm). The tempo will be rounded.",
+  "@metroStepWarning": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "metroLimitWarning": "The limit ({limit} bpm) is outside the configured range ({minimum}–{maximum} bpm) and cannot be reached.",
+  "@metroLimitWarning": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      },
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "metroStopPlayback": "Stop playback",
+  "metroCyclesUntilStop": "Cycles until stop",
+  "metroStopPlaybackAfterNCycles": "Cycles until stop: {count}",
+  "@metroStopPlaybackAfterNCycles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroTapAutoStart": "Auto start",
+  "metroPlayAfterTaps": "Play after number of taps",
+  "metroTapCount": "Tap in ({count})",
+  "@metroTapCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroPlayAfterNTaps": "{count, plural, =1{Play after 1 tap} other{Play after {count} taps}}",
+  "@metroPlayAfterNTaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroTapAccuracy": "Tap on for accuracy ({count})",
+  "@metroTapAccuracy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroStopwatch": "Stopwatch",
+  "metroTakeTime": "Take time",
+  "metroCountBars": "Count bars",
+  "metroCountBeats": "Count beats",
+  "metroTimeInterval": "Time interval: {seconds} s",
+  "@metroTimeInterval": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "metroSecondsWord": "seconds",
+  "metroBars": "bars",
+  "metroBeats": "beats",
+  "metroSeconds": "{seconds} s",
+  "@metroSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "metroScene": "Scene",
+  "metroScenes": "Scenes",
+  "metroSceneName": "Scene name",
+  "metroSaveScene": "Save scene",
+  "metroSaveAs": "Save as …",
+  "metroEditScene": "Edit scene",
+  "metroCopyScene": "Copy scene",
+  "metroNewScene": "New",
+  "metroNoScenes": "Currently no saved scenes.",
+  "metroCompactView": "Compact view",
+  "metroDetailedView": "Detailed view",
+  "metroFollowTheme": "Follow main theme",
+  "metroPreviousScene": "Previous scene",
+  "metroNextScene": "Next scene",
+  "metroLoadScenes": "{count, plural, =1{Loading 1 scene.} other{Loading {count} scenes.}}",
+  "@metroLoadScenes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "metroShareScenes": "Share items",
+  "metroExportScenes": "Save items to file",
+  "metroImportScenes": "Load items from file",
+  "metroNoScenesToSave": "There are no items which can be saved.",
+  "metroNoScenesToShare": "There are no items to share.",
+  "metroSceneWriteFailed": "Failed to write items to file",
+  "metroSounds": "Sounds",
+  "metroPercussion": "Percussion",
+  "metroSineWaves": "Sine waves",
+  "metroSoundEditor": "Sound editor",
+  "metroChooseSound": "Choose sound",
+  "metroOpenFile": "Open file",
+  "metroBuiltInSound": "Choose built-in sound",
+  "metroBankName": "Sound bank name",
+  "metroCopyNoun": "Copy",
+  "metroSine": "Sine",
+  "metroDuration": "Duration",
+  "metroSoundLoading": "Loading …",
+  "metroSoundShortened": "Shortened to {seconds} s.",
+  "metroSoundImported": "Imported {seconds} s.",
+  "metroSoundFailed": "Loading file failed.",
+  "metroVibrationDuration": "Vibration duration",
+  "metroAudition": "Preview sound",
+  "metroCreateBank": "Create sound bank",
+  "@metroSoundShortened": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "@metroSoundImported": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "metroVisualization": "Visualization",
+  "metroDelayVisualEffects": "Delay visual effects",
+  "metroSpeedSelection": "Speed selection",
+  "metroVibration": "Vibration",
+  "metroVibratingNotes": "Vibrating notes",
+  "metroVibrationStrength": "Vibration strength",
+  "metroVibrationDelay": "Vibration delay",
+  "metroMilliseconds": "{value} ms",
+  "metroSampleRate": "Sample rate",
+  "metroQueue": "Audio queue",
+  "metroTranslations": "Translations",
+  "metroAudioApi": "Audio API",
+  "@metroMilliseconds": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  }
 }

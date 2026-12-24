@@ -92,7 +92,7 @@ void main() {
     });
 
     testWidgets(
-      'LanguageDialog displays all 16 languages and selects properly',
+      'LanguageDialog lists every supported locale and selects properly',
       (tester) async {
         String? chosenLanguage;
 
@@ -126,6 +126,13 @@ void main() {
 
         // Dialog is open
         expect(find.byType(LanguageDialog), findsOneWidget);
+        expect(
+          LanguageDialog.languages.map((item) => item.$1),
+          unorderedEquals([
+            null,
+            ...AppLocalizations.supportedLocales.map((l) => l.toLanguageTag()),
+          ]),
+        );
         expect(find.text('English'), findsOneWidget);
         expect(find.text('Deutsch (German)'), findsOneWidget);
 

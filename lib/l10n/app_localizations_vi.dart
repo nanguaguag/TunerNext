@@ -2067,4 +2067,454 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Dùng trục tần số tuyến tính để khoảng cách nốt tăng theo hàm mũ';
+
+  @override
+  String get metroAppName => 'Máy đếm nhịp';
+
+  @override
+  String get metroSpeed => 'Tốc độ';
+
+  @override
+  String get metroBeatNote => 'Đơn vị phách';
+
+  @override
+  String get metroSixteenth => 'Nốt móc kép';
+
+  @override
+  String get metroEighth => 'Nốt móc đơn';
+
+  @override
+  String get metroQuarter => 'Nốt đen';
+
+  @override
+  String get metroBeatsPerMinute => 'Số phách mỗi phút';
+
+  @override
+  String get metroSound => 'Âm sắc';
+
+  @override
+  String get metroNoteValue => 'Trường độ';
+
+  @override
+  String get metroRhythm => 'Tiết tấu';
+
+  @override
+  String get metroSpeedIncrement => 'Bước tốc độ';
+
+  @override
+  String get metroSpeedLimits => 'Giới hạn tốc độ';
+
+  @override
+  String get metroMinimumSpeed => 'Tốc độ tối thiểu';
+
+  @override
+  String get metroMaximumSpeed => 'Tốc độ tối đa';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'Độ nhạy khi đổi tốc độ';
+
+  @override
+  String get metroTapIn => 'Gõ nhịp';
+
+  @override
+  String get metroAlternate => 'Luân phiên';
+
+  @override
+  String get metroBounce => 'Nảy';
+
+  @override
+  String get metroBlink => 'Nhấp nháy';
+
+  @override
+  String get metroTickVisualization => 'Hiển thị phách';
+
+  @override
+  String get metroMinimize => 'Thu gọn';
+
+  @override
+  String get metroMaximize => 'Mở rộng';
+
+  @override
+  String get metroOff => 'Tắt';
+
+  @override
+  String metroLineN(int count) {
+    return 'Dòng $count';
+  }
+
+  @override
+  String get metroAddNoteline => 'Thêm dòng nhạc';
+
+  @override
+  String metroNSelected(int count) {
+    return 'Đã chọn $count';
+  }
+
+  @override
+  String get metroReset => 'Đặt lại';
+
+  @override
+  String get metroVolume => 'Âm lượng';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Âm lượng, $percent%';
+  }
+
+  @override
+  String get metroMoveLeft => 'Di chuyển sang trái';
+
+  @override
+  String get metroMoveRight => 'Di chuyển sang phải';
+
+  @override
+  String get metroMoveDown => 'Di chuyển xuống';
+
+  @override
+  String get metroMoveUp => 'Di chuyển lên';
+
+  @override
+  String get metroBaseDrum => 'Trống trầm';
+
+  @override
+  String get metroSnare => 'Trống lẫy';
+
+  @override
+  String get metroSticks => 'Dùi trống';
+
+  @override
+  String get metroWoodblock => 'Mõ gỗ';
+
+  @override
+  String get metroClaves => 'Thanh phách';
+
+  @override
+  String get metroHihat => 'Hi-hat';
+
+  @override
+  String get metroNoteRest => 'Dấu lặng';
+
+  @override
+  String get metroPlaybackError =>
+      'Không thể phát máy đếm nhịp. Vui lòng thử lại.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    return '$count bước mỗi cm';
+  }
+
+  @override
+  String get metroSelection => 'Chọn hoặc bỏ chọn dòng';
+
+  @override
+  String get metroSaveError => 'Không thể lưu cài đặt máy đếm nhịp.';
+
+  @override
+  String get metroTuning => 'Lên dây';
+
+  @override
+  String get metroAddEffect => 'Thêm hiệu ứng';
+
+  @override
+  String get metroRandomMute => 'Tắt tiếng ngẫu nhiên';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Tắt tiếng ngẫu nhiên, $percent%';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'Xác suất tắt tiếng $percent%';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Luôn tắt tiếng các nốt';
+
+  @override
+  String get metroNoNotesMuted => 'Không tắt tiếng nốt nào';
+
+  @override
+  String get metroStartAtNthCycle => 'Chu kỳ bắt đầu';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Bắt đầu từ chu kỳ $count';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero => 'Giá trị phải lớn hơn 0.';
+
+  @override
+  String get metroModifyBpm => 'Thay đổi tốc độ';
+
+  @override
+  String get metroChangeBy => 'Thay đổi';
+
+  @override
+  String get metroEvery => 'Mỗi';
+
+  @override
+  String get metroCycles => 'chu kỳ';
+
+  @override
+  String get metroStopAt => 'Dừng ở';
+
+  @override
+  String get metroStopPlaybackAtLimit => 'Dừng phát khi đạt giới hạn';
+
+  @override
+  String get metroPlaybackStopsAtLimit => 'Sẽ dừng phát khi đạt giới hạn';
+
+  @override
+  String get metroLimitReached => 'Đã đạt giới hạn';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Dừng ở $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    return '$delta bpm mỗi $count chu kỳ';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'Mức thay đổi ($delta bpm) không phải là bội số của bước đã đặt ($step bpm). Tốc độ sẽ được làm tròn.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'Giới hạn ($limit bpm) nằm ngoài phạm vi đã đặt ($minimum–$maximum bpm) nên không thể đạt được.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Dừng phát';
+
+  @override
+  String get metroCyclesUntilStop => 'Số chu kỳ trước khi dừng';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Dừng sau $count chu kỳ';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Tự động bắt đầu';
+
+  @override
+  String get metroPlayAfterTaps => 'Số lần chạm trước khi phát';
+
+  @override
+  String metroTapCount(int count) {
+    return 'Gõ nhịp ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    return 'Phát sau $count lần chạm';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'Tiếp tục chạm để tăng độ chính xác ($count)';
+  }
+
+  @override
+  String get metroStopwatch => 'Đồng hồ bấm giờ';
+
+  @override
+  String get metroTakeTime => 'Đo thời gian';
+
+  @override
+  String get metroCountBars => 'Đếm ô nhịp';
+
+  @override
+  String get metroCountBeats => 'Đếm phách';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Khoảng thời gian: $seconds giây';
+  }
+
+  @override
+  String get metroSecondsWord => 'giây';
+
+  @override
+  String get metroBars => 'ô nhịp';
+
+  @override
+  String get metroBeats => 'phách';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds giây';
+  }
+
+  @override
+  String get metroScene => 'Cảnh';
+
+  @override
+  String get metroScenes => 'Các cảnh';
+
+  @override
+  String get metroSceneName => 'Tên cảnh';
+
+  @override
+  String get metroSaveScene => 'Lưu cảnh';
+
+  @override
+  String get metroSaveAs => 'Lưu thành…';
+
+  @override
+  String get metroEditScene => 'Chỉnh sửa cảnh';
+
+  @override
+  String get metroCopyScene => 'Sao chép cảnh';
+
+  @override
+  String get metroNewScene => 'Mới';
+
+  @override
+  String get metroNoScenes => 'Chưa có cảnh nào được lưu.';
+
+  @override
+  String get metroCompactView => 'Chế độ thu gọn';
+
+  @override
+  String get metroDetailedView => 'Chế độ chi tiết';
+
+  @override
+  String get metroFollowTheme => 'Theo chủ đề chính';
+
+  @override
+  String get metroPreviousScene => 'Cảnh trước';
+
+  @override
+  String get metroNextScene => 'Cảnh tiếp theo';
+
+  @override
+  String metroLoadScenes(int count) {
+    return 'Đã tải $count cảnh.';
+  }
+
+  @override
+  String get metroShareScenes => 'Chia sẻ mục';
+
+  @override
+  String get metroExportScenes => 'Lưu vào tệp';
+
+  @override
+  String get metroImportScenes => 'Tải từ tệp';
+
+  @override
+  String get metroNoScenesToSave => 'Không có mục nào để lưu.';
+
+  @override
+  String get metroNoScenesToShare => 'Không có mục nào để chia sẻ.';
+
+  @override
+  String get metroSceneWriteFailed => 'Không thể ghi các mục vào tệp';
+
+  @override
+  String get metroSounds => 'Âm thanh';
+
+  @override
+  String get metroPercussion => 'Bộ gõ';
+
+  @override
+  String get metroSineWaves => 'Sóng sin';
+
+  @override
+  String get metroSoundEditor => 'Trình sửa âm thanh';
+
+  @override
+  String get metroChooseSound => 'Chọn âm thanh';
+
+  @override
+  String get metroOpenFile => 'Mở tệp';
+
+  @override
+  String get metroBuiltInSound => 'Chọn âm thanh có sẵn';
+
+  @override
+  String get metroBankName => 'Tên bộ âm thanh';
+
+  @override
+  String get metroCopyNoun => 'Bản sao';
+
+  @override
+  String get metroSine => 'Sóng sin';
+
+  @override
+  String get metroDuration => 'Thời lượng';
+
+  @override
+  String get metroSoundLoading => 'Đang tải…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Đã rút ngắn còn $seconds giây.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return 'Đã nhập $seconds giây.';
+  }
+
+  @override
+  String get metroSoundFailed => 'Không thể tải tệp.';
+
+  @override
+  String get metroVibrationDuration => 'Thời gian rung';
+
+  @override
+  String get metroAudition => 'Nghe thử';
+
+  @override
+  String get metroCreateBank => 'Tạo bộ âm thanh';
+
+  @override
+  String get metroVisualization => 'Hiển thị';
+
+  @override
+  String get metroDelayVisualEffects => 'Độ trễ hiệu ứng hình ảnh';
+
+  @override
+  String get metroSpeedSelection => 'Chọn tốc độ';
+
+  @override
+  String get metroVibration => 'Rung';
+
+  @override
+  String get metroVibratingNotes => 'Rung theo nốt nhạc';
+
+  @override
+  String get metroVibrationStrength => 'Cường độ rung';
+
+  @override
+  String get metroVibrationDelay => 'Độ trễ rung';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Tần số lấy mẫu';
+
+  @override
+  String get metroQueue => 'Bộ đệm âm thanh';
+
+  @override
+  String get metroTranslations => 'Bản dịch';
+
+  @override
+  String get metroAudioApi => 'API âm thanh';
 }

@@ -2077,4 +2077,454 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Lineáris frekvenciatengely használata exponenciális hangtávolsággal';
+
+  @override
+  String get metroAppName => 'Metronóm';
+
+  @override
+  String get metroSpeed => 'Tempó';
+
+  @override
+  String get metroBeatNote => 'Ütésegység';
+
+  @override
+  String get metroSixteenth => 'Tizenhatod';
+
+  @override
+  String get metroEighth => 'Nyolcad';
+
+  @override
+  String get metroQuarter => 'Negyed';
+
+  @override
+  String get metroBeatsPerMinute => 'Percenkénti ütések';
+
+  @override
+  String get metroSound => 'Hang';
+
+  @override
+  String get metroNoteValue => 'Hangérték';
+
+  @override
+  String get metroRhythm => 'Ritmus';
+
+  @override
+  String get metroSpeedIncrement => 'Tempólépés';
+
+  @override
+  String get metroSpeedLimits => 'Tempóhatárok';
+
+  @override
+  String get metroMinimumSpeed => 'Legkisebb tempó';
+
+  @override
+  String get metroMaximumSpeed => 'Legnagyobb tempó';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'Tempóváltás érzékenysége';
+
+  @override
+  String get metroTapIn => 'Tempó beütése';
+
+  @override
+  String get metroAlternate => 'Váltakozás';
+
+  @override
+  String get metroBounce => 'Pattogás';
+
+  @override
+  String get metroBlink => 'Villogás';
+
+  @override
+  String get metroTickVisualization => 'Ütések megjelenítése';
+
+  @override
+  String get metroMinimize => 'Összecsukás';
+
+  @override
+  String get metroMaximize => 'Kibontás';
+
+  @override
+  String get metroOff => 'Kikapcsolva';
+
+  @override
+  String metroLineN(int count) {
+    return '$count. sor';
+  }
+
+  @override
+  String get metroAddNoteline => 'Sor hozzáadása';
+
+  @override
+  String metroNSelected(int count) {
+    return '$count kijelölve';
+  }
+
+  @override
+  String get metroReset => 'Visszaállítás';
+
+  @override
+  String get metroVolume => 'Hangerő';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Hangerő, $percent%';
+  }
+
+  @override
+  String get metroMoveLeft => 'Mozgatás balra';
+
+  @override
+  String get metroMoveRight => 'Mozgatás jobbra';
+
+  @override
+  String get metroMoveDown => 'Mozgatás lefelé';
+
+  @override
+  String get metroMoveUp => 'Mozgatás felfelé';
+
+  @override
+  String get metroBaseDrum => 'Nagydob';
+
+  @override
+  String get metroSnare => 'Pergődob';
+
+  @override
+  String get metroSticks => 'Dobverők';
+
+  @override
+  String get metroWoodblock => 'Fadob';
+
+  @override
+  String get metroClaves => 'Ritmusfa';
+
+  @override
+  String get metroHihat => 'Lábcin';
+
+  @override
+  String get metroNoteRest => 'Szünet';
+
+  @override
+  String get metroPlaybackError => 'A metronóm nem indult el. Próbálja újra.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    return '$count lépés centiméterenként';
+  }
+
+  @override
+  String get metroSelection => 'Sor kijelölése vagy kijelölés törlése';
+
+  @override
+  String get metroSaveError => 'A metronóm beállításait nem sikerült menteni.';
+
+  @override
+  String get metroTuning => 'Hangolás';
+
+  @override
+  String get metroAddEffect => 'Effekt hozzáadása';
+
+  @override
+  String get metroRandomMute => 'Véletlenszerű némítás';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Véletlenszerű némítás, $percent%';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'A némítás valószínűsége $percent%';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Minden hang néma';
+
+  @override
+  String get metroNoNotesMuted => 'Egyetlen hang sem néma';
+
+  @override
+  String get metroStartAtNthCycle => 'Kezdő ciklus';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Kezdés a(z) $count. ciklusban';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero =>
+      'Az értéknek nullánál nagyobbnak kell lennie.';
+
+  @override
+  String get metroModifyBpm => 'Tempóváltás';
+
+  @override
+  String get metroChangeBy => 'Változás';
+
+  @override
+  String get metroEvery => 'Gyakoriság';
+
+  @override
+  String get metroCycles => 'ciklus';
+
+  @override
+  String get metroStopAt => 'Határérték';
+
+  @override
+  String get metroStopPlaybackAtLimit => 'Lejátszás leállítása a határértéknél';
+
+  @override
+  String get metroPlaybackStopsAtLimit => 'A lejátszás a határértéknél leáll';
+
+  @override
+  String get metroLimitReached => 'Határérték elérve';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Határérték $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    return '$count ciklusonként $delta bpm';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'A változás ($delta bpm) nem a beállított lépésköz ($step bpm) többszöröse. A tempó kerekítve lesz.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'A határérték ($limit bpm) a beállított tartományon ($minimum–$maximum bpm) kívül esik, ezért nem érhető el.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Lejátszás leállítása';
+
+  @override
+  String get metroCyclesUntilStop => 'Ciklusok száma a leállításig';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Leállítás $count ciklus után';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Automatikus indítás';
+
+  @override
+  String get metroPlayAfterTaps => 'Koppintások száma indítás előtt';
+
+  @override
+  String metroTapCount(int count) {
+    return 'Tempó beütése ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    return 'Lejátszás $count koppintás után';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'Koppintson tovább a pontosításhoz ($count)';
+  }
+
+  @override
+  String get metroStopwatch => 'Stopperóra';
+
+  @override
+  String get metroTakeTime => 'Időmérés';
+
+  @override
+  String get metroCountBars => 'Ütemek számlálása';
+
+  @override
+  String get metroCountBeats => 'Ütések számlálása';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Időköz: $seconds s';
+  }
+
+  @override
+  String get metroSecondsWord => 'másodperc';
+
+  @override
+  String get metroBars => 'ütem';
+
+  @override
+  String get metroBeats => 'ütés';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get metroScene => 'Jelenet';
+
+  @override
+  String get metroScenes => 'Jelenetek';
+
+  @override
+  String get metroSceneName => 'Jelenet neve';
+
+  @override
+  String get metroSaveScene => 'Jelenet mentése';
+
+  @override
+  String get metroSaveAs => 'Mentés másként…';
+
+  @override
+  String get metroEditScene => 'Jelenet szerkesztése';
+
+  @override
+  String get metroCopyScene => 'Jelenet másolása';
+
+  @override
+  String get metroNewScene => 'Új';
+
+  @override
+  String get metroNoScenes => 'Még nincsenek mentett jelenetek.';
+
+  @override
+  String get metroCompactView => 'Tömör nézet';
+
+  @override
+  String get metroDetailedView => 'Részletes nézet';
+
+  @override
+  String get metroFollowTheme => 'Fő téma követése';
+
+  @override
+  String get metroPreviousScene => 'Előző jelenet';
+
+  @override
+  String get metroNextScene => 'Következő jelenet';
+
+  @override
+  String metroLoadScenes(int count) {
+    return '$count jelenet betöltve.';
+  }
+
+  @override
+  String get metroShareScenes => 'Elemek megosztása';
+
+  @override
+  String get metroExportScenes => 'Elemek fájlba mentése';
+
+  @override
+  String get metroImportScenes => 'Elemek betöltése fájlból';
+
+  @override
+  String get metroNoScenesToSave => 'Nincsenek mentendő elemek.';
+
+  @override
+  String get metroNoScenesToShare => 'Nincsenek megosztandó elemek.';
+
+  @override
+  String get metroSceneWriteFailed => 'Az elemek fájlba írása sikertelen';
+
+  @override
+  String get metroSounds => 'Hangok';
+
+  @override
+  String get metroPercussion => 'Ütőhangszerek';
+
+  @override
+  String get metroSineWaves => 'Szinuszhullámok';
+
+  @override
+  String get metroSoundEditor => 'Hangszerkesztő';
+
+  @override
+  String get metroChooseSound => 'Hang kiválasztása';
+
+  @override
+  String get metroOpenFile => 'Fájl megnyitása';
+
+  @override
+  String get metroBuiltInSound => 'Beépített hang kiválasztása';
+
+  @override
+  String get metroBankName => 'Hangbank neve';
+
+  @override
+  String get metroCopyNoun => 'Másolat';
+
+  @override
+  String get metroSine => 'Szinusz';
+
+  @override
+  String get metroDuration => 'Időtartam';
+
+  @override
+  String get metroSoundLoading => 'Betöltés…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Rövidítve $seconds másodpercre.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return '$seconds másodperc importálva.';
+  }
+
+  @override
+  String get metroSoundFailed => 'A fájl betöltése sikertelen.';
+
+  @override
+  String get metroVibrationDuration => 'Rezgés időtartama';
+
+  @override
+  String get metroAudition => 'Hang meghallgatása';
+
+  @override
+  String get metroCreateBank => 'Hangbank létrehozása';
+
+  @override
+  String get metroVisualization => 'Megjelenítés';
+
+  @override
+  String get metroDelayVisualEffects => 'Vizuális hatások késleltetése';
+
+  @override
+  String get metroSpeedSelection => 'Tempó kiválasztása';
+
+  @override
+  String get metroVibration => 'Rezgés';
+
+  @override
+  String get metroVibratingNotes => 'Rezgés hangjegyenként';
+
+  @override
+  String get metroVibrationStrength => 'Rezgés erőssége';
+
+  @override
+  String get metroVibrationDelay => 'Rezgés késleltetése';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Mintavételi frekvencia';
+
+  @override
+  String get metroQueue => 'Hangpuffer';
+
+  @override
+  String get metroTranslations => 'Fordítások';
+
+  @override
+  String get metroAudioApi => 'Hang API';
 }

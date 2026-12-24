@@ -2074,4 +2074,476 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get pitchHistoryExponentialScaleSummary =>
       'Použít lineární osu frekvence s exponenciálním rozestupem tónů';
+
+  @override
+  String get metroAppName => 'Metronom';
+
+  @override
+  String get metroSpeed => 'Tempo';
+
+  @override
+  String get metroBeatNote => 'Doba';
+
+  @override
+  String get metroSixteenth => 'Šestnáctinová';
+
+  @override
+  String get metroEighth => 'Osminová';
+
+  @override
+  String get metroQuarter => 'Čtvrťová';
+
+  @override
+  String get metroBeatsPerMinute => 'Údery za minutu';
+
+  @override
+  String get metroSound => 'Zvuk';
+
+  @override
+  String get metroNoteValue => 'Délka noty';
+
+  @override
+  String get metroRhythm => 'Rytmus';
+
+  @override
+  String get metroSpeedIncrement => 'Krok tempa';
+
+  @override
+  String get metroSpeedLimits => 'Rozsah tempa';
+
+  @override
+  String get metroMinimumSpeed => 'Minimální tempo';
+
+  @override
+  String get metroMaximumSpeed => 'Maximální tempo';
+
+  @override
+  String get metroSpeedChangingSensitivity => 'Citlivost změny tempa';
+
+  @override
+  String get metroTapIn => 'Vyťukat tempo';
+
+  @override
+  String get metroAlternate => 'Střídat';
+
+  @override
+  String get metroBounce => 'Odskakovat';
+
+  @override
+  String get metroBlink => 'Blikat';
+
+  @override
+  String get metroTickVisualization => 'Zobrazení dob';
+
+  @override
+  String get metroMinimize => 'Sbalit';
+
+  @override
+  String get metroMaximize => 'Rozbalit';
+
+  @override
+  String get metroOff => 'Vypnuto';
+
+  @override
+  String metroLineN(int count) {
+    return 'Řádek $count';
+  }
+
+  @override
+  String get metroAddNoteline => 'Přidat řádek';
+
+  @override
+  String metroNSelected(int count) {
+    return 'Vybráno $count';
+  }
+
+  @override
+  String get metroReset => 'Obnovit';
+
+  @override
+  String get metroVolume => 'Hlasitost';
+
+  @override
+  String metroPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String metroVolumeAndPercent(int percent) {
+    return 'Hlasitost, $percent %';
+  }
+
+  @override
+  String get metroMoveLeft => 'Přesunout doleva';
+
+  @override
+  String get metroMoveRight => 'Přesunout doprava';
+
+  @override
+  String get metroMoveDown => 'Posunout dolů';
+
+  @override
+  String get metroMoveUp => 'Posunout nahoru';
+
+  @override
+  String get metroBaseDrum => 'Velký buben';
+
+  @override
+  String get metroSnare => 'Malý buben';
+
+  @override
+  String get metroSticks => 'Paličky';
+
+  @override
+  String get metroWoodblock => 'Dřevěný blok';
+
+  @override
+  String get metroClaves => 'Ozvučná dřívka';
+
+  @override
+  String get metroHihat => 'Hi-hat';
+
+  @override
+  String get metroNoteRest => 'Pomlka';
+
+  @override
+  String get metroPlaybackError => 'Metronom nelze spustit. Zkuste to znovu.';
+
+  @override
+  String metroStepsPerCm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count kroků na cm',
+      few: '$count kroky na cm',
+      one: '$count krok na cm',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get metroSelection => 'Vybrat řádek nebo zrušit výběr';
+
+  @override
+  String get metroSaveError => 'Nastavení metronomu nelze uložit.';
+
+  @override
+  String get metroTuning => 'Ladění';
+
+  @override
+  String get metroAddEffect => 'Přidat efekt';
+
+  @override
+  String get metroRandomMute => 'Náhodné ztlumení';
+
+  @override
+  String metroRandomMuteProbability(int percent) {
+    return 'Náhodné ztlumení, $percent %';
+  }
+
+  @override
+  String metroProbabilityToBeMuted(int percent) {
+    return 'Pravděpodobnost ztlumení je $percent %';
+  }
+
+  @override
+  String get metroNotesAlwaysMuted => 'Všechny noty jsou ztlumené';
+
+  @override
+  String get metroNoNotesMuted => 'Žádná nota není ztlumená';
+
+  @override
+  String get metroStartAtNthCycle => 'Počáteční cyklus';
+
+  @override
+  String metroStartAtNthCycleValue(int count) {
+    return 'Od cyklu $count';
+  }
+
+  @override
+  String get metroValueMustBeGreaterThanZero =>
+      'Hodnota musí být větší než nula.';
+
+  @override
+  String get metroModifyBpm => 'Změna tempa';
+
+  @override
+  String get metroChangeBy => 'Změnit o';
+
+  @override
+  String get metroEvery => 'Každých';
+
+  @override
+  String get metroCycles => 'cyklů';
+
+  @override
+  String get metroStopAt => 'Zastavit na';
+
+  @override
+  String get metroStopPlaybackAtLimit =>
+      'Při dosažení limitu zastavit přehrávání';
+
+  @override
+  String get metroPlaybackStopsAtLimit =>
+      'Přehrávání se při dosažení limitu zastaví';
+
+  @override
+  String get metroLimitReached => 'Dosaženo limitu';
+
+  @override
+  String metroModifyBpmLimit(String limit) {
+    return 'Zastavit na $limit bpm';
+  }
+
+  @override
+  String metroModifyBpmSummary(int count, String delta) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$delta bpm každých $count cyklů',
+      few: '$delta bpm každé $count cykly',
+      one: '$delta bpm každý cyklus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroStepWarning(String delta, String step) {
+    return 'Změna ($delta bpm) není násobkem nastaveného kroku ($step bpm). Tempo se zaokrouhlí.';
+  }
+
+  @override
+  String metroLimitWarning(String limit, String minimum, String maximum) {
+    return 'Limit ($limit bpm) je mimo nastavený rozsah ($minimum–$maximum bpm) a nelze ho dosáhnout.';
+  }
+
+  @override
+  String get metroStopPlayback => 'Zastavit přehrávání';
+
+  @override
+  String get metroCyclesUntilStop => 'Počet cyklů do zastavení';
+
+  @override
+  String metroStopPlaybackAfterNCycles(int count) {
+    return 'Počet cyklů do zastavení: $count';
+  }
+
+  @override
+  String get metroTapAutoStart => 'Automatické spuštění';
+
+  @override
+  String get metroPlayAfterTaps => 'Počet klepnutí do spuštění';
+
+  @override
+  String metroTapCount(int count) {
+    return 'Vyťukat tempo ($count)';
+  }
+
+  @override
+  String metroPlayAfterNTaps(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Spustit po $count klepnutích',
+      one: 'Spustit po 1 klepnutí',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String metroTapAccuracy(int count) {
+    return 'Pro zpřesnění klepejte dál ($count)';
+  }
+
+  @override
+  String get metroStopwatch => 'Stopky';
+
+  @override
+  String get metroTakeTime => 'Měřit čas';
+
+  @override
+  String get metroCountBars => 'Počítat takty';
+
+  @override
+  String get metroCountBeats => 'Počítat doby';
+
+  @override
+  String metroTimeInterval(String seconds) {
+    return 'Časový interval: $seconds s';
+  }
+
+  @override
+  String get metroSecondsWord => 'sekundy';
+
+  @override
+  String get metroBars => 'takty';
+
+  @override
+  String get metroBeats => 'doby';
+
+  @override
+  String metroSeconds(String seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get metroScene => 'Scéna';
+
+  @override
+  String get metroScenes => 'Scény';
+
+  @override
+  String get metroSceneName => 'Název scény';
+
+  @override
+  String get metroSaveScene => 'Uložit scénu';
+
+  @override
+  String get metroSaveAs => 'Uložit jako…';
+
+  @override
+  String get metroEditScene => 'Upravit scénu';
+
+  @override
+  String get metroCopyScene => 'Kopírovat scénu';
+
+  @override
+  String get metroNewScene => 'Nová';
+
+  @override
+  String get metroNoScenes => 'Zatím nejsou uloženy žádné scény.';
+
+  @override
+  String get metroCompactView => 'Kompaktní zobrazení';
+
+  @override
+  String get metroDetailedView => 'Podrobné zobrazení';
+
+  @override
+  String get metroFollowTheme => 'Podle hlavního motivu';
+
+  @override
+  String get metroPreviousScene => 'Předchozí scéna';
+
+  @override
+  String get metroNextScene => 'Další scéna';
+
+  @override
+  String metroLoadScenes(int count) {
+    return 'Počet načtených scén: $count';
+  }
+
+  @override
+  String get metroShareScenes => 'Sdílet scény';
+
+  @override
+  String get metroExportScenes => 'Uložit scény do souboru';
+
+  @override
+  String get metroImportScenes => 'Načíst scény ze souboru';
+
+  @override
+  String get metroNoScenesToSave => 'Nejsou žádné scény k uložení.';
+
+  @override
+  String get metroNoScenesToShare => 'Nejsou žádné scény ke sdílení.';
+
+  @override
+  String get metroSceneWriteFailed => 'Scény se nepodařilo uložit do souboru.';
+
+  @override
+  String get metroSounds => 'Zvuky';
+
+  @override
+  String get metroPercussion => 'Bicí';
+
+  @override
+  String get metroSineWaves => 'Sinusové vlny';
+
+  @override
+  String get metroSoundEditor => 'Editor zvuků';
+
+  @override
+  String get metroChooseSound => 'Vybrat zvuk';
+
+  @override
+  String get metroOpenFile => 'Otevřít soubor';
+
+  @override
+  String get metroBuiltInSound => 'Vybrat vestavěný zvuk';
+
+  @override
+  String get metroBankName => 'Název zvukové banky';
+
+  @override
+  String get metroCopyNoun => 'Kopie';
+
+  @override
+  String get metroSine => 'Sinus';
+
+  @override
+  String get metroDuration => 'Délka';
+
+  @override
+  String get metroSoundLoading => 'Načítání…';
+
+  @override
+  String metroSoundShortened(String seconds) {
+    return 'Zkráceno na $seconds s.';
+  }
+
+  @override
+  String metroSoundImported(String seconds) {
+    return 'Importováno $seconds s.';
+  }
+
+  @override
+  String get metroSoundFailed => 'Soubor se nepodařilo načíst.';
+
+  @override
+  String get metroVibrationDuration => 'Délka vibrace';
+
+  @override
+  String get metroAudition => 'Přehrát ukázku';
+
+  @override
+  String get metroCreateBank => 'Vytvořit zvukovou banku';
+
+  @override
+  String get metroVisualization => 'Vizualizace';
+
+  @override
+  String get metroDelayVisualEffects => 'Zpoždění vizuálních efektů';
+
+  @override
+  String get metroSpeedSelection => 'Nastavení tempa';
+
+  @override
+  String get metroVibration => 'Vibrace';
+
+  @override
+  String get metroVibratingNotes => 'Vibrovat při přehrávání';
+
+  @override
+  String get metroVibrationStrength => 'Síla vibrací';
+
+  @override
+  String get metroVibrationDelay => 'Zpoždění vibrací';
+
+  @override
+  String metroMilliseconds(int value) {
+    return '$value ms';
+  }
+
+  @override
+  String get metroSampleRate => 'Vzorkovací frekvence';
+
+  @override
+  String get metroQueue => 'Zvuková fronta';
+
+  @override
+  String get metroTranslations => 'Překlady';
+
+  @override
+  String get metroAudioApi => 'Zvukové API';
 }
