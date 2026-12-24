@@ -1,6 +1,8 @@
-# Android 节拍器迁移计划
+# Android 节拍器迁移与验收记录
 
-基准为本地 [Metronome](https://codeberg.org/thetwom/metronome) 的 50e6f99 和 tuner_flutter 的 3c02e9a。只读比对源仓库。遵守 AGENTS.md 的单切片规则，每次只做一个可单独验收的用户流程。以下按依赖顺序执行。
+2026-12-24，Android 节拍器六阶段代码随[提交 `5569f2f`](https://github.com/nanguaguag/TunerNext/commit/5569f2f68e9b976d27bd85c8dc1f5b4b55a15426) 推送到 `main`，并完成模拟器对照和[首轮真机验收](metronome_device_verification.md)。本次迁移以 [Metronome](https://codeberg.org/thetwom/metronome) 6.2.0（`50e6f99`）为只读参考，起点为 tuner_flutter 的 `3c02e9a`。节拍器功能在 `v1.0.1` 标签之后加入。
+
+下表汇总当前状态。各阶段正文按当时的测试环境和结果保留，早期的「未在真机安装」仅适用于对应构建。
 
 | 阶段 | 原版代码入口 | 交付及独立验收 |
 | --- | --- | --- |
@@ -8,8 +10,8 @@
 | 2 练习效果链（已交付） | MixerEffectList、WidgetAddEffect、各 Effect 和 Dialog、C++ Effects | 保留效果顺序、启停、增删与参数。覆盖随机静音、音量、按循环变速、自动停止、点按启动、秒表。用固定随机输入、拍数和时间边界验证输出与 UI。 |
 | 3 场景库（已交付） | Scene、SceneList、SceneIO、ScenesScreen、WidgetScene、SceneControls | 保存和另存、加载与切换、重命名、排序、多选、删除撤销、归档、导入导出与分享。用原版文件双向往返，覆盖损坏文件和重复标识。 |
 | 4 自定义音色库（已交付） | SoundBankScreen、SoundBankEditor、SoundRecord、AudioDecoder、WaveIO | 音色库管理、内置音、静音、正弦波、外部音频解码与试听、音量和振动时长。验证持久化、重采样及缺失文件降级。 |
-| 5 系统播放与反馈（已交付） | PlayerService、MetronomePlayer、PlayerController、VibratingNote、SettingsDataStore、PreferencesScreen | Android 媒体会话、前台服务、通知控制、音频焦点、断连保护、振动和视觉延迟，以及常亮、锁屏显示、外观、语言和重置。模拟器已验证后台、息屏和来电。耳机断连有路由单测，硬件实测待补。 |
-| 6 全量对照（代码与模拟器验收完成，硬件待测） | MainGraph、PreferenceGraph、UIDataStore、WidgetManager、原版 mixer tests | 核对 25 条页面与弹窗路由的横竖屏表现，修复读屏、旋转输入、布局、配置恢复和播放中断问题。验证归档互通、一小时数字时序和 AudioTrack 排队时长。物理输出延迟与抖动仍待真机测量。 |
+| 5 系统播放与反馈（已交付） | PlayerService、MetronomePlayer、PlayerController、VibratingNote、SettingsDataStore、PreferencesScreen | Android 媒体会话、前台服务、通知控制、音频焦点、断连保护、振动和视觉延迟，以及常亮、锁屏显示、外观、语言和重置。模拟器覆盖息屏与模拟来电。真机覆盖蓝牙后台播放、系统暂停与恢复、振动请求及麦克风交接。耳机断连仍待实测。 |
+| 6 全量对照（代码、模拟器对照与首轮真机验收完成） | MainGraph、PreferenceGraph、UIDataStore、WidgetManager、原版 mixer tests | 核对 25 条页面与弹窗路由的横竖屏表现，修复读屏、旋转输入、布局、配置恢复和播放中断问题。验证归档互通、一小时数字时序和 AudioTrack 排队时长。物理输出延迟与长期抖动仍待测量。 |
 
 节拍器使用宿主主题和语言，Android 以外的平台保留原调音界面。第 1 阶段的前台播放限制已在第 5 阶段解除。Android 正式练习可在后台和息屏时继续，切回调音时停止。冷启动恢复上次保存的练习参数，不自动开声。与原版 Oboe 的时延和抖动须单独实测，不能由 PCM 数学测试推断。
 
@@ -220,7 +222,7 @@
 
 ### 验证边界与后续工作
 
-模拟器未设置安全锁，也未建立真实耳机输出路由。安全锁屏上的显示和操作、有线及蓝牙断连保护、真实来电、录音恢复、扬声器听感、振动手感、物理输出延迟和长时间抖动仍需真机验证。此次未在真机安装应用。
+第 5 阶段仅使用模拟器，未设置安全锁或建立真实耳机输出路由。后续[真机验收](metronome_device_verification.md)补测了蓝牙播放、媒体控制和真实麦克风恢复，并列出尚待实测的项目。
 
 ## 第 6 阶段 · 全量对照
 
@@ -285,7 +287,14 @@
 3. 主工程 `flutter build apk --debug --no-pub` 构建成功，产物为 `build/app/outputs/flutter-apk/app-debug.apk`，包名 `de.moekadu.tuner_flutter`，版本 `1.0.1+2`，SHA-256 为 `e40acd414dfc3816ca8831a6ddff9bc11e927a53569a5a3cedc641deb1f264cf`。已核对 88 个 SVG、7 个 WAV、4 个通知图标、Flutter 内核、Android DEX、权限与媒体服务。矢量路径只规范化了原版 `ic_ramp` 的重复空指令。Android 构建仍有 Kotlin 插件版本兼容和 Gradle 弃用提示。详见 `apk.log`、`package.log` 和 `package-recheck.log`。
 4. 上游测试在 `git archive` 临时副本运行。JVM 全量编译因 `FFTTest.kt`、`ResamplerTest.kt` 引用缺失的 resampler 失败，仅在副本隔离这两个文件后其余 4 项通过。C++ 在主机连续三轮均为 19/21，通过 Android arm64 NDK 在模拟器复现了两个失败。`FifoQueue.Threaded` 的 `c > 0` 断言失败，`MetronomeCallbackHandlerTest.Test` 锁定已销毁的互斥量时中止。Flutter 使用独立的混音和写入实现。详见 `kotlin-subset.log`、`kotlin-isolated.log`、`ctest-1.log` 至 `ctest-3.log`、`ndk.log` 和 `ndk-rest.log`。
 5. **保留的差异。** Flutter 沿用宿主底部导航和主题。部分文案、单位位置、滑块轨道及紧凑窗口操作栏布局有差异。原版点按启动设置误用随机静音标题，Flutter 使用点按启动标题。音色编辑另外保留逐行试听、音量和振动时长。横屏键盘打开时优先保留输入与确认操作。
-6. **真机待验。** 此次未安装真机。安全锁屏、真实来电、有线及蓝牙路由与断连、调音录音恢复、扬声器听感和振动手感仍需实测。比较物理输出延迟和长期抖动时，需要在同一设备及输出路由上分别采集两端的实际起音，区分启动延迟、稳定播放的拍间误差与长期漂移。
+
+### 提交与首轮真机验收（2026-12-24）
+
+提交 `5569f2f` 推送后已核对远端 `main` 与本地提交一致。从该提交导出独立测试副本，在 Android 13（API 33）真机上保留原应用并安装测试包。完整安装信息、首次失败与复测过程、队列数据和待测清单见[首轮真机验收报告](metronome_device_verification.md)。
+
+- [仓库集成测试](../integration_test/metronome_test.dart)在真机上 6/6 通过，调音输入使用模拟信号。独立副本另有 4 项临时补测通过，涵盖后台媒体控制、真实麦克风、播放队列复测及中文界面。
+- 蓝牙 A2DP 输出为 48 kHz，退到桌面后播放位置从第 2 拍推进到第 6 拍。系统暂停、恢复和最终停止后，活动 AudioTrack 数依次为 0、1、0。44.1 kHz 麦克风在切回「调音」和系统返回后均恢复采集。
+- 两轮真机静音写入的队列中位数分别为 405 ms 和 105 ms，差异原因未确定。实际出声延迟、长期抖动、扬声器听感、振动手感与同步、耳机断连、真实来电、安全锁屏及 TalkBack 全流程仍待实测。
 
 ## 来源
 

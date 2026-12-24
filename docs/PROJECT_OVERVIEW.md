@@ -6,13 +6,14 @@
 
 ## 1. 项目定位与上游溯源
 
-- **项目名称**: `tunerNext`（包名 `tuner_flutter`，Android `applicationId` 与通道命名空间沿用 `de.moekadu.tuner` 系体系）
-- **当前版本**: `1.0.1+2`（[pubspec.yaml](file:///Users/huzongyao/flutterProjects/tuner_flutter/pubspec.yaml)，Release Tag `v1.0.1`）
+- `tunerNext` 的 Flutter 包名为 `tuner_flutter`，Android `applicationId` 为 `de.moekadu.tuner_flutter`，平台通道沿用 `de.moekadu.tuner/` 前缀。
+- [pubspec.yaml](../pubspec.yaml) 仍为 `1.0.1+2`。Android 节拍器随 `5569f2f` 加入主分支，晚于 [`v1.0.1` 发布记录](release-notes/v1.0.1.md)。
 - **主开发分支**: `main`（历史探索分支已归档于 `archive/deprecated-main`）
-- **开源协议**: GNU General Public License v3.0（[COPYING](file:///Users/huzongyao/flutterProjects/tuner_flutter/COPYING)）
+- **开源协议**: GNU General Public License v3.0（[COPYING](../COPYING)）
 - **上游与重构基线**:
   - 原始上游项目: [`thetwom/Tuner`](https://codeberg.org/thetwom/Tuner)（Android Kotlin 开源高精度调音器）
   - 重构参考基线: 基于 `daniel-freiermuth/Tuner` fork 版本（本地只读基线分支 `feature/advanced-pitch-algorithms`，commit `d570fa9`）进行渐进式跨平台重构。
+  - Android 节拍器参照 [Metronome](https://codeberg.org/thetwom/metronome) 6.2.0（`50e6f99`）。[六阶段迁移记录](metronome_migration.md)单独追踪其功能、资产和验证范围。
 - **目标平台**: Android、iOS、macOS、Windows、Linux（全平台 Flutter + Material Design 3）。
 
 ---
@@ -41,11 +42,13 @@ tuner_flutter/
 │   ├── dsp/                          # 纯 Dart 高精度音频信号处理与多引擎音高检测
 │   ├── audio/                        # 平台音频采集、Isolate 隔离、环形缓冲与文件解码/导出
 │   ├── state/                        # Riverpod 状态定义与主控制器
-│   ├── l10n/                         # 16 语种 ARB 词条与 flutter gen-l10n 生成代码
+│   ├── l10n/                         # 20 个 locale 的 ARB 词条与 flutter gen-l10n 生成代码
 │   └── ui/                           # Material 3 页面、对话框、Canvas 实时绘图与五线谱
 ├── android/ | ios/ | macos/ | windows/ | linux/   # 五端原生工程与 Platform Channel 实现
 ├── assets/fonts/gonville.otf         # Simon Tatham Gonville 音乐矢量字体
-├── test/                             # unit / widget / integration / regression（755 项测试）
+├── assets/metronome/                 # 节拍器矢量图标和音色采样
+├── test/                             # unit / widget / integration / regression
+├── integration_test/                 # Android 节拍器设备集成测试
 ├── .github/workflows/                # ci.yml（全端验证构建）与 release.yml（Tag 自动发布）
 └── docs/                             # 架构、算法规格、功能矩阵与审计文档
 ```
@@ -58,34 +61,34 @@ tuner_flutter/
 
 为避免 DSP 运算阻塞 UI 线程，实时音频采用 **主线程采集 + 后台 Isolate 运算 + 环形缓冲** 架构：
 
-1. **总协调器 ([audio_pipeline_coordinator.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_pipeline_coordinator.dart))**:
-   - `AudioPipelineCoordinator` 串联 `AudioSource`、`AudioProcessingIsolate` 与 10 秒容量的 `AudioRingBuffer`（[audio_ring_buffer.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_ring_buffer.dart)）。
+1. **总协调器 ([audio_pipeline_coordinator.dart](../lib/audio/audio_pipeline_coordinator.dart))**:
+   - `AudioPipelineCoordinator` 串联 `AudioSource`、`AudioProcessingIsolate` 与 10 秒容量的 `AudioRingBuffer`（[audio_ring_buffer.dart](../lib/audio/audio_ring_buffer.dart)）。
    - **静音看门狗与分析卡顿检测**: 连续全零采样超过阈值（默认 3 秒）触发 `isHardwareMuted` 硬件静音告警；超过 `analysisStallTimeout`（5 秒）无分析结果回传时记录告警状态。
-   - **双流分发**: 同时向外部提供完整 `analysisStream` 与节流/UI 消费的 `uiAnalysisStream`，并实时维护 `WaveWriter`（[wave_writer.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/wave_writer.dart)）的最近 $N$ 秒 WAV 录制缓冲。
-2. **音频输入源 ([microphone_audio_source.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/microphone_audio_source.dart), [mock_audio_source.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/mock_audio_source.dart))**:
+   - **双流分发**: 同时向外部提供完整 `analysisStream` 与节流/UI 消费的 `uiAnalysisStream`，并实时维护 `WaveWriter`（[wave_writer.dart](../lib/audio/wave_writer.dart)）的最近 $N$ 秒 WAV 录制缓冲。
+2. **音频输入源 ([microphone_audio_source.dart](../lib/audio/microphone_audio_source.dart), [mock_audio_source.dart](../lib/audio/mock_audio_source.dart))**:
    - **采样率多级协商**: 优先尝试目标采样率，依次回退 `[preferred, 48000, 44100, 22050]`。
    - **Android 外设热插拔**: 监听 `EventChannel('de.moekadu.tuner/audio_route')`，在耳机/USB 麦克风插拔切换时自动重连音频流。
    - **PCM 解码**: `pcm16BytesToFloat32` 支持去直流偏置（DC offset removal）与安全边界归一化。
    - **权限引导**: 集成 `PermissionService`（`permission_handler`），支持永久拒绝权限时的系统设置引导。
-3. **后台运算隔离 ([audio_processing_isolate.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_processing_isolate.dart), [audio_messages.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_messages.dart))**:
+3. **后台运算隔离 ([audio_processing_isolate.dart](../lib/audio/audio_processing_isolate.dart), [audio_messages.dart](../lib/audio/audio_messages.dart))**:
    - 通过双向 `SendPort`/`ReceivePort` 传递 `Float32List` PCM 帧、运行时配置更新（算法、窗函数、灵敏度、平滑阶数、TWM 谐波/非谐性参数等）与 `AudioAnalysisResult`。
    - 具备**背压丢帧统计 (`droppedSampleCount`)**，防止高负载下消息队列堆积导致延迟雪崩。
 
 ### 4.2 离线音频分析与多格式解码基础设施
 
-- **多格式文件加载 ([audio_file_loader.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/audio_file_loader.dart))**:
+- **多格式文件加载 ([audio_file_loader.dart](../lib/audio/audio_file_loader.dart))**:
   - 针对非 WAV 压缩格式（M4A / AAC / MP3 / FLAC / OGG），优先通过 `MethodChannel('de.moekadu.tuner/platform')` 的 `decodeAudioFile` 调用原生解码器：
-    - Android: `MediaExtractor` + `MediaCodec`（见 [MainActivity.kt](file:///Users/huzongyao/flutterProjects/tuner_flutter/android/app/src/main/kotlin/de/moekadu/tuner_flutter/MainActivity.kt)）
-    - iOS / macOS: `AVAssetReader`（见 [AppDelegate.swift](file:///Users/huzongyao/flutterProjects/tuner_flutter/ios/Runner/AppDelegate.swift) 与 [MainFlutterWindow.swift](file:///Users/huzongyao/flutterProjects/tuner_flutter/macos/Runner/MainFlutterWindow.swift)）
+    - Android: `MediaExtractor` + `MediaCodec`（见 [MainActivity.kt](../android/app/src/main/kotlin/de/moekadu/tuner_flutter/MainActivity.kt)）
+    - iOS / macOS: `AVAssetReader`（见 [AppDelegate.swift](../ios/Runner/AppDelegate.swift) 与 [MainFlutterWindow.swift](../macos/Runner/MainFlutterWindow.swift)）
   - 若原生解码不可用或失败，自动回退至纯 Dart WAV/PCM 解析（含魔数检查、字节偏移切片与 100 MB 体积上限保护）。
-- **离线批量分析 ([offline_audio_analyzer.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/analysis/offline_audio_analyzer.dart))**:
+- **离线批量分析 ([offline_audio_analyzer.dart](../lib/dsp/analysis/offline_audio_analyzer.dart))**:
   - 使用 `Isolate.run` 在后台一次性完成整段音频的逐帧音高提取、预算控制与取消机制，避免阻塞主线程与每帧频谱冗余内存占用。
-- **WAV 导出 ([wav_export_helper.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/audio/wav_export_helper.dart))**:
+- **WAV 导出 ([wav_export_helper.dart](../lib/audio/wav_export_helper.dart))**:
   - 将 `AudioRingBuffer` 中的最近录音编码为标准 RIFF/WAV 字节流，对接系统保存或原生分享。
 
 ### 4.3 DSP 音高检测与声学分析管线 (`lib/dsp/`)
 
-核心入口为 [tuner_dsp_pipeline.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/dsp/pipeline/tuner_dsp_pipeline.dart) 中的 `TunerDspPipeline`，处理链路如下：
+核心入口为 [tuner_dsp_pipeline.dart](../lib/dsp/pipeline/tuner_dsp_pipeline.dart) 中的 `TunerDspPipeline`，处理链路如下：
 
 ```text
 Input PCM (Float32List)
@@ -114,72 +117,82 @@ Input PCM (Float32List)
 所有领域逻辑为纯 Dart 实现，不依赖 Flutter UI：
 
 - **音符与记谱 (`lib/domain/models/`)**:
-  - [musical_note.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/models/musical_note.dart) 与 [note_print_options.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/models/note_print_options.dart)：支持升降号偏好（`preferFlat`）、`NotationType`（Standard / Solfege / Helmholtz 等）、科学/亥姆霍兹八度记法，以及依据 `languageCode` 自动适配德/捷/匈/乌 `H/B`、波兰 `H/H♭`、罗马尼亚 `do-re-mi-si` 等地域记谱。
-  - [frequency_to_note_converter.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/tuning/frequency_to_note_converter.dart)：结合 `referenceFrequency`、`referenceNote`、`rootNote`、`Temperament` 与 `StretchTuning` 完成频率与音分偏差的双向高精度换算。
+  - [musical_note.dart](../lib/domain/models/musical_note.dart) 与 [note_print_options.dart](../lib/domain/models/note_print_options.dart)：支持升降号偏好（`preferFlat`）、`NotationType`（Standard / Solfege / Helmholtz 等）、科学/亥姆霍兹八度记法，以及依据 `languageCode` 自动适配德/捷/匈/乌 `H/B`、波兰 `H/H♭`、罗马尼亚 `do-re-mi-si` 等地域记谱。
+  - [frequency_to_note_converter.dart](../lib/domain/tuning/frequency_to_note_converter.dart)：结合 `referenceFrequency`、`referenceNote`、`rootNote`、`Temperament` 与 `StretchTuning` 完成频率与音分偏差的双向高精度换算。
 - **律制系统 (`lib/domain/temperaments/`)**:
-  - 内置 19 种预定义律制（[predefined_temperament.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/temperaments/predefined_temperament.dart)）：12-EDO、Pythagorean、Pure / Quarter-Comma / Third-Comma Meantone、Werckmeister III–VI、Kirnberger I–III、Vallotti、Young I/II、Neidhardt 等，支持 `EqualTemperament`、`ChainOfFifthsTemperament`、`RationalTemperament` 与 `CustomTemperament`（含 49 种微分音修饰符及 EDO/五度链音名生成器）。
+  - 内置 19 种预定义律制（[predefined_temperament.dart](../lib/domain/temperaments/predefined_temperament.dart)）：12-EDO、Pythagorean、Pure / Quarter-Comma / Third-Comma Meantone、Werckmeister III–VI、Kirnberger I–III、Vallotti、Young I/II、Neidhardt 等，支持 `EqualTemperament`、`ChainOfFifthsTemperament`、`RationalTemperament` 与 `CustomTemperament`（含 49 种微分音修饰符及 EDO/五度链音名生成器）。
 - **Scala 兼容 (`lib/domain/scala/`)**:
-  - 完整支持 `.scl`（[scala_parser.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/scala/scala_parser.dart) / [scala_serializer.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/scala/scala_serializer.dart)）导入导出与 `.kbm` 键盘映射解析（[keyboard_mapping.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/scala/keyboard_mapping.dart)）。
+  - 完整支持 `.scl`（[scala_parser.dart](../lib/domain/scala/scala_parser.dart) / [scala_serializer.dart](../lib/domain/scala/scala_serializer.dart)）导入导出与 `.kbm` 键盘映射解析（[keyboard_mapping.dart](../lib/domain/scala/keyboard_mapping.dart)）。
 - **延展调音 (`lib/domain/stretch_tuning/`)**:
-  - 支持多段频偏曲线插值（`StretchTuning`）、预置延展调音及 `.st` 文件导入导出（[stretch_tuning_io.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/stretch_tuning/stretch_tuning_io.dart)）。
+  - 支持多段频偏曲线插值（`StretchTuning`）、预置延展调音及 `.st` 文件导入导出（[stretch_tuning_io.dart](../lib/domain/stretch_tuning/stretch_tuning_io.dart)）。
 - **乐器系统 (`lib/domain/instruments/`)**:
-  - 内置吉他、贝斯、尤克里里、小提琴、中提琴、大提琴、低音提琴等预置乐器（[predefined_instruments.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/instruments/predefined_instruments.dart)），支持自定义乐器、7 种专属矢量图标（[instrument_icons.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/instruments/instrument_icons.dart)）、弦音自动目标识别（[target_note_auto_detection.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/instruments/target_note_auto_detection.dart)）及 `.txt` 批量导入导出（[instrument_io.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/domain/instruments/instrument_io.dart)）。
+  - 内置吉他、贝斯、尤克里里、小提琴、中提琴、大提琴、低音提琴等预置乐器（[predefined_instruments.dart](../lib/domain/instruments/predefined_instruments.dart)），支持自定义乐器、7 种专属矢量图标（[instrument_icons.dart](../lib/ui/instruments/instrument_icons.dart)）、弦音自动目标识别（[target_note_auto_detection.dart](../lib/domain/instruments/target_note_auto_detection.dart)）及 `.txt` 批量导入导出（[instrument_io.dart](../lib/domain/instruments/instrument_io.dart)）。
 
 ### 4.5 状态管理与本地持久化 (`lib/state/`, `lib/data/`)
 
-- **全局状态 ([tuner_state.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/state/tuner_state.dart), [tuner_controller.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/state/tuner_controller.dart))**:
+- **全局状态 ([tuner_state.dart](../lib/state/tuner_state.dart), [tuner_controller.dart](../lib/state/tuner_controller.dart))**:
   - `TunerController`（Riverpod `Notifier`）统一管理实时音高、目标弦/音符、自定义乐器/律制/延展调音列表、音频管道生命周期与偏好同步。
-- **持久化 ([app_preferences.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/data/preferences/app_preferences.dart))**:
+- **持久化 ([app_preferences.dart](../lib/data/preferences/app_preferences.dart))**:
   - 使用串行写入队列避免并发写丢失；覆盖全部 DSP 参数、UI 布局、主题（OLED Pure Black、系统动态取色 `getSystemAccentColor`）、锁屏常亮/显示与全量重置（`resetAllSettings`）。
 
 ### 4.6 UI、Canvas 高性能绘图与 Gonville 五线谱 (`lib/ui/`)
 
 - **主页面**:
-  - [instrument_tuner_screen.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/screens/instrument_tuner_screen.dart)：乐器调音主屏（弦序滚轮、音高历史曲线、五线谱、调音指示条、快捷设置栏）。
-  - [scientific_tuner_screen.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/screens/scientific_tuner_screen.dart)：科学调音工作站（实时频谱 + 谐波/刚度标注、自相关图 / 时域示波器切换、音高历史、五线谱四面板自由配置）。
-  - [audio_analysis_screen.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/screens/audio_analysis_screen.dart)：离线音频导入、播放与静音冻结频谱/音高时间轴回放。
+  - [instrument_tuner_screen.dart](../lib/ui/screens/instrument_tuner_screen.dart)：乐器调音主屏（弦序滚轮、音高历史曲线、五线谱、调音指示条、快捷设置栏）。
+  - [scientific_tuner_screen.dart](../lib/ui/screens/scientific_tuner_screen.dart)：科学调音工作站（实时频谱 + 谐波/刚度标注、自相关图 / 时域示波器切换、音高历史、五线谱四面板自由配置）。
+  - [audio_analysis_screen.dart](../lib/ui/screens/audio_analysis_screen.dart)：离线音频导入、播放与静音冻结频谱/音高时间轴回放。
   - 其他页面：`InstrumentsScreen` / `InstrumentEditorScreen`、`TemperamentEditorScreen`、`StretchTuningOverviewScreen` / `StretchTuningEditorScreen`、`PreferencesScreen`、`NotationScreen`、`AboutScreen`。
 - **Canvas 绘图 (`lib/ui/plot/`, `lib/ui/tuning/`)**:
   - `SpectrumPlot`、`AutocorrelationPlot`、`OscilloscopePlot`、`StaticPitchTimelinePlot`、`PitchHistory` 均基于 `CustomPainter` + `GestureBasedViewport`（支持双指缩放/平移、指数刻度与间距配置）。
 - **Gonville 五线谱 (`lib/ui/staff/`)**:
-  - [note_staff_painter.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/ui/staff/note_staff_painter.dart) 使用 `assets/fonts/gonville.otf` 精确渲染高音/低音/中音/次中音 4 种谱号、14 种调号（升降号对齐至 `+164.8/308` 基线）以及目标音符与实测音符的双重对比。
+  - [note_staff_painter.dart](../lib/ui/staff/note_staff_painter.dart) 使用 `assets/fonts/gonville.otf` 精确渲染高音/低音/中音/次中音 4 种谱号、14 种调号（升降号对齐至 `+164.8/308` 基线）以及目标音符与实测音符的双重对比。
 
 ### 4.7 原生平台通道、分享与文件导入
 
 | 通道名 | 类型 | 主要方法 / 事件 | 涉及端 |
 | :--- | :--- | :--- | :--- |
-| `de.moekadu.tuner/platform` | `MethodChannel` | `setDisplayOnLockScreen`、`getSystemAccentColor`、`getInitialOpenFile`、`shareFile`、`decodeAudioFile` | Android / iOS / macOS |
-| `de.moekadu.tuner/opened_file` | `EventChannel` | 外部通过系统“打开方式 / 分享”传入 `.scl` / `.st` / 乐器 `.txt` 文件流 | Android |
+| `de.moekadu.tuner/platform` | `MethodChannel` | `setDisplayOnLockScreen`、`getSystemAccentColor`、`getInitialOpenFile`、`shareFile`、`decodeAudioFile`、`decodeMetronomeSound`（仅 Android） | Android / iOS / macOS |
+| `de.moekadu.tuner/opened_file` | `EventChannel` | 外部通过系统“打开方式 / 分享”传入 `.scl` / `.st` / 乐器或节拍器场景 `.txt` 文件流 | Android |
 | `de.moekadu.tuner/audio_route` | `EventChannel` | `AudioDeviceCallback` 音频外设热插拔事件 | Android |
+| `de.moekadu.tuner/metronome` | `MethodChannel` | `open`、`write`、`info`、`close`，处理 PCM 输出、播放头和排队时长 | Android |
+| `de.moekadu.tuner/transport` | `MethodChannel` | `begin`、`metadata`、`end` 与系统媒体控制回调 | Android |
 
-- **跨平台分享 ([share_helper.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/core/share/share_helper.dart))**: 移动端调用原生 `shareFile`（Android 使用 `FileProvider` `Intent.ACTION_SEND`，iOS/macOS 使用系统分享面板），桌面端自动降级为 `FilePicker.saveFile` 本地保存。
+- **跨平台分享 ([share_helper.dart](../lib/core/share/share_helper.dart))**: 移动端调用原生 `shareFile`（Android 使用 `FileProvider` `Intent.ACTION_SEND`，iOS/macOS 使用系统分享面板），桌面端自动降级为 `FilePicker.saveFile` 本地保存。
 
 ### 4.8 国际化、主题与全平台图标
 
-- **国际化 (`lib/l10n/`)**: 完整支持 **16 种语言**（`en`, `zh`, `de`, `ja`, `fr`, `es`, `it`, `pt`, `ru`, `pl`, `cs`, `hu`, `ro`, `sv`, `uk`, `vi`），通过 `flutter gen-l10n` 生成。
-- **主题 ([tuner_theme.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/core/theme/tuner_theme.dart), [tuner_colors.dart](file:///Users/huzongyao/flutterProjects/tuner_flutter/lib/core/theme/tuner_colors.dart))**: Material Design 3 浅色/深色/OLED 纯黑、动态取色及语义化调音状态色。
+- [本地化资源](../lib/l10n/)包含 19 种基础语言和 20 个 locale。每个 locale 可解析 135 条节拍器文案，其中 `pt_BR` 覆盖 5 条，其余继承葡语。新增译文仍待母语审校。
+- **主题 ([tuner_theme.dart](../lib/core/theme/tuner_theme.dart), [tuner_colors.dart](../lib/core/theme/tuner_colors.dart))**: Material Design 3 浅色/深色/OLED 纯黑、动态取色及语义化调音状态色。
 - **全平台应用图标**:
   - Android: `mipmap-anydpi-v26` 自适应双层图标（`background` + `foreground` + `monochrome`）及 `mdpi`–`xxxhdpi` 传统/圆形图标。
   - iOS: 不透明 8-bit sRGB `AppIcon.appiconset`（15 种尺寸）。
   - macOS: 符合 HIG 规范的 `824x824` 圆角矩形 + 投影 `AppIcon.appiconset`。
   - Windows: 7 层多分辨率 `windows/runner/resources/app_icon.ico`。
 
+### 4.9 Android 节拍器
+
+- [应用入口](../lib/main.dart)仅在 Android 使用 [PracticeTabs](../lib/ui/metronome/practice_tabs.dart)。进入「节拍器」暂停调音采集，切回「调音」或从节拍器主面板返回时停止播放，并按进入前的状态恢复采集。其他平台继续使用 `TunerHomeScreen`。
+- [MetronomeController](../lib/state/metronome_controller.dart)管理多行节奏、六种练习效果与场景，练习配置保存到 `metronome.practice.v1`。[SoundLibrary](../lib/state/sound_library.dart)管理各场景共享的音色库。
+- [MetronomePlayer](../lib/audio/metronome_player.dart)在独立 isolate 中运行 [MetronomeMixer](../lib/audio/metronome_mixer.dart)，以 48 kHz、每块 960 帧向 Android [MetronomeOutput](../android/app/src/main/kotlin/de/moekadu/tuner_flutter/MetronomeOutput.kt) 写入单声道 PCM。播放头驱动界面拍点，输出队列仅表示尚未消费的帧数。
+- [MetronomeTransport](../lib/audio/metronome_transport.dart)连接 [MetronomeService](../android/app/src/main/kotlin/de/moekadu/tuner_flutter/MetronomeService.kt)，由前台服务管理媒体会话、通知、音频焦点和唤醒锁。后台播放仍依赖 Flutter 引擎，进程结束后不会自动重启。
+
 ---
 
 ## 5. 测试门禁与 CI/CD 流水线
 
-- **测试套件 (`test/`)**: 共 123 个测试文件（覆盖 `unit/`、`widget/`、`integration/`、`regression/`），当前 **755 项测试 100% 通过**。
+- 提交 `5569f2f` 时，`test/` 下有 132 个 `*_test.dart` 文件，`flutter test` 通过 908 项。Android 节拍器 JUnit 另通过 6 项。
+- [节拍器设备集成测试](../integration_test/metronome_test.dart)在 API 34 模拟器和 API 33 真机上各通过 6 项。真实麦克风和后台控制等额外测试见[首轮真机报告](metronome_device_verification.md)。
 - **三道本地质量门禁**:
   1. `dart format --output=none --set-exit-if-changed .`
   2. `flutter analyze`
   3. `flutter test`
 - **GitHub Actions**:
-  - [ci.yml](file:///Users/huzongyao/flutterProjects/tuner_flutter/.github/workflows/ci.yml): `verify`（格式 + 静态分析 + 测试）+ 五端构建检查（`build-android`, `build-ios`, `build-macos`, `build-windows`, `build-linux`）。
-  - [release.yml](file:///Users/huzongyao/flutterProjects/tuner_flutter/.github/workflows/release.yml): 推送 `v*` Tag 自动触发 `verify`、`resolve-tag`、多端打包（Android APK/AAB、macOS、Windows、Linux）与 `publish-release`（读取 `docs/release-notes/<tag>.md`）。
+  - [ci.yml](../.github/workflows/ci.yml): `verify`（格式 + 静态分析 + 测试）+ 五端构建检查（`build-android`, `build-ios`, `build-macos`, `build-windows`, `build-linux`）。
+  - [release.yml](../.github/workflows/release.yml): 推送 `v*` Tag 自动触发 `verify`、`resolve-tag`、多端打包（Android APK/AAB、macOS、Windows、Linux）与 `publish-release`（读取 `docs/release-notes/<tag>.md`）。
 
 ---
 
-## 6. 核心开发约束（摘自 [AGENTS.md](file:///Users/huzongyao/flutterProjects/tuner_flutter/AGENTS.md)）
+## 6. 核心开发约束（摘自 [AGENTS.md](../AGENTS.md)）
 
 1. **Code is Ground Truth**: 严禁仅凭旧文档假定功能状态，一切以实际调用链与测试证据为准。
 2. **Progressive Single-Slice**: 每次只推进一个边界清晰、可独立验证的功能切片。

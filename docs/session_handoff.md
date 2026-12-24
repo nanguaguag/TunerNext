@@ -1,5 +1,13 @@
 # 会话交接备忘录 (Session Handoff & Context Continuity)
 
+## 2026-12-24 Android 节拍器首轮验收
+
+- `main` 的节拍器功能提交为 `5569f2f`，已推送并核对远端。六阶段迁移范围、与原版的差异及模拟器结果见[迁移记录](metronome_migration.md)。下方旧条目的 HEAD 和待办均按当时状态保留。
+- [首轮真机验收](metronome_device_verification.md)使用独立测试包 `de.moekadu.tuner_flutter.metrodevice`，保留原应用。仓库 6 项设备测试与临时 4 项补测分开统计。仅临时补测使用真实麦克风验证调音恢复。
+- 继续验收时优先复测蓝牙队列差异，区分播放头、排队时长与实际起音。待测清单及本地日志位置见真机报告。临时脚本、截图、日志和 APK 均在 `build/` 下，清理构建目录会丢失这些证据。
+
+---
+
 ## 2026-12-02 分支与修复状态更正
 
 - Flutter 主开发分支是 `main`。`feature/rollback` 已改名为 `main`；旧探索 `main` 位于 `archive/deprecated-main`。本地不应重新创建 `feature/rollback`。

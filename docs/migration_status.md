@@ -1,18 +1,27 @@
 # Tuner Flutter 重构迁移进度追踪 (Migration Status)
 
-> **当前基线**: Kotlin `feature/advanced-pitch-algorithms` (`d570fa9`) -> Flutter `main` (`v1.0.0` / `tunerNext`)
+> 调音器迁移基线为 Kotlin `feature/advanced-pitch-algorithms`（`d570fa9`）。Android 节拍器另以 Metronome 6.2.0（`50e6f99`）为基准，两项工作均在 Flutter `main` 维护。
 
 > **分支说明（2026-12-02）**: Flutter 主开发分支为 `main`。原 `feature/rollback` 已重命名为 `main`，原探索 `main` 已归档为 `archive/deprecated-main`；不要创建同名旧分支。当前修复提交直接进入 `main`。
-> **最新实测验证**: `dart format --output=none --set-exit-if-changed .` (0 变更) · `flutter analyze` (0 issues) · `flutter test -r compact` (**696/696** 通过) · `flutter build apk --release --split-per-abi` & `flutter build macos --debug` (成功) · GitHub CI & Release Bot (`.github/workflows/ci.yml`, `.github/workflows/release.yml`) 已就绪
+
+## Android 节拍器进度（2026-12-24）
+
+[功能提交 `5569f2f`](https://github.com/nanguaguag/TunerNext/commit/5569f2f68e9b976d27bd85c8dc1f5b4b55a15426) 已推送到 `main`。节拍器在 `v1.0.1` 标签之后加入，仅 Android 显示练习入口。下方的 85 项矩阵和历史构建记录沿用原调音器的统计范围。
+
+- [六阶段迁移](metronome_migration.md)覆盖前台节奏编辑与循环练习、六种效果、场景库、自定义音色库、系统播放与反馈，以及 25 条路由的横竖屏对照。
+- 提交前格式检查无变更，静态分析零问题，`flutter test` 908/908 通过，Git 差异检查通过。Android JUnit 6/6 通过。API 34 模拟器与 API 33 真机分别通过同一组 6 项[集成测试](../integration_test/metronome_test.dart)。
+- [首轮真机验收](metronome_device_verification.md)另有 4 项临时补测通过，覆盖蓝牙后台控制、真实麦克风交接、队列复测和中文交互。耳机断连、真实来电、安全锁屏、物理时延与长期抖动等仍待验证。
 
 ---
 
 ## 1. 功能覆盖率概览 (截至 Task D 收官)
 
+> 原调音器阶段的格式检查无变更，静态分析零问题，`flutter test -r compact` 通过 696/696 项。当时的 `flutter build apk --release --split-per-abi` 和 `flutter build macos --debug` 均成功，GitHub CI 与自动发布工作流已配置。
+
 - **85 项基线功能清查结果**:
   - `VERIFIED`: **85 / 85** (100%) — 主调音环路、DSP 多引擎（含 pYIN HMM、`Harmonics`、`InharmonicityDetector`）、19 种律制 / EDO / Scala / 延展调音、自定义乐器与矢量图标、Gonville 五线谱、时域示波器 (`OscilloscopePlot`)、原生系统分享 (`ShareHelper`)、偏好设置、外设热插拔、采样率协商、静音看门狗、16 语种 ARB 与 `H/B` 地域记谱均已实装并验证。
   - `PARTIAL`: **0 / 85**
-  - `DEFERRED`: **0 / 85**（[deferred_features_backlog.md](file:///Users/huzongyao/flutterProjects/tuner_flutter/docs/deferred_features_backlog.md) 全部 8 项已清零）
+  - `DEFERRED`: **0 / 85**（[deferred_features_backlog.md](deferred_features_backlog.md) 全部 8 项已清零）
 
 ---
 

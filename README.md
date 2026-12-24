@@ -5,13 +5,13 @@
   <p>基于 Flutter & Material Design 3 构建 · 对标并超越开源项目 <a href="https://codeberg.org/thetwom/Tuner">Tuner</a>（基于 daniel-freiermuth fork 版本重构）</p>
 
   <p>
-    <a href="https://github.com/nanguaguag/TunerNext/releases/tag/v1.0.0">
-      <img src="https://img.shields.io/badge/release-v1.0.0-10B981?style=flat-square" alt="Release v1.0.0" />
+    <a href="https://github.com/nanguaguag/TunerNext/releases/tag/v1.0.1">
+      <img src="https://img.shields.io/badge/release-v1.0.1-10B981?style=flat-square" alt="Release v1.0.1" />
     </a>
     <img src="https://img.shields.io/badge/Flutter-3.44.6-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.44.6" />
     <img src="https://img.shields.io/badge/Dart-3.12.2-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart 3.12.2" />
     <img src="https://img.shields.io/badge/Platforms-Android%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux%20%7C%20iOS-475569?style=flat-square" alt="Platforms" />
-    <img src="https://img.shields.io/badge/Tests-696%20Passed-059669?style=flat-square" alt="Tests" />
+    <img src="https://img.shields.io/badge/Flutter%20tests-908%20passed-059669?style=flat-square" alt="908 Flutter tests passed at 5569f2f" />
     <a href="COPYING">
       <img src="https://img.shields.io/badge/License-GPLv3-blue?style=flat-square" alt="License GPLv3" />
     </a>
@@ -54,10 +54,20 @@
   - 支持音频播放器同步进度条拖动、切弦与算法重分析。
 - **一键导出与原生分享**：支持录制并保存 WAV 音频快照（可配 0–10 秒缓冲），并在 Android (`FileProvider`)、macOS (`NSSharingServicePicker`)、iOS (`UIActivityViewController`) 与桌面端提供 WAV / `.scl` / `.st` / `.txt` 分享。
 
-### 4. 16 语种本地化 & Material Design 3
-- 完整支持 **16 种语言**：简体中文、English、Deutsch、Français、Español、Italiano、Português、日本語、Русский、Українська、Čeština、Magyar、Polski、Română、Svenska、Tiếng Việt。
+### 4. 多语言与 Material Design 3
+- 主分支提供 **19 种基础语言、20 个语言区域选项**，支持简体中文、English、Deutsch、Français、Español、Italiano、Português、日本語、Русский、Українська、Čeština、Magyar、Polski、Română、Svenska、Tiếng Việt、Nederlands、Slovenčina 和 Türkçe。巴西葡语复用通用葡语译文，另有 5 条节拍器文案单独翻译。
 - 标准记谱下自动适配德/捷/匈/乌 `H / B`、波兰 `H / H♭` 与罗马尼亚 `do-re-mi-si` 地域记谱习惯。
 - 支持浅色、深色、**Pure Black OLED** 与系统动态取色（Android 12+）。
+
+### 5. Android 节拍器（主分支）
+
+节拍器在 `v1.0.1` 之后加入 `main`。从主分支构建 Android 应用后，点底部的「节拍器」即可开始练习。其他平台保留原调音界面。
+
+- **循环练习**支持多行节奏、休止符、三连音和五连音。可组合随机静音、音量、按循环变速、自动停止、点按定速和秒表六种效果。
+- 在**场景库**保存、切换和分享练习，或导入原版场景文件。在「设置 → 音色」可新建**音色库**，逐项试听和调节音量、振动时长。
+- **后台播放**支持系统媒体控制、节拍动画和振动反馈。返回调音页会停止播放并恢复此前运行的麦克风采集。
+
+查看[六阶段迁移记录](docs/metronome_migration.md)和[Android 真机验收报告](docs/metronome_device_verification.md)，了解原版对照结果、蓝牙播放和待测项目。
 
 ---
 
@@ -67,6 +77,7 @@
 2. **更换乐器与快捷调参**：底栏快捷按钮依次可调整 **基准音与基准频率**、**律制与主音**、**升降号偏好 (`♯`/`♭`)**、**延展调音**；右上角音符列表图标可管理与新建自定义乐器。
 3. **进入科学分析模式**：点击顶部栏示波器/科学视图图标，可同时观察频谱谐波、自相关/时域示波图、音高曲线与五线谱；支持导出与分享当前 WAV 缓冲切片。
 4. **离线音频分析**：在顶部栏点击音频文件图标，选择本地 WAV / AAC / M4A / MP3 / FLAC / OGG 文件即可进行全曲离线音高分析与分段回放。
+5. 在 Android 上练习**按循环变速**时，先打开「节拍器」，在「节奏」中编辑并保存循环。点「添加效果 → 更改 bpm」，设定每次增减的 BPM、循环间隔和目标速度，确认后播放。点「场景」可保存这组练习。
 
 ---
 
@@ -82,9 +93,10 @@ tuner_flutter/
 │   ├── audio/               # 环形缓冲、Isolate 管道、麦克风驱动、热插拔/看门狗、多格式 AudioFileLoader
 │   ├── data/                # SharedPreferences 持久化
 │   ├── state/               # Riverpod 状态管理控制器
-│   ├── l10n/                # 16 语种 ARB 与自动生成本地化代码
+│   ├── l10n/                # 20 个 locale 的 ARB 与自动生成本地化代码
 │   └── ui/                  # M3 界面、Gonville 五线谱、交互式绘图、编辑器与弹窗
-├── test/                    # 696 项单元测试、Widget 交互测试与回归测试
+├── test/                    # 单元测试、Widget 交互测试与回归测试
+├── integration_test/        # Android 节拍器设备集成测试
 └── docs/                    # 架构、DSP 数学规格书、85 项功能核验矩阵与交接文档
 ```
 
@@ -106,7 +118,7 @@ tuner_flutter/
 flutter pub get
 flutter gen-l10n
 
-# 2. 运行全量质量门禁（格式化 + 静态分析 + 696 项自动化测试）
+# 2. 运行质量门禁（格式化 + 静态分析 + Flutter 测试）
 dart format --output=none --set-exit-if-changed .
 flutter analyze
 flutter test -r compact
@@ -136,3 +148,4 @@ flutter build linux --release                 # Linux x64 Bundle
 
 - 本项目遵循 [GNU General Public License v3.0 (COPYING)](COPYING) 开源。
 - 核心声学理论、Gonville 谱号字体与原始 UI 设计致敬开源项目 [thetwom/Tuner](https://codeberg.org/thetwom/Tuner)（含 `daniel-freiermuth` fork 扩展）。
+- Android 节拍器参考 Michael Moessner 的 [Metronome](https://codeberg.org/thetwom/metronome) 6.2.0，沿用其打击乐采样和矢量图标，详见[迁移与资源来源记录](docs/metronome_migration.md)。
