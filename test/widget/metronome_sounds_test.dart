@@ -12,7 +12,7 @@ import 'package:tuner_flutter/domain/metronome/sound_bank.dart';
 import 'package:tuner_flutter/l10n/app_localizations.dart';
 import 'package:tuner_flutter/state/metronome_controller.dart';
 import 'package:tuner_flutter/ui/metronome/metro_icon.dart';
-import 'package:tuner_flutter/ui/metronome/metronome_screen.dart';
+import 'package:tuner_flutter/ui/metronome/metronome_settings.dart';
 import 'package:tuner_flutter/ui/metronome/sound_bank_editor.dart';
 
 class _Files extends SoundFiles {
@@ -122,14 +122,10 @@ void main() {
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: MetronomeScreen(controller: c),
+        home: TempoSettings(controller: c),
       ),
     );
     await t.pumpAndSettle();
-    await tap(
-      t,
-      find.byTooltip(locale.languageCode == 'zh' ? '设置' : 'Settings'),
-    );
     await press(t, 'sound-banks');
   }
 

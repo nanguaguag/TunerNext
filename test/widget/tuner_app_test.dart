@@ -5,13 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tuner_flutter/data/preferences/app_preferences.dart';
 import 'package:tuner_flutter/main.dart';
-import 'package:tuner_flutter/ui/common/quick_settings_bar.dart';
 import 'package:tuner_flutter/ui/dialogs/reference_note_dialog.dart';
-import 'package:tuner_flutter/ui/common/notation_icons.dart';
 import 'package:tuner_flutter/ui/instruments/instruments_screen.dart';
 import 'package:tuner_flutter/ui/screens/preferences_screen.dart';
 import 'package:tuner_flutter/ui/screens/scientific_tuner_screen.dart';
-import 'package:tuner_flutter/ui/screens/stretch_tuning_overview_screen.dart';
 
 void main() {
   setUp(() {
@@ -41,7 +38,7 @@ void main() {
     ); // Switch to scientific mode button
   });
 
-  testWidgets('mobile reference pitch uses the same page from both entrances', (
+  testWidgets('mobile reference pitch opens as a page from settings', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -55,26 +52,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    Future<void> openQuickReference() async {
-      await tester.tap(
-        find.descendant(
-          of: find.byType(QuickSettingsBar),
-          matching: find.text('440.0 Hz'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<ReferenceNoteDialog>(find.byType(ReferenceNoteDialog))
-            .asPage,
-        isTrue,
-      );
-      expect(find.byType(AlertDialog), findsNothing);
-      await tester.pageBack();
-      await tester.pumpAndSettle();
-    }
-
-    await openQuickReference();
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reference frequency').first);
@@ -85,17 +62,16 @@ void main() {
           .asPage,
       isTrue,
     );
+    expect(find.byType(AlertDialog), findsNothing);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.tap(find.byKey(const Key('tuner-tab')));
     await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.analytics_outlined));
-    await tester.pumpAndSettle();
-    await openQuickReference();
   });
 
-  testWidgets('desktop quick reference pitch remains a dialog', (tester) async {
+  testWidgets('desktop reference pitch remains a dialog from settings', (
+    tester,
+  ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     tester.view.physicalSize = const Size(1080, 1800);
     tester.view.devicePixelRatio = 1.0;
@@ -108,12 +84,9 @@ void main() {
         ProviderScope(child: TunerApp(initialPreferences: AppPreferences())),
       );
       await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(
-          of: find.byType(QuickSettingsBar),
-          matching: find.text('440.0 Hz'),
-        ),
-      );
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reference frequency').first);
       await tester.pumpAndSettle();
       expect(
         tester
@@ -171,15 +144,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1. Navigate to Settings
-      await tester.tap(find.byIcon(Icons.settings_outlined));
+      // 1. Navigate to Settings tab
+      await tester.tap(find.byKey(const Key('settings-tab')));
       await tester.pumpAndSettle();
 
       expect(find.byType(PreferencesScreen), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Settings'), findsWidgets);
 
-      // Pop back to tuner
-      await tester.tap(find.byIcon(Icons.arrow_back));
+      // Switch back to tuner tab
+      await tester.tap(find.byKey(const Key('tuner-tab')));
       await tester.pumpAndSettle();
 
       // 2. Navigate to Instruments
@@ -192,13 +165,6 @@ void main() {
       // Pop back to tuner
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-
-      // 3. Navigate to Stretch Tuning overview
-      await tester.tap(find.byType(StretchTuningIconWidget));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(StretchTuningOverviewScreen), findsOneWidget);
-      expect(find.text('Stretch tuning'), findsOneWidget);
     },
   );
 }

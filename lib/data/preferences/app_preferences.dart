@@ -87,7 +87,6 @@ class AppPreferences extends ChangeNotifier {
   static const _kWaveformStrokeWidth = 'pref_waveform_stroke_width';
   static const _kStaffClef = 'pref_staff_clef';
   static const _kKeySignature = 'pref_key_signature';
-  static const _kShowQuickSettingsBar = 'pref_show_quick_settings_bar';
   static const _kScientificSectionOrder = 'pref_scientific_section_order';
   static const _kEnabledScientificSections = 'pref_enabled_scientific_sections';
   static const _kPitchHistoryNoteSpacing = 'pref_pitch_history_note_spacing';
@@ -140,7 +139,6 @@ class AppPreferences extends ChangeNotifier {
   double waveformStrokeWidth = 2.0;
   StaffClef staffClef = StaffClef.grand;
   int keySignature = 0;
-  bool showQuickSettingsBar = true;
   List<ScientificSection> scientificSectionOrder = List<ScientificSection>.from(
     ScientificSection.values,
   );
@@ -193,7 +191,6 @@ class AppPreferences extends ChangeNotifier {
     waveformStrokeWidth = 2.0;
     staffClef = StaffClef.grand;
     keySignature = 0;
-    showQuickSettingsBar = true;
     scientificSectionOrder = List<ScientificSection>.from(
       ScientificSection.values,
     );
@@ -342,7 +339,6 @@ class AppPreferences extends ChangeNotifier {
       -maxKeySignature,
       maxKeySignature,
     );
-    showQuickSettingsBar = prefs.getBool(_kShowQuickSettingsBar) ?? true;
     scientificSectionOrder = _sanitizeSectionOrder(
       prefs.getStringList(_kScientificSectionOrder),
     );
@@ -455,7 +451,6 @@ class AppPreferences extends ChangeNotifier {
     await prefs.setDouble(_kWaveformStrokeWidth, waveformStrokeWidth);
     await prefs.setInt(_kStaffClef, staffClef.index);
     await prefs.setInt(_kKeySignature, keySignature);
-    await prefs.setBool(_kShowQuickSettingsBar, showQuickSettingsBar);
     await prefs.setStringList(
       _kScientificSectionOrder,
       scientificSectionOrder.map((s) => s.storageKey).toList(),
@@ -799,14 +794,6 @@ class AppPreferences extends ChangeNotifier {
     final clamped = signature.clamp(-maxKeySignature, maxKeySignature);
     if (keySignature != clamped) {
       keySignature = clamped;
-      notifyListeners();
-      save();
-    }
-  }
-
-  void setShowQuickSettingsBar(bool value) {
-    if (showQuickSettingsBar != value) {
-      showQuickSettingsBar = value;
       notifyListeners();
       save();
     }

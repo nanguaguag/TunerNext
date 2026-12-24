@@ -277,6 +277,8 @@ void main() {
         expect(find.text('MPM (McLeod Pitch Method)'), findsOneWidget);
 
         await tester.scrollUntilVisible(find.text('Schreibweise'), -200);
+        await tester.ensureVisible(find.text('Schreibweise'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Schreibweise'));
         await tester.pumpAndSettle();
         expect(find.byType(NotationScreen), findsOneWidget);

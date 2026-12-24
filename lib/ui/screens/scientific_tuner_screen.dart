@@ -16,7 +16,6 @@ import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../dsp/pipeline/tuner_dsp_pipeline.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/audio_error_banner.dart';
-import '../common/quick_settings_bar.dart';
 import '../plot/autocorrelation_plot.dart';
 import '../plot/gesture_based_viewport.dart';
 import '../plot/line_coordinates.dart';
@@ -81,7 +80,6 @@ class ScientificTunerScreen extends StatefulWidget {
     this.overlap = 0.75,
     this.audioError,
     this.isHardwareMuted = false,
-    this.showQuickSettingsBar = true,
     this.sectionOrder = ScientificSection.values,
     this.enabledSections = const {
       ScientificSection.spectrum,
@@ -173,7 +171,6 @@ class ScientificTunerScreen extends StatefulWidget {
   final double overlap;
   final AudioSourceError? audioError;
   final bool isHardwareMuted;
-  final bool showQuickSettingsBar;
   final List<ScientificSection> sectionOrder;
   final Set<ScientificSection> enabledSections;
   final VoidCallback? onRetryAudio;
@@ -388,6 +385,10 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     );
 
     final l10n = AppLocalizations.of(context);
+    final hasOverflowActions =
+        widget.onOpenAudioAnalysis != null ||
+        (widget.waveWriterDuration > 0 && widget.onExportWav != null) ||
+        (widget.waveWriterDuration > 0 && widget.onShareWav != null);
 
     return Scaffold(
       appBar: AppBar(
@@ -413,26 +414,6 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               tooltip: l10n?.instruments ?? 'Instruments',
               onPressed: widget.onOpenInstrumentList,
             ),
-          if (widget.onOpenAudioAnalysis != null)
-            IconButton(
-              icon: const Icon(Icons.audio_file_outlined),
-              tooltip: l10n?.importAndAnalyzeAudio ?? 'Import & Analyze Audio',
-              onPressed: widget.onOpenAudioAnalysis,
-            ),
-          if (widget.waveWriterDuration > 0 && widget.onExportWav != null)
-            IconButton(
-              icon: const Icon(Icons.file_download_outlined),
-              tooltip: l10n?.exportWav ?? 'Export WAV snapshot',
-              onPressed: widget.onExportWav,
-            ),
-          if (widget.waveWriterDuration > 0 && widget.onShareWav != null)
-            IconButton(
-              key: const ValueKey('scientific_share_wav_button'),
-              icon: const Icon(Icons.share_outlined),
-              tooltip: l10n?.shareFile ?? 'Share',
-              visualDensity: VisualDensity.compact,
-              onPressed: widget.onShareWav,
-            ),
           if (widget.onOpenInstrumentTunerMode != null)
             IconButton(
               icon: const Icon(Icons.tune),
@@ -445,22 +426,58 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
               tooltip: l10n?.settings ?? 'Settings',
               onPressed: widget.onOpenPreferences,
             ),
+          if (hasOverflowActions)
+            PopupMenuButton<String>(
+              key: const ValueKey('scientific_more_actions_button'),
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) {
+                switch (value) {
+                  case 'import':
+                    widget.onOpenAudioAnalysis?.call();
+                  case 'export':
+                    widget.onExportWav?.call();
+                  case 'share':
+                    widget.onShareWav?.call();
+                }
+              },
+              itemBuilder: (ctx) => [
+                if (widget.onOpenAudioAnalysis != null)
+                  PopupMenuItem<String>(
+                    value: 'import',
+                    child: ListTile(
+                      leading: const Icon(Icons.audio_file_outlined),
+                      title: Text(
+                        l10n?.importAndAnalyzeAudio ?? 'Import & Analyze Audio',
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+                if (widget.waveWriterDuration > 0 && widget.onExportWav != null)
+                  PopupMenuItem<String>(
+                    value: 'export',
+                    child: ListTile(
+                      leading: const Icon(Icons.file_download_outlined),
+                      title: Text(l10n?.exportWav ?? 'Export WAV snapshot'),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+                if (widget.waveWriterDuration > 0 && widget.onShareWav != null)
+                  PopupMenuItem<String>(
+                    key: const ValueKey('scientific_share_wav_button'),
+                    value: 'share',
+                    child: ListTile(
+                      leading: const Icon(Icons.share_outlined),
+                      title: Text(l10n?.shareFile ?? 'Share'),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+              ],
+            ),
         ],
       ),
-      bottomNavigationBar: widget.showQuickSettingsBar
-          ? QuickSettingsBar(
-              referenceFrequency: widget.referenceFrequency,
-              referenceNote: widget.referenceNote,
-              temperamentName: widget.temperamentName,
-              preferFlat: widget.preferFlat,
-              stretchTuningName: widget.stretchTuningName,
-              notePrintOptions: widget.notePrintOptions,
-              onReferenceNoteClicked: widget.onOpenReferenceNote,
-              onTemperamentClicked: widget.onOpenTemperament,
-              onSharpFlatClicked: widget.onTogglePreferFlat,
-              onStretchTuningClicked: widget.onOpenStretchTuning,
-            )
-          : null,
       body: SafeArea(
         child: Column(
           children: [
@@ -699,22 +716,38 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     required ThemeData theme,
     required bool hasFreq,
     required double? currentFreq,
+    double? fixedStaffHeight,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (int i = 0; i < sections.length; i++) ...[
           if (i > 0) const SizedBox(height: 6.0),
-          Expanded(
-            child: _buildSectionPanel(
-              sections[i],
-              outline: outline,
-              l10n: l10n,
-              theme: theme,
-              hasFreq: hasFreq,
-              currentFreq: currentFreq,
+          if (sections[i] == ScientificSection.noteStaff &&
+              sections.length > 1 &&
+              fixedStaffHeight != null)
+            SizedBox(
+              height: fixedStaffHeight,
+              child: _buildSectionPanel(
+                sections[i],
+                outline: outline,
+                l10n: l10n,
+                theme: theme,
+                hasFreq: hasFreq,
+                currentFreq: currentFreq,
+              ),
+            )
+          else
+            Expanded(
+              child: _buildSectionPanel(
+                sections[i],
+                outline: outline,
+                l10n: l10n,
+                theme: theme,
+                hasFreq: hasFreq,
+                currentFreq: currentFreq,
+              ),
             ),
-          ),
         ],
       ],
     );
@@ -731,13 +764,16 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
       return _buildEmptySectionsPlaceholder(theme, l10n);
     }
 
-    return _buildColumnOfSections(
-      sections,
-      outline: outline,
-      l10n: l10n,
-      theme: theme,
-      hasFreq: hasFreq,
-      currentFreq: currentFreq,
+    return LayoutBuilder(
+      builder: (context, constraints) => _buildColumnOfSections(
+        sections,
+        outline: outline,
+        l10n: l10n,
+        theme: theme,
+        hasFreq: hasFreq,
+        currentFreq: currentFreq,
+        fixedStaffHeight: (constraints.maxHeight * 0.25).clamp(110.0, 180.0),
+      ),
     );
   }
 

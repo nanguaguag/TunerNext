@@ -9,6 +9,7 @@ import '../../domain/metronome/scene.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/metronome_controller.dart';
 import '../../state/tuner_controller.dart';
+import '../screens/preferences_screen.dart';
 import 'metro_icon.dart';
 import 'metronome_screen.dart';
 import 'scenes_screen.dart';
@@ -30,11 +31,20 @@ class PracticeTabs extends ConsumerStatefulWidget {
 class PracticeTabsState extends ConsumerState<PracticeTabs>
     with WidgetsBindingObserver {
   MetronomeController? _metro;
-  bool _active = false;
+  Future<void>? _metroLoad;
+  bool _metroInitialized = false;
+  bool _settingsInitialized = false;
+  int _tabIndex = 0;
+  // Tracks which audio domain (0 = tuner, 1 = metronome) was last active so
+  // visiting the Settings tab (2) keeps the current audio session alive and
+  // still hands off correctly when switching between Tuner and Metronome.
+  int _lastAudioTab = 0;
   bool _startOnReturn = false;
-  Completer<void>? _switching;
+  Future<void> _audioQueue = Future<void>.value();
+
   BuildContext get importMessageContext =>
       _metro == null ? context : ScenesScreen.contextFor(_metro!) ?? context;
+
   @override
   void initState() {
     super.initState();
@@ -63,19 +73,34 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
     super.dispose();
   }
 
+  MetronomeController _ensureMetronome() {
+    if (_metro == null) {
+      _metro = MetronomeController(
+        output: widget.output,
+        preferences: ref.read(tunerControllerProvider).preferences,
+        transport:
+            widget.transport ??
+            (widget.output == null ? MetronomeTransport() : null),
+      );
+      _metroLoad = _metro!.load();
+    }
+    return _metro!;
+  }
+
   Future<void> startTunerWhenVisible() async {
-    if (_switching != null) await _switching!.future;
+    await _audioQueue;
     if (!mounted) return;
-    _startOnReturn = _active;
-    if (!_active) {
+    _startOnReturn = _lastAudioTab == 1;
+    if (_lastAudioTab != 1) {
       await ref.read(tunerControllerProvider.notifier).startAudioPipeline();
     }
   }
 
   Future<void> importScenes(List<PracticeScene> scenes) async {
-    if (_switching != null) await _switching!.future;
     if (!mounted) return;
-    await _select(1);
+    _select(1);
+    await _metroLoad;
+    await _audioQueue;
     if (!mounted) return;
     final metro = _metro!;
     metro.appendScenes(scenes);
@@ -84,38 +109,72 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
     await WidgetsBinding.instance.endOfFrame;
   }
 
-  Future<void> _select(int index) async {
-    if (_switching != null || (index == 1) == _active) return;
-    setState(() => _switching = Completer<void>());
-    final tuner = ref.read(tunerControllerProvider.notifier);
-    try {
-      if (index == 1) {
-        await Future.wait([
-          tuner.suspendForMetronome(),
-          if (_metro == null)
-            (_metro = MetronomeController(
-              output: widget.output,
-              preferences: ref.read(tunerControllerProvider).preferences,
-              transport:
-                  widget.transport ??
-                  (widget.output == null ? MetronomeTransport() : null),
-            )).load(),
-        ]);
-      } else {
-        await Future.wait([_metro!.suspend(), _metro!.flush()]);
-        if (!mounted) return;
+  void _enqueueAudioTransition(Future<void> Function() task) {
+    _audioQueue = _audioQueue.then((_) => task()).catchError((Object _) {});
+  }
+
+  void _select(int index) {
+    if (index == _tabIndex) return;
+    final previousAudioTab = _lastAudioTab;
+
+    if (index == 1) {
+      _ensureMetronome();
+      _metroInitialized = true;
+      _lastAudioTab = 1;
+    } else if (index == 2) {
+      _ensureMetronome();
+      _settingsInitialized = true;
+    } else {
+      _lastAudioTab = 0;
+    }
+
+    // Switch tab immediately on the next frame without blocking on audio stop/start.
+    setState(() => _tabIndex = index);
+
+    if (index == 1 && previousAudioTab != 1) {
+      final tuner = ref.read(tunerControllerProvider.notifier);
+      final metroLoad = _metroLoad;
+      _enqueueAudioTransition(() async {
+        await Future.wait([tuner.suspendForMetronome(), ?metroLoad]);
+      });
+    } else if (index == 0 && previousAudioTab != 0) {
+      final tuner = ref.read(tunerControllerProvider.notifier);
+      final metro = _metro;
+      _enqueueAudioTransition(() async {
+        if (metro != null) {
+          await Future.wait([metro.suspend(), metro.flush()]);
+        }
+        if (!mounted || _lastAudioTab != 0) return;
         if (_startOnReturn) {
           _startOnReturn = false;
           unawaited(tuner.startAudioPipeline());
         } else {
           tuner.resumeFromMetronome();
         }
-      }
-      if (mounted) setState(() => _active = index == 1);
-    } finally {
-      _switching!.complete();
-      if (mounted) setState(() => _switching = null);
+      });
     }
+  }
+
+  Widget _buildMergedSettings() {
+    final liveState = ref.watch(tunerControllerProvider);
+    final liveNotifier = ref.read(tunerControllerProvider.notifier);
+    return PreferencesScreen(
+      preferences: liveState.preferences,
+      currentFrequency: liveState.currentFrequency,
+      sampleRate: liveState.sampleRate,
+      customTemperaments: liveState.customTemperaments,
+      selectedTemperament: liveState.currentTemperament,
+      customStretchTunings: liveState.customStretchTunings,
+      selectedStretchTuning: liveState.currentStretchTuning,
+      onSelectTemperament: liveNotifier.setCurrentTemperament,
+      onAddCustomTemperament: liveNotifier.addCustomTemperament,
+      onUpdateCustomTemperament: liveNotifier.updateCustomTemperament,
+      onDeleteCustomTemperament: liveNotifier.deleteCustomTemperament,
+      onSelectStretchTuning: liveNotifier.setCurrentStretchTuning,
+      onCustomStretchTuningsChanged: liveNotifier.setCustomStretchTunings,
+      onResetAllSettings: liveNotifier.resetAllSettings,
+      metronomeController: _metro,
+    );
   }
 
   @override
@@ -131,24 +190,31 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
       transport.update(_metro!.tempo);
     }
     return PopScope(
-      canPop: !_active,
+      canPop: _tabIndex == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _select(0);
       },
       child: Scaffold(
-        body: IgnorePointer(
-          ignoring: _switching != null,
-          child: IndexedStack(
-            index: _active ? 1 : 0,
-            children: [
-              TickerMode(enabled: !_active, child: widget.tuner),
-              if (_active) MetronomeScreen(controller: _metro!),
-            ],
-          ),
+        body: IndexedStack(
+          index: _tabIndex,
+          children: [
+            TickerMode(enabled: _tabIndex == 0, child: widget.tuner),
+            if (_metroInitialized && _metro != null)
+              TickerMode(
+                enabled: _tabIndex == 1,
+                child: MetronomeScreen(controller: _metro!),
+              )
+            else
+              const SizedBox.shrink(),
+            if (_settingsInitialized)
+              TickerMode(enabled: _tabIndex == 2, child: _buildMergedSettings())
+            else
+              const SizedBox.shrink(),
+          ],
         ),
         bottomNavigationBar: NavigationBar(
           height: 64,
-          selectedIndex: _active ? 1 : 0,
+          selectedIndex: _tabIndex,
           onDestinationSelected: _select,
           destinations: [
             NavigationDestination(
@@ -160,6 +226,12 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
               key: const Key('metronome-tab'),
               icon: const MetroIcon('ic_bpm'),
               label: l.metroAppName,
+            ),
+            NavigationDestination(
+              key: const Key('settings-tab'),
+              icon: const Icon(Icons.settings_outlined),
+              selectedIcon: const Icon(Icons.settings),
+              label: l.settings,
             ),
           ],
         ),

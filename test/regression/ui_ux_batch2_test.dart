@@ -7,7 +7,6 @@ import 'package:tuner_flutter/domain/instruments/predefined_instruments.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
 import 'package:tuner_flutter/ui/common/audio_error_banner.dart';
-import 'package:tuner_flutter/ui/common/quick_settings_bar.dart';
 import 'package:tuner_flutter/ui/plot/autocorrelation_plot.dart';
 import 'package:tuner_flutter/ui/plot/spectrum_plot.dart';
 import 'package:tuner_flutter/ui/preferences/preference_dialogs.dart';
@@ -24,53 +23,41 @@ void main() {
   });
 
   group('UI/UX Batch 2', () {
-    test(
-      'AppPreferences persists and resets bottom bar and scientific sections',
-      () async {
-        final prefs = AppPreferences();
-        expect(prefs.showQuickSettingsBar, isTrue);
-        expect(prefs.scientificSectionOrder, ScientificSection.values);
-        expect(
-          prefs.enabledScientificSections,
-          ScientificSection.values.toSet(),
-        );
+    test('AppPreferences persists and resets scientific sections', () async {
+      final prefs = AppPreferences();
+      expect(prefs.scientificSectionOrder, ScientificSection.values);
+      expect(prefs.enabledScientificSections, ScientificSection.values.toSet());
 
-        prefs.setShowQuickSettingsBar(false);
-        prefs.setScientificSectionEnabled(ScientificSection.spectrum, false);
-        prefs.setScientificSectionOrder(const [
-          ScientificSection.noteStaff,
-          ScientificSection.pitchHistory,
-          ScientificSection.autocorrelation,
-          ScientificSection.spectrum,
-        ]);
-        await prefs.save();
+      prefs.setScientificSectionEnabled(ScientificSection.spectrum, false);
+      prefs.setScientificSectionOrder(const [
+        ScientificSection.noteStaff,
+        ScientificSection.pitchHistory,
+        ScientificSection.autocorrelation,
+        ScientificSection.spectrum,
+      ]);
+      await prefs.save();
 
-        final reloaded = AppPreferences();
-        await reloaded.load();
-        expect(reloaded.showQuickSettingsBar, isFalse);
-        expect(
-          reloaded.enabledScientificSections.contains(
-            ScientificSection.spectrum,
-          ),
-          isFalse,
-        );
-        expect(
-          reloaded.scientificSectionOrder.first,
-          ScientificSection.noteStaff,
-        );
+      final reloaded = AppPreferences();
+      await reloaded.load();
+      expect(
+        reloaded.enabledScientificSections.contains(ScientificSection.spectrum),
+        isFalse,
+      );
+      expect(
+        reloaded.scientificSectionOrder.first,
+        ScientificSection.noteStaff,
+      );
 
-        await reloaded.resetToDefaults();
-        expect(reloaded.showQuickSettingsBar, isTrue);
-        expect(reloaded.scientificSectionOrder, ScientificSection.values);
-        expect(
-          reloaded.enabledScientificSections,
-          ScientificSection.values.toSet(),
-        );
-      },
-    );
+      await reloaded.resetToDefaults();
+      expect(reloaded.scientificSectionOrder, ScientificSection.values);
+      expect(
+        reloaded.enabledScientificSections,
+        ScientificSection.values.toSet(),
+      );
+    });
 
     testWidgets(
-      'InstrumentTunerScreen and ScientificTunerScreen respect showQuickSettingsBar and sectionOrder/enabledSections',
+      'ScientificTunerScreen respects sectionOrder/enabledSections and keeps NoteStaff compact',
       (tester) async {
         tester.view.physicalSize = const Size(800, 1400);
         tester.view.devicePixelRatio = 1.0;
@@ -83,12 +70,18 @@ void main() {
           MaterialApp(
             home: InstrumentTunerScreen(
               initialInstrument: PredefinedInstruments.chromatic,
-              showQuickSettingsBar: false,
+              chromaticAsStaff: true,
             ),
           ),
         );
         await tester.pumpAndSettle();
-        expect(find.byType(QuickSettingsBar), findsNothing);
+        final instrumentStaffHeight = tester
+            .getSize(find.byType(NoteStaff))
+            .height;
+        final instrumentHistoryHeight = tester
+            .getSize(find.byType(PitchHistory))
+            .height;
+        expect(instrumentStaffHeight, lessThan(instrumentHistoryHeight));
 
         await tester.pumpWidget(
           MaterialApp(
@@ -98,7 +91,6 @@ void main() {
               referenceFrequency: 440.0,
               referenceNote: const MusicalNote(base: BaseNote.a, octave: 4),
               temperamentName: 'EDO 12',
-              showQuickSettingsBar: false,
               sectionOrder: const [
                 ScientificSection.noteStaff,
                 ScientificSection.pitchHistory,
@@ -114,7 +106,6 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(QuickSettingsBar), findsNothing);
         expect(find.byType(SpectrumPlot), findsNothing);
         expect(find.byType(AutocorrelationPlot), findsNothing);
         expect(find.byType(PitchHistory), findsOneWidget);
@@ -124,6 +115,9 @@ void main() {
         final staffTop = tester.getTopLeft(find.byType(NoteStaff)).dy;
         final historyTop = tester.getTopLeft(find.byType(PitchHistory)).dy;
         expect(staffTop, lessThan(historyTop));
+        final staffHeight = tester.getSize(find.byType(NoteStaff)).height;
+        final historyHeight = tester.getSize(find.byType(PitchHistory)).height;
+        expect(staffHeight, lessThan(historyHeight));
       },
     );
 
@@ -156,9 +150,7 @@ void main() {
         await tester.pageBack();
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Show bottom bar'));
-        await tester.pumpAndSettle();
-        expect(prefs.showQuickSettingsBar, isFalse);
+        expect(find.text('Show bottom bar'), findsNothing);
 
         // Desktop: TargetPlatform.macOS -> showDialog popup (AlertDialog)
         await tester.pumpWidget(

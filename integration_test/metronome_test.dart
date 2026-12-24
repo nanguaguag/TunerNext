@@ -18,6 +18,7 @@ import 'package:tuner_flutter/main.dart';
 import 'package:tuner_flutter/state/metronome_controller.dart';
 import 'package:tuner_flutter/state/tuner_controller.dart';
 import 'package:tuner_flutter/ui/metronome/metronome_screen.dart';
+import 'package:tuner_flutter/ui/metronome/metronome_settings.dart';
 import 'package:tuner_flutter/ui/metronome/rhythm_editor.dart';
 import 'package:tuner_flutter/ui/screens/instrument_tuner_screen.dart';
 
@@ -58,7 +59,7 @@ void main() {
 
     await tap('metronome-tab');
     await waitFor(() => find.byType(MetronomeScreen).evaluate().isNotEmpty);
-    expect(scope.read(tunerControllerProvider).isAudioRunning, isFalse);
+    await waitFor(() => !scope.read(tunerControllerProvider).isAudioRunning);
     final controller = tester
         .widget<MetronomeScreen>(find.byType(MetronomeScreen))
         .controller;
@@ -210,7 +211,7 @@ void main() {
     // A stale completion must not stop the next player or restart the mic.
     await tap('metronome-tab');
     await waitFor(() => find.byType(MetronomeScreen).evaluate().isNotEmpty);
-    expect(scope.read(tunerControllerProvider).isAudioRunning, isFalse);
+    await waitFor(() => !scope.read(tunerControllerProvider).isAudioRunning);
     controller.audition(const RhythmNote(volume: .01));
     controller.togglePlay();
     controller.togglePlay();
@@ -478,7 +479,9 @@ void main() {
       }
 
       await nextBeat(1);
-      await tester.tap(find.byTooltip('Settings'));
+      Navigator.of(tester.element(find.byType(MetronomeScreen))).push<void>(
+        MaterialPageRoute(builder: (_) => TempoSettings(controller: c)),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 450));
       await tester.tap(find.byKey(const Key('sound-banks')));

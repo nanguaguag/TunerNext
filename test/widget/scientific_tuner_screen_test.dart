@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tuner_flutter/domain/models/musical_note.dart';
 import 'package:tuner_flutter/domain/models/tuning_state.dart';
-import 'package:tuner_flutter/ui/common/quick_settings_bar.dart';
 import 'package:tuner_flutter/ui/plot/autocorrelation_plot.dart';
 import 'package:tuner_flutter/ui/plot/spectrum_plot.dart';
 import 'package:tuner_flutter/ui/screens/scientific_tuner_screen.dart';
@@ -42,7 +41,7 @@ void main() {
       expect(painter.currentNoteDeviation, closeTo(0, 1e-8));
     });
 
-    testWidgets('renders all 3 plots and quick settings in portrait mode', (
+    testWidgets('renders all 3 plots and overflow menu in portrait mode', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(800, 1200);
@@ -78,12 +77,16 @@ void main() {
       expect(find.byType(AutocorrelationPlot), findsOneWidget);
       expect(find.byType(PitchHistory), findsOneWidget);
       expect(find.byType(NoteStaff), findsOneWidget);
-      expect(find.byType(QuickSettingsBar), findsOneWidget);
 
-      // Verify Export WAV action in AppBar
-      final exportBtn = find.byIcon(Icons.file_download_outlined);
-      expect(exportBtn, findsOneWidget);
-      await tester.tap(exportBtn);
+      // Verify Export WAV action inside overflow menu in AppBar
+      final moreBtn = find.byKey(
+        const ValueKey('scientific_more_actions_button'),
+      );
+      expect(moreBtn, findsOneWidget);
+      await tester.tap(moreBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Export WAV snapshot'));
+      await tester.pumpAndSettle();
       expect(wavExported, isTrue);
 
       // Verify Settings action

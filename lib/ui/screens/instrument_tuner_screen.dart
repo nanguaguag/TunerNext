@@ -16,13 +16,9 @@ import '../../domain/temperaments/temperament.dart';
 import '../../domain/tuning/frequency_to_note_converter.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/audio_error_banner.dart';
-import '../common/quick_settings_bar.dart';
-import '../dialogs/reference_note_dialog.dart';
-import '../dialogs/temperament_dialog.dart';
 import '../instruments/string_with_info.dart';
 import '../instruments/strings.dart';
 import '../plot/plot_window_outline.dart';
-import '../preferences/sub_setting_navigation.dart';
 import '../staff/note_staff.dart';
 import '../staff/staff_models.dart';
 import '../tuning/pitch_history.dart';
@@ -70,13 +66,15 @@ class InstrumentTunerScreen extends StatefulWidget {
     this.overlap = 0.75,
     this.audioError,
     this.isHardwareMuted = false,
-    this.showQuickSettingsBar = true,
+    this.waveWriterDuration = 1,
     this.onRetryAudio,
     this.onOpenAudioSettings,
     this.onOpenPreferences,
     this.onOpenInstrumentList,
     this.onOpenScientificMode,
     this.onOpenAudioAnalysis,
+    this.onExportWav,
+    this.onShareWav,
     this.onOpenStretchTuning,
     this.onTogglePreferFlat,
     this.onTemperamentChanged,
@@ -116,7 +114,7 @@ class InstrumentTunerScreen extends StatefulWidget {
   final double overlap;
   final AudioSourceError? audioError;
   final bool isHardwareMuted;
-  final bool showQuickSettingsBar;
+  final int waveWriterDuration;
   final VoidCallback? onRetryAudio;
   final VoidCallback? onOpenAudioSettings;
 
@@ -124,6 +122,8 @@ class InstrumentTunerScreen extends StatefulWidget {
   final VoidCallback? onOpenInstrumentList;
   final VoidCallback? onOpenScientificMode;
   final VoidCallback? onOpenAudioAnalysis;
+  final VoidCallback? onExportWav;
+  final VoidCallback? onShareWav;
   final VoidCallback? onOpenStretchTuning;
   final VoidCallback? onTogglePreferFlat;
   final ValueChanged<Temperament>? onTemperamentChanged;
@@ -144,7 +144,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
   late MusicalNote _referenceNote;
   late double _referenceFrequency;
   late bool _preferFlat;
-  String? _stretchTuningName;
 
   late final PitchHistoryState _pitchHistoryState;
   late FrequencyToNoteConverter _pitchConverter;
@@ -182,7 +181,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
         widget.initialTemperament ?? PredefinedTemperaments.edo12();
     _referenceNote = widget.initialReferenceNote;
     _referenceFrequency = widget.initialReferenceFrequency;
-    _stretchTuningName = widget.initialStretchTuningName;
     _preferFlat = widget.initialPreferFlat;
     _staffClef = widget.initialStaffClef;
     _keySignature = widget.initialKeySignature;
@@ -223,9 +221,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     }
     if (oldWidget.toleranceInCents != widget.toleranceInCents) {
       needsConverterRebuild = true;
-    }
-    if (oldWidget.initialStretchTuningName != widget.initialStretchTuningName) {
-      _stretchTuningName = widget.initialStretchTuningName;
     }
     if (oldWidget.initialPreferFlat != widget.initialPreferFlat) {
       _preferFlat = widget.initialPreferFlat;
@@ -415,77 +410,15 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
     });
   }
 
-  void _showReferenceNoteDialog() {
-    openSubSetting(
-      context,
-      builder: (asPage) => ReferenceNoteDialog(
-        asPage: asPage,
-        initialNote: _referenceNote,
-        initialFrequency: _referenceFrequency,
-        detectedFrequency:
-            widget.currentFrequency ?? _pitchHistoryState.latestFrequency,
-        detectedFrequencyListenable: _liveFrequencyNotifier,
-        preferFlat: _preferFlat,
-        notePrintOptions: widget.notePrintOptions ?? const NotePrintOptions(),
-        temperament: _currentTemperament,
-        onConfirm: (note, frequency) {
-          setState(() {
-            _referenceNote = note;
-            _referenceFrequency = frequency;
-            _rebuildPitchConverter();
-            if (!_isLocked) {
-              _initTargetNote();
-            } else {
-              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-            }
-          });
-          widget.onReferenceNoteChanged?.call(note, frequency);
-        },
-      ),
-    );
-  }
-
-  void _showTemperamentDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => TemperamentDialog(
-        selectedTemperament: _currentTemperament,
-        customTemperaments: widget.customTemperaments,
-        rootNote: widget.initialRootNote ?? _currentTemperament.rootNote,
-        notePrintOptions: widget.notePrintOptions ?? const NotePrintOptions(),
-        preferFlat: _preferFlat,
-        onSelectTemperament: (temp) {
-          setState(() {
-            _currentTemperament = temp;
-            _rebuildPitchConverter();
-            if (_targetNote != null) {
-              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-            }
-          });
-          widget.onTemperamentChanged?.call(temp);
-        },
-        onRootNoteChanged: (root) {
-          setState(() {
-            _currentTemperament = _currentTemperament.withRootNote(root);
-            _rebuildPitchConverter();
-            if (_targetNote != null) {
-              _targetFrequency = _pitchConverter.noteToFrequency(_targetNote!);
-            }
-          });
-          widget.onRootNoteChanged?.call(root);
-        },
-        onAddCustomTemperament: widget.onAddCustomTemperament,
-        onUpdateCustomTemperament: widget.onUpdateCustomTemperament,
-        onDeleteCustomTemperament: widget.onDeleteCustomTemperament,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strings = _currentStringInfos;
     final l10n = AppLocalizations.of(context);
+    final hasOverflowActions =
+        widget.onOpenAudioAnalysis != null ||
+        (widget.waveWriterDuration > 0 && widget.onExportWav != null) ||
+        (widget.waveWriterDuration > 0 && widget.onShareWav != null);
 
     return Scaffold(
       appBar: AppBar(
@@ -499,12 +432,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
             )
           else if (widget.isHardwareMuted)
             HardwareMutedActionButton(onRetry: widget.onRetryAudio),
-          if (widget.onOpenAudioAnalysis != null)
-            IconButton(
-              icon: const Icon(Icons.audio_file_outlined),
-              tooltip: l10n?.importAndAnalyzeAudio ?? 'Import & Analyze Audio',
-              onPressed: widget.onOpenAudioAnalysis,
-            ),
           if (widget.onOpenScientificMode != null)
             IconButton(
               icon: const Icon(Icons.analytics_outlined),
@@ -516,6 +443,55 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
               icon: const Icon(Icons.settings_outlined),
               tooltip: l10n?.settings ?? 'Settings',
               onPressed: widget.onOpenPreferences,
+            ),
+          if (hasOverflowActions)
+            PopupMenuButton<String>(
+              key: const ValueKey('instrument_more_actions_button'),
+              icon: const Icon(Icons.more_vert),
+              onSelected: (value) {
+                switch (value) {
+                  case 'import':
+                    widget.onOpenAudioAnalysis?.call();
+                  case 'export':
+                    widget.onExportWav?.call();
+                  case 'share':
+                    widget.onShareWav?.call();
+                }
+              },
+              itemBuilder: (ctx) => [
+                if (widget.onOpenAudioAnalysis != null)
+                  PopupMenuItem<String>(
+                    value: 'import',
+                    child: ListTile(
+                      leading: const Icon(Icons.audio_file_outlined),
+                      title: Text(
+                        l10n?.importAndAnalyzeAudio ?? 'Import & Analyze Audio',
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+                if (widget.waveWriterDuration > 0 && widget.onExportWav != null)
+                  PopupMenuItem<String>(
+                    value: 'export',
+                    child: ListTile(
+                      leading: const Icon(Icons.file_download_outlined),
+                      title: Text(l10n?.exportWav ?? 'Export WAV snapshot'),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+                if (widget.waveWriterDuration > 0 && widget.onShareWav != null)
+                  PopupMenuItem<String>(
+                    value: 'share',
+                    child: ListTile(
+                      leading: const Icon(Icons.share_outlined),
+                      title: Text(l10n?.shareFile ?? 'Share'),
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                    ),
+                  ),
+              ],
             ),
         ],
       ),
@@ -676,9 +652,13 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    Expanded(flex: 5, child: staffPanel),
+                                    SizedBox(
+                                      height: (constraints.maxHeight * 0.25)
+                                          .clamp(110.0, 180.0),
+                                      child: staffPanel,
+                                    ),
                                     const SizedBox(height: 8.0),
-                                    Expanded(flex: 5, child: pitchHistoryPanel),
+                                    Expanded(child: pitchHistoryPanel),
                                   ],
                                 )
                               : Row(
@@ -700,32 +680,6 @@ class _InstrumentTunerScreenState extends State<InstrumentTunerScreen> {
           ],
         ),
       ),
-
-      // 4. Bottom Acoustic QuickSettingsBar
-      bottomNavigationBar: widget.showQuickSettingsBar
-          ? QuickSettingsBar(
-              referenceNote: _referenceNote,
-              referenceFrequency: _referenceFrequency,
-              temperamentName: _currentTemperament.abbreviation.isNotEmpty
-                  ? _currentTemperament.abbreviation
-                  : _currentTemperament.name,
-              preferFlat: _preferFlat,
-              stretchTuningName: _stretchTuningName,
-              notePrintOptions: widget.notePrintOptions,
-              onReferenceNoteClicked: _showReferenceNoteDialog,
-              onTemperamentClicked: _showTemperamentDialog,
-              onStretchTuningClicked: widget.onOpenStretchTuning,
-              onSharpFlatClicked: () {
-                if (widget.onTogglePreferFlat != null) {
-                  widget.onTogglePreferFlat!();
-                } else {
-                  setState(() {
-                    _preferFlat = !_preferFlat;
-                  });
-                }
-              },
-            )
-          : null,
     );
   }
 }

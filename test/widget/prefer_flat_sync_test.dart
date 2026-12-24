@@ -7,10 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tuner_flutter/data/preferences/app_preferences.dart';
-import 'package:tuner_flutter/domain/instruments/predefined_instruments.dart';
 import 'package:tuner_flutter/state/tuner_controller.dart';
-import 'package:tuner_flutter/ui/common/notation_icons.dart';
-import 'package:tuner_flutter/ui/screens/instrument_tuner_screen.dart';
 import 'package:tuner_flutter/ui/screens/preferences_screen.dart';
 
 void main() {
@@ -21,34 +18,6 @@ void main() {
   });
 
   group('Prefer Flat (# / b) Bidirectional Synchronization Tests', () {
-    testWidgets(
-      'Tapping #/b in InstrumentTunerScreen triggers onTogglePreferFlat',
-      (tester) async {
-        var toggleCalled = false;
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: InstrumentTunerScreen(
-              initialInstrument: PredefinedInstruments.guitarStandard,
-              initialPreferFlat: false,
-              onTogglePreferFlat: () {
-                toggleCalled = true;
-              },
-            ),
-          ),
-        );
-
-        // Find the PreferFlatIconWidget in QuickSettingsBar
-        final sharpFlatFinder = find.byType(PreferFlatIconWidget);
-        expect(sharpFlatFinder, findsOneWidget);
-
-        await tester.tap(sharpFlatFinder);
-        await tester.pumpAndSettle();
-
-        expect(toggleCalled, isTrue);
-      },
-    );
-
     testWidgets(
       'Toggling preferFlat in PreferencesScreen updates AppPreferences',
       (tester) async {

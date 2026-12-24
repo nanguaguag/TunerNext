@@ -258,7 +258,10 @@ class _TunerAppState extends ConsumerState<TunerApp> {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-          ? PracticeTabs(key: _practiceKey, tuner: const TunerHomeScreen())
+          ? PracticeTabs(
+              key: _practiceKey,
+              tuner: const TunerHomeScreen(showPreferencesButton: false),
+            )
           : const TunerHomeScreen(),
     );
   }
@@ -266,7 +269,9 @@ class _TunerAppState extends ConsumerState<TunerApp> {
 
 /// Dynamic home coordinator switching between Instrument Tuner and Scientific Tuner.
 class TunerHomeScreen extends ConsumerWidget {
-  const TunerHomeScreen({super.key});
+  const TunerHomeScreen({super.key, this.showPreferencesButton = true});
+
+  final bool showPreferencesButton;
 
   void _openPreferences(BuildContext context, TunerAppState state) {
     Navigator.of(context).push(
@@ -444,6 +449,109 @@ class TunerHomeScreen extends ConsumerWidget {
             .deleteCustomTemperament,
       ),
     );
+  }
+
+  Future<void> _exportWav(
+    BuildContext context,
+    TunerController notifier,
+  ) async {
+    final exportResult = await WavExportHelper.exportWav(
+      notifier.exportWavSnapshot(),
+    );
+    if (!context.mounted) return;
+    final exportL10n = AppLocalizations.of(context);
+    switch (exportResult.status) {
+      case WavExportStatus.saved:
+        final target =
+            exportResult.uri?.pathSegments.lastOrNull ??
+            exportResult.fileName ??
+            'tuner.wav';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exportL10n?.savedWavSnapshot(target, exportResult.byteCount) ??
+                  'Saved WAV snapshot: $target (${exportResult.byteCount} bytes)',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        break;
+      case WavExportStatus.cancelled:
+        break;
+      case WavExportStatus.empty:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exportL10n?.noCapturedAudioToExport ??
+                  'No captured audio available to export yet',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        break;
+      case WavExportStatus.failed:
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              exportL10n?.failedToSaveWavSnapshot(
+                    exportResult.errorMessage ?? 'unknown error',
+                  ) ??
+                  'Failed to save WAV snapshot: ${exportResult.errorMessage ?? 'unknown error'}',
+            ),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        break;
+    }
+  }
+
+  Future<void> _shareWav(BuildContext context, TunerController notifier) async {
+    final bytes = notifier.exportWavSnapshot();
+    final shareResult = await ShareHelper.shareBytes(
+      bytes: bytes,
+      fileName: WavExportHelper.defaultFileName(),
+      mimeType: 'audio/wav',
+      subject: AppLocalizations.of(context)?.exportWav ?? 'Export WAV snapshot',
+    );
+    if (!context.mounted) return;
+    final shareL10n = AppLocalizations.of(context);
+    if (shareResult.status == ShareStatus.empty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            shareL10n?.noCapturedAudioToExport ??
+                'No captured audio available to export yet',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else if (shareResult.status == ShareStatus.failed) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            shareL10n?.failedToShare(
+                  shareResult.errorMessage ?? 'unknown error',
+                ) ??
+                'Failed to share: ${shareResult.errorMessage ?? 'unknown error'}',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } else if (shareResult.status == ShareStatus.savedFallback) {
+      final target =
+          shareResult.savedUri?.pathSegments.lastOrNull ??
+          shareResult.fileName ??
+          'tuner.wav';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            shareL10n?.savedWavSnapshot(target, shareResult.byteCount) ??
+                'Saved WAV snapshot: $target (${shareResult.byteCount} bytes)',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   void _openAudioAnalysis(BuildContext context, WidgetRef ref) async {
@@ -662,118 +770,18 @@ class TunerHomeScreen extends ConsumerWidget {
         overlap: state.preferences.overlapPercent / 100.0,
         audioError: state.audioError,
         isHardwareMuted: state.isHardwareMuted,
-        showQuickSettingsBar: state.preferences.showQuickSettingsBar,
         sectionOrder: state.preferences.scientificSectionOrder,
         enabledSections: state.preferences.enabledScientificSections,
         onRetryAudio: notifier.retryAudioPipeline,
         onOpenAudioSettings: notifier.openAudioSettings,
         onOpenInstrumentList: () => _openInstruments(context, ref, state),
-        onExportWav: () async {
-          final exportResult = await WavExportHelper.exportWav(
-            notifier.exportWavSnapshot(),
-          );
-          if (!context.mounted) return;
-          final exportL10n = AppLocalizations.of(context);
-          switch (exportResult.status) {
-            case WavExportStatus.saved:
-              final target =
-                  exportResult.uri?.pathSegments.lastOrNull ??
-                  exportResult.fileName ??
-                  'tuner.wav';
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    exportL10n?.savedWavSnapshot(
-                          target,
-                          exportResult.byteCount,
-                        ) ??
-                        'Saved WAV snapshot: $target (${exportResult.byteCount} bytes)',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-              break;
-            case WavExportStatus.cancelled:
-              break;
-            case WavExportStatus.empty:
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    exportL10n?.noCapturedAudioToExport ??
-                        'No captured audio available to export yet',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-              break;
-            case WavExportStatus.failed:
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    exportL10n?.failedToSaveWavSnapshot(
-                          exportResult.errorMessage ?? 'unknown error',
-                        ) ??
-                        'Failed to save WAV snapshot: ${exportResult.errorMessage ?? 'unknown error'}',
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
-              break;
-          }
-        },
-        onShareWav: () async {
-          final bytes = notifier.exportWavSnapshot();
-          final shareResult = await ShareHelper.shareBytes(
-            bytes: bytes,
-            fileName: WavExportHelper.defaultFileName(),
-            mimeType: 'audio/wav',
-            subject:
-                AppLocalizations.of(context)?.exportWav ??
-                'Export WAV snapshot',
-          );
-          if (!context.mounted) return;
-          final shareL10n = AppLocalizations.of(context);
-          if (shareResult.status == ShareStatus.empty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  shareL10n?.noCapturedAudioToExport ??
-                      'No captured audio available to export yet',
-                ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          } else if (shareResult.status == ShareStatus.failed) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  shareL10n?.failedToShare(
-                        shareResult.errorMessage ?? 'unknown error',
-                      ) ??
-                      'Failed to share: ${shareResult.errorMessage ?? 'unknown error'}',
-                ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          } else if (shareResult.status == ShareStatus.savedFallback) {
-            final target =
-                shareResult.savedUri?.pathSegments.lastOrNull ??
-                shareResult.fileName ??
-                'tuner.wav';
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  shareL10n?.savedWavSnapshot(target, shareResult.byteCount) ??
-                      'Saved WAV snapshot: $target (${shareResult.byteCount} bytes)',
-                ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
-          }
-        },
+        onExportWav: () => _exportWav(context, notifier),
+        onShareWav: () => _shareWav(context, notifier),
         onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
         onOpenInstrumentTunerMode: () => notifier.setScientificMode(false),
-        onOpenPreferences: () => _openPreferences(context, state),
+        onOpenPreferences: showPreferencesButton
+            ? () => _openPreferences(context, state)
+            : null,
         onTogglePreferFlat: notifier.togglePreferFlat,
         onOpenReferenceNote: () =>
             _openReferenceNoteDialog(context, ref, state),
@@ -813,12 +821,16 @@ class TunerHomeScreen extends ConsumerWidget {
       overlap: state.preferences.overlapPercent / 100.0,
       audioError: state.audioError,
       isHardwareMuted: state.isHardwareMuted,
-      showQuickSettingsBar: state.preferences.showQuickSettingsBar,
+      waveWriterDuration: state.preferences.waveWriterDuration,
       onRetryAudio: notifier.retryAudioPipeline,
       onOpenAudioSettings: notifier.openAudioSettings,
       onOpenScientificMode: () => notifier.setScientificMode(true),
       onOpenAudioAnalysis: () => _openAudioAnalysis(context, ref),
-      onOpenPreferences: () => _openPreferences(context, state),
+      onExportWav: () => _exportWav(context, notifier),
+      onShareWav: () => _shareWav(context, notifier),
+      onOpenPreferences: showPreferencesButton
+          ? () => _openPreferences(context, state)
+          : null,
       onOpenInstrumentList: () => _openInstruments(context, ref, state),
       onOpenStretchTuning: () => _openStretchTuning(context, ref, state),
       onTogglePreferFlat: notifier.togglePreferFlat,

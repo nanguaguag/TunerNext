@@ -8,7 +8,6 @@ import '../../l10n/app_localizations.dart';
 import '../../state/metronome_controller.dart';
 import 'add_effect.dart';
 import 'metro_icon.dart';
-import 'metronome_settings.dart';
 import 'note_staff.dart';
 import 'random_mute.dart';
 import 'rhythm_editor.dart';
@@ -43,22 +42,7 @@ class MetronomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 64,
-        title: Text(l.metroAppName),
-        actions: [
-          IconButton(
-            tooltip: l.settings,
-            icon: const MetroIcon('settings_24px'),
-            onPressed: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => TempoSettings(controller: controller),
-              ),
-            ),
-          ),
-        ],
-      ),
+      appBar: AppBar(toolbarHeight: 64, title: Text(l.metroAppName)),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: controller,

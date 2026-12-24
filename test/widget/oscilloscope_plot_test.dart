@@ -114,9 +114,13 @@ void main() {
         expect(find.text('时域示波器'), findsOneWidget);
 
         await tester.tap(
+          find.byKey(const ValueKey('scientific_more_actions_button')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
           find.byKey(const ValueKey('scientific_share_wav_button')),
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
         expect(sharedPressed, isTrue);
       },
     );

@@ -33,9 +33,11 @@ void main() {
         await tester.pumpAndSettle();
 
         // 1. Scroll down to UI Section items
-        await tester.drag(find.byType(ListView), const Offset(0, -400));
-        await tester.pumpAndSettle();
-
+        await tester.scrollUntilVisible(
+          find.text('Theme'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text('Theme'), findsOneWidget);
         await tester.scrollUntilVisible(
           find.text('Keep screen on'),
@@ -79,6 +81,7 @@ void main() {
           -300,
           scrollable: find.byType(Scrollable).first,
         );
+        await tester.ensureVisible(find.text('Notation'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Notation'));
         await tester.pumpAndSettle();

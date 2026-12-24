@@ -12,15 +12,23 @@ import 'metro_slider.dart';
 import 'sound_banks_screen.dart';
 import 'tempo_dialogs.dart';
 
-class TempoSettings extends StatefulWidget {
-  const TempoSettings({super.key, required this.controller});
+class MetronomeSettingsSection extends StatefulWidget {
+  const MetronomeSettingsSection({
+    super.key,
+    required this.controller,
+    this.includeShared = false,
+    this.includeResetAndAbout = true,
+  });
   final MetronomeController controller;
+  final bool includeShared;
+  final bool includeResetAndAbout;
 
   @override
-  State<TempoSettings> createState() => _TempoSettingsState();
+  State<MetronomeSettingsSection> createState() =>
+      _MetronomeSettingsSectionState();
 }
 
-class _TempoSettingsState extends State<TempoSettings> {
+class _MetronomeSettingsSectionState extends State<MetronomeSettingsSection> {
   static const _audio = MethodChannel('de.moekadu.tuner/metronome');
   bool _hasVibrator = false;
 
@@ -305,6 +313,162 @@ class _TempoSettingsState extends State<TempoSettings> {
     final l = AppLocalizations.of(context)!;
     final controller = widget.controller;
     final prefs = controller.preferences;
+    return ListenableBuilder(
+      listenable: prefs == null
+          ? controller
+          : Listenable.merge([controller, prefs]),
+      builder: (context, _) {
+        final t = controller.tempo;
+        final f = controller.feedback;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.includeShared) ...[
+              section(l.basic),
+              if (prefs != null) ...[
+                ListTile(
+                  key: const Key('metro-language'),
+                  leading: const MetroIcon('language_24px'),
+                  title: Text(l.language),
+                  subtitle: Text(
+                    _referenceLanguages[prefs.language] ??
+                        LanguageDialog.labelFor(prefs.language, l),
+                  ),
+                  onTap: () => _language(prefs),
+                ),
+                ListTile(
+                  key: const Key('metro-appearance'),
+                  leading: const MetroIcon('ic_appearance'),
+                  title: Text(l.appearance),
+                  subtitle: Text(switch (prefs.themeMode) {
+                    ThemeMode.light => l.lightAppearanceShort,
+                    ThemeMode.dark => l.darkAppearanceShort,
+                    ThemeMode.system => l.systemAppearanceShort,
+                  }),
+                  onTap: () => _appearance(prefs),
+                ),
+                SwitchListTile(
+                  key: const Key('metro-awake'),
+                  secondary: const MetroIcon('ic_screen_on'),
+                  title: Text(l.keepScreenOn),
+                  value: prefs.keepScreenOn,
+                  onChanged: prefs.setKeepScreenOn,
+                ),
+                SwitchListTile(
+                  key: const Key('metro-lock'),
+                  secondary: const Icon(Icons.lock_outline),
+                  title: Text(l.displayOnLockScreen),
+                  value: prefs.displayOnLockScreen,
+                  onChanged: prefs.setDisplayOnLockScreen,
+                ),
+              ],
+            ] else
+              section(l.metroAppName),
+            SoundBankPreference(controller),
+            const Divider(),
+            section(l.metroVisualization),
+            adjustment(
+              'visual-delay',
+              'ic_flash_delay',
+              l.metroDelayVisualEffects,
+              l.metroMilliseconds,
+              f.visualMs,
+              (v) => controller.setFeedback(f.change(visualMs: v)),
+            ),
+            ListTile(
+              leading: const MetroIcon('ic_flash'),
+              title: Text(l.metroTickVisualization),
+              onTap: () => showTickStyle(context, controller),
+            ),
+            const Divider(),
+            section(l.metroSpeedSelection),
+            adjustment(
+              'tempo-step',
+              'ic_step',
+              l.metroSpeedIncrement,
+              (i) => '${tempoText(context, Tempo.steps[i])} bpm',
+              Tempo.steps.indexOf(t.step),
+              (v) => controller.setTempo(t.change(step: Tempo.steps[v])),
+              min: 0,
+              max: Tempo.steps.length - 1,
+            ),
+            ListTile(
+              leading: const MetroIcon('ic_minmax'),
+              title: Text(l.metroSpeedLimits),
+              subtitle: Text(
+                '${tempoText(context, t.min)} – ${tempoText(context, t.max)} bpm',
+              ),
+              onTap: () => showBpmDialog(context, controller, limits: true),
+            ),
+            ListTile(
+              leading: const MetroIcon('ic_sensitivity'),
+              title: Text(l.metroSpeedChangingSensitivity),
+              subtitle: Text(l.metroStepsPerCm(controller.sensitivity)),
+              onTap: () => showSensitivity(context, controller),
+            ),
+            if (_hasVibrator) ...[
+              const Divider(),
+              section(l.metroVibration),
+              SwitchListTile(
+                key: const Key('vibrating-notes'),
+                secondary: const MetroIcon('ic_vibrating_note'),
+                title: Text(l.metroVibratingNotes),
+                value: f.vibrate,
+                onChanged: (v) => controller.setFeedback(f.change(vibrate: v)),
+              ),
+              adjustment(
+                'vibration-strength',
+                'ic_vibrating_note_strength',
+                l.metroVibrationStrength,
+                l.percent,
+                f.strength,
+                f.vibrate
+                    ? (v) => controller.setFeedback(f.change(strength: v))
+                    : null,
+                min: 0,
+                max: 100,
+              ),
+              adjustment(
+                'vibration-delay',
+                'ic_vibrating_note_delay',
+                l.metroVibrationDelay,
+                l.metroMilliseconds,
+                f.vibrationMs,
+                f.vibrate
+                    ? (v) => controller.setFeedback(f.change(vibrationMs: v))
+                    : null,
+              ),
+            ],
+            if (widget.includeResetAndAbout) ...[
+              const Divider(),
+              section(l.others),
+              ListTile(
+                key: const Key('metro-reset'),
+                leading: const MetroIcon('ic_reset'),
+                title: Text(l.resetAllSettings),
+                onTap: _reset,
+              ),
+              ListTile(
+                key: const Key('metro-about'),
+                leading: const MetroIcon('info_24px'),
+                title: Text(l.about),
+                onTap: _about,
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class TempoSettings extends StatelessWidget {
+  const TempoSettings({super.key, required this.controller});
+  final MetronomeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
@@ -317,149 +481,11 @@ class _TempoSettingsState extends State<TempoSettings> {
         title: Text(l.settings),
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([controller, prefs]),
-          builder: (context, _) {
-            final t = controller.tempo;
-            final f = controller.feedback;
-            return SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  section(l.basic),
-                  if (prefs != null) ...[
-                    ListTile(
-                      key: const Key('metro-language'),
-                      leading: const MetroIcon('language_24px'),
-                      title: Text(l.language),
-                      subtitle: Text(
-                        _referenceLanguages[prefs.language] ??
-                            LanguageDialog.labelFor(prefs.language, l),
-                      ),
-                      onTap: () => _language(prefs),
-                    ),
-                    ListTile(
-                      key: const Key('metro-appearance'),
-                      leading: const MetroIcon('ic_appearance'),
-                      title: Text(l.appearance),
-                      subtitle: Text(switch (prefs.themeMode) {
-                        ThemeMode.light => l.lightAppearanceShort,
-                        ThemeMode.dark => l.darkAppearanceShort,
-                        ThemeMode.system => l.systemAppearanceShort,
-                      }),
-                      onTap: () => _appearance(prefs),
-                    ),
-                    SwitchListTile(
-                      key: const Key('metro-awake'),
-                      secondary: const MetroIcon('ic_screen_on'),
-                      title: Text(l.keepScreenOn),
-                      value: prefs.keepScreenOn,
-                      onChanged: prefs.setKeepScreenOn,
-                    ),
-                    SwitchListTile(
-                      key: const Key('metro-lock'),
-                      secondary: const Icon(Icons.lock_outline),
-                      title: Text(l.displayOnLockScreen),
-                      value: prefs.displayOnLockScreen,
-                      onChanged: prefs.setDisplayOnLockScreen,
-                    ),
-                  ],
-                  SoundBankPreference(controller),
-                  const Divider(),
-                  section(l.metroVisualization),
-                  adjustment(
-                    'visual-delay',
-                    'ic_flash_delay',
-                    l.metroDelayVisualEffects,
-                    l.metroMilliseconds,
-                    f.visualMs,
-                    (v) => controller.setFeedback(f.change(visualMs: v)),
-                  ),
-                  ListTile(
-                    leading: const MetroIcon('ic_flash'),
-                    title: Text(l.metroTickVisualization),
-                    onTap: () => showTickStyle(context, controller),
-                  ),
-                  const Divider(),
-                  section(l.metroSpeedSelection),
-                  adjustment(
-                    'tempo-step',
-                    'ic_step',
-                    l.metroSpeedIncrement,
-                    (i) => '${tempoText(context, Tempo.steps[i])} bpm',
-                    Tempo.steps.indexOf(t.step),
-                    (v) => controller.setTempo(t.change(step: Tempo.steps[v])),
-                    min: 0,
-                    max: Tempo.steps.length - 1,
-                  ),
-                  ListTile(
-                    leading: const MetroIcon('ic_minmax'),
-                    title: Text(l.metroSpeedLimits),
-                    subtitle: Text(
-                      '${tempoText(context, t.min)} – ${tempoText(context, t.max)} bpm',
-                    ),
-                    onTap: () =>
-                        showBpmDialog(context, controller, limits: true),
-                  ),
-                  ListTile(
-                    leading: const MetroIcon('ic_sensitivity'),
-                    title: Text(l.metroSpeedChangingSensitivity),
-                    subtitle: Text(l.metroStepsPerCm(controller.sensitivity)),
-                    onTap: () => showSensitivity(context, controller),
-                  ),
-                  if (_hasVibrator) ...[
-                    const Divider(),
-                    section(l.metroVibration),
-                    SwitchListTile(
-                      key: const Key('vibrating-notes'),
-                      secondary: const MetroIcon('ic_vibrating_note'),
-                      title: Text(l.metroVibratingNotes),
-                      value: f.vibrate,
-                      onChanged: (v) =>
-                          controller.setFeedback(f.change(vibrate: v)),
-                    ),
-                    adjustment(
-                      'vibration-strength',
-                      'ic_vibrating_note_strength',
-                      l.metroVibrationStrength,
-                      l.percent,
-                      f.strength,
-                      f.vibrate
-                          ? (v) => controller.setFeedback(f.change(strength: v))
-                          : null,
-                      min: 0,
-                      max: 100,
-                    ),
-                    adjustment(
-                      'vibration-delay',
-                      'ic_vibrating_note_delay',
-                      l.metroVibrationDelay,
-                      l.metroMilliseconds,
-                      f.vibrationMs,
-                      f.vibrate
-                          ? (v) =>
-                                controller.setFeedback(f.change(vibrationMs: v))
-                          : null,
-                    ),
-                  ],
-                  const Divider(),
-                  section(l.others),
-                  ListTile(
-                    key: const Key('metro-reset'),
-                    leading: const MetroIcon('ic_reset'),
-                    title: Text(l.resetAllSettings),
-                    onTap: _reset,
-                  ),
-                  ListTile(
-                    key: const Key('metro-about'),
-                    leading: const MetroIcon('info_24px'),
-                    title: Text(l.about),
-                    onTap: _about,
-                  ),
-                ],
-              ),
-            );
-          },
+        child: SingleChildScrollView(
+          child: MetronomeSettingsSection(
+            controller: controller,
+            includeShared: true,
+          ),
         ),
       ),
     );

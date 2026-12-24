@@ -11,9 +11,11 @@ import '../../domain/temperaments/custom_temperament.dart';
 import '../../domain/temperaments/predefined_temperament.dart';
 import '../../domain/temperaments/temperament.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/metronome_controller.dart';
 import '../dialogs/reference_note_dialog.dart';
 import '../dialogs/root_note_dialog.dart';
 import '../dialogs/temperament_dialog.dart';
+import '../metronome/metronome_settings.dart';
 import '../preferences/notation_screen.dart';
 import '../preferences/preference_dialogs.dart';
 import '../preferences/preference_section.dart';
@@ -46,6 +48,7 @@ class PreferencesScreen extends StatefulWidget {
     this.onSelectStretchTuning,
     this.onCustomStretchTuningsChanged,
     this.onResetAllSettings,
+    this.metronomeController,
   });
 
   final AppPreferences preferences;
@@ -64,6 +67,7 @@ class PreferencesScreen extends StatefulWidget {
   final ValueChanged<StretchTuning>? onSelectStretchTuning;
   final ValueChanged<List<StretchTuning>>? onCustomStretchTuningsChanged;
   final Future<void> Function()? onResetAllSettings;
+  final MetronomeController? metronomeController;
 
   @override
   State<PreferencesScreen> createState() => _PreferencesScreenState();
@@ -367,15 +371,6 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                 ),
               );
             },
-          ),
-          SwitchPreference(
-            title: l10n?.showQuickSettingsBar ?? 'Show bottom bar',
-            subtitle:
-                l10n?.showQuickSettingsBarDesc ??
-                'Display reference pitch, temperament, accidental, and stretch tuning shortcuts at the bottom',
-            icon: Icons.dock,
-            value: _pref.showQuickSettingsBar,
-            onChanged: (v) => _pref.setShowQuickSettingsBar(v),
           ),
           SimplePreference(
             title: l10n?.scientificSections ?? 'Scientific Tuner sections',
@@ -762,6 +757,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
           const Divider(),
 
+          // ==================== METRONOME ====================
+          if (widget.metronomeController != null) ...[
+            MetronomeSettingsSection(
+              controller: widget.metronomeController!,
+              includeShared: false,
+              includeResetAndAbout: false,
+            ),
+            const Divider(),
+          ],
+
           // ==================== OTHERS ====================
           PreferenceSection(title: l10n?.others ?? 'Others'),
           SwitchPreference(
@@ -789,6 +794,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
                     } else {
                       await _pref.resetToDefaults();
                     }
+                    widget.metronomeController?.resetPracticeSettings();
                     if (mounted) {
                       setState(() {});
                     }

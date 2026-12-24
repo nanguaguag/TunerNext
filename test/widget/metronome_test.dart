@@ -18,6 +18,7 @@ import 'package:tuner_flutter/l10n/app_localizations.dart';
 import 'package:tuner_flutter/main.dart';
 import 'package:tuner_flutter/state/metronome_controller.dart';
 import 'package:tuner_flutter/ui/metronome/metronome_screen.dart';
+import 'package:tuner_flutter/ui/metronome/metronome_settings.dart';
 import 'package:tuner_flutter/ui/metronome/note_staff.dart';
 import 'package:tuner_flutter/ui/metronome/practice_tabs.dart';
 import 'package:tuner_flutter/ui/metronome/rhythm_editor.dart';
@@ -261,7 +262,12 @@ void main() {
       await tap(tester, key('beat-note'));
       await tap(tester, find.text('Eighth'));
       expect(output.last!.tempo.beat, NoteValue.eighth);
-      await tap(tester, find.byTooltip('Settings'));
+      await tap(tester, key('settings-tab'));
+      await tester.scrollUntilVisible(
+        find.text('Speed limits'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tap(tester, find.text('Speed limits'));
       await tester.enterText(find.byType(TextField).last, '3');
       await tester.pump();
@@ -275,13 +281,13 @@ void main() {
       await tester.pump();
       await tap(tester, find.text('Confirm'));
       expect(c.tempo.bpm, 120);
+      await tester.ensureVisible(key('tempo-step'));
       await tester.tapAt(
         tester.getCenter(key('tempo-step')) - const Offset(56, 0),
       );
       await tester.pumpAndSettle();
       expect(c.tempo.step, lessThan(1));
-      await tester.pageBack();
-      await tester.pumpAndSettle();
+      await tap(tester, key('metronome-tab'));
       await tap(tester, key('play-menu'));
       await tap(tester, find.text('Tick visualization'));
       await tap(tester, find.text('Bounce'));
@@ -799,7 +805,12 @@ void main() {
     c.addSpeed(delta: 10, every: 1, limit: 190, stopAtLimit: false);
     await tester.pumpAndSettle();
     await tap(tester, key('metro-play'));
-    await tap(tester, find.byTooltip('Settings'));
+    await tap(tester, key('settings-tab'));
+    await tester.scrollUntilVisible(
+      find.text('Speed limits'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tap(tester, find.text('Speed limits'));
     await tester.enterText(find.byType(TextField).last, '150');
     output.report(const Playhead(bpm: 110, column: 0, beat: 1, fraction: 0));
@@ -809,8 +820,7 @@ void main() {
     expect(output.last!.tempo.max, 150);
     expect(output.last!.tempo.bpm, 110);
     expect(output.last!.speeds.single.limit, 190);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tap(tester, key('metronome-tab'));
     await tap(tester, key('tuner-tab'));
   });
 
@@ -958,7 +968,7 @@ void main() {
       Future<void> settings() async {
         await tap(tester, key('tap-in-1-menu'));
         expect(find.text('Minimize'), findsNothing);
-        await tap(tester, find.text('Settings'));
+        await tap(tester, find.text('Settings').last);
       }
 
       await settings();
@@ -1009,7 +1019,7 @@ void main() {
       await tap(tester, key('add-effect'));
       await tap(tester, key('add-tap-in'));
       await tap(tester, key('tap-in-1-menu'));
-      await tap(tester, find.text('Settings'));
+      await tap(tester, find.text('Settings').last);
       await tap(tester, key('tap-in-auto-start'));
       await tap(tester, key('tap-in-confirm'));
       expect(find.text('Play after 3 taps'), findsOneWidget);
@@ -2174,7 +2184,12 @@ void main() {
     'Settings sliders announce the actual signed time and tempo step',
     (tester) async {
       final c = await enter(tester, _Output());
-      await tap(tester, find.byTooltip('Settings'));
+      await tap(tester, key('settings-tab'));
+      await tester.scrollUntilVisible(
+        key('visual-delay'),
+        300,
+        scrollable: find.byType(Scrollable).last,
+      );
       final delay = tester.getSemantics(key('visual-delay'));
       expect(delay.getSemanticsData().label, 'Delay visual effects');
       expect(
@@ -2291,7 +2306,10 @@ void main() {
       final c = await enter(tester, output, size: const Size(320, 568));
       c.saveScene('Practice', c.snapshot());
       await tap(tester, key('metro-play'));
-      await tap(tester, find.byTooltip('Settings'));
+      Navigator.of(tester.element(find.byType(MetronomeScreen))).push<void>(
+        MaterialPageRoute(builder: (_) => TempoSettings(controller: c)),
+      );
+      await tester.pumpAndSettle();
       Slider slider(String id) => tester.widget<Slider>(key(id));
       expect(slider('vibration-delay').onChanged, isNull);
       expect(slider('vibration-strength').onChanged, isNull);
@@ -2350,7 +2368,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tap(tester, key('metronome-tab'));
-    await tap(tester, find.byTooltip('Settings'));
+    final c = tester
+        .widget<MetronomeScreen>(find.byType(MetronomeScreen))
+        .controller;
+    Navigator.of(tester.element(find.byType(MetronomeScreen))).push<void>(
+      MaterialPageRoute(builder: (_) => TempoSettings(controller: c)),
+    );
+    await tester.pumpAndSettle();
     for (final (code, rhythm) in const [
       ('nl', 'Ritme'),
       ('sk', 'Rytmus'),
@@ -2429,7 +2453,10 @@ void main() {
       c.setTempo(c.tempo.change(step: 2, max: 200));
       c.setFeedback(c.feedback.change(visualMs: -93));
       await c.flush();
-      await tap(tester, find.byTooltip('Settings'));
+      Navigator.of(tester.element(find.byType(MetronomeScreen))).push<void>(
+        MaterialPageRoute(builder: (_) => TempoSettings(controller: c)),
+      );
+      await tester.pumpAndSettle();
       expect(key('visual-delay'), findsOneWidget);
       expect(key('vibrating-notes'), findsNothing);
       await tap(tester, key('metro-appearance'));

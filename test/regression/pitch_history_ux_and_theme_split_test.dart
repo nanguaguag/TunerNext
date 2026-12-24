@@ -227,7 +227,7 @@ void main() {
 
         expect(find.text('Theme'), findsOneWidget);
         expect(find.text('Appearance'), findsNothing);
-        expect(find.text('Show bottom bar'), findsOneWidget);
+        expect(find.text('Show bottom bar'), findsNothing);
         expect(find.text('Scientific Tuner sections'), findsOneWidget);
         expect(find.text('Pitch graph spacing'), findsOneWidget);
         expect(find.text('True pitch scale (exponential)'), findsOneWidget);
