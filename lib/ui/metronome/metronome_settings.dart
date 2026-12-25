@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/platform/platform_capabilities.dart';
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/metronome/rhythm.dart';
 import '../../l10n/app_localizations.dart';
@@ -192,13 +193,14 @@ class _MetronomeSettingsSectionState extends State<MetronomeSettingsSection> {
                   value: prefs.pureBlack,
                   onChanged: (v) => prefs.setPureBlack(v!),
                 ),
-                CheckboxListTile(
-                  controlAffinity: ListTileControlAffinity.leading,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.systemColorAccents),
-                  value: prefs.useSystemColor,
-                  onChanged: (v) => prefs.setUseSystemColor(v!),
-                ),
+                if (PlatformCapabilities.supportsSystemAccentColor)
+                  CheckboxListTile(
+                    controlAffinity: ListTileControlAffinity.leading,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.systemColorAccents),
+                    value: prefs.useSystemColor,
+                    onChanged: (v) => prefs.setUseSystemColor(v!),
+                  ),
               ],
             ),
           ),
@@ -262,6 +264,9 @@ class _MetronomeSettingsSectionState extends State<MetronomeSettingsSection> {
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
     final queued = info['queuedMs'] as int? ?? 0;
+    final audioApi =
+        info['audioApi'] as String? ??
+        PlatformCapabilities.defaultMetronomeAudioApi;
     await showMetroDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -278,7 +283,7 @@ class _MetronomeSettingsSectionState extends State<MetronomeSettingsSection> {
             Text(l.licenseGplShort),
             const Divider(),
             Text('${l.metroSampleRate}  ${l.hertz(Tempo.sampleRate)}'),
-            Text('${l.metroAudioApi}  AudioTrack'),
+            Text('${l.metroAudioApi}  $audioApi'),
             if (queued > 0)
               Text('${l.metroQueue}  ${l.metroMilliseconds(queued)}'),
             const Divider(),
@@ -354,13 +359,14 @@ class _MetronomeSettingsSectionState extends State<MetronomeSettingsSection> {
                   value: prefs.keepScreenOn,
                   onChanged: prefs.setKeepScreenOn,
                 ),
-                SwitchListTile(
-                  key: const Key('metro-lock'),
-                  secondary: const Icon(Icons.lock_outline),
-                  title: Text(l.displayOnLockScreen),
-                  value: prefs.displayOnLockScreen,
-                  onChanged: prefs.setDisplayOnLockScreen,
-                ),
+                if (PlatformCapabilities.supportsDisplayOnLockScreen)
+                  SwitchListTile(
+                    key: const Key('metro-lock'),
+                    secondary: const Icon(Icons.lock_outline),
+                    title: Text(l.displayOnLockScreen),
+                    value: prefs.displayOnLockScreen,
+                    onChanged: prefs.setDisplayOnLockScreen,
+                  ),
               ],
             ] else
               section(l.metroAppName),

@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../core/platform/platform_capabilities.dart';
 import '../../data/sound_files.dart';
 import '../../domain/metronome/rhythm.dart';
 import '../../domain/metronome/sound_bank.dart';
@@ -357,7 +358,9 @@ class _SoundBankEditorState extends State<SoundBankEditor> {
               option(
                 _Choice.adjust,
                 'ic_volume_up',
-                '${l.metroVolume} · ${l.metroVibrationDuration}',
+                PlatformCapabilities.supportsSoundVibration
+                    ? '${l.metroVolume} · ${l.metroVibrationDuration}'
+                    : l.metroVolume,
               ),
             ],
           ),
@@ -439,9 +442,11 @@ class _SoundDialogState extends State<_SoundDialog> {
     final hz = number(_first.text);
     final duration = number(_duration.text);
     final vibration = int.tryParse(_first.text.trim());
+    final showVibration = PlatformCapabilities.supportsSoundVibration;
     final valid = sine
         ? BankSound.validFrequency(hz)
-        : vibration != null && vibration >= 0 && vibration <= 2147483647;
+        : !showVibration ||
+              (vibration != null && vibration >= 0 && vibration <= 2147483647);
     final canSave = valid && (!sine || BankSound.validDuration(duration));
     void submit() {
       if (!canSave) return;
@@ -449,7 +454,12 @@ class _SoundDialogState extends State<_SoundDialog> {
         context,
         sine
             ? widget.initial.sine(hz!, duration!)
-            : widget.initial.adjust(volume: _volume, vibrationMs: vibration),
+            : widget.initial.adjust(
+                volume: _volume,
+                vibrationMs: showVibration
+                    ? vibration
+                    : widget.initial.vibrationMs,
+              ),
       );
     }
 
@@ -525,14 +535,16 @@ class _SoundDialogState extends State<_SoundDialog> {
               divisions: 100,
               onChanged: (v) => setState(() => _volume = v),
             ),
-            const SizedBox(height: 12),
-            field(
-              'sound-vibration',
-              _first,
-              l.metroVibrationDuration,
-              'ms',
-              valid ? null : l.invalidInteger,
-            ),
+            if (showVibration) ...[
+              const SizedBox(height: 12),
+              field(
+                'sound-vibration',
+                _first,
+                l.metroVibrationDuration,
+                'ms',
+                valid ? null : l.invalidInteger,
+              ),
+            ],
           ],
         ],
       ),

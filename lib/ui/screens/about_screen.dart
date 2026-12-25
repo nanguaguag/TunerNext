@@ -1,16 +1,73 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/platform/platform_capabilities.dart';
+import '../../domain/metronome/rhythm.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Screen displaying application information, version, source code repository, and licenses.
-class AboutScreen extends StatelessWidget {
+/// Screen displaying application information, version, audio backend,
+/// source code repository, and licenses.
+class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
+
+  @override
+  State<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends State<AboutScreen> {
+  static const _metronomeAudio = MethodChannel('de.moekadu.tuner/metronome');
+  static const _transport = MethodChannel('de.moekadu.tuner/transport');
+
+  Map<String, dynamic> _info = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInfo();
+  }
+
+  Future<void> _loadInfo() async {
+    try {
+      final data =
+          await _metronomeAudio.invokeMapMethod<String, dynamic>('info') ??
+          const {};
+      if (mounted) {
+        setState(() => _info = data);
+      }
+    } on MissingPluginException {
+      // Host VM tests without native channel keep default metadata.
+    } on PlatformException {
+      // Ignore platform query errors and keep default metadata.
+    }
+  }
+
+  Future<void> _openOrCopyLink(String method, String url) async {
+    try {
+      if (await _transport.invokeMethod<bool>(method) == true) return;
+    } on MissingPluginException {
+      // Fall through to clipboard copy.
+    } on PlatformException {
+      // Fall through to clipboard copy.
+    }
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(url), duration: const Duration(seconds: 2)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    final version = (_info['version'] as String?)?.trim();
+    final displayVersion = (version != null && version.isNotEmpty)
+        ? (version.startsWith('v') ? version : 'v$version')
+        : 'v1.0.1';
+    final audioApi =
+        (_info['audioApi'] as String?) ??
+        PlatformCapabilities.defaultMetronomeAudioApi;
+    final queuedMs = _info['queuedMs'] as int? ?? 0;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n?.aboutApp ?? 'About')),
@@ -50,7 +107,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4.0),
                 Text(
-                  'v1.0.1',
+                  displayVersion,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     letterSpacing: 0.5,
@@ -62,6 +119,17 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 28.0),
           const Divider(),
           const SizedBox(height: 12.0),
+
+          // Audio Backend Info
+          ListTile(
+            leading: const Icon(Icons.graphic_eq_outlined),
+            title: Text(l10n?.metroAudioApi ?? 'Audio API'),
+            subtitle: Text(
+              queuedMs > 0
+                  ? '$audioApi · ${l10n?.hertz(Tempo.sampleRate) ?? '${Tempo.sampleRate} Hz'} · ${l10n?.metroMilliseconds(queuedMs) ?? '$queuedMs ms'}'
+                  : '$audioApi · ${l10n?.hertz(Tempo.sampleRate) ?? '${Tempo.sampleRate} Hz'}',
+            ),
+          ),
 
           // Project Repository
           ListTile(
@@ -78,12 +146,24 @@ class AboutScreen extends StatelessWidget {
                   ),
                 );
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
+                  const SnackBar(
                     content: Text('https://codeberg.org/thetwom/Tuner'),
-                    duration: const Duration(seconds: 2),
+                    duration: Duration(seconds: 2),
                   ),
                 );
               },
+            ),
+          ),
+
+          // Metronome Reference Repository
+          ListTile(
+            leading: const Icon(Icons.av_timer_outlined),
+            title: Text(l10n?.metroAppName ?? 'Metronome'),
+            subtitle: const Text('https://codeberg.org/thetwom/metronome'),
+            trailing: const Icon(Icons.open_in_new, size: 20),
+            onTap: () => _openOrCopyLink(
+              'source',
+              'https://codeberg.org/thetwom/metronome',
             ),
           ),
 
@@ -138,7 +218,7 @@ class AboutScreen extends StatelessWidget {
               showLicensePage(
                 context: context,
                 applicationName: l10n?.appName ?? 'Tuner',
-                applicationVersion: '1.0.1',
+                applicationVersion: displayVersion,
                 applicationIcon: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: Icon(

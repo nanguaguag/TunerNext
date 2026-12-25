@@ -188,8 +188,13 @@ class _ScenesScreenState extends State<ScenesScreen> {
       if (share) {
         final result = await widget.files.share(text);
         if (!mounted || result.status == ShareStatus.cancelled) return;
-        if (result.status != ShareStatus.shared &&
-            result.status != ShareStatus.savedFallback) {
+        if (result.status == ShareStatus.savedFallback) {
+          final file =
+              result.savedUri?.pathSegments.lastOrNull?.split('/').last ??
+              result.fileName ??
+              'metronome-scenes.txt';
+          _message(l.databaseNumSaved(items.length, file));
+        } else if (result.status != ShareStatus.shared) {
           _message(l.failedToShare(result.errorMessage ?? l.metroScenes));
           return;
         }

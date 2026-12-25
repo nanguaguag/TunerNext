@@ -322,16 +322,50 @@ class AudioFileLoader {
   }
 
   /// A picker may grant a temporary content URI with no local file path.
-  /// The Android decoder stops as soon as it sees more than five seconds.
+  /// Native decoders stop as soon as they see more than five seconds; desktop
+  /// platforms without a native channel fall back to [loadFromFile] and keep
+  /// at most five seconds plus one sentinel frame so truncation is preserved.
   static Future<DecodedAudio> decodeMetronomeSound(Uri uri) async {
-    final result = await _platformChannel.invokeMapMethod<String, Object?>(
-      'decodeMetronomeSound',
-      {'path': uri.scheme == 'file' ? uri.toFilePath() : uri.toString()},
-    );
-    if (result == null) throw const FormatException('Missing audio data');
-    return pcm16BytesToDecodedAudio(
-      result['pcm16Bytes'] as Uint8List,
-      result['sampleRate'] as int,
+    final pathArg = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+    PlatformException? nativeError;
+    try {
+      final result = await _platformChannel.invokeMapMethod<String, Object?>(
+        'decodeMetronomeSound',
+        {'path': pathArg},
+      );
+      if (result == null) throw const FormatException('Missing audio data');
+      return pcm16BytesToDecodedAudio(
+        result['pcm16Bytes'] as Uint8List,
+        result['sampleRate'] as int,
+      );
+    } on MissingPluginException {
+      // Desktop / host VM fallback below.
+    } on PlatformException catch (e) {
+      if (e.code != 'UNIMPLEMENTED') {
+        nativeError = e;
+      }
+    }
+
+    if (uri.scheme.isNotEmpty && uri.scheme != 'file') {
+      if (nativeError != null) throw nativeError;
+      throw FormatException('Unsupported audio URI scheme: ${uri.scheme}');
+    }
+    final localPath = uri.scheme == 'file' ? uri.toFilePath() : uri.toString();
+    final DecodedAudio decoded;
+    try {
+      decoded = await loadFromFile(localPath);
+    } catch (_) {
+      if (nativeError != null) throw nativeError;
+      rethrow;
+    }
+    final limit = decoded.sampleRate * 5 + 1;
+    if (decoded.samples.length <= limit) return decoded;
+    final trimmed = Float32List.sublistView(decoded.samples, 0, limit);
+    final durationSec = trimmed.length / decoded.sampleRate;
+    return DecodedAudio(
+      samples: trimmed,
+      sampleRate: decoded.sampleRate,
+      duration: Duration(milliseconds: (durationSec * 1000).round()),
     );
   }
 

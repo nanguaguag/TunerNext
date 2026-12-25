@@ -184,14 +184,15 @@ class MetronomeController extends ChangeNotifier {
     }
   }
 
-  void foreground() {
+  void setVisible(bool visible) {
     final output = _output;
-    if (output is MetronomePlayer) output.setVisible(true);
+    if (output is MetronomePlayer) output.setVisible(visible);
   }
 
+  void foreground() => setVisible(true);
+
   Future<void> background() async {
-    final output = _output;
-    if (output is MetronomePlayer) output.setVisible(false);
+    setVisible(false);
     if (transport == null) return suspend();
     ++_tapSession;
     if (!playing) await _halt();

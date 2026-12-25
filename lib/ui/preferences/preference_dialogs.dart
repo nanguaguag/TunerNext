@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/platform/platform_capabilities.dart';
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/models/dsp_enums.dart';
 import '../../l10n/app_localizations.dart';
@@ -339,16 +340,19 @@ class _AppearanceDialogState extends State<AppearanceDialog> {
             widget.onPureBlackChanged?.call(v);
           },
         ),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          value: _useSystemColor,
-          title: Text(l10n?.systemColorAccents ?? 'Color accents from system'),
-          onChanged: (v) {
-            if (v == null) return;
-            setState(() => _useSystemColor = v);
-            widget.onUseSystemColorChanged?.call(v);
-          },
-        ),
+        if (PlatformCapabilities.supportsSystemAccentColor)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _useSystemColor,
+            title: Text(
+              l10n?.systemColorAccents ?? 'Color accents from system',
+            ),
+            onChanged: (v) {
+              if (v == null) return;
+              setState(() => _useSystemColor = v);
+              widget.onUseSystemColorChanged?.call(v);
+            },
+          ),
       ],
     );
   }

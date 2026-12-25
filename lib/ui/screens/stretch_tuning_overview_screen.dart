@@ -266,7 +266,23 @@ class _StretchTuningOverviewScreenState
       mimeType: 'text/plain',
       subject: l10n?.stretchTuning ?? 'Stretch Tuning',
     );
-    if (!mounted || result.status != ShareStatus.failed) return;
+    if (!mounted) return;
+    if (result.status == ShareStatus.savedFallback) {
+      final file =
+          result.savedUri?.pathSegments.lastOrNull?.split('/').last ??
+          result.fileName ??
+          'stretch_tunings.st';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.databaseNumSaved(_customTunings.length, file) ??
+                'Saved ${_customTunings.length} items to $file',
+          ),
+        ),
+      );
+      return;
+    }
+    if (result.status != ShareStatus.failed) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

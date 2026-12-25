@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -35,11 +36,15 @@ import 'ui/screens/preferences_screen.dart';
 import 'ui/screens/scientific_tuner_screen.dart';
 import 'ui/screens/stretch_tuning_overview_screen.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = AppPreferences();
   await prefs.load();
-  runApp(ProviderScope(child: TunerApp(initialPreferences: prefs)));
+  runApp(
+    ProviderScope(
+      child: TunerApp(initialPreferences: prefs, initialLaunchArgs: args),
+    ),
+  );
 }
 
 /// Root widget of the Tuner Flutter application.
@@ -47,10 +52,16 @@ void main() async {
 /// Orchestrates dynamic M3 theming, global preference synchronization,
 /// and smooth switching between [InstrumentTunerScreen] and [ScientificTunerScreen].
 class TunerApp extends ConsumerStatefulWidget {
-  const TunerApp({super.key, this.initialPreferences, this.incomingFileBridge});
+  const TunerApp({
+    super.key,
+    this.initialPreferences,
+    this.incomingFileBridge,
+    this.initialLaunchArgs = const [],
+  });
 
   final AppPreferences? initialPreferences;
   final IncomingFileBridge? incomingFileBridge;
+  final List<String> initialLaunchArgs;
 
   @override
   ConsumerState<TunerApp> createState() => _TunerAppState();
@@ -76,36 +87,73 @@ class _TunerAppState extends ConsumerState<TunerApp> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final android =
-          !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
       if (widget.initialPreferences != null) {
         ref
             .read(tunerControllerProvider.notifier)
             .initializeWithPreferences(
               widget.initialPreferences!,
-              startAudio: !android,
+              startAudio: false,
             );
       }
-      if (android) {
+      if (!kIsWeb) {
         final bridge = widget.incomingFileBridge ?? const IncomingFileBridge();
-        _openedFileSubscription = bridge.openedFiles.listen(
-          _enqueueIncomingFile,
-          onError: (Object error) {
-            if (error is! MissingPluginException) _showImportMessage('$error');
-          },
-        );
+        if (widget.incomingFileBridge != null) {
+          _attachOpenedFileStream(bridge);
+        }
         unawaited(_loadInitialFile(bridge));
+      } else if (widget.initialPreferences != null) {
+        unawaited(_practiceKey.currentState?.startTunerWhenVisible());
       }
     });
   }
 
+  void _attachOpenedFileStream(IncomingFileBridge bridge) {
+    if (_openedFileSubscription != null) return;
+    _openedFileSubscription = bridge.openedFiles.listen(
+      _enqueueIncomingFile,
+      onError: (Object error) {
+        if (error is! MissingPluginException &&
+            !(error is PlatformException && error.code == 'UNIMPLEMENTED')) {
+          _showImportMessage('$error');
+        }
+      },
+    );
+  }
+
+  Object? _readInitialLaunchArgFile() {
+    for (final rawArg in widget.initialLaunchArgs) {
+      final candidate = rawArg.trim();
+      if (candidate.isEmpty || candidate.startsWith('-')) continue;
+      final file = File(candidate);
+      if (!file.existsSync()) continue;
+      final length = file.lengthSync();
+      if (length > 2 * 1024 * 1024) {
+        return {'error': 'Text import exceeds 2 MiB'};
+      }
+      final name = candidate.split(RegExp(r'[/\\]')).last;
+      return {'name': name, 'bytes': file.readAsBytesSync()};
+    }
+    return null;
+  }
+
   Future<void> _loadInitialFile(IncomingFileBridge bridge) async {
     try {
-      final event = await bridge.getInitialOpenFile();
+      Object? event;
+      var nativeChannelSupported = false;
+      try {
+        event = await bridge.getInitialOpenFile();
+        nativeChannelSupported = true;
+      } on MissingPluginException {
+        // Desktop/test hosts without native open-file channel fall through.
+      } on PlatformException catch (error) {
+        if (error.code != 'UNIMPLEMENTED') rethrow;
+      }
+      if (nativeChannelSupported && mounted) {
+        _attachOpenedFileStream(bridge);
+      }
+      event ??= _readInitialLaunchArgFile();
       if (event != null) _enqueueIncomingFile(event);
       await _importQueue;
-    } on MissingPluginException {
-      // Non-Android test hosts do not provide the platform channel.
     } catch (error) {
       _showImportMessage('$error');
     } finally {
@@ -257,12 +305,10 @@ class _TunerAppState extends ConsumerState<TunerApp> {
       locale: _resolveLocale(language),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: !kIsWeb && defaultTargetPlatform == TargetPlatform.android
-          ? PracticeTabs(
-              key: _practiceKey,
-              tuner: const TunerHomeScreen(showPreferencesButton: false),
-            )
-          : const TunerHomeScreen(),
+      home: PracticeTabs(
+        key: _practiceKey,
+        tuner: const TunerHomeScreen(showPreferencesButton: false),
+      ),
     );
   }
 }

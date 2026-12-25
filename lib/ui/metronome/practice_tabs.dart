@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../audio/metronome_player.dart';
 import '../../audio/metronome_transport.dart';
+import '../../core/platform/platform_capabilities.dart';
 import '../../domain/metronome/scene.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/metronome_controller.dart';
@@ -49,25 +51,31 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_handleHardwareKey);
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _metro?.foreground();
-    if (state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      unawaited(
-        state == AppLifecycleState.detached
-            ? _metro?.suspend()
-            : _metro?.background(),
-      );
+    if (state == AppLifecycleState.detached) {
+      unawaited(_metro?.suspend());
+      unawaited(_metro?.flush());
+    } else if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      if (PlatformCapabilities.isDesktop) {
+        // Desktop users commonly switch to sheet music or minimize windows
+        // while practicing; keep audio running and flush pending settings.
+        _metro?.setVisible(false);
+      } else {
+        unawaited(_metro?.background());
+      }
       unawaited(_metro?.flush());
     }
   }
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleHardwareKey);
     WidgetsBinding.instance.removeObserver(this);
     _metro?.dispose();
     super.dispose();
@@ -80,7 +88,10 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
         preferences: ref.read(tunerControllerProvider).preferences,
         transport:
             widget.transport ??
-            (widget.output == null ? MetronomeTransport() : null),
+            (widget.output == null &&
+                    PlatformCapabilities.supportsMetronomeTransport
+                ? MetronomeTransport()
+                : null),
       );
       _metroLoad = _metro!.load();
     }
@@ -175,6 +186,62 @@ class PracticeTabsState extends ConsumerState<PracticeTabs>
       onResetAllSettings: liveNotifier.resetAllSettings,
       metronomeController: _metro,
     );
+  }
+
+  bool _isTextInputFocused() {
+    final focusContext = FocusManager.instance.primaryFocus?.context;
+    if (focusContext == null) return false;
+    if (focusContext.widget is EditableText) return true;
+    return focusContext.findAncestorWidgetOfExactType<EditableText>() != null;
+  }
+
+  bool _handleHardwareKey(KeyEvent event) {
+    if (!mounted || event is! KeyDownEvent) return false;
+    if (ModalRoute.of(context)?.isCurrent != true) return false;
+    final hardware = HardwareKeyboard.instance;
+    final hasShortcutModifier = PlatformCapabilities.isMacOS
+        ? hardware.isMetaPressed &&
+              !hardware.isControlPressed &&
+              !hardware.isAltPressed
+        : hardware.isControlPressed &&
+              !hardware.isMetaPressed &&
+              !hardware.isAltPressed;
+
+    if (hasShortcutModifier) {
+      if (event.logicalKey == LogicalKeyboardKey.digit1) {
+        _select(0);
+        return true;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit2) {
+        _select(1);
+        return true;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit3) {
+        _select(2);
+        return true;
+      }
+    }
+
+    if (_isTextInputFocused()) return false;
+
+    if (PlatformCapabilities.isDesktop &&
+        event.logicalKey == LogicalKeyboardKey.escape &&
+        _tabIndex != 0) {
+      _select(0);
+      return true;
+    }
+
+    if (_tabIndex == 1 &&
+        _metro != null &&
+        event.logicalKey == LogicalKeyboardKey.space &&
+        !hardware.isMetaPressed &&
+        !hardware.isControlPressed &&
+        !hardware.isAltPressed) {
+      _metro!.togglePlay();
+      return true;
+    }
+
+    return false;
   }
 
   @override

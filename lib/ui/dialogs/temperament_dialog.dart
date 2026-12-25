@@ -277,7 +277,22 @@ class _TemperamentDialogState extends State<TemperamentDialog> {
       mimeType: 'text/plain',
       subject: item.name,
     );
-    if (!mounted || result.status != ShareStatus.failed) return;
+    if (!mounted) return;
+    if (result.status == ShareStatus.savedFallback) {
+      final file =
+          result.savedUri?.pathSegments.lastOrNull?.split('/').last ??
+          result.fileName ??
+          fileName;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.databaseNumSaved(1, file) ?? 'Saved 1 item to $file',
+          ),
+        ),
+      );
+      return;
+    }
+    if (result.status != ShareStatus.failed) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

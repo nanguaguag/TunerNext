@@ -310,7 +310,23 @@ class _InstrumentsScreenState extends State<InstrumentsScreen> {
       mimeType: 'text/plain',
       subject: l10n?.instruments ?? 'Instruments',
     );
-    if (!mounted || result.status != ShareStatus.failed) return;
+    if (!mounted) return;
+    if (result.status == ShareStatus.savedFallback) {
+      final file =
+          result.savedUri?.pathSegments.lastOrNull?.split('/').last ??
+          result.fileName ??
+          'custom_instruments.txt';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            l10n?.databaseNumSaved(instruments.length, file) ??
+                'Saved ${instruments.length} items to $file',
+          ),
+        ),
+      );
+      return;
+    }
+    if (result.status != ShareStatus.failed) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(

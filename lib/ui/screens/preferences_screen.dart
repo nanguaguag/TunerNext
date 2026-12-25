@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/platform/platform_capabilities.dart';
 import '../../data/preferences/app_preferences.dart';
 import '../../domain/models/dsp_enums.dart';
 import '../../domain/models/note_print_options.dart';
@@ -769,15 +770,16 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
 
           // ==================== OTHERS ====================
           PreferenceSection(title: l10n?.others ?? 'Others'),
-          SwitchPreference(
-            title: l10n?.displayOnLockScreen ?? 'Display on Lock Screen',
-            subtitle:
-                l10n?.displayOnLockScreenDesc ??
-                'Allows tuner to be active over device lock screen',
-            icon: Icons.lock_outline,
-            value: _pref.displayOnLockScreen,
-            onChanged: (v) => _pref.setDisplayOnLockScreen(v),
-          ),
+          if (PlatformCapabilities.supportsDisplayOnLockScreen)
+            SwitchPreference(
+              title: l10n?.displayOnLockScreen ?? 'Display on Lock Screen',
+              subtitle:
+                  l10n?.displayOnLockScreenDesc ??
+                  'Allows tuner to be active over device lock screen',
+              icon: Icons.lock_outline,
+              value: _pref.displayOnLockScreen,
+              onChanged: (v) => _pref.setDisplayOnLockScreen(v),
+            ),
           SimplePreference(
             title: l10n?.resetAllSettings ?? 'Reset All Settings',
             subtitle:

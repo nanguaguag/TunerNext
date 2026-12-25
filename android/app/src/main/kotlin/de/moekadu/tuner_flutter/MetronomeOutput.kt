@@ -46,6 +46,7 @@ class MetronomeOutput(context: Context, messenger: BinaryMessenger) {
                     "info" -> result.success(mapOf(
                         "vibrator" to vibrator.supported,
                         "queuedMs" to (writer?.queuedMs ?: 0),
+                        "audioApi" to "AudioTrack",
                         "version" to context.packageManager.getPackageInfo(context.packageName, 0).versionName
                     ))
                     "close" -> {
