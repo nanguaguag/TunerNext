@@ -606,9 +606,10 @@ class TunerDspPipeline {
     // prefer spectra >= 400 Hz for high-register signals, stabilize 80-200 Hz jitter,
     // and resolve genuine octave/harmonic disagreements without letting a TWM
     // sub-octave error or higher harmonic hijack a clear low fundamental (< 350 Hz).
-    if (useSpectralRefinement &&
-        algorithm != PitchAlgorithm.twm &&
-        !detection.isSilence) {
+    // Also rescues high-register pure tones (e.g. whistling with mild breath hiss)
+    // if a time-domain detector briefly drops below its clarity cutoff while TWM
+    // sees a strong narrowband tonal peak.
+    if (useSpectralRefinement && algorithm != PitchAlgorithm.twm) {
       final spectral = _twmDetector.detectPitch(
         samples: _signalQuality.samples,
         sampleRate: sampleRate,
@@ -616,89 +617,116 @@ class TunerDspPipeline {
         frequencyMax: frequencyMax,
         weighting: _weighting,
       );
-      final lower = math.min(detection.frequency, spectral.frequency);
-      final higher = math.max(detection.frequency, spectral.frequency);
-      final multiple = lower.isFinite && higher.isFinite && lower > 0
-          ? (higher / lower).round()
-          : 0;
-      final harmonicDisagreement =
-          multiple >= 2 &&
-          multiple <= 4 &&
-          (1200 * math.log(higher / (multiple * lower)) / math.ln2).abs() <=
-              TwoWayMismatchDetector.harmonicMatchToleranceCents;
-      final sameIdentity =
-          lower > 0 &&
-          lower.isFinite &&
-          higher.isFinite &&
-          (1200 * math.log(higher / lower) / math.ln2).abs() <=
-              TwoWayMismatchDetector.harmonicMatchToleranceCents;
 
       if (!spectral.isSilence &&
           spectral.frequency.isFinite &&
           spectral.confidence >= minConfidence &&
           spectral.noiseRatio <= maxNoiseRatio) {
-        final detPeriodicity = _measurePeriodicity(
-          sampleRate / detection.frequency,
-          sampleRate,
-          allowLowFrequency: true,
-        );
         final specPeriodicity = _measurePeriodicity(
           sampleRate / spectral.frequency,
           sampleRate,
           allowLowFrequency: true,
         );
-        final isSpectralLowerHarmonic =
-            harmonicDisagreement && spectral.frequency < detection.frequency;
-        final confidentHigherFundamental =
-            isSpectralLowerHarmonic &&
-            detection.confidence >= 0.98 &&
-            detPeriodicity >= 0.95;
 
-        final allowOverride =
-            (spectral.frequency >= 400.0 &&
-                specPeriodicity >= minPeriodicity &&
-                (detection.frequency >= 350.0 ||
-                    (detPeriodicity < 0.75 &&
-                        spectral.confidence > detection.confidence))) ||
-            (sameIdentity &&
-                spectral.frequency > 200.0 &&
-                specPeriodicity >= minPeriodicity) ||
-            (isSpectralLowerHarmonic &&
-                !confidentHigherFundamental &&
-                spectral.confidence >= 0.70 &&
-                specPeriodicity >= detPeriodicity - 0.05 &&
-                specPeriodicity >= minPeriodicity) ||
-            (!harmonicDisagreement &&
-                spectral.frequency >= 80.0 &&
-                spectral.frequency <= 200.0 &&
-                (higher / lower) <= 1.10 &&
-                specPeriodicity >= minPeriodicity &&
-                (specPeriodicity >= detPeriodicity + 0.05 ||
-                    (spectral.confidence >= 0.70 && detPeriodicity < 0.85)));
-
-        if (allowOverride) {
-          var refined = spectral.frequency;
-          if (sameIdentity &&
-              spectral.frequency > 200.0 &&
-              spectral.frequency < 400.0) {
-            final weight = ((spectral.frequency - 200) / 200).clamp(0.0, 1.0);
-            refined = math.exp(
-              (1 - weight) * math.log(detection.frequency) +
-                  weight * math.log(spectral.frequency),
-            );
-            estimateSource = PitchEstimateSource.twmBlend;
-          } else {
+        if (detection.isSilence) {
+          if (spectral.frequency >= 400.0 &&
+              spectral.confidence >= 0.75 &&
+              spectral.noiseRatio <= 0.25 &&
+              specPeriodicity >= minPeriodicity) {
             estimateSource = PitchEstimateSource.twmOverride;
+            detection = PitchDetectionResult(
+              frequency: spectral.frequency,
+              periodSamples: sampleRate / spectral.frequency,
+              confidence: spectral.confidence,
+              noiseRatio: spectral.noiseRatio,
+              harmonicEnergy: spectral.harmonicEnergy,
+              inharmonicity: spectral.inharmonicity,
+              isSilence: false,
+            );
           }
-          detection = PitchDetectionResult(
-            frequency: refined,
-            periodSamples: sampleRate / refined,
-            confidence: math.min(detection.confidence, spectral.confidence),
-            noiseRatio: math.max(detection.noiseRatio, spectral.noiseRatio),
-            harmonicEnergy: spectral.harmonicEnergy,
-            inharmonicity: spectral.inharmonicity,
-            isSilence: false,
+        } else {
+          final lower = math.min(detection.frequency, spectral.frequency);
+          final higher = math.max(detection.frequency, spectral.frequency);
+          final multiple = lower.isFinite && higher.isFinite && lower > 0
+              ? (higher / lower).round()
+              : 0;
+          final harmonicDisagreement =
+              multiple >= 2 &&
+              multiple <= 4 &&
+              (1200 * math.log(higher / (multiple * lower)) / math.ln2).abs() <=
+                  TwoWayMismatchDetector.harmonicMatchToleranceCents;
+          final sameIdentity =
+              lower > 0 &&
+              lower.isFinite &&
+              higher.isFinite &&
+              (1200 * math.log(higher / lower) / math.ln2).abs() <=
+                  TwoWayMismatchDetector.harmonicMatchToleranceCents;
+
+          final detPeriodicity = _measurePeriodicity(
+            sampleRate / detection.frequency,
+            sampleRate,
+            allowLowFrequency: true,
           );
+          final isSpectralLowerHarmonic =
+              harmonicDisagreement && spectral.frequency < detection.frequency;
+          final confidentHigherFundamental =
+              isSpectralLowerHarmonic &&
+              detection.confidence >= 0.98 &&
+              detPeriodicity >= 0.95;
+
+          final allowOverride =
+              (spectral.frequency >= 400.0 &&
+                  specPeriodicity >= minPeriodicity &&
+                  (detection.frequency >= 350.0 ||
+                      (detPeriodicity < 0.75 &&
+                          spectral.confidence > detection.confidence))) ||
+              (sameIdentity &&
+                  spectral.frequency > 200.0 &&
+                  specPeriodicity >= minPeriodicity) ||
+              (isSpectralLowerHarmonic &&
+                  !confidentHigherFundamental &&
+                  spectral.confidence >= 0.70 &&
+                  specPeriodicity >= detPeriodicity - 0.05 &&
+                  specPeriodicity >= minPeriodicity) ||
+              (!harmonicDisagreement &&
+                  spectral.frequency >= 80.0 &&
+                  spectral.frequency <= 200.0 &&
+                  (higher / lower) <= 1.10 &&
+                  specPeriodicity >= minPeriodicity &&
+                  (specPeriodicity >= detPeriodicity + 0.05 ||
+                      (spectral.confidence >= 0.70 && detPeriodicity < 0.85)));
+
+          if (allowOverride) {
+            var refined = spectral.frequency;
+            final bool blended;
+            if (sameIdentity &&
+                spectral.frequency > 200.0 &&
+                spectral.frequency < 400.0) {
+              final weight = ((spectral.frequency - 200) / 200).clamp(0.0, 1.0);
+              refined = math.exp(
+                (1 - weight) * math.log(detection.frequency) +
+                    weight * math.log(spectral.frequency),
+              );
+              estimateSource = PitchEstimateSource.twmBlend;
+              blended = true;
+            } else {
+              estimateSource = PitchEstimateSource.twmOverride;
+              blended = false;
+            }
+            detection = PitchDetectionResult(
+              frequency: refined,
+              periodSamples: sampleRate / refined,
+              confidence: blended
+                  ? math.max(detection.confidence, spectral.confidence)
+                  : spectral.confidence,
+              noiseRatio: blended
+                  ? math.min(detection.noiseRatio, spectral.noiseRatio)
+                  : spectral.noiseRatio,
+              harmonicEnergy: spectral.harmonicEnergy,
+              inharmonicity: spectral.inharmonicity,
+              isSilence: false,
+            );
+          }
         }
       }
     }

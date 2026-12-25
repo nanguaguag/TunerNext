@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:permission_handler/permission_handler.dart' as ph;
@@ -115,30 +115,82 @@ abstract interface class InputDeviceListingDriver {
 /// Production implementation of [MicrophoneDriver] powered by the cross-platform `record` plugin.
 class RecordPluginMicrophoneDriver
     implements MicrophoneDriver, InputDeviceListingDriver {
-  RecordPluginMicrophoneDriver({AudioRecorder? recorder})
-    : _recorder = recorder ?? AudioRecorder();
+  RecordPluginMicrophoneDriver({
+    AudioRecorder? recorder,
+    this.platformOverride,
+    this.startStreamOverride,
+  }) {
+    _recorder = recorder;
+  }
 
-  final AudioRecorder _recorder;
+  AudioRecorder? _recorder;
+  final TargetPlatform? platformOverride;
+  final Future<Stream<Uint8List>> Function(RecordConfig config)?
+  startStreamOverride;
   bool _stoppedOnPause = false;
 
+  AudioRecorder get _activeRecorder => _recorder ??= AudioRecorder();
+
+  /// Ordered Android audio sources: prefer [AndroidAudioSource.unprocessed]
+  /// to bypass vendor HAL steady-tone/whistle suppression and AGC, falling
+  /// back cleanly on devices that do not support unprocessed capture.
+  static const List<AndroidAudioSource> androidAudioSourcePreference = [
+    AndroidAudioSource.unprocessed,
+    AndroidAudioSource.mic,
+    AndroidAudioSource.defaultSource,
+  ];
+
+  RecordConfig _buildRecordConfig(
+    int sampleRate, {
+    AndroidAudioSource? androidAudioSource,
+  }) {
+    return RecordConfig(
+      encoder: AudioEncoder.pcm16bits,
+      sampleRate: sampleRate,
+      numChannels: 1,
+      // Crucial acoustic tuning settings: disable voice processing algorithms
+      // so musical overtone resonances are not attenuated or classified as ambient noise.
+      autoGain: false,
+      echoCancel: false,
+      noiseSuppress: false,
+      androidConfig: androidAudioSource != null
+          ? AndroidRecordConfig(audioSource: androidAudioSource)
+          : const AndroidRecordConfig(),
+    );
+  }
+
+  Future<Stream<Uint8List>> _invokeStartStream(RecordConfig config) {
+    final override = startStreamOverride;
+    if (override != null) return override(config);
+    return _activeRecorder.startStream(config);
+  }
+
   @override
-  Future<bool> hasPermission() => _recorder.hasPermission();
+  Future<bool> hasPermission() => _activeRecorder.hasPermission();
 
   @override
   Future<Stream<Uint8List>> startStream(int sampleRate) async {
     _stoppedOnPause = false;
-    return _recorder.startStream(
-      RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: sampleRate,
-        numChannels: 1,
-        // Crucial acoustic tuning settings: disable voice processing algorithms
-        // so musical overtone resonances are not attenuated or classified as ambient noise.
-        autoGain: false,
-        echoCancel: false,
-        noiseSuppress: false,
-      ),
-    );
+    final platform = platformOverride ?? defaultTargetPlatform;
+    if (!kIsWeb && platform == TargetPlatform.android) {
+      Object? lastError;
+      for (final source in androidAudioSourcePreference) {
+        try {
+          return await _invokeStartStream(
+            _buildRecordConfig(sampleRate, androidAudioSource: source),
+          );
+        } catch (error) {
+          lastError = error;
+          if (startStreamOverride == null) {
+            try {
+              await _recorder?.stop();
+            } catch (_) {}
+          }
+        }
+      }
+      throw lastError ?? StateError('Failed to open Android microphone stream');
+    }
+    return _invokeStartStream(_buildRecordConfig(sampleRate));
   }
 
   @override
@@ -146,7 +198,7 @@ class RecordPluginMicrophoneDriver
     // Stopping releases native Android AudioRecord / iOS AVAudioSession so hardware
     // privacy indicators turn off and battery is conserved in background.
     _stoppedOnPause = true;
-    await _recorder.stop();
+    await _recorder?.stop();
   }
 
   @override
@@ -158,14 +210,14 @@ class RecordPluginMicrophoneDriver
         ),
       );
     }
-    return _recorder.resume();
+    return _activeRecorder.resume();
   }
 
   @override
   Future<void> stop() async {
     _stoppedOnPause = false;
     try {
-      await _recorder.stop();
+      await _recorder?.stop();
     } catch (_) {}
   }
 
@@ -173,14 +225,14 @@ class RecordPluginMicrophoneDriver
   Future<void> dispose() async {
     _stoppedOnPause = false;
     try {
-      await _recorder.dispose();
+      await _recorder?.dispose();
     } catch (_) {}
   }
 
   @override
   Future<List<String>> listInputDeviceIds() async {
     try {
-      final devices = await _recorder.listInputDevices();
+      final devices = await _activeRecorder.listInputDevices();
       return devices.map((d) => d.id).toList();
     } catch (_) {
       return const [];

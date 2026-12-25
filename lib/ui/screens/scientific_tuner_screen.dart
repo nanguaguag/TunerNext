@@ -373,6 +373,70 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
     );
   }
 
+  Widget _buildPitchSourceBadge(ThemeData theme) {
+    final colorScheme = theme.colorScheme;
+    final active =
+        widget.currentFrequency != null && widget.currentFrequency! > 0;
+    final refined =
+        active && widget.estimateSource != PitchEstimateSource.selected;
+    final containerColor = !active
+        ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.85)
+        : refined
+        ? colorScheme.tertiaryContainer
+        : colorScheme.secondaryContainer;
+    final foregroundColor = !active
+        ? colorScheme.onSurfaceVariant
+        : refined
+        ? colorScheme.onTertiaryContainer
+        : colorScheme.onSecondaryContainer;
+    final dotColor = !active
+        ? colorScheme.outline
+        : refined
+        ? colorScheme.tertiary
+        : colorScheme.primary;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: ShapeDecoration(
+        color: containerColor,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(
+              alpha: active ? 0.35 : 0.5,
+            ),
+            width: 0.75,
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            widget.pitchSourceLabel,
+            key: const ValueKey('pitch_estimate_source'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: foregroundColor,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.2,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -392,7 +456,26 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n?.scientificTuner ?? 'Scientific Tuner'),
+        toolbarHeight: 64,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n?.scientificTuner ?? 'Scientific Tuner',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (widget.pitchAlgorithm != null) ...[
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: _buildPitchSourceBadge(theme),
+              ),
+            ],
+          ],
+        ),
         leading: widget.canNavigateUp
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),
@@ -479,30 +562,11 @@ class _ScientificTunerScreenState extends State<ScientificTunerScreen> {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            if (widget.currentFrequency != null &&
-                widget.pitchAlgorithm != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  widget.pitchSourceLabel,
-                  key: const ValueKey('pitch_estimate_source'),
-                  style: theme.textTheme.labelSmall,
-                ),
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12.0,
-                  vertical: 8.0,
-                ),
-                child: orientation == Orientation.landscape
-                    ? _buildLandscapeLayout(outline)
-                    : _buildPortraitLayout(outline),
-              ),
-            ),
-          ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+          child: orientation == Orientation.landscape
+              ? _buildLandscapeLayout(outline)
+              : _buildPortraitLayout(outline),
         ),
       ),
     );

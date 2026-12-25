@@ -43,6 +43,10 @@ class TunerController extends Notifier<TunerAppState> {
     'de.moekadu.tuner/platform',
   );
 
+  /// Brief hangover duration (120 ms) preventing transient 1-2 frame breath
+  /// or noise glitches from snapping the live pitch indicator to gray.
+  static const int pitchDropoutHangoverMicros = 120000;
+
   late final AudioPipelineCoordinator _audioCoordinator;
   late FrequencyToNoteConverter _pitchConverter;
   late TargetNoteAutoDetection _targetDetector;
@@ -56,6 +60,7 @@ class TunerController extends Notifier<TunerAppState> {
   Future<void>? _startingAudio;
   bool _resumeAfterMetronome = false;
   bool _mockAudio = false;
+  int? _lastVoicedTimestampMicros;
 
   @override
   TunerAppState build() {
@@ -389,6 +394,7 @@ class TunerController extends Notifier<TunerAppState> {
   Future<void> suspendForMetronome() async {
     await _startingAudio;
     if (!ref.mounted) return;
+    _lastVoicedTimestampMicros = null;
     _resumeAfterMetronome = _audioCoordinator.isRunning;
     await _analysisSubscription?.cancel();
     await _audioCoordinator.stop();
@@ -403,6 +409,7 @@ class TunerController extends Notifier<TunerAppState> {
 
   /// Stops and retries starting the audio capture pipeline (e.g. after permission grant).
   Future<void> retryAudioPipeline() async {
+    _lastVoicedTimestampMicros = null;
     await _audioCoordinator.stop();
     await startAudioPipeline();
   }
@@ -417,6 +424,42 @@ class TunerController extends Notifier<TunerAppState> {
       _onAudioAnalysisResult(result);
 
   void _onAudioAnalysisResult(AudioAnalysisResult result) {
+    final isVoiced =
+        !result.isSilence &&
+        result.smoothedFrequency > 0 &&
+        !result.smoothedFrequency.isNaN;
+
+    final corrZero = state.preferences.scientificMode
+        ? result.correlationZeroPosition
+        : 0.5;
+
+    final timestamp = result.timestampMicros;
+    if (!isVoiced) {
+      final lastVoiced = _lastVoicedTimestampMicros;
+      final elapsed = (lastVoiced != null && timestamp != null && timestamp > 0)
+          ? timestamp - lastVoiced
+          : null;
+      if (state.currentFrequency != null &&
+          elapsed != null &&
+          elapsed >= 0 &&
+          elapsed < pitchDropoutHangoverMicros) {
+        // Hold the active pitch indicator across brief dropouts while keeping
+        // spectrum, autocorrelation, and waveform displays responsive.
+        state = state.copyWith(
+          spectrumAmplitudes: result.spectrumAmplitudes,
+          correlationValues: result.correlationValues,
+          waveformSnapshot: result.waveformSnapshot,
+          correlationPlotDataYZeroPosition: corrZero,
+          sampleRate: result.sampleRate ?? _audioCoordinator.sampleRate,
+          isAudioRunning: _audioCoordinator.isRunning,
+        );
+        return;
+      }
+      _lastVoicedTimestampMicros = null;
+    } else if (timestamp != null && timestamp > 0) {
+      _lastVoicedTimestampMicros = timestamp;
+    }
+
     double? detectedFreq;
     MusicalNote? detectedNote;
     var resolvedTarget =
@@ -426,9 +469,7 @@ class TunerController extends Notifier<TunerAppState> {
     double centsDev = 0.0;
     TuningState stateParam = TuningState.unknown;
 
-    if (!result.isSilence &&
-        result.smoothedFrequency > 0 &&
-        !result.smoothedFrequency.isNaN) {
+    if (isVoiced) {
       detectedFreq = result.smoothedFrequency;
       final assessment = _pitchConverter.evaluatePitch(
         detectedFreq,
@@ -444,10 +485,6 @@ class TunerController extends Notifier<TunerAppState> {
       );
       stateParam = _pitchConverter.determineTuningState(centsDev);
     }
-
-    final corrZero = state.preferences.scientificMode
-        ? result.correlationZeroPosition
-        : 0.5;
 
     state = state.copyWith(
       currentFrequency: detectedFreq,
